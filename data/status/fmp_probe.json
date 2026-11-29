@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T16:05:09Z",
+ "at": "2026-11-29T16:22:40Z",
  "keySet": true,
  "results": [
   {
@@ -49,7 +49,7 @@
      "timestamp": 1795802401
     }
    ],
-   "ms": 212,
+   "ms": 329,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 167,
+   "ms": 129,
    "ok": true
   },
   {
@@ -149,7 +149,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 220,
+   "ms": 237,
    "ok": true
   },
   {
@@ -218,7 +218,7 @@
      "timestamp": 1795802400
     }
    ],
-   "ms": 163,
+   "ms": 139,
    "ok": true
   },
   {
@@ -248,7 +248,7 @@
      "timestamp": 1795816802000
     }
    ],
-   "ms": 133,
+   "ms": 139,
    "ok": true
   },
   {
@@ -272,7 +272,7 @@
      "timestamp": 1795816799000
     }
    ],
-   "ms": 147,
+   "ms": 162,
    "ok": true
   },
   {
@@ -322,7 +322,7 @@
      "vwap": 133.0675
     }
    ],
-   "ms": 151,
+   "ms": 187,
    "ok": true
   },
   {
@@ -363,7 +363,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 167,
+   "ms": 141,
    "ok": true
   },
   {
@@ -404,7 +404,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 201,
+   "ms": 157,
    "ok": true
   },
   {
@@ -453,7 +453,7 @@
      "vwap": 249.94
     }
    ],
-   "ms": 268,
+   "ms": 191,
    "ok": true
   },
   {
@@ -502,7 +502,7 @@
      "vwap": 7103.1325
     }
    ],
-   "ms": 127,
+   "ms": 251,
    "ok": true
   },
   {
@@ -530,7 +530,7 @@
      "volume": 1076185
     }
    ],
-   "ms": 219,
+   "ms": 209,
    "ok": true
   },
   {
@@ -566,7 +566,7 @@
      "volume": 160297
     }
    ],
-   "ms": 187,
+   "ms": 156,
    "ok": true
   },
   {
@@ -654,7 +654,7 @@
      "isFund": false
     }
    ],
-   "ms": 135,
+   "ms": 170,
    "ok": true
   },
   {
@@ -742,7 +742,7 @@
      "isFund": false
     }
    ],
-   "ms": 151,
+   "ms": 146,
    "ok": true
   },
   {
@@ -830,7 +830,7 @@
      "isFund": true
     }
    ],
-   "ms": 197,
+   "ms": 158,
    "ok": true
   },
   {
@@ -929,7 +929,7 @@
      ]
     }
    ],
-   "ms": 170,
+   "ms": 194,
    "ok": true
   },
   {
@@ -974,7 +974,7 @@
      "updatedAt": "2026-11-28 17:49:39"
     }
    ],
-   "ms": 139,
+   "ms": 245,
    "ok": true
   },
   {
@@ -1019,7 +1019,7 @@
      "updatedAt": "2026-11-28 15:46:10"
     }
    ],
-   "ms": 195,
+   "ms": 251,
    "ok": true
   },
   {
@@ -1046,7 +1046,7 @@
      "weightPercentage": 12.87
     }
    ],
-   "ms": 160,
+   "ms": 255,
    "ok": true
   },
   {
@@ -1070,7 +1070,7 @@
      "weightPercentage": "14.83%"
     }
    ],
-   "ms": 133,
+   "ms": 158,
    "ok": true
   },
   {
@@ -1103,7 +1103,7 @@
      "marketValue": 14077922.14
     }
    ],
-   "ms": 216,
+   "ms": 236,
    "ok": true
   },
   {
@@ -1130,7 +1130,7 @@
      "quarter": 2
     }
    ],
-   "ms": 190,
+   "ms": 206,
    "ok": true
   },
   {
@@ -1169,7 +1169,7 @@
      "weightPercent": 6.177843
     }
    ],
-   "ms": 211,
+   "ms": 209,
    "ok": true
   },
   {
@@ -1214,7 +1214,7 @@
      "frequency": "Quarterly"
     }
    ],
-   "ms": 156,
+   "ms": 135,
    "ok": true
   },
   {
@@ -1247,7 +1247,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 138,
+   "ms": 164,
    "ok": true
   },
   {
@@ -1290,7 +1290,7 @@
      "frequency": "Monthly"
     }
    ],
-   "ms": 291,
+   "ms": 359,
    "ok": true
   },
   {
@@ -1327,7 +1327,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 257,
+   "ms": 370,
    "ok": true
   },
   {
@@ -1366,7 +1366,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 227,
+   "ms": 138,
    "ok": true
   },
   {
@@ -1502,7 +1502,7 @@
      "weightedAverageShsOutDil": 15004697000
     }
    ],
-   "ms": 133,
+   "ms": 211,
    "ok": true
   },
   {
@@ -1642,7 +1642,7 @@
      "dividendPerShareTTM": 1.07
     }
    ],
-   "ms": 183,
+   "ms": 203,
    "ok": true
   },
   {
@@ -1744,7 +1744,7 @@
      "netCurrentAssetValueTTM": -118598000000
     }
    ],
-   "ms": 170,
+   "ms": 147,
    "ok": true
   },
   {
@@ -1830,7 +1830,7 @@
      "numAnalystsEps": 7
     }
    ],
-   "ms": 145,
+   "ms": 151,
    "ok": true
   },
   {
@@ -1856,7 +1856,7 @@
      "targetMedian": 352.5
     }
    ],
-   "ms": 161,
+   "ms": 182,
    "ok": true
   },
   {
@@ -1886,7 +1886,7 @@
      "consensus": "Buy"
     }
    ],
-   "ms": 190,
+   "ms": 115,
    "ok": true
   },
   {
@@ -1935,7 +1935,7 @@
      "unit": "%"
     }
    ],
-   "ms": 356,
+   "ms": 332,
    "ok": true
   },
   {
@@ -1990,7 +1990,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 159,
+   "ms": 136,
    "ok": true
   },
   {
@@ -2033,7 +2033,7 @@
      "url": "https://247wallst.com/investing/2026/11/28/apple-just-closed-at-a-record-high-the-700-shares-a-66-year-old-bought-10-years-ago-are-now-worth-1-million-and-pay-him-252-a-month-selling-it-all-at-once-would-cost-183000-in-federal-tax/"
     }
    ],
-   "ms": 157,
+   "ms": 123,
    "ok": true
   },
   {
@@ -2073,7 +2073,7 @@
      "founded": "2007-12-31"
     }
    ],
-   "ms": 192,
+   "ms": 207,
    "ok": true
   },
   {
@@ -2140,7 +2140,7 @@
      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm"
     }
    ],
-   "ms": 178,
+   "ms": 191,
    "ok": true
   },
   {
@@ -2170,7 +2170,7 @@
      "averageChange": -0.607804
     }
    ],
-   "ms": 229,
+   "ms": 142,
    "ok": true
   },
   {
@@ -2198,7 +2198,7 @@
      "isMarketOpen": false
     }
    ],
-   "ms": 189,
+   "ms": 169,
    "ok": true
   },
   {
@@ -2224,7 +2224,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 336,
+   "ms": 166,
    "ok": true
   },
   {
@@ -2254,7 +2254,3412 @@
      "marketCap": 5210374988000
     }
    ],
-   "ms": 192,
+   "ms": 117,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/symbol-positions-summary",
+   "params": {
+    "symbol": "AAPL",
+    "year": 2026,
+    "quarter": 2
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "cik",
+    "closedPositions",
+    "closedPositionsChange",
+    "date",
+    "increasedPositions",
+    "increasedPositionsChange",
+    "investorsHolding",
+    "investorsHoldingChange",
+    "lastClosedPositions",
+    "lastIncreasedPositions",
+    "lastInvestorsHolding",
+    "lastNewPositions",
+    "lastNumberOf13Fshares",
+    "lastOwnershipPercent",
+    "lastPutCallRatio",
+    "lastReducedPositions",
+    "lastTotalCalls",
+    "lastTotalInvested",
+    "lastTotalPuts",
+    "newPositions",
+    "newPositionsChange",
+    "numberOf13Fshares",
+    "numberOf13FsharesChange",
+    "ownershipPercent",
+    "ownershipPercentChange",
+    "putCallRatio",
+    "putCallRatioChange",
+    "reducedPositions",
+    "reducedPositionsChange",
+    "symbol",
+    "totalCalls",
+    "totalCallsChange",
+    "totalInvested",
+    "totalInvestedChange",
+    "totalPuts",
+    "totalPutsChange"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "cik": "0000320193",
+     "date": "2026-06-30",
+     "investorsHolding": 6500,
+     "lastInvestorsHolding": 6435,
+     "investorsHoldingChange": 65,
+     "numberOf13Fshares": 9781653814,
+     "lastNumberOf13Fshares": 9407031742,
+     "numberOf13FsharesChange": 374622072,
+     "totalInvested": 2826077412896,
+     "lastTotalInvested": 2377903298953,
+     "totalInvestedChange": 448174113943,
+     "ownershipPercent": 66.4934,
+     "lastOwnershipPercent": 63.7845,
+     "ownershipPercentChange": 2.7089,
+     "newPositions": 202,
+     "lastNewPositions": 205,
+     "newPositionsChange": -3,
+     "increasedPositions": 2803,
+     "lastIncreasedPositions": 2633,
+     "increasedPositionsChange": 170,
+     "closedPositions": 174,
+     "lastClosedPositions": 210,
+     "closedPositionsChange": -36,
+     "reducedPositions": 2982,
+     "lastReducedPositions": 3120,
+     "reducedPositionsChange": -138,
+     "totalCalls": 188096783,
+     "lastTotalCalls": 165841124,
+     "totalCallsChange": 22255659,
+     "totalPuts": 157767438,
+     "lastTotalPuts": 134025688,
+     "totalPutsChange": 23741750,
+     "putCallRatio": 0.8388,
+     "lastPutCallRatio": 0.8082,
+     "putCallRatioChange": 3.06
+    }
+   ],
+   "ms": 181,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/extract-analytics/holder",
+   "params": {
+    "symbol": "AAPL",
+    "year": 2026,
+    "quarter": 2,
+    "limit": 5
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "avgPricePaid",
+    "changeInMarketValue",
+    "changeInMarketValuePercentage",
+    "changeInOwnership",
+    "changeInOwnershipPercentage",
+    "changeInPerformance",
+    "changeInSharesNumber",
+    "changeInSharesNumberPercentage",
+    "changeInWeight",
+    "changeInWeightPercentage",
+    "cik",
+    "date",
+    "filingDate",
+    "firstAdded",
+    "holdingPeriod",
+    "industryTitle",
+    "investmentDiscretion",
+    "investorName",
+    "isCountedForPerformance",
+    "isNew",
+    "isSoldOut",
+    "lastMarketValue",
+    "lastOwnership",
+    "lastPerformance",
+    "lastSharesNumber",
+    "lastWeight",
+    "marketValue",
+    "ownership",
+    "performance",
+    "performancePercentage",
+    "putCallShare",
+    "quarterEndPrice",
+    "securityCusip",
+    "securityName",
+    "sharesNumber",
+    "sharesType",
+    "symbol",
+    "typeOfSecurity",
+    "weight"
+   ],
+   "sample": [
+    {
+     "date": "2026-06-30",
+     "cik": "0002012383",
+     "filingDate": "2026-08-07",
+     "investorName": "BLACKROCK, INC.",
+     "symbol": "AAPL",
+     "securityName": "APPLE INC",
+     "typeOfSecurity": "COM",
+     "securityCusip": "037833100",
+     "sharesType": "SH",
+     "putCallShare": "Share",
+     "investmentDiscretion": "SOLE",
+     "industryTitle": "ELECTRONIC COMPUTERS",
+     "weight": 5.0007,
+     "lastWeight": 5.0758,
+     "changeInWeight": -0.075,
+     "changeInWeightPercentage": -1.4784,
+     "marketValue": 336524794350,
+     "lastMarketValue": 290512251859,
+     "changeInMarketValue": 46012542491,
+     "changeInMarketValuePercentage": 15.8384,
+     "sharesNumber": 1162996939,
+     "lastSharesNumber": 1144695425,
+     "changeInSharesNumber": 18301514,
+     "changeInSharesNumberPercentage": 1.5988,
+     "quarterEndPrice": 289.36,
+     "avgPricePaid": 234.24,
+     "isNew": false,
+     "isSoldOut": false,
+     "ownership": 7.9156,
+     "lastOwnership": 7.7814,
+     "changeInOwnership": 0.1342,
+     "changeInOwnershipPercentage": 1.7247,
+     "holdingPeriod": 8,
+     "firstAdded": "2024-09-30",
+     "performance": 40716816267,
+     "performancePercentage": 14.0155,
+     "lastPerformance": -20864809759,
+     "changeInPerformance": 61581626026,
+     "isCountedForPerformance": true
+    },
+    {
+     "date": "2026-06-30",
+     "cik": "0002100119",
+     "filingDate": "2026-08-13",
+     "investorName": "VANGUARD CAPITAL MANAGEMENT LLC",
+     "symbol": "AAPL",
+     "securityName": "APPLE INC",
+     "typeOfSecurity": "COM",
+     "securityCusip": "037833100",
+     "sharesType": "SH",
+     "putCallShare": "Share",
+     "investmentDiscretion": "DFND",
+     "industryTitle": "ELECTRONIC COMPUTERS",
+     "weight": 5.9299,
+     "lastWeight": 5.9877,
+     "changeInWeight": -0.0578,
+     "changeInWeightPercentage": -0.9653,
+     "marketValue": 277527465127,
+     "lastMarketValue": 242076924860,
+     "changeInMarketValue": 35450540267,
+     "changeInMarketValuePercentage": 14.6443,
+     "sharesNumber": 959107911,
+     "lastSharesNumber": 953847648,
+     "changeInSharesNumber": 5260263,
+     "changeInSharesNumberPercentage": 0.5515,
+     "quarterEndPrice": 289.36,
+     "avgPricePaid": 253.99,
+     "isNew": false,
+     "isSoldOut": false,
+     "ownership": 6.5279,
+     "lastOwnership": 6.484,
+     "changeInOwnership": 0.0438,
+     "changeInOwnershipPercentage": 0.6761,
+     "holdingPeriod": 2,
+     "firstAdded": "2026-03-31",
+     "performance": 33928360839,
+     "performancePercentage": 14.0155,
+     "lastPerformance": 0,
+     "changeInPerformance": 33928360839,
+     "isCountedForPerformance": true
+    }
+   ],
+   "ms": 201,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/latest",
+   "params": {
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "acceptedDate",
+    "cik",
+    "date",
+    "filingDate",
+    "finalLink",
+    "formType",
+    "link",
+    "name"
+   ],
+   "sample": [
+    {
+     "cik": "0001717977",
+     "name": "AMS CAPITAL LTDA",
+     "date": "2026-09-30",
+     "filingDate": "2026-11-27 00:00:00",
+     "acceptedDate": "2026-11-27 14:32:31",
+     "formType": "13F-HR",
+     "link": "https://www.sec.gov/Archives/edgar/data/1717977/000171797726000005/0001717977-26-000005-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1717977/000171797726000005/FILEAMS09302026V1.xml"
+    },
+    {
+     "cik": "0002037081",
+     "name": "IRONOAK WEALTH LLC.",
+     "date": "2026-06-30",
+     "filingDate": "2026-11-27 00:00:00",
+     "acceptedDate": "2026-11-27 13:35:54",
+     "formType": "13F-HR",
+     "link": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/0002037081-26-000013-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/ironoak13f-2026q2.xml"
+    }
+   ],
+   "ms": 280,
+   "ok": true
+  },
+  {
+   "endpoint": "balance-sheet-statement",
+   "params": {
+    "symbol": "AAPL",
+    "limit": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "acceptedDate",
+    "accountPayables",
+    "accountsReceivables",
+    "accruedExpenses",
+    "accumulatedOtherComprehensiveIncomeLoss",
+    "additionalPaidInCapital",
+    "capitalLeaseObligations",
+    "capitalLeaseObligationsCurrent",
+    "capitalLeaseObligationsNonCurrent",
+    "cashAndCashEquivalents",
+    "cashAndShortTermInvestments",
+    "cik",
+    "commonStock",
+    "date",
+    "deferredRevenue",
+    "deferredRevenueNonCurrent",
+    "deferredTaxLiabilitiesNonCurrent",
+    "filingDate",
+    "fiscalYear",
+    "goodwill",
+    "goodwillAndIntangibleAssets",
+    "intangibleAssets",
+    "inventory",
+    "longTermDebt",
+    "longTermInvestments",
+    "minorityInterest",
+    "netDebt",
+    "netReceivables",
+    "otherAssets",
+    "otherCurrentAssets",
+    "otherCurrentLiabilities",
+    "otherLiabilities",
+    "otherNonCurrentAssets",
+    "otherNonCurrentLiabilities",
+    "otherPayables",
+    "otherReceivables",
+    "otherTotalStockholdersEquity",
+    "period",
+    "preferredStock",
+    "prepaids",
+    "propertyPlantEquipmentNet",
+    "reportedCurrency",
+    "retainedEarnings",
+    "shortTermDebt",
+    "shortTermInvestments",
+    "symbol",
+    "taxAssets",
+    "taxPayables",
+    "totalAssets",
+    "totalCurrentAssets",
+    "totalCurrentLiabilities",
+    "totalDebt",
+    "totalEquity",
+    "totalInvestments",
+    "totalLiabilities",
+    "totalLiabilitiesAndTotalEquity",
+    "totalNonCurrentAssets",
+    "totalNonCurrentLiabilities",
+    "totalPayables",
+    "totalStockholdersEquity",
+    "treasuryStock"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-26",
+     "symbol": "AAPL",
+     "reportedCurrency": "USD",
+     "cik": "0000320193",
+     "filingDate": "2026-11-03",
+     "acceptedDate": "2026-11-03 08:05:15",
+     "fiscalYear": "2026",
+     "period": "FY",
+     "cashAndCashEquivalents": 36305000000,
+     "shortTermInvestments": 20417000000,
+     "cashAndShortTermInvestments": 56722000000,
+     "netReceivables": 83713000000,
+     "accountsReceivables": 43817000000,
+     "otherReceivables": 39896000000,
+     "inventory": 14541000000,
+     "prepaids": 0,
+     "otherCurrentAssets": 18881000000,
+     "totalCurrentAssets": 173857000000,
+     "propertyPlantEquipmentNet": 52084000000,
+     "goodwill": 0,
+     "intangibleAssets": 20278000000,
+     "goodwillAndIntangibleAssets": 20278000000,
+     "longTermInvestments": 80213000000,
+     "taxAssets": 20379000000,
+     "otherNonCurrentAssets": 57737000000,
+     "totalNonCurrentAssets": 230691000000,
+     "otherAssets": 0,
+     "totalAssets": 404548000000,
+     "totalPayables": 87539000000,
+     "accountPayables": 82252000000,
+     "otherPayables": 5287000000,
+     "accruedExpenses": 6994000000,
+     "shortTermDebt": 11903000000,
+     "capitalLeaseObligationsCurrent": 0,
+     "taxPayables": 0,
+     "deferredRevenue": 9636000000,
+     "otherCurrentLiabilities": 53843000000,
+     "totalCurrentLiabilities": 169915000000,
+     "longTermDebt": 68208000000,
+     "capitalLeaseObligationsNonCurrent": 0,
+     "deferredRevenueNonCurrent": 0,
+     "deferredTaxLiabilitiesNonCurrent": 0,
+     "otherNonCurrentLiabilities": 54332000000,
+     "totalNonCurrentLiabilities": 122540000000,
+     "otherLiabilities": 0,
+     "capitalLeaseObligations": 0,
+     "totalLiabilities": 292455000000,
+     "treasuryStock": 0,
+     "preferredStock": 0,
+     "commonStock": 104815000000,
+     "retainedEarnings": 13700000000,
+     "additionalPaidInCapital": 0,
+     "accumulatedOtherComprehensiveIncomeLoss": -6422000000,
+     "otherTotalStockholdersEquity": 0,
+     "totalStockholdersEquity": 112093000000,
+     "totalEquity": 112093000000,
+     "minorityInterest": 0,
+     "totalLiabilitiesAndTotalEquity": 404548000000,
+     "totalInvestments": 100630000000,
+     "totalDebt": 80111000000,
+     "netDebt": 43806000000
+    }
+   ],
+   "ms": 133,
+   "ok": true
+  },
+  {
+   "endpoint": "cash-flow-statement",
+   "params": {
+    "symbol": "AAPL",
+    "limit": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "acceptedDate",
+    "accountsPayables",
+    "accountsReceivables",
+    "acquisitionsNet",
+    "capitalExpenditure",
+    "cashAtBeginningOfPeriod",
+    "cashAtEndOfPeriod",
+    "changeInWorkingCapital",
+    "cik",
+    "commonDividendsPaid",
+    "commonStockIssuance",
+    "commonStockRepurchased",
+    "date",
+    "deferredIncomeTax",
+    "depreciationAndAmortization",
+    "effectOfForexChangesOnCash",
+    "filingDate",
+    "fiscalYear",
+    "freeCashFlow",
+    "incomeTaxesPaid",
+    "interestPaid",
+    "inventory",
+    "investmentsInPropertyPlantAndEquipment",
+    "longTermNetDebtIssuance",
+    "netCashProvidedByFinancingActivities",
+    "netCashProvidedByInvestingActivities",
+    "netCashProvidedByOperatingActivities",
+    "netChangeInCash",
+    "netCommonStockIssuance",
+    "netDebtIssuance",
+    "netDividendsPaid",
+    "netIncome",
+    "netPreferredStockIssuance",
+    "netStockIssuance",
+    "operatingCashFlow",
+    "otherFinancingActivities",
+    "otherInvestingActivities",
+    "otherNonCashItems",
+    "otherWorkingCapital",
+    "period",
+    "preferredDividendsPaid",
+    "purchasesOfInvestments",
+    "reportedCurrency",
+    "salesMaturitiesOfInvestments",
+    "shortTermNetDebtIssuance",
+    "stockBasedCompensation",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-26",
+     "symbol": "AAPL",
+     "reportedCurrency": "USD",
+     "cik": "0000320193",
+     "filingDate": "2026-11-03",
+     "acceptedDate": "2026-11-03 08:05:15",
+     "fiscalYear": "2026",
+     "period": "FY",
+     "netIncome": 132175000000,
+     "depreciationAndAmortization": 13423000000,
+     "deferredIncomeTax": 0,
+     "stockBasedCompensation": 13789000000,
+     "changeInWorkingCapital": -14858000000,
+     "accountsReceivables": -3994000000,
+     "inventory": -8905000000,
+     "accountsPayables": 12171000000,
+     "otherWorkingCapital": -14130000000,
+     "otherNonCashItems": 568000000,
+     "netCashProvidedByOperatingActivities": 145097000000,
+     "investmentsInPropertyPlantAndEquipment": -9041000000,
+     "acquisitionsNet": 0,
+     "purchasesOfInvestments": -54945000000,
+     "salesMaturitiesOfInvestments": 49095000000,
+     "otherInvestingActivities": -2389000000,
+     "netCashProvidedByInvestingActivities": -17280000000,
+     "netDebtIssuance": -18307000000,
+     "longTermNetDebtIssuance": -12396000000,
+     "shortTermNetDebtIssuance": -5911000000,
+     "netStockIssuance": -86390000000,
+     "netCommonStockIssuance": -86390000000,
+     "commonStockIssuance": 0,
+     "commonStockRepurchased": -86390000000,
+     "netPreferredStockIssuance": 0,
+     "netDividendsPaid": -15721000000,
+     "commonDividendsPaid": -15721000000,
+     "preferredDividendsPaid": 0,
+     "otherFinancingActivities": -7028000000,
+     "netCashProvidedByFinancingActivities": -127446000000,
+     "effectOfForexChangesOnCash": 0,
+     "netChangeInCash": 371000000,
+     "cashAtEndOfPeriod": 36305000000,
+     "cashAtBeginningOfPeriod": 35934000000,
+     "operatingCashFlow": 145097000000,
+     "capitalExpenditure": -9041000000,
+     "freeCashFlow": 136056000000,
+     "incomeTaxesPaid": 0,
+     "interestPaid": 0
+    }
+   ],
+   "ms": 160,
+   "ok": true
+  },
+  {
+   "endpoint": "financial-growth",
+   "params": {
+    "symbol": "AAPL",
+    "limit": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "assetGrowth",
+    "bookValueperShareGrowth",
+    "date",
+    "debtGrowth",
+    "dividendsPerShareGrowth",
+    "ebitdaGrowth",
+    "ebitgrowth",
+    "epsdilutedGrowth",
+    "epsgrowth",
+    "fiscalYear",
+    "fiveYBottomLineNetIncomeGrowthPerShare",
+    "fiveYDividendperShareGrowthPerShare",
+    "fiveYNetIncomeGrowthPerShare",
+    "fiveYOperatingCFGrowthPerShare",
+    "fiveYRevenueGrowthPerShare",
+    "fiveYShareholdersEquityGrowthPerShare",
+    "freeCashFlowGrowth",
+    "grossProfitGrowth",
+    "growthCapitalExpenditure",
+    "inventoryGrowth",
+    "netIncomeGrowth",
+    "operatingCashFlowGrowth",
+    "operatingIncomeGrowth",
+    "period",
+    "rdexpenseGrowth",
+    "receivablesGrowth",
+    "reportedCurrency",
+    "revenueGrowth",
+    "sgaexpensesGrowth",
+    "symbol",
+    "tenYBottomLineNetIncomeGrowthPerShare",
+    "tenYDividendperShareGrowthPerShare",
+    "tenYNetIncomeGrowthPerShare",
+    "tenYOperatingCFGrowthPerShare",
+    "tenYRevenueGrowthPerShare",
+    "tenYShareholdersEquityGrowthPerShare",
+    "threeYBottomLineNetIncomeGrowthPerShare",
+    "threeYDividendperShareGrowthPerShare",
+    "threeYNetIncomeGrowthPerShare",
+    "threeYOperatingCFGrowthPerShare",
+    "threeYRevenueGrowthPerShare",
+    "threeYShareholdersEquityGrowthPerShare",
+    "weightedAverageSharesDilutedGrowth",
+    "weightedAverageSharesGrowth"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "date": "2026-09-26",
+     "fiscalYear": "2026",
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "revenueGrowth": 0.150598,
+     "grossProfitGrowth": 0.196725,
+     "ebitgrowth": 0.199715,
+     "operatingIncomeGrowth": 0.187997,
+     "netIncomeGrowth": 0.180029,
+     "epsgrowth": 0.202937,
+     "epsdilutedGrowth": 0.203753,
+     "weightedAverageSharesGrowth": -0.01917,
+     "weightedAverageSharesDilutedGrowth": -0.018953,
+     "dividendsPerShareGrowth": 0.039379,
+     "operatingCashFlowGrowth": 0.301528,
+     "receivablesGrowth": 0.147429,
+     "inventoryGrowth": 1.543022,
+     "assetGrowth": 0.126119,
+     "bookValueperShareGrowth": 0.549969,
+     "debtGrowth": -0.287123,
+     "rdexpenseGrowth": 0.324602,
+     "sgaexpensesGrowth": 0.078729,
+     "freeCashFlowGrowth": 0.377545,
+     "tenYRevenueGrowthPerShare": 2.314201,
+     "fiveYRevenueGrowthPerShare": 0.491006,
+     "threeYRevenueGrowthPerShare": 0.341508,
+     "tenYOperatingCFGrowthPerShare": 2.269778,
+     "fiveYOperatingCFGrowthPerShare": 0.588637,
+     "threeYOperatingCFGrowthPerShare": 0.409475,
+     "tenYNetIncomeGrowthPerShare": 3.317952,
+     "fiveYNetIncomeGrowthPerShare": 0.590191,
+     "threeYNetIncomeGrowthPerShare": 0.463289,
+     "tenYShareholdersEquityGrowthPerShare": 0.304505,
+     "fiveYShareholdersEquityGrowthPerShare": 1.02384,
+     "threeYShareholdersEquityGrowthPerShare": 0.936848,
+     "tenYDividendperShareGrowthPerShare": 0.93119,
+     "fiveYDividendperShareGrowthPerShare": 0.237827,
+     "threeYDividendperShareGrowthPerShare": 0.123559,
+     "ebitdaGrowth": 0.195483,
+     "growthCapitalExpenditure": 0.28895,
+     "tenYBottomLineNetIncomeGrowthPerShare": 3.317952,
+     "fiveYBottomLineNetIncomeGrowthPerShare": 0.590191,
+     "threeYBottomLineNetIncomeGrowthPerShare": 0.463289
+    }
+   ],
+   "ms": 144,
+   "ok": true
+  },
+  {
+   "endpoint": "financial-scores",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "altmanZScore",
+    "ebit",
+    "marketCap",
+    "piotroskiScore",
+    "reportedCurrency",
+    "retainedEarnings",
+    "revenue",
+    "symbol",
+    "totalAssets",
+    "totalLiabilities",
+    "workingCapital"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "reportedCurrency": "USD",
+     "altmanZScore": 13.231261,
+     "piotroskiScore": 9,
+     "workingCapital": 3942000000,
+     "totalAssets": 404548000000,
+     "retainedEarnings": 13700000000,
+     "ebit": 159237000000,
+     "marketCap": 5210374988000,
+     "totalLiabilities": 292455000000,
+     "revenue": 478834000000
+    }
+   ],
+   "ms": 209,
+   "ok": true
+  },
+  {
+   "endpoint": "discounted-cash-flow",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "Stock Price",
+    "date",
+    "dcf",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "date": "2026-11-28",
+     "dcf": 159.332392,
+     "Stock Price": 358.54
+    }
+   ],
+   "ms": 125,
+   "ok": true
+  },
+  {
+   "endpoint": "income-statement",
+   "params": {
+    "symbol": "AAPL",
+    "period": "quarter",
+    "limit": 1
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "acceptedDate",
+    "bottomLineNetIncome",
+    "cik",
+    "costAndExpenses",
+    "costOfRevenue",
+    "date",
+    "depreciationAndAmortization",
+    "ebit",
+    "ebitda",
+    "eps",
+    "epsDiluted",
+    "filingDate",
+    "fiscalYear",
+    "generalAndAdministrativeExpenses",
+    "grossProfit",
+    "incomeBeforeTax",
+    "incomeTaxExpense",
+    "interestExpense",
+    "interestIncome",
+    "netIncome",
+    "netIncomeDeductions",
+    "netIncomeFromContinuingOperations",
+    "netIncomeFromDiscontinuedOperations",
+    "netInterestIncome",
+    "nonOperatingIncomeExcludingInterest",
+    "operatingExpenses",
+    "operatingIncome",
+    "otherAdjustmentsToNetIncome",
+    "otherExpenses",
+    "period",
+    "reportedCurrency",
+    "researchAndDevelopmentExpenses",
+    "revenue",
+    "sellingAndMarketingExpenses",
+    "sellingGeneralAndAdministrativeExpenses",
+    "symbol",
+    "totalOtherIncomeExpensesNet",
+    "weightedAverageShsOut",
+    "weightedAverageShsOutDil"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-26",
+     "symbol": "AAPL",
+     "reportedCurrency": "USD",
+     "cik": "0000320193",
+     "filingDate": "2026-11-03",
+     "acceptedDate": "2026-11-03 08:05:15",
+     "fiscalYear": "2026",
+     "period": "Q4",
+     "revenue": 114477000000,
+     "costOfRevenue": 59657000000,
+     "grossProfit": 54820000000,
+     "researchAndDevelopmentExpenses": 11730000000,
+     "generalAndAdministrativeExpenses": 1957000000,
+     "sellingAndMarketingExpenses": 5502000000,
+     "sellingGeneralAndAdministrativeExpenses": 7459000000,
+     "otherExpenses": 0,
+     "operatingExpenses": 19189000000,
+     "costAndExpenses": 78846000000,
+     "netInterestIncome": 0,
+     "interestIncome": 0,
+     "interestExpense": 0,
+     "depreciationAndAmortization": 3450000000,
+     "ebitda": 39585000000,
+     "ebit": 36135000000,
+     "nonOperatingIncomeExcludingInterest": -504000000,
+     "operatingIncome": 35631000000,
+     "totalOtherIncomeExpensesNet": 504000000,
+     "incomeBeforeTax": 36135000000,
+     "incomeTaxExpense": 5424000000,
+     "netIncomeFromContinuingOperations": 30711000000,
+     "netIncomeFromDiscontinuedOperations": 0,
+     "otherAdjustmentsToNetIncome": 0,
+     "netIncome": 30711000000,
+     "netIncomeDeductions": 0,
+     "bottomLineNetIncome": 30711000000,
+     "eps": 2.11,
+     "epsDiluted": 2.1,
+     "weightedAverageShsOut": 14570195000,
+     "weightedAverageShsOutDil": 14630318000
+    }
+   ],
+   "ms": 188,
+   "ok": true
+  },
+  {
+   "endpoint": "earning-call-transcript-dates",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 85,
+   "fields": [
+    "date",
+    "fiscalYear",
+    "quarter"
+   ],
+   "sample": [
+    {
+     "quarter": 4,
+     "fiscalYear": 2026,
+     "date": "2026-11-02"
+    },
+    {
+     "quarter": 3,
+     "fiscalYear": 2026,
+     "date": "2026-07-30"
+    }
+   ],
+   "ms": 125,
+   "ok": true
+  },
+  {
+   "endpoint": "earning-call-transcript",
+   "params": {
+    "symbol": "AAPL",
+    "year": 2026,
+    "quarter": 3
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "content",
+    "date",
+    "period",
+    "symbol",
+    "year"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "period": "Q3",
+     "year": 2026,
+     "date": "2026-07-30",
+     "content": "Suhasini Chandramouli: Good afternoon, welcome to the Apple Q3 fiscal year 2026 earnings conference call. My name is Suhasini Chandramouli, Director of Investor Relations. Today's call is being recorded. Speaking first today is Apple CEO Tim Cook, followed by CFO Kevan Parekh. Also joining us on tod"
+    }
+   ],
+   "ms": 198,
+   "ok": true
+  },
+  {
+   "endpoint": "biggest-gainers",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "fields": [
+    "change",
+    "changesPercentage",
+    "exchange",
+    "name",
+    "price",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "DCX",
+     "price": 1.17,
+     "name": "Digital Currency X Technology Inc.",
+     "change": 0.6873,
+     "changesPercentage": 142.38658,
+     "exchange": "NASDAQ"
+    },
+    {
+     "symbol": "POM",
+     "price": 3.12,
+     "name": "Pomdoctor Limited",
+     "change": 1.51,
+     "changesPercentage": 93.78882,
+     "exchange": "NASDAQ"
+    }
+   ],
+   "ms": 136,
+   "ok": true
+  },
+  {
+   "endpoint": "biggest-losers",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "fields": [
+    "change",
+    "changesPercentage",
+    "exchange",
+    "name",
+    "price",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "ZYN",
+     "price": 2.43,
+     "name": "PTL Limited Class A",
+     "change": -7.67,
+     "changesPercentage": -75.94059,
+     "exchange": "NASDAQ"
+    },
+    {
+     "symbol": "RYDE",
+     "price": 0.293,
+     "name": "Ryde Group Ltd",
+     "change": -0.3972,
+     "changesPercentage": -57.54854,
+     "exchange": "AMEX"
+    }
+   ],
+   "ms": 136,
+   "ok": true
+  },
+  {
+   "endpoint": "most-actives",
+   "params": {},
+   "status": 200,
+   "rows": 50,
+   "fields": [
+    "change",
+    "changesPercentage",
+    "exchange",
+    "name",
+    "price",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "SOXL",
+     "price": 36.57,
+     "name": "Direxion Daily Semiconductor Bull 3X ETF",
+     "change": 4.55,
+     "changesPercentage": 14.20987,
+     "exchange": "AMEX"
+    },
+    {
+     "symbol": "NIVF",
+     "price": 0.0139,
+     "name": "NewGenIvf Group Limited",
+     "change": -0.0038,
+     "changesPercentage": -21.46893,
+     "exchange": "NASDAQ"
+    }
+   ],
+   "ms": 169,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-sector-performance",
+   "params": {
+    "sector": "Energy",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 19,
+   "fields": [
+    "averageChange",
+    "date",
+    "exchange",
+    "sector"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27",
+     "sector": "Energy",
+     "exchange": "NASDAQ",
+     "averageChange": -0.221126
+    },
+    {
+     "date": "2026-11-25",
+     "sector": "Energy",
+     "exchange": "NASDAQ",
+     "averageChange": 3.077095
+    }
+   ],
+   "ms": 151,
+   "ok": true
+  },
+  {
+   "endpoint": "industry-performance-snapshot",
+   "params": {
+    "date": "2026-11-27"
+   },
+   "status": 200,
+   "rows": 126,
+   "fields": [
+    "averageChange",
+    "date",
+    "exchange",
+    "industry"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27",
+     "industry": "Advertising Agencies",
+     "exchange": "NASDAQ",
+     "averageChange": 2.192316
+    },
+    {
+     "date": "2026-11-27",
+     "industry": "Aerospace & Defense",
+     "exchange": "NASDAQ",
+     "averageChange": 1.74032
+    }
+   ],
+   "ms": 165,
+   "ok": true
+  },
+  {
+   "endpoint": "sector-pe-snapshot",
+   "params": {
+    "date": "2026-11-27"
+   },
+   "status": 200,
+   "rows": 11,
+   "fields": [
+    "date",
+    "exchange",
+    "pe",
+    "sector"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27",
+     "sector": "Basic Materials",
+     "exchange": "NASDAQ",
+     "pe": 27.42494
+    },
+    {
+     "date": "2026-11-27",
+     "sector": "Communication Services",
+     "exchange": "NASDAQ",
+     "pe": 17.323824
+    }
+   ],
+   "ms": 160,
+   "ok": true
+  },
+  {
+   "endpoint": "company-screener",
+   "params": {
+    "marketCapMoreThan": 100000000000,
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "avgVolume",
+    "beta",
+    "companyName",
+    "country",
+    "exchange",
+    "exchangeShortName",
+    "industry",
+    "isActivelyTrading",
+    "isEtf",
+    "isFund",
+    "lastAnnualDividend",
+    "marketCap",
+    "price",
+    "sector",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "BRK-A",
+     "companyName": "Berkshire Hathaway Inc.",
+     "marketCap": 1227986379627920,
+     "sector": "Financial Services",
+     "industry": "Insurance - Diversified",
+     "beta": 0.577,
+     "price": 874456,
+     "lastAnnualDividend": 0,
+     "volume": 62,
+     "avgVolume": 215,
+     "exchange": "New York Stock Exchange",
+     "exchangeShortName": "NYSE",
+     "country": "US",
+     "isEtf": false,
+     "isFund": false,
+     "isActivelyTrading": true
+    },
+    {
+     "symbol": "BRK-B",
+     "companyName": "Berkshire Hathaway Inc.",
+     "marketCap": 1227986379627789,
+     "sector": "Financial Services",
+     "industry": "Insurance - Diversified",
+     "beta": 0.585,
+     "price": 580.79,
+     "lastAnnualDividend": 0,
+     "volume": 2484408,
+     "avgVolume": 4740030,
+     "exchange": "New York Stock Exchange",
+     "exchangeShortName": "NYSE",
+     "country": "US",
+     "isEtf": false,
+     "isFund": false,
+     "isActivelyTrading": true
+    }
+   ],
+   "ms": 253,
+   "ok": true
+  },
+  {
+   "endpoint": "company-screener",
+   "params": {
+    "isEtf": "true",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "avgVolume",
+    "beta",
+    "companyName",
+    "country",
+    "exchange",
+    "exchangeShortName",
+    "industry",
+    "isActivelyTrading",
+    "isEtf",
+    "isFund",
+    "lastAnnualDividend",
+    "marketCap",
+    "price",
+    "sector",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "VTI",
+     "companyName": "Vanguard Morningstar Total Stock Market ETF",
+     "marketCap": 2225027589933,
+     "sector": "Financial Services",
+     "industry": "Asset Management",
+     "beta": 1.021,
+     "price": 359.4,
+     "lastAnnualDividend": 3.9482,
+     "volume": 1874559,
+     "avgVolume": 3546933,
+     "exchange": "New York Stock Exchange Arca",
+     "exchangeShortName": "AMEX",
+     "country": "US",
+     "isEtf": true,
+     "isFund": false,
+     "isActivelyTrading": true
+    },
+    {
+     "symbol": "VOO",
+     "companyName": "Vanguard S&P 500 ETF",
+     "marketCap": 1639443940137,
+     "sector": "Financial Services",
+     "industry": "Asset Management",
+     "beta": 1.009,
+     "price": 669.79,
+     "lastAnnualDividend": 7.4282,
+     "volume": 5002414,
+     "avgVolume": 8517347,
+     "exchange": "New York Stock Exchange Arca",
+     "exchangeShortName": "AMEX",
+     "country": "US",
+     "isEtf": true,
+     "isFund": false,
+     "isActivelyTrading": true
+    }
+   ],
+   "ms": 210,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-chart/15min",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 200,
+   "rows": 1184,
+   "fields": [
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "volume"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27 12:45:00",
+     "open": 726.27,
+     "low": 725.33,
+     "high": 729.11,
+     "close": 728.76,
+     "volume": 990402
+    },
+    {
+     "date": "2026-11-27 12:30:00",
+     "open": 727.04,
+     "low": 725.77,
+     "high": 727.19,
+     "close": 726.29,
+     "volume": 1423096
+    }
+   ],
+   "ms": 245,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-chart/1hour",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 200,
+   "rows": 431,
+   "fields": [
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "volume"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27 12:30:00",
+     "open": 727.04,
+     "low": 725.33,
+     "high": 729.2,
+     "close": 728.28,
+     "volume": 2669374
+    },
+    {
+     "date": "2026-11-27 11:30:00",
+     "open": 725.33,
+     "low": 725.24,
+     "high": 728,
+     "close": 726.92,
+     "volume": 5107627
+    }
+   ],
+   "ms": 160,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-chart/5min",
+   "params": {
+    "symbol": "^GSPC"
+   },
+   "status": 200,
+   "rows": 822,
+   "fields": [
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "volume"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27 12:55:00",
+     "open": 7280.99,
+     "low": 7278.01,
+     "high": 7304.1,
+     "close": 7304.1,
+     "volume": 143510089
+    },
+    {
+     "date": "2026-11-27 12:50:00",
+     "open": 7272.09,
+     "low": 7269.55,
+     "high": 7284.42,
+     "close": 7281.65,
+     "volume": 51973000
+    }
+   ],
+   "ms": 187,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-chart/5min",
+   "params": {
+    "symbol": "ES=F"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 138,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-chart/5min",
+   "params": {
+    "symbol": "ESUSD"
+   },
+   "status": 200,
+   "rows": 2050,
+   "fields": [
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "volume"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27 13:15:00",
+     "open": 7308.25,
+     "low": 7308.25,
+     "high": 7308.25,
+     "close": 7308.25,
+     "volume": 35
+    },
+    {
+     "date": "2026-11-27 13:10:00",
+     "open": 7307.75,
+     "low": 7305.5,
+     "high": 7313.75,
+     "close": 7310.5,
+     "volume": 7820
+    }
+   ],
+   "ms": 244,
+   "ok": true
+  },
+  {
+   "endpoint": "economic-indicators",
+   "params": {
+    "name": "GDP"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 159,
+   "ok": false
+  },
+  {
+   "endpoint": "economic-indicators",
+   "params": {
+    "name": "CPI"
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "date",
+    "name",
+    "value"
+   ],
+   "sample": [
+    {
+     "name": "CPI",
+     "date": "2026-10-01",
+     "value": 337.476
+    },
+    {
+     "name": "CPI",
+     "date": "2026-09-01",
+     "value": 336.298
+    }
+   ],
+   "ms": 130,
+   "ok": true
+  },
+  {
+   "endpoint": "economic-indicators",
+   "params": {
+    "name": "unemploymentRate"
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "date",
+    "name",
+    "value"
+   ],
+   "sample": [
+    {
+     "name": "unemploymentRate",
+     "date": "2026-10-01",
+     "value": 4.1
+    },
+    {
+     "name": "unemploymentRate",
+     "date": "2026-09-01",
+     "value": 4.2
+    }
+   ],
+   "ms": 183,
+   "ok": true
+  },
+  {
+   "endpoint": "economic-indicators",
+   "params": {
+    "name": "federalFunds"
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "date",
+    "name",
+    "value"
+   ],
+   "sample": [
+    {
+     "name": "federalFunds",
+     "date": "2026-10-01",
+     "value": 3.88
+    },
+    {
+     "name": "federalFunds",
+     "date": "2026-09-01",
+     "value": 3.75
+    }
+   ],
+   "ms": 174,
+   "ok": true
+  },
+  {
+   "endpoint": "economic-indicators",
+   "params": {
+    "name": "inflationRate"
+   },
+   "status": 200,
+   "rows": 61,
+   "fields": [
+    "date",
+    "name",
+    "value"
+   ],
+   "sample": [
+    {
+     "name": "inflationRate",
+     "date": "2026-11-27",
+     "value": 2.15
+    },
+    {
+     "name": "inflationRate",
+     "date": "2026-11-25",
+     "value": 2.12
+    }
+   ],
+   "ms": 226,
+   "ok": true
+  },
+  {
+   "endpoint": "market-risk-premium",
+   "params": {},
+   "status": 200,
+   "rows": 174,
+   "fields": [
+    "continent",
+    "country",
+    "countryRiskPremium",
+    "totalEquityRiskPremium"
+   ],
+   "sample": [
+    {
+     "country": "Zimbabwe",
+     "continent": "Africa",
+     "countryRiskPremium": 11.66,
+     "totalEquityRiskPremium": 15.89
+    },
+    {
+     "country": "Zambia",
+     "continent": "Africa",
+     "countryRiskPremium": 11.66,
+     "totalEquityRiskPremium": 15.89
+    }
+   ],
+   "ms": 146,
+   "ok": true
+  },
+  {
+   "endpoint": "treasury-rates",
+   "params": {
+    "from": "2023-01-01",
+    "to": "2026-11-27"
+   },
+   "status": 200,
+   "rows": 61,
+   "fields": [
+    "date",
+    "month1",
+    "month2",
+    "month3",
+    "month6",
+    "year1",
+    "year10",
+    "year2",
+    "year20",
+    "year3",
+    "year30",
+    "year5",
+    "year7"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27",
+     "month1": 4.27,
+     "month2": 4.3,
+     "month3": 4.35,
+     "month6": 4.46,
+     "year1": 4.61,
+     "year2": 4.69,
+     "year3": 4.72,
+     "year5": 4.74,
+     "year7": 4.82,
+     "year10": 4.94,
+     "year20": 5.36,
+     "year30": 5.33
+    },
+    {
+     "date": "2026-11-25",
+     "month1": 4.27,
+     "month2": 4.3,
+     "month3": 4.34,
+     "month6": 4.44,
+     "year1": 4.56,
+     "year2": 4.61,
+     "year3": 4.64,
+     "year5": 4.65,
+     "year7": 4.74,
+     "year10": 4.85,
+     "year20": 5.28,
+     "year30": 5.24
+    }
+   ],
+   "ms": 121,
+   "ok": true
+  },
+  {
+   "endpoint": "nasdaq-constituent",
+   "params": {},
+   "status": 200,
+   "rows": 101,
+   "fields": [
+    "cik",
+    "dateFirstAdded",
+    "founded",
+    "headQuarter",
+    "name",
+    "sector",
+    "subSector",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "ADBE",
+     "name": "Adobe Inc.",
+     "sector": "Technology",
+     "subSector": "Software - Infrastructure",
+     "headQuarter": "San Jose, CA",
+     "dateFirstAdded": null,
+     "cik": "0000796343",
+     "founded": "1982-12-01"
+    },
+    {
+     "symbol": "AMAT",
+     "name": "Applied Materials",
+     "sector": "Technology",
+     "subSector": "Semiconductors",
+     "headQuarter": "Santa Clara, CA",
+     "dateFirstAdded": null,
+     "cik": "0000006951",
+     "founded": "1967-11-10"
+    }
+   ],
+   "ms": 119,
+   "ok": true
+  },
+  {
+   "endpoint": "dowjones-constituent",
+   "params": {},
+   "status": 200,
+   "rows": 30,
+   "fields": [
+    "cik",
+    "dateFirstAdded",
+    "founded",
+    "headQuarter",
+    "name",
+    "sector",
+    "subSector",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "GOOGL",
+     "name": "Alphabet Inc.",
+     "sector": "Communication Services",
+     "subSector": "Internet Content & Information",
+     "headQuarter": "Mountain View, California",
+     "dateFirstAdded": "2026-06-29",
+     "cik": "0001652044",
+     "founded": "1998-09-04"
+    },
+    {
+     "symbol": "NVDA",
+     "name": "Nvidia",
+     "sector": "Technology",
+     "subSector": "Semiconductors",
+     "headQuarter": "Santa Clara, CA",
+     "dateFirstAdded": "2024-11-08",
+     "cik": "0001045810",
+     "founded": "1993-04-05"
+    }
+   ],
+   "ms": 186,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-sp500-constituent",
+   "params": {},
+   "status": 200,
+   "rows": 1532,
+   "fields": [
+    "addedSecurity",
+    "addedTicker",
+    "changeType",
+    "date",
+    "dateAdded",
+    "reason",
+    "removedSecurity",
+    "removedTicker",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "dateAdded": "November 5, 2026",
+     "addedSecurity": "Okta, Inc.",
+     "removedTicker": "KVUE",
+     "removedSecurity": "Kenvue",
+     "date": "2026-11-05",
+     "symbol": "OKTA",
+     "reason": "Kenvue is being acquired by Kimberly-Clark (KMB).",
+     "changeType": "replacement",
+     "addedTicker": "OKTA"
+    },
+    {
+     "dateAdded": "October 06, 2026",
+     "addedSecurity": "Twilio Inc.",
+     "removedTicker": "WBD",
+     "removedSecurity": "Warner Bros. Discovery",
+     "date": "2026-10-06",
+     "symbol": "TWLO",
+     "reason": "Paramount Skydance acquired Warner Bros. Discovery",
+     "changeType": "replacement",
+     "addedTicker": "TWLO"
+    }
+   ],
+   "ms": 211,
+   "ok": true
+  },
+  {
+   "endpoint": "revenue-product-segmentation",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 17,
+   "fields": [
+    "data",
+    "date",
+    "fiscalYear",
+    "period",
+    "reportedCurrency",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "fiscalYear": 2026,
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "date": "2026-09-26",
+     "data": {
+      "Mac": 37929000000,
+      "Service": 123301000000,
+      "Wearables, Home and Accessories": 35577000000,
+      "iPad": 27929000000,
+      "iPhone": 254098000000
+     }
+    },
+    {
+     "symbol": "AAPL",
+     "fiscalYear": 2025,
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "date": "2025-09-27",
+     "data": {
+      "Mac": 33708000000,
+      "Service": 109158000000,
+      "Wearables, Home and Accessories": 35686000000,
+      "iPad": 28023000000,
+      "iPhone": 209586000000
+     }
+    }
+   ],
+   "ms": 176,
+   "ok": true
+  },
+  {
+   "endpoint": "revenue-geographic-segmentation",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 17,
+   "fields": [
+    "data",
+    "date",
+    "fiscalYear",
+    "period",
+    "reportedCurrency",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "fiscalYear": 2026,
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "date": "2026-09-26",
+     "data": {
+      "Americas Segment": 198083000000,
+      "Europe Segment": 127604000000,
+      "Greater China Segment": 82378000000,
+      "Japan Segment": 30908000000,
+      "Rest of Asia Pacific Segment": 39861000000
+     }
+    },
+    {
+     "symbol": "AAPL",
+     "fiscalYear": 2025,
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "date": "2025-09-27",
+     "data": {
+      "Americas Segment": 178353000000,
+      "Europe Segment": 111032000000,
+      "Greater China Segment": 64377000000,
+      "Japan Segment": 28703000000,
+      "Rest of Asia Pacific Segment": 33696000000
+     }
+    }
+   ],
+   "ms": 188,
+   "ok": true
+  },
+  {
+   "endpoint": "key-executives",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 11,
+   "fields": [
+    "active",
+    "currencyPay",
+    "gender",
+    "name",
+    "pay",
+    "title",
+    "titleSince",
+    "yearBorn"
+   ],
+   "sample": [
+    {
+     "title": "Senior Vice President of Worldwide Marketing",
+     "name": "Greg Joswiak",
+     "pay": null,
+     "currencyPay": "USD",
+     "gender": "male",
+     "yearBorn": null,
+     "titleSince": null,
+     "active": true
+    },
+    {
+     "title": "Chief Executive Officer & Director",
+     "name": "John Ternus",
+     "pay": null,
+     "currencyPay": "USD",
+     "gender": "male",
+     "yearBorn": 1976,
+     "titleSince": null,
+     "active": true
+    }
+   ],
+   "ms": 177,
+   "ok": true
+  },
+  {
+   "endpoint": "governance-executive-compensation",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 339,
+   "fields": [
+    "acceptedDate",
+    "allOtherCompensation",
+    "bonus",
+    "cik",
+    "companyName",
+    "filingDate",
+    "incentivePlanCompensation",
+    "link",
+    "nameAndPosition",
+    "optionAward",
+    "salary",
+    "stockAward",
+    "symbol",
+    "total",
+    "year"
+   ],
+   "sample": [
+    {
+     "cik": "0000320193",
+     "symbol": "AAPL",
+     "companyName": "Apple Inc.",
+     "filingDate": "2026-01-08",
+     "acceptedDate": "2026-01-08 16:31:36",
+     "nameAndPosition": "Deirdre O\u2019Brien Senior Vice President, Retail + People",
+     "year": 2024,
+     "salary": 1000000,
+     "bonus": 0,
+     "stockAward": 22157075,
+     "optionAward": 0,
+     "incentivePlanCompensation": 4000000,
+     "allOtherCompensation": 22182,
+     "total": 27179257,
+     "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
+    },
+    {
+     "cik": "0000320193",
+     "symbol": "AAPL",
+     "companyName": "Apple Inc.",
+     "filingDate": "2026-01-08",
+     "acceptedDate": "2026-01-08 16:31:36",
+     "nameAndPosition": "Deirdre O\u2019Brien Senior Vice President, Retail + People",
+     "year": 2025,
+     "salary": 1000000,
+     "bonus": 0,
+     "stockAward": 22009766,
+     "optionAward": 0,
+     "incentivePlanCompensation": 4000000,
+     "allOtherCompensation": 37867,
+     "total": 27047633,
+     "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
+    }
+   ],
+   "ms": 183,
+   "ok": true
+  },
+  {
+   "endpoint": "sec-filings-search/symbol",
+   "params": {
+    "symbol": "AAPL",
+    "from": "2026-08-01",
+    "to": "2026-11-27",
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "acceptedDate",
+    "cik",
+    "filingDate",
+    "finalLink",
+    "formType",
+    "link",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "cik": "0000320193",
+     "filingDate": "2026-11-25 00:00:00",
+     "acceptedDate": "2026-11-25 18:30:25",
+     "formType": "4",
+     "link": "https://www.sec.gov/Archives/edgar/data/320193/000114036126045775/0001140361-26-045775-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/320193/000114036126045775/xslF345X06/form4.xml"
+    },
+    {
+     "symbol": "AAPL",
+     "cik": "0000320193",
+     "filingDate": "2026-11-19 00:00:00",
+     "acceptedDate": "2026-11-19 18:30:21",
+     "formType": "4",
+     "link": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/xslF345X06/form4.xml"
+    }
+   ],
+   "ms": 149,
+   "ok": true
+  },
+  {
+   "endpoint": "news/press-releases",
+   "params": {
+    "symbols": "AAPL",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "image",
+    "publishedDate",
+    "publisher",
+    "site",
+    "symbol",
+    "text",
+    "title",
+    "url"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "publishedDate": "2026-11-19 09:00:00",
+     "publisher": "Business Wire",
+     "title": "Jamf Brings Apple Device Management and Security Apps to CrowdStrike Falcon Foundry",
+     "image": "https://images.financialmodelingprep.com/news/jamf-brings-apple-device-management-and-security-apps-to-20261119.jpg",
+     "site": "businesswire.com",
+     "text": "MINNEAPOLIS--(BUSINESS WIRE)--Jamf, the standard in managing and securing Apple at work, today announced that its Apple device management and security apps are now available on CrowdStrike Falcon\u00ae Foundry, cybersecurity's first agentic development platform. Falcon customers can now access Jamf device management data and automate remediation actions through their existing Falcon security workflows. Apple fleets keep growing, but the device data and threat data that protect them often live in sep.",
+     "url": "https://www.businesswire.com/news/home/20261119570401/en/Jamf-Brings-Apple-Device-Management-and-Security-Apps-to-CrowdStrike-Falcon-Foundry/"
+    },
+    {
+     "symbol": "AAPL",
+     "publishedDate": "2026-11-19 07:30:00",
+     "publisher": "GlobeNewsWire",
+     "title": "Captiva Verde Brings Its Clean Water Mission for Communities and the Military to a National Audience with Red Apple Media",
+     "image": "https://images.financialmodelingprep.com/news/captiva-verde-brings-its-clean-water-mission-for-communities-20261119.jpg",
+     "site": "globenewswire.com",
+     "text": "New York, NY, Nov. 19, 2026 (GLOBE NEWSWIRE) -- Captiva Verde Corp. (CSE: PWR) (OTC Pink: CPIVF) (the \"Company or Captiva\"), a developer of atmospheric water technology that produces pure drinking water from the air, is bringing its clean water solutions for communities and the U.S. military to a national audience through a dedicated campaign with Red Apple Media. The campaign will share Captiva Verde's mission with listeners across New York and nationwide through WABC's more than 700 syndicated network affiliates.",
+     "url": "https://www.globenewswire.com/news-release/2026/11/19/3406471/0/en/captiva-verde-brings-its-clean-water-mission-for-communities-and-the-military-to-a-national-audience-with-red-apple-media.html"
+    }
+   ],
+   "ms": 149,
+   "ok": true
+  },
+  {
+   "endpoint": "price-target-news",
+   "params": {
+    "symbol": "AAPL",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "adjPriceTarget",
+    "analystCompany",
+    "analystName",
+    "newsBaseURL",
+    "newsPublisher",
+    "newsTitle",
+    "newsURL",
+    "priceTarget",
+    "priceWhenPosted",
+    "publishedDate",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "publishedDate": "2026-11-04T07:35:00.000Z",
+     "newsURL": "https://www.streetinsider.com/Analyst+Comments/Apple+%28AAPL%29+PT+Raised+to+%24380+at+Bernstein+SocGen+Group/27284354.html",
+     "newsTitle": "Apple (AAPL) PT Raised to $380 at Bernstein SocGen Group",
+     "analystName": "",
+     "priceTarget": 380,
+     "adjPriceTarget": 380,
+     "priceWhenPosted": 331.9,
+     "newsPublisher": "StreetInsider",
+     "newsBaseURL": "streetinsider.com",
+     "analystCompany": "Goldman Sachs"
+    },
+    {
+     "symbol": "AAPL",
+     "publishedDate": "2026-11-04T06:32:00.000Z",
+     "newsURL": "https://www.streetinsider.com/Analyst+Comments/Evercore+ISI+Reiterates+Outperform+Rating+on+Apple+%28AAPL%29/27284292.html",
+     "newsTitle": "Evercore ISI Reiterates Outperform Rating on Apple (AAPL)",
+     "analystName": "",
+     "priceTarget": 380,
+     "adjPriceTarget": 380,
+     "priceWhenPosted": 331.9,
+     "newsPublisher": "StreetInsider",
+     "newsBaseURL": "streetinsider.com",
+     "analystCompany": "UBS"
+    }
+   ],
+   "ms": 161,
+   "ok": true
+  },
+  {
+   "endpoint": "grades",
+   "params": {
+    "symbol": "AAPL",
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 1820,
+   "fields": [
+    "action",
+    "date",
+    "gradingCompany",
+    "newGrade",
+    "previousGrade",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "date": "2026-11-11",
+     "gradingCompany": "China Renaissance",
+     "previousGrade": "Hold",
+     "newGrade": "Buy",
+     "action": "upgrade"
+    },
+    {
+     "symbol": "AAPL",
+     "date": "2026-11-04",
+     "gradingCompany": "Bernstein",
+     "previousGrade": "Buy",
+     "newGrade": "Buy",
+     "action": "maintain"
+    }
+   ],
+   "ms": 161,
+   "ok": true
+  },
+  {
+   "endpoint": "grades-news",
+   "params": {
+    "symbol": "AAPL",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "action",
+    "gradingCompany",
+    "newGrade",
+    "newsBaseURL",
+    "newsPublisher",
+    "newsTitle",
+    "newsURL",
+    "previousGrade",
+    "priceWhenPosted",
+    "publishedDate",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "publishedDate": "2026-11-12T13:59:00.000Z",
+     "newsURL": "https://www.streetinsider.com/Analyst+Comments/KeyBanc+Reiterates+Underweight+Rating+on+Apple+%28AAPL%29/27331847.html",
+     "newsTitle": "KeyBanc Reiterates Underweight Rating on Apple (AAPL)",
+     "newsBaseURL": "streetinsider.com",
+     "newsPublisher": "StreetInsider",
+     "newGrade": "Underweight",
+     "previousGrade": "Underweight",
+     "gradingCompany": "KeyBanc",
+     "action": "hold",
+     "priceWhenPosted": 358.27
+    },
+    {
+     "symbol": "AAPL",
+     "publishedDate": "2026-11-03T08:51:00.000Z",
+     "newsURL": "https://www.streetinsider.com/Analyst+Comments/Raymond+James+Reiterates+Market+Perform+Rating+on+Apple+%28AAPL%29/27276012.html",
+     "newsTitle": "Raymond James Reiterates Market Perform Rating on Apple (AAPL)",
+     "newsBaseURL": "streetinsider.com",
+     "newsPublisher": "StreetInsider",
+     "newGrade": "Market Perform",
+     "previousGrade": "Market Perform",
+     "gradingCompany": "Raymond James",
+     "action": "hold",
+     "priceWhenPosted": 338.32
+    }
+   ],
+   "ms": 185,
+   "ok": true
+  },
+  {
+   "endpoint": "price-target-summary",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "allTimeAvgPriceTarget",
+    "allTimeCount",
+    "lastMonthAvgPriceTarget",
+    "lastMonthCount",
+    "lastQuarterAvgPriceTarget",
+    "lastQuarterCount",
+    "lastYearAvgPriceTarget",
+    "lastYearCount",
+    "publishers",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "lastMonthCount": 10,
+     "lastMonthAvgPriceTarget": 358,
+     "lastQuarterCount": 18,
+     "lastQuarterAvgPriceTarget": 351.5,
+     "lastYearCount": 63,
+     "lastYearAvgPriceTarget": 331.13,
+     "allTimeCount": 277,
+     "allTimeAvgPriceTarget": 240.05,
+     "publishers": "[\"StreetInsider\",\"Benzinga\",\"Pulse 2.0\",\"MarketWatch\",\"Investing\",\"Barrons\",\"Investor's Business Daily\"]"
+    }
+   ],
+   "ms": 125,
+   "ok": true
+  },
+  {
+   "endpoint": "ipos-calendar",
+   "params": {},
+   "status": 200,
+   "rows": 258,
+   "fields": [
+    "actions",
+    "company",
+    "daa",
+    "date",
+    "dealSize",
+    "exchange",
+    "marketCap",
+    "priceRange",
+    "shares",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "HTOEU",
+     "date": "2026-11-27",
+     "daa": "2026-11-27T05:00:00.000Z",
+     "company": "H2O America Equity Units",
+     "exchange": "NASDAQ",
+     "actions": "Priced",
+     "shares": null,
+     "priceRange": null,
+     "dealSize": null,
+     "marketCap": 337935000
+    },
+    {
+     "symbol": "CPHY",
+     "date": "2026-11-25",
+     "daa": "2026-11-25T05:00:00.000Z",
+     "company": "F/m Compoundr High Yield Bond ETF",
+     "exchange": "NASDAQ",
+     "actions": "Expected",
+     "shares": null,
+     "priceRange": null,
+     "dealSize": null,
+     "marketCap": null
+    }
+   ],
+   "ms": 176,
+   "ok": true
+  },
+  {
+   "endpoint": "splits-calendar",
+   "params": {},
+   "status": 200,
+   "rows": 865,
+   "fields": [
+    "date",
+    "denominator",
+    "numerator",
+    "splitType",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "0271.HK",
+     "date": "2026-11-27",
+     "numerator": 1,
+     "denominator": 10,
+     "splitType": "stock-split"
+    },
+    {
+     "symbol": "0381.HK",
+     "date": "2026-11-27",
+     "numerator": 1,
+     "denominator": 2,
+     "splitType": "stock-split"
+    }
+   ],
+   "ms": 135,
+   "ok": true
+  },
+  {
+   "endpoint": "shares-float",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "date",
+    "floatShares",
+    "freeFloat",
+    "outstandingShares",
+    "source",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "date": "2026-11-29 01:41:30",
+     "freeFloat": 99.8804,
+     "floatShares": 14514819489,
+     "outstandingShares": 14532200000,
+     "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+    }
+   ],
+   "ms": 157,
+   "ok": true
+  },
+  {
+   "endpoint": "stock-peers",
+   "params": {
+    "symbol": "AAPL"
+   },
+   "status": 200,
+   "rows": 10,
+   "fields": [
+    "companyName",
+    "mktCap",
+    "price",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "002241.SZ",
+     "companyName": "Goertek Inc.",
+     "price": 23.18,
+     "mktCap": 76518997868
+    },
+    {
+     "symbol": "066570.KS",
+     "companyName": "LG Electronics Inc.",
+     "price": 144800,
+     "mktCap": 23500520312800
+    }
+   ],
+   "ms": 176,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-commodity-quotes",
+   "params": {},
+   "status": 200,
+   "rows": 40,
+   "fields": [
+    "change",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "ALIUSD",
+     "price": 2786,
+     "change": 43.25,
+     "volume": 66
+    },
+    {
+     "symbol": "KCUSX",
+     "price": 275.55,
+     "change": 5.55,
+     "volume": 17632
+    }
+   ],
+   "ms": 149,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-forex-quotes",
+   "params": {},
+   "status": 200,
+   "rows": 1550,
+   "fields": [
+    "change",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "ARSMXN",
+     "price": 0.01226,
+     "change": -3.7e-05,
+     "volume": 1181818
+    },
+    {
+     "symbol": "TNDZAR",
+     "price": 5.9308,
+     "change": -0.006999,
+     "volume": 7
+    }
+   ],
+   "ms": 191,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-crypto-quotes",
+   "params": {},
+   "status": 200,
+   "rows": 4773,
+   "fields": [
+    "change",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "ATMUSD",
+     "price": 0.78713,
+     "change": -0.002614,
+     "volume": 616225
+    },
+    {
+     "symbol": "HIFIUSD",
+     "price": 0.000999,
+     "change": -0.0,
+     "volume": 1018
+    }
+   ],
+   "ms": 381,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-index-quotes",
+   "params": {},
+   "status": 200,
+   "rows": 428,
+   "fields": [
+    "change",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "^TTIN",
+     "price": 525.16,
+     "change": 3.56,
+     "volume": 10102818
+    },
+    {
+     "symbol": "^TSE50",
+     "price": 37003.62,
+     "change": 252.25,
+     "volume": 0
+    }
+   ],
+   "ms": 165,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "GCUSD"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "GCUSD",
+     "name": "Gold Futures",
+     "price": 3668.5,
+     "changePercentage": 3.75304,
+     "change": 132.7,
+     "volume": 228331,
+     "dayLow": 3578.8,
+     "dayHigh": 3712.8,
+     "yearHigh": 5626.8,
+     "yearLow": 3425.2,
+     "marketCap": null,
+     "priceAvg50": 4034.65,
+     "priceAvg200": 4338.85,
+     "exchange": "COMMODITY",
+     "open": 3619.8,
+     "previousClose": 3535.8,
+     "timestamp": 1795808701
+    }
+   ],
+   "ms": 178,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "CLUSD"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "CLUSD",
+     "name": "Crude Oil",
+     "price": 83.33,
+     "changePercentage": -0.41826,
+     "change": -0.35,
+     "volume": 254754,
+     "dayLow": 82.57,
+     "dayHigh": 86.6,
+     "yearHigh": 119.48,
+     "yearLow": 54.98,
+     "marketCap": null,
+     "priceAvg50": 91.73,
+     "priceAvg200": 90.1,
+     "exchange": "COMMODITY",
+     "open": 84.09,
+     "previousClose": 83.68,
+     "timestamp": 1795808701
+    }
+   ],
+   "ms": 155,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "BTCUSD"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "BTCUSD",
+     "name": "Bitcoin USD",
+     "price": 59971.53,
+     "changePercentage": 1.09415,
+     "change": 649.077,
+     "volume": 5600078614,
+     "dayLow": 58273.098,
+     "dayHigh": 60017.58,
+     "yearHigh": 116410.06,
+     "yearLow": 55149.566,
+     "marketCap": 1206483012041,
+     "priceAvg50": 73777.85,
+     "priceAvg200": 71705.15,
+     "exchange": "CRYPTO",
+     "open": 59322.453,
+     "previousClose": 59322.453,
+     "timestamp": 1795969377
+    }
+   ],
+   "ms": 135,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "EURUSD"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "EURUSD",
+     "name": "EUR/USD",
+     "price": 1.09397,
+     "changePercentage": -0.31715,
+     "change": -0.003481,
+     "volume": 108427,
+     "dayLow": 1.09312,
+     "dayHigh": 1.09878,
+     "yearHigh": 1.20831,
+     "yearLow": 1.08812,
+     "marketCap": null,
+     "priceAvg50": 1.11956,
+     "priceAvg200": 1.14847,
+     "exchange": "FOREX",
+     "open": 1.09769,
+     "previousClose": 1.09745,
+     "timestamp": 1795910400
+    }
+   ],
+   "ms": 133,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VIX"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX",
+     "name": "CBOE Volatility Index",
+     "price": 23.81,
+     "changePercentage": -11.15672,
+     "change": -2.99,
+     "volume": 0,
+     "dayLow": 23.81,
+     "dayHigh": 27.52,
+     "yearHigh": 40.03,
+     "yearLow": 13.38,
+     "marketCap": 0,
+     "priceAvg50": 19.2476,
+     "priceAvg200": 18.8151,
+     "exchange": "INDEX",
+     "open": 24.89,
+     "previousClose": 26.8,
+     "timestamp": 1795814100
+    }
+   ],
+   "ms": 153,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "CLUSD",
+    "from": "2026-11-20"
+   },
+   "status": 200,
+   "rows": 6,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "CLUSD",
+     "date": "2026-11-27",
+     "open": 84.09,
+     "high": 86.6,
+     "low": 82.57,
+     "close": 83.08,
+     "volume": 254754,
+     "change": -1.00999,
+     "changePercent": -1.20109,
+     "vwap": 84.085
+    },
+    {
+     "symbol": "CLUSD",
+     "date": "2026-11-26",
+     "open": 84.09,
+     "high": 86.6,
+     "low": 82.57,
+     "close": 83.08,
+     "volume": 254754,
+     "change": -1.01,
+     "changePercent": -1.20109,
+     "vwap": 84.085
+    }
+   ],
+   "ms": 125,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "BTCUSD",
+    "from": "2026-11-20"
+   },
+   "status": 200,
+   "rows": 10,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "BTCUSD",
+     "date": "2026-11-29",
+     "open": 59322.453,
+     "high": 60017.58,
+     "low": 58273.098,
+     "close": 59898.06,
+     "volume": 5584577223,
+     "change": 575.61,
+     "changePercent": 0.970302,
+     "vwap": 59396.25
+    },
+    {
+     "symbol": "BTCUSD",
+     "date": "2026-11-28",
+     "open": 59849.94,
+     "high": 60204.7,
+     "low": 58895.59,
+     "close": 59315.07,
+     "volume": 5884996919,
+     "change": -534.87,
+     "changePercent": -0.89369,
+     "vwap": 59566.325
+    }
+   ],
+   "ms": 152,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "DX-Y.NYB",
+    "from": "2026-11-20"
+   },
+   "status": 200,
+   "rows": 7,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "DX-Y.NYB",
+     "date": "2026-11-27",
+     "open": 103.83,
+     "high": 104.06,
+     "low": 103.64,
+     "close": 104.01,
+     "volume": 0,
+     "change": 0.18,
+     "changePercent": 0.17336,
+     "vwap": 103.89
+    },
+    {
+     "symbol": "DX-Y.NYB",
+     "date": "2026-11-26",
+     "open": 103.829,
+     "high": 103.829,
+     "low": 103.59,
+     "close": 103.63,
+     "volume": 0,
+     "change": -0.199,
+     "changePercent": -0.191661,
+     "vwap": 103.68
+    }
+   ],
+   "ms": 1208,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "^TNX",
+    "from": "2026-11-20"
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "^TNX",
+     "date": "2026-11-27",
+     "open": 4.9,
+     "high": 4.94,
+     "low": 4.88,
+     "close": 4.94,
+     "volume": 0,
+     "change": 0.035,
+     "changePercent": 0.81633,
+     "vwap": 4.915
+    },
+    {
+     "symbol": "^TNX",
+     "date": "2026-11-25",
+     "open": 4.84,
+     "high": 4.86,
+     "low": 4.8,
+     "close": 4.85,
+     "volume": 0,
+     "change": 0.003,
+     "changePercent": 0.20661,
+     "vwap": 4.8375
+    }
+   ],
+   "ms": 184,
+   "ok": true
+  },
+  {
+   "endpoint": "senate-latest",
+   "params": {
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "amount",
+    "assetDescription",
+    "assetType",
+    "comment",
+    "disclosureDate",
+    "district",
+    "firstName",
+    "lastName",
+    "link",
+    "office",
+    "owner",
+    "senateID",
+    "symbol",
+    "transactionDate",
+    "type"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "senateID": "P000603",
+     "disclosureDate": "2026-11-25",
+     "transactionDate": "2026-11-05",
+     "firstName": "Rand",
+     "lastName": "Paul",
+     "office": "Paul, Rand (Senator)",
+     "district": "",
+     "owner": "Self",
+     "assetDescription": "NVIDIA Corporation - Common Stock",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "comment": "",
+     "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
+    },
+    {
+     "symbol": "NVDA",
+     "senateID": "P000603",
+     "disclosureDate": "2026-11-25",
+     "transactionDate": "2026-11-07",
+     "firstName": "Rand",
+     "lastName": "Paul",
+     "office": "Paul, Rand (Senator)",
+     "district": "",
+     "owner": "Self",
+     "assetDescription": "NVIDIA Corporation - Common Stock",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "comment": "",
+     "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
+    }
+   ],
+   "ms": 162,
+   "ok": true
+  },
+  {
+   "endpoint": "house-latest",
+   "params": {
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "amount",
+    "assetDescription",
+    "assetType",
+    "capitalGainsOver200USD",
+    "comment",
+    "disclosureDate",
+    "district",
+    "firstName",
+    "lastName",
+    "link",
+    "office",
+    "owner",
+    "senateID",
+    "symbol",
+    "transactionDate",
+    "type"
+   ],
+   "sample": [
+    {
+     "symbol": "ABT",
+     "senateID": "H001096",
+     "disclosureDate": "2026-11-24",
+     "transactionDate": "2026-09-08",
+     "firstName": "Harriet",
+     "lastName": "Hageman",
+     "office": "Harriet Hageman",
+     "district": "",
+     "owner": "Spouse",
+     "assetDescription": "Abbott Laboratories",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
+    },
+    {
+     "symbol": "ACN",
+     "senateID": "H001096",
+     "disclosureDate": "2026-11-24",
+     "transactionDate": "2026-02-17",
+     "firstName": "Harriet",
+     "lastName": "Hageman",
+     "office": "Harriet Hageman",
+     "district": "",
+     "owner": "Spouse",
+     "assetDescription": "Accenture PLC",
+     "assetType": "Stock",
+     "type": "Sale",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
+    }
+   ],
+   "ms": 140,
+   "ok": true
+  },
+  {
+   "endpoint": "senate-trades",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 100,
+   "fields": [
+    "amount",
+    "assetDescription",
+    "assetType",
+    "capitalGainsOver200USD",
+    "comment",
+    "disclosureDate",
+    "district",
+    "firstName",
+    "lastName",
+    "link",
+    "office",
+    "owner",
+    "senateID",
+    "symbol",
+    "transactionDate",
+    "type"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "senateID": "P000603",
+     "disclosureDate": "2026-11-25",
+     "transactionDate": "2026-11-05",
+     "firstName": "Rand",
+     "lastName": "Paul",
+     "office": "Paul, Rand (Senator)",
+     "district": "",
+     "owner": "Self",
+     "assetDescription": "NVIDIA Corporation - Common Stock",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
+    },
+    {
+     "symbol": "NVDA",
+     "senateID": "P000603",
+     "disclosureDate": "2026-11-25",
+     "transactionDate": "2026-11-07",
+     "firstName": "Rand",
+     "lastName": "Paul",
+     "office": "Paul, Rand (Senator)",
+     "district": "",
+     "owner": "Self",
+     "assetDescription": "NVIDIA Corporation - Common Stock",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
+    }
+   ],
+   "ms": 147,
+   "ok": true
+  },
+  {
+   "endpoint": "house-trades",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 100,
+   "fields": [
+    "amount",
+    "assetDescription",
+    "assetType",
+    "capitalGainsOver200USD",
+    "comment",
+    "disclosureDate",
+    "district",
+    "firstName",
+    "lastName",
+    "link",
+    "office",
+    "owner",
+    "senateID",
+    "symbol",
+    "transactionDate",
+    "type"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "senateID": "H001096",
+     "disclosureDate": "2026-11-24",
+     "transactionDate": "2026-04-29",
+     "firstName": "Harriet",
+     "lastName": "Hageman",
+     "office": "Harriet Hageman",
+     "district": "",
+     "owner": "Spouse",
+     "assetDescription": "NVIDIA Corporation",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
+    },
+    {
+     "symbol": "NVDA",
+     "senateID": "H001096",
+     "disclosureDate": "2026-11-24",
+     "transactionDate": "2026-10-14",
+     "firstName": "Harriet",
+     "lastName": "Hageman",
+     "office": "Harriet Hageman",
+     "district": "",
+     "owner": "Spouse",
+     "assetDescription": "NVIDIA Corporation",
+     "assetType": "Stock",
+     "type": "Sale",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
+    }
+   ],
+   "ms": 138,
+   "ok": true
+  },
+  {
+   "endpoint": "eod-bulk",
+   "params": {
+    "date": "2026-11-27"
+   },
+   "status": 200,
+   "rows": 64112,
+   "fields": [
+    "\"symbol\"",
+    "\"date\"",
+    "\"open\"",
+    "\"low\"",
+    "\"high\"",
+    "\"close\"",
+    "\"adjClose\"",
+    "\"volume\""
+   ],
+   "sample": [
+    "\"BZUSD\",\"2026-11-27\",90.57,89.77,93.14,90.84,90.84,40569",
+    "\"HGUSD\",\"2026-11-27\",5.4805,5.4285,5.7605,5.516,5.516,90491"
+   ],
+   "ms": 533,
+   "ok": true
+  },
+  {
+   "endpoint": "commodities-list",
+   "params": {},
+   "status": 200,
+   "rows": 40,
+   "fields": [
+    "currency",
+    "exchange",
+    "name",
+    "symbol",
+    "tradeMonth"
+   ],
+   "sample": [
+    {
+     "symbol": "ALIUSD",
+     "name": "Aluminum Futures",
+     "exchange": "COMEX",
+     "tradeMonth": "Feb",
+     "currency": "USD"
+    },
+    {
+     "symbol": "KCUSX",
+     "name": "Coffee",
+     "exchange": "ICE",
+     "tradeMonth": "Mar",
+     "currency": "USX"
+    }
+   ],
+   "ms": 181,
+   "ok": true
+  },
+  {
+   "endpoint": "cryptocurrency-list",
+   "params": {},
+   "status": 200,
+   "rows": 2002,
+   "fields": [
+    "circulatingSupply",
+    "exchange",
+    "icoDate",
+    "name",
+    "symbol",
+    "totalSupply"
+   ],
+   "sample": [
+    {
+     "symbol": "ATMUSD",
+     "name": "Atletico De Madrid Fan Token USD",
+     "exchange": "CCC",
+     "icoDate": "2020-02-13",
+     "circulatingSupply": 9315409.7424,
+     "totalSupply": 10000000
+    },
+    {
+     "symbol": "HIFIUSD",
+     "name": "Hifi Finance USD",
+     "exchange": "CCC",
+     "icoDate": "2021-09-16",
+     "circulatingSupply": 166018501.23917,
+     "totalSupply": 166983852.253883
+    }
+   ],
+   "ms": 226,
+   "ok": true
+  },
+  {
+   "endpoint": "forex-list",
+   "params": {},
+   "status": 200,
+   "rows": 1551,
+   "fields": [
+    "fromCurrency",
+    "fromName",
+    "symbol",
+    "toCurrency",
+    "toName"
+   ],
+   "sample": [
+    {
+     "symbol": "ARSMXN",
+     "fromCurrency": "ARS",
+     "toCurrency": "MXN",
+     "fromName": "Argentine Peso",
+     "toName": "Mexican Peso"
+    },
+    {
+     "symbol": "TNDZAR",
+     "fromCurrency": "TND",
+     "toCurrency": "ZAR",
+     "fromName": "Tunisian Dinar",
+     "toName": "South African Rand"
+    }
+   ],
+   "ms": 401,
+   "ok": true
+  },
+  {
+   "endpoint": "index-list",
+   "params": {},
+   "status": 200,
+   "rows": 429,
+   "fields": [
+    "currency",
+    "exchange",
+    "name",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "^TTIN",
+     "name": "S&P/TSX Capped Industrials Index",
+     "exchange": "TSX",
+     "currency": "CAD"
+    },
+    {
+     "symbol": "^TSE50",
+     "name": "FTSE TWSE Taiwan 50 Index",
+     "exchange": "TAI",
+     "currency": "TWD"
+    }
+   ],
+   "ms": 172,
+   "ok": true
+  },
+  {
+   "endpoint": "stock-list",
+   "params": {},
+   "status": 200,
+   "rows": 96389,
+   "fields": [
+    "companyName",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "ZINGU",
+     "companyName": "FTAC Zeus Acquisition Corp."
+    },
+    {
+     "symbol": "EMCA.L",
+     "companyName": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
+    }
+   ],
+   "ms": 516,
+   "ok": true
+  },
+  {
+   "endpoint": "etf-list",
+   "params": {},
+   "status": 200,
+   "rows": 17296,
+   "fields": [
+    "name",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "EMCA.L",
+     "name": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
+    },
+    {
+     "symbol": "BSCM",
+     "name": "Invesco BulletShares 2022 Corporate Bond ETF"
+    }
+   ],
+   "ms": 276,
+   "ok": true
+  },
+  {
+   "endpoint": "profile-cusip",
+   "params": {
+    "cusip": "037833100"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 183,
+   "ok": false
+  },
+  {
+   "endpoint": "search-name",
+   "params": {
+    "query": "vanguard total"
+   },
+   "status": 200,
+   "rows": 24,
+   "fields": [
+    "currency",
+    "exchange",
+    "exchangeFullName",
+    "name",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "VTG",
+     "name": "Vanguard Total Treasury ETF",
+     "currency": "USD",
+     "exchangeFullName": "New York Stock Exchange Arca",
+     "exchange": "AMEX"
+    },
+    {
+     "symbol": "BNDW",
+     "name": "Vanguard Total World Bond ETF",
+     "currency": "USD",
+     "exchangeFullName": "NASDAQ Global Market",
+     "exchange": "NASDAQ"
+    }
+   ],
+   "ms": 179,
+   "ok": true
+  },
+  {
+   "endpoint": "mutual-fund-holdings",
+   "params": {
+    "symbol": "VFIAX"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 187,
+   "ok": false
+  },
+  {
+   "endpoint": "funds/disclosure",
+   "params": {
+    "symbol": "VFIAX",
+    "year": 2026,
+    "quarter": 2
+   },
+   "status": 200,
+   "rows": 519,
+   "fields": [
+    "acceptedDate",
+    "assetCat",
+    "balance",
+    "cik",
+    "cur_cd",
+    "cusip",
+    "date",
+    "fairValLevel",
+    "invCountry",
+    "isCashCollateral",
+    "isLoanByFund",
+    "isNonCashCollateral",
+    "isRestrictedSec",
+    "isin",
+    "issuerCat",
+    "lei",
+    "name",
+    "payoffProfile",
+    "pctVal",
+    "symbol",
+    "title",
+    "units",
+    "valUsd"
+   ],
+   "sample": [
+    {
+     "cik": "0000036405",
+     "date": "2026-06-30",
+     "acceptedDate": "2026-08-28 16:15:41",
+     "symbol": "ADSK",
+     "name": "Autodesk Inc",
+     "lei": "FRKKVKAIQEF3FCSTPG55",
+     "title": "AUTODESK INC",
+     "cusip": "052769106",
+     "isin": "US0527691069",
+     "balance": 5472025,
+     "units": "NS",
+     "cur_cd": "USD",
+     "valUsd": 1063871100.5,
+     "pctVal": 0.063598,
+     "payoffProfile": "Long",
+     "assetCat": "EC",
+     "issuerCat": "CORP",
+     "invCountry": "US",
+     "isRestrictedSec": "N",
+     "fairValLevel": "1",
+     "isCashCollateral": "N",
+     "isNonCashCollateral": "N",
+     "isLoanByFund": "N"
+    },
+    {
+     "cik": "0000036405",
+     "date": "2026-06-30",
+     "acceptedDate": "2026-08-28 16:15:41",
+     "symbol": null,
+     "name": "ABIOMED Inc",
+     "lei": "5493001EZN4ZTB4Z5887",
+     "title": "ABIOMED INC-CVR",
+     "cusip": "N/A",
+     "isin": "",
+     "balance": 180,
+     "units": "NS",
+     "cur_cd": "USD",
+     "valUsd": 183.6,
+     "pctVal": 0.0,
+     "payoffProfile": "Long",
+     "assetCat": "EC",
+     "issuerCat": "CORP",
+     "invCountry": "US",
+     "isRestrictedSec": "N",
+     "fairValLevel": "3",
+     "isCashCollateral": "N",
+     "isNonCashCollateral": "N",
+     "isLoanByFund": "N"
+    }
+   ],
+   "ms": 236,
    "ok": true
   }
  ],
