@@ -9,7 +9,7 @@ const isFund = t => ['ETF', 'MUTUALFUND'].includes(typeOf(t));
 
 /* ======================= INDEX RETURNS (Markets) ======================= */
 const INDEXES = [['^GSPC', 'S&P 500', 'Price'], ['^SP500TR', 'S&P 500 Total Return', 'Total return'], ['^DJI', 'Dow Jones Industrial Average', 'Price'], ['^IXIC', 'Nasdaq Composite', 'Price'], ['^NDX', 'Nasdaq-100', 'Price'], ['^RUT', 'Russell 2000', 'Price'], ['^SP400', 'S&P MidCap 400', 'Price'], ['^SP600', 'S&P SmallCap 600', 'Price'], ['^VIX', 'CBOE Volatility Index', 'Level']];
-const INDEX_PROXIES = [['ACWI', 'MSCI ACWI (global stocks)'], ['EFA', 'MSCI EAFE (intl developed)'], ['EEM', 'MSCI Emerging Markets'], ['AGG', 'Bloomberg US Aggregate Bond'], ['TLT', 'ICE US Treasury 20+ Year'], ['HYG', 'iBoxx USD High Yield'], ['GLD', 'Gold']];
+const INDEX_PROXIES = [['RSP', 'S&P 500 Equal Weight'], ['ACWI', 'MSCI ACWI (global stocks)'], ['EFA', 'MSCI EAFE (intl developed)'], ['EEM', 'MSCI Emerging Markets'], ['AGG', 'Bloomberg US Aggregate Bond'], ['TLT', 'ICE US Treasury 20+ Year'], ['HYG', 'iBoxx USD High Yield'], ['LQD', 'iBoxx USD Investment Grade'], ['TIP', 'U.S. TIPS'], ['GLD', 'Gold']];
 async function indexReturns(el) {
   const K = [['d1', 'Day'], ['wtd', 'WTD'], ['mtd', 'MTD'], ['qtd', 'QTD'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y ann.'], ['y5', '5Y ann.'], ['y10', '10Y ann.']];
   const row = async (t, label, basis, proxy) => {

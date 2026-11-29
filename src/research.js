@@ -280,8 +280,9 @@ async function pulseLive(robot) {
   return { ...robot, gainers: mv(g) || robot.gainers, losers: mv(l) || robot.losers, actives: mv(a) || robot.actives, commodities: upd(robot.commodities), fx: upd(robot.fx), crypto: upd(robot.crypto), indexes: upd(robot.indexes), at: new Date().toISOString(), src: 'FMP (live)' };
 }
 const COMM_GRP = [['Energy', /crude|brent|oil|gas|gasoline|heating/i], ['Metals', /gold|silver|copper|platinum|palladium|alumin/i], ['Grains & oilseeds', /corn|wheat|soy|oat|rice|canola/i], ['Softs', /coffee|cocoa|sugar|cotton|orange|lumber/i], ['Livestock', /cattle|hog|pork|milk/i], ['Index & rates', /s&p|nasdaq|dow|russell|treasury|note|bond|dollar|vix|e-mini|mini/i]];
-async function vPulse() {
-  main().innerHTML = `<div class="row between"><h1>Market pulse</h1><div class="row"><span class="small muted" id="puAt"></span><button class="btn sm" id="puRef">↻ Refresh</button></div></div><div id="puBody"><p class="muted small">Loading…</p></div>`;
+const US_IDX = new Set(['^GSPC', '^DJI', '^IXIC', '^NDX', '^RUT', '^VIX']);
+async function vPulse() { return vMarkets(); }   // Market pulse now lives on the Markets page
+async function pulseSection() {   // renders into #puBody (Markets page); expects #puAt / #puRef in the page header
   const draw = async live => {
     const robot = await dataFile('data/market/pulse.json');
     if (!robot) { $('#puBody').innerHTML = '<div class="notice">The market pulse appears after the data robot\'s next 15-minute run with your FMP key.</div>'; return; }
@@ -289,10 +290,9 @@ async function vPulse() {
     const SX = await dataFile('data/market/sectors.json') || {};
     PU_RET = await dataFile('data/market/returns.json');
     if (!$('#puBody')) return;
-    $('#puAt').textContent = `${P.src || 'FMP'} · ${new Date(P.at).toLocaleString()}`;
+    if ($('#puAt')) $('#puAt').textContent = `${P.src || 'FMP'} · ${new Date(P.at).toLocaleString()}`;
     const mS = LS.get('dmwp:pulse', { mv: 'gainers', min: 5, per: '1D', reg: 'Americas' });
-    $('#puBody').innerHTML = `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><span class="small muted">Tables show</span>${segHTML('puMode', [['ret', 'Returns 1D–10Y'], ['tech', '50D / 200D / 52-wk']], LS.get('dmwp:pumode', 'ret'))}</div>
-    <div class="card"><div class="row between"><h2>World indexes</h2>${segHTML('puReg', ['Americas', 'Europe', 'Asia-Pacific'].map(r => [r, r]), mS.reg)}</div><div id="puIdx"></div></div>
+    $('#puBody').innerHTML = `<div class="card"><div class="row between"><h2>International indexes</h2><div class="row">${segHTML('puReg', [['Americas', 'Americas ex-U.S.'], ['Europe', 'Europe'], ['Asia-Pacific', 'Asia-Pacific']], mS.reg)}${segHTML('puMode', [['ret', 'Returns 1D–10Y'], ['tech', '50D / 200D / 52-wk']], LS.get('dmwp:pumode', 'ret'))}</div></div><div id="puIdx"></div></div>
     <div class="grid g2"><div class="card"><div class="row between"><h2>Movers</h2><div class="row">${segHTML('puMv', [['gainers', 'Gainers'], ['losers', 'Losers'], ['actives', 'Most active']], mS.mv)}<select class="in" id="puMin">${[[0, 'All prices'], [1, '≥ $1'], [5, '≥ $5'], [10, '≥ $10'], [20, '≥ $20']].map(([v, l]) => `<option value="${v}" ${+mS.min === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div id="puMvT"></div></div>
       <div class="card"><div class="row between"><h2>Sectors</h2>${segHTML('puPer', [['1D', '1D'], ['1W', '1W'], ['1M', '1M'], ['3M', '3M'], ['YTD', 'YTD'], ['1Y', '1Y']], mS.per)}</div><div id="puSec"></div></div></div>
     <div class="card chartcard"><h2>Sector ETFs, total return</h2><div class="chartbox" id="puSecCh" style="height:300px"></div></div>
@@ -301,7 +301,7 @@ async function vPulse() {
     <div class="card"><h2>Commodities</h2><div id="puCom"></div></div>
     <div class="card"><h2>Currencies</h2>${qTable(P.fx, 4)}</div><div class="card"><h2>Crypto</h2>${qTable(P.crypto, 2)}</div>
     <p class="tiny muted">Returns are price returns (indexes, commodities, currencies and crypto pay no dividends to reinvest), from FMP daily closes measured to the latest price; *3Y, 5Y and 10Y are annualized. Movers cover the whole U.S. market (FMP). Industry moves are FMP's average daily change across each industry's stocks.</p>`;
-    const drawIdx = r => { mS.reg = r; LS.set('dmwp:pulse', mS); $('#puIdx').innerHTML = qTable((P.indexes || []).filter(x => x.region === r), 2, true); };
+    const drawIdx = r => { mS.reg = r; LS.set('dmwp:pulse', mS); $('#puIdx').innerHTML = qTable((P.indexes || []).filter(x => x.region === r && !US_IDX.has(x.symbol)), 2, true); };
     const drawMv = () => { const rows = (P[mS.mv] || []).filter(x => (x.price || 0) >= +mS.min).slice(0, 25); $('#puMvT').innerHTML = tbl(['Ticker', 'Price', 'Chg', '%'], rows.map(x => tr([`${coLink(x.symbol)}<div class="tiny muted" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || '')}</div>`, fmt.p(x.price), `<span class="${cls(x.change)}">${fmt.pp(x.change)}</span>`, `<b class="${cls(x.changesPercentage)}">${pctS(x.changesPercentage)}</b>`]))); };
     const ETF = { 'Technology': 'XLK', 'Communication Services': 'XLC', 'Consumer Cyclical': 'XLY', 'Financial Services': 'XLF', 'Healthcare': 'XLV', 'Industrials': 'XLI', 'Consumer Defensive': 'XLP', 'Energy': 'XLE', 'Basic Materials': 'XLB', 'Utilities': 'XLU', 'Real Estate': 'XLRE' };
     const PK = { '1W': 'w1', '1M': 'm1', '3M': 'm3', 'YTD': 'ytd', '1Y': 'y1' };
@@ -338,8 +338,8 @@ async function vPulse() {
     wireSeg('puMode', k => { LS.set('dmwp:pumode', k); draw(live); });
     drawIdx(mS.reg); drawMv(); drawSec(mS.per); drawHeat(); drawInd();
   };
-  $('#puRef').onclick = () => draw(true);
-  draw(FMPX.on());
+  if ($('#puRef')) $('#puRef').onclick = () => { draw(true); if (typeof QW !== 'undefined') QW.tick(); };
+  return draw(FMPX.on());
 }
 let PU_RET = null;     // data/market/returns.json -> starting closes per period
 const PU_COLS = [['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y*'], ['y5', '5Y*'], ['y10', '10Y*']];
@@ -387,11 +387,12 @@ async function vEconomy() {
   const back = days => { const target = ymd(new Date(new Date(yc.d[yc.d.length - 1]) - days * 864e5)); let i = yc.d.length - 1; while (i > 0 && yc.d[i] > target) i--; return i; };
   const ev = (C && C.economic) || [];
   const erp = E.erp;
+  const erpCard = erp ? `<div class="card"><h2>Equity risk premium (U.S.)</h2><div class="kv"><div>Total equity risk premium<b>${fmt.w(erp.totalEquityRiskPremium)}</b></div><div>Country risk premium<b>${fmt.w(erp.countryRiskPremium)}</b></div></div><p class="tiny muted">Expected stock return above the risk-free rate (FMP, Damodaran method).</p></div>` : '';
   $('#ecBody').innerHTML = `<div class="card chartcard"><div class="row between"><h2 id="ecTitle">—</h2>${segHTML('ecRng', [['2', '2Y'], ['5', '5Y'], ['10', '10Y'], ['30', 'Max']], LS.get('dmwp:ecrng', '10'))}</div><div class="chartbox" id="ecCh" style="height:300px"></div><p class="tiny muted" id="ecNote"></p></div>
     ${order.map(g => { const ks = Object.keys(S).filter(k => S[k].grp === g && S[k].v && S[k].v.length); return ks.length ? `<h2 style="margin:16px 0 8px">${g}</h2><div class="tiles">${ks.map(k => card(k, S[k])).join('')}</div>` : ''; }).join('')}
-    ${yc ? `<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Treasury curve</h2>${tbl(['*Tenor', 'Now', '1M ago', '1Y ago', 'Δ 1Y'], yc.tenors.map((t, j) => { const a = ycRow(yc.d.length - 1)[j], b = ycRow(back(30))[j], c = ycRow(back(365))[j]; return tr([t, fmt.x(a), fmt.x(b), fmt.x(c), `<span class="${cls(a - c)}">${isNum(a) && isNum(c) ? ((a - c) * 100 > 0 ? '+' : '') + ((a - c) * 100).toFixed(0) + ' bp' : '—'}</span>`]); }))}<p class="tiny muted">As of ${dshort(yc.d[yc.d.length - 1])} · ${esc(yc.src || 'FRED')}</p></div>
-      <div class="card chartcard"><h2>Curve spreads</h2><div class="chartbox" id="ecSpr" style="height:260px"></div><p class="tiny muted">Below zero = inverted curve, historically an early recession warning.</p></div></div>` : ''}
-    ${erp ? `<div class="card"><h2>Equity risk premium (U.S.)</h2><div class="kv"><div>Total equity risk premium<b>${fmt.w(erp.totalEquityRiskPremium)}</b></div><div>Country risk premium<b>${fmt.w(erp.countryRiskPremium)}</b></div></div><p class="tiny muted">Expected stock return above the risk-free rate (FMP, Damodaran method).</p></div>` : ''}
+    ${yc ? `<div class="grid g2" style="margin-top:14px"><div class="card chartcard"><h2>Treasury yield curve</h2>${yieldCurveSVG(yc)}</div><div class="card chartcard"><h2>Curve spreads</h2><div class="chartbox" id="ecSpr" style="height:260px"></div><p class="tiny" style="color:#5B6474">Below zero = inverted curve, historically an early recession warning.</p></div></div>
+      <div class="grid g2"><div class="card"><h2>Yields by maturity</h2>${tbl(['*Tenor', 'Now', '1M ago', '1Y ago', 'Δ 1Y'], yc.tenors.map((t, j) => { const a = ycRow(yc.d.length - 1)[j], b = ycRow(back(30))[j], c = ycRow(back(365))[j]; return tr([t, fmt.x(a), fmt.x(b), fmt.x(c), `<span class="${cls(a - c)}">${isNum(a) && isNum(c) ? ((a - c) * 100 > 0 ? '+' : '') + ((a - c) * 100).toFixed(0) + ' bp' : '—'}</span>`]); }))}<p class="tiny muted">As of ${dshort(yc.d[yc.d.length - 1])} · ${esc(yc.src || 'FRED')}</p></div>${erp ? erpCard : '<div></div>'}</div>` : ''}
+    ${!yc && erp ? erpCard : ''}
     <div class="card"><h2>Economic calendar <span class="tiny muted">U.S., high &amp; medium impact</span></h2>${econCal(ev)}<p class="small"><a href="#/calendar">All calendars →</a></p></div>
     <p class="tiny muted">Source: FMP economic indicators (from the Fed, BLS, BEA and Census) · updated ${esc(new Date(E.at).toLocaleString())}.</p>`;
   let cur = LS.get('dmwp:eck', 'unemploymentRate'); if (!S[cur]) cur = Object.keys(S)[0];

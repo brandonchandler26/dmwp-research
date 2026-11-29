@@ -3,7 +3,7 @@ const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: 
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = VIEWS[parts[0]] ? parts[0] : 'markets';
-  $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'report' ? 'models' : view)));
+  $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'report' ? 'models' : view === 'pulse' ? 'markets' : view)));
   QW.clear();
   window.scrollTo(0, 0);
   try { await VIEWS[view](decodeURIComponent(parts.slice(1).join('/') || '')); }

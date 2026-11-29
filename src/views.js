@@ -43,46 +43,23 @@ const QW = {
 };
 
 /* ---------- Markets ---------- */
-const MKT_TILES = ['SPY', 'QQQ', 'IWM', 'DIA', 'VXUS', 'EEM', 'AGG', 'TLT', 'GLD', 'USO', '^VIX', '^TNX'];
+const MKT_TILES = [['^GSPC', 'S&P 500'], ['^IXIC', 'Nasdaq'], ['^DJI', 'Dow'], ['^RUT', 'Russell 2000'], ['^NDX', 'Nasdaq-100'], ['^VIX', 'VIX'], ['^TNX', '10-yr yield'], ['ES=F', 'S&P futures'], ['GC=F', 'Gold'], ['CL=F', 'Crude oil'], ['DX-Y.NYB', 'U.S. dollar'], ['BTC=F', 'Bitcoin']];
 const SECTORS = [['XLK', 'Technology'], ['XLC', 'Communication'], ['XLY', 'Cons. Disc.'], ['XLF', 'Financials'], ['XLV', 'Health Care'], ['XLI', 'Industrials'], ['XLP', 'Cons. Staples'], ['XLE', 'Energy'], ['XLB', 'Materials'], ['XLU', 'Utilities'], ['XLRE', 'Real Estate']];
 const ASSETS = [['SPY', 'US Large Cap'], ['QQQ', 'Nasdaq 100'], ['RSP', 'S&P Equal Wt'], ['IWM', 'US Small Cap'], ['EFA', 'Intl Developed'], ['EEM', 'Emerging Mkts'], ['AGG', 'US Agg Bonds'], ['TLT', 'Long Treasury'], ['HYG', 'High Yield'], ['GLD', 'Gold'], ['USO', 'Oil'], ['UUP', 'US Dollar']];
 async function vMarkets() {
-  const per = LS.get('dmwp:secper', 'm1');
-  main().innerHTML = `<div class="row between"><h1>Markets</h1><div class="row"><a class="btn sm" href="#/overnight">◐ Overnight &amp; 24/7 →</a><div class="small muted" id="fresh"></div></div></div>
-  <div class="tiles" id="tiles">${MKT_TILES.map(t => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(t.replace('^', ''))}</b><span class="tiny muted">${esc((nameOf(t) || '').slice(0, 22))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk"></div></div>`).join('')}</div>
-  <div class="grid g2" style="margin-top:14px">
-    <div class="card"><div class="row between"><h2>Sector performance</h2><div class="seg" id="secSeg">${[['d1', '1D'], ['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y']].map(([k, l]) => `<button data-k="${k}" class="${k === per ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="secBars"></div></div>
-    <div class="card chartcard"><h2>Treasury yield curve</h2><div id="yc"></div></div>
-  </div>
-  <div class="card"><div class="row between"><h2>Index returns</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
-  <div class="card"><h2>Asset class scoreboard</h2><div class="tbl-wrap"><table class="t" id="acTbl"></table></div></div>`;
+  main().innerHTML = `<div class="row between"><h1>Markets</h1><div class="row"><span class="small muted" id="puAt"></span><button class="btn sm" id="puRef">↻ Refresh</button><a class="btn sm" href="#/overnight">◐ Overnight &amp; 24/7 →</a></div></div>
+  <div class="small muted" id="fresh" style="margin:-4px 0 8px"></div>
+  <div class="tiles" id="tiles">${MKT_TILES.map(([t, n]) => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(n)}</b><span class="tiny muted">${esc(t.replace('^', '').replace('=F', '').replace('-Y.NYB', ''))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk"></div></div>`).join('')}</div>
+  <div class="card" style="margin-top:14px"><div class="row between"><h2>U.S. indexes &amp; benchmarks</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
+  <div id="puBody"><p class="muted small">Loading…</p></div>`;
   $$('#tiles .tile').forEach(el => el.onclick = () => nav('#/chart/' + encodeURIComponent(el.dataset.t)));
-  for (const el of $$('#tiles .tile')) { const st = await tickerStats(el.dataset.t); if (st) $('.spk', el).innerHTML = sparkSVG(st.spark, 130, 28); }
-  QW.watch(MKT_TILES);
-  const drawSec = async k => {
-    LS.set('dmwp:secper', k);
-    const rows = []; for (const [t, n] of SECTORS) { const st = await tickerStats(t); rows.push([t, n, st ? st[k] : null]); }
-    rows.sort((a, b) => (b[2] ?? -9) - (a[2] ?? -9));
-    const m = Math.max(...rows.map(r => Math.abs(r[2] || 0)), 0.001);
-    if ($('#secBars')) $('#secBars').innerHTML = rows.map(([t, n, v]) => `<div class="bar-row"><span><a class="tk" href="#/chart/${t}">${t}</a> <span class="muted tiny">${n}</span></span><div class="bar-track"><div class="mid"></div><div class="bar-fill" style="${v >= 0 ? 'left:50%' : `right:50%`};width:${Math.abs(v || 0) / m * 50}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></div></div><span class="num ${cls(v)}" style="text-align:right">${fmt.pct(v, 1)}</span></div>`).join('');
-    $$('#secSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-  };
-  $$('#secSeg button').forEach(b => b.onclick = () => drawSec(b.dataset.k));
-  drawSec(per);
-  // scoreboard
-  const cols = [['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y ann.'], ['y5', '5Y ann.']];
-  let html = `<tr><th class="l">Asset</th><th>Last</th><th>Chg</th><th>Day</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th class="hide-sm">vs 200D</th></tr>`;
-  for (const [t, n] of ASSETS) {
-    const st = await tickerStats(t); if (!st) continue;
-    html += `<tr class="click" onclick="nav('#/chart/${t}')"><td>${tkLink(t)} <span class="muted small">${n}</span></td><td class="num"><b>${qspan(t, 'p')}</b></td><td class="num">${qspan(t, 'chg')}</td><td class="num">${qspan(t, 'pct')}</td>${cols.map(([k]) => `<td><span class="heat" style="${heat(st[k], k === 'w1' ? .03 : k === 'm1' ? .06 : .2)}">${fmt.pct(st[k], 1)}</span></td>`).join('')}<td class="hide-sm ${cls(st.last / st.sma200 - 1)}">${fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)}</td></tr>`;
-  }
-  if ($('#acTbl')) $('#acTbl').innerHTML = html;
-  QW.watch(ASSETS.map(a => a[0]));   // live price / change in the scoreboard
+  QW.watch(MKT_TILES.map(x => x[0]));
+  prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`; });
   indexReturns($('#idxTbl'));
-  const y = await yields(); if ($('#yc')) $('#yc').innerHTML = y ? yieldCurveSVG(y) : '<p class="muted small">Yield data loads after the first daily data run.</p>';
-  const st = await tickerStats('SPY');
-  if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
+  pulseSection();
+  for (const el of $$('#tiles .tile')) { const s0 = await tickerStats(el.dataset.t); if (s0 && el.isConnected) $('.spk', el).innerHTML = sparkSVG(s0.spark, 130, 28); }
 }
+
 function yieldCurveSVG(y) {
   const n = y.d.length, idx = [[n - 1, 'Today', 'var(--c1)', ''], [Math.max(0, n - 22), '1M ago', 'var(--c2)', '4 3'], [Math.max(0, n - 253), '1Y ago', 'var(--muted)', '2 3']];
   const W = 520, H = 230, pl = 36, pr = 12, pt = 14, pb = 34;

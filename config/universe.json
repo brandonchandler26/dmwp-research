@@ -62,7 +62,8 @@
     "^RUT",
     "^SP400",
     "^SP600",
-    "ACWI"
+    "ACWI",
+    "TIP"
   ],
   "holdings": {
     "_note": "ETFs whose daily holdings are pulled and compared. adapter: auto | ssga | invesco | vanguard | ishares | url | top10. For 'ishares' give the product page URL; for 'url' give any CSV/XLSX holdings download link.",
@@ -129,7 +130,7 @@
     "weight_pct_pts": 0.1,
     "share_change_pct": 1.0
   },
-  "_rev": 12,
+  "_rev": 13,
   "futures": [
     "ES=F",
     "NQ=F",
