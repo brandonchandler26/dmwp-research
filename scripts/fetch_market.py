@@ -256,9 +256,72 @@ def returns():
     print(f"returns: {len(got)}/{len(syms)} symbols")
 
 
+# Well-known 13F filers (SEC CIKs). The robot builds a full profile for each; any other filer can be opened live in the app.
+MANAGERS = [("0001067983", "Berkshire Hathaway (Buffett)"), ("0001649339", "Scion (Michael Burry)"), ("0001336528", "Pershing Square (Ackman)"),
+            ("0001350694", "Bridgewater (Dalio)"), ("0001037389", "Renaissance Technologies"), ("0001061768", "Baupost (Klarman)"),
+            ("0001656456", "Appaloosa (Tepper)"), ("0001167483", "Tiger Global"), ("0000921669", "Icahn"), ("0001040273", "Third Point (Loeb)"),
+            ("0001079114", "Greenlight (Einhorn)"), ("0001536411", "Duquesne (Druckenmiller)"), ("0001697748", "ARK (Cathie Wood)"),
+            ("0001135730", "Coatue"), ("0001061165", "Lone Pine"), ("0001103804", "Viking Global"), ("0001791786", "Elliott"),
+            ("0001166559", "Gates Foundation Trust"), ("0000850529", "Fisher Investments"), ("0001423053", "Citadel")]
+
+
+def manager(cik, label=None, top=150):
+    """One 13F filer: latest quarter's positions vs. the prior quarter, industry mix, and the quarterly history FMP computes."""
+    dates = fmp.get("institutional-ownership/dates", cik=cik) or []
+    dates = sorted([(r["year"], r["quarter"], r["date"]) for r in dates if r.get("year")], reverse=True)
+    if not dates:
+        return None
+    def extract(y, q):
+        rows, seen = [], set()
+        for page in range(12):
+            got = fmp.get("institutional-ownership/extract", cik=cik, year=y, quarter=q, page=page) or []
+            new = [r for r in got if (r.get("securityCusip"), r.get("putCallShare"), r.get("shares")) not in seen]
+            if not new:
+                break
+            for r in new:
+                seen.add((r.get("securityCusip"), r.get("putCallShare"), r.get("shares")))
+            rows += new
+            if len(got) < 100:
+                break
+        agg = {}
+        for r in rows:
+            k = (r.get("securityCusip") or r.get("nameOfIssuer"), r.get("putCallShare") or "")
+            a = agg.setdefault(k, {"t": r.get("symbol") or "", "nm": r.get("nameOfIssuer") or "", "pc": r.get("putCallShare") or "", "sh": 0, "v": 0})
+            a["sh"] += r.get("shares") or 0; a["v"] += r.get("value") or 0
+        return agg, (rows[0] if rows else {})
+    (y, q, d), prev = dates[0], (dates[1] if len(dates) > 1 else None)
+    cur, head = extract(y, q)
+    old = extract(prev[0], prev[1])[0] if prev else {}
+    tot = sum(a["v"] for a in cur.values()) or 1
+    hold = []
+    for k, a in cur.items():
+        o = old.get(k)
+        st = "NEW" if not o else "ADD" if a["sh"] > o["sh"] * 1.001 else "TRIM" if a["sh"] < o["sh"] * 0.999 else "SAME"
+        hold.append({**a, "w": round(a["v"] / tot * 100, 3), "psh": o["sh"] if o else 0, "pv": o["v"] if o else 0, "st": st})
+    hold.sort(key=lambda h: -h["v"])
+    sold = sorted([{**o, "st": "SOLD"} for k, o in old.items() if k not in cur], key=lambda h: -h["v"])
+    perf = []
+    for r in (fmp.get("institutional-ownership/holder-performance-summary", cik=cik) or [])[:24]:
+        perf.append({k2: r.get(k1) for k1, k2 in (("date", "d"), ("marketValue", "mv"), ("portfolioSize", "n"), ("securitiesAdded", "added"), ("securitiesRemoved", "removed"),
+                                                   ("turnover", "turn"), ("performancePercentage", "perf"), ("averageHoldingPeriod", "hold"), ("averageHoldingPeriodTop10", "hold10"),
+                                                   ("investorName", "name"))})
+    ind = [{"ind": r.get("industryTitle"), "w": r.get("weight"), "lw": r.get("lastWeight")} for r in (fmp.get("institutional-ownership/holder-industry-breakdown", cik=cik, year=y, quarter=q) or [])]
+    name = (perf[0].get("name") if perf else None) or label or cik
+    return {"cik": cik, "label": label or name, "name": name, "q": d, "prevQ": prev[2] if prev else None, "filingDate": head.get("filingDate"), "link": head.get("link"),
+            "total": tot, "n": len(cur), "holdings": hold[:top], "sold": sold[:60], "perf": perf, "ind": sorted(ind, key=lambda r: -(r["w"] or 0))[:25],
+            "counts": {s: sum(1 for h in hold if h["st"] == s) for s in ("NEW", "ADD", "TRIM", "SAME")} | {"SOLD": len(sold)}}
+
+
+def managers():
+    got = fmp.pmap(lambda m: manager(m[0], m[1]), MANAGERS, workers=5)
+    out = [v for v in got.values() if v]
+    save_json(DATA / "market" / "managers.json", {"at": now_iso(), "src": "FMP", "managers": sorted(out, key=lambda m: -m["total"])})
+    print("managers:", [(m["label"], m["name"], m["n"], m["q"]) for m in out])
+
+
 def daily():
     done = {}
-    for name, fn in (("returns", returns), ("sectors", sectors), ("econ", econ), ("indexes", indexes), ("screener", screener), ("smart", smart)):
+    for name, fn in (("returns", returns), ("sectors", sectors), ("econ", econ), ("indexes", indexes), ("screener", screener), ("smart", smart), ("managers", managers)):
         try:
             fn(); done[name] = True
         except Exception as e:  # noqa

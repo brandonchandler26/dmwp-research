@@ -4608,23 +4608,69 @@ async function vScreener() {
   run();
 }
 
+/* ======================= 13F MANAGERS ======================= */
+async function mgrLive(cik) {
+  if (!FMPX.on()) return null;
+  const dates = ((await FMPX.get('institutional-ownership/dates', { cik }, 3600e3)) || []).filter(r => r.year).sort((a, b) => b.date.localeCompare(a.date));
+  if (!dates.length) return null;
+  const ex = async (y, q) => {
+    const rows = [], seen = new Set();
+    for (let page = 0; page < 12; page++) {
+      const got = (await FMPX.get('institutional-ownership/extract', { cik, year: y, quarter: q, page }, 3600e3)) || [];
+      const fresh = got.filter(r => !seen.has(`${r.securityCusip}|${r.putCallShare}|${r.shares}`)); if (!fresh.length) break;
+      fresh.forEach(r => { seen.add(`${r.securityCusip}|${r.putCallShare}|${r.shares}`); rows.push(r); }); if (got.length < 100) break;
+    }
+    const agg = new Map(); rows.forEach(r => { const k = `${r.securityCusip || r.nameOfIssuer}|${r.putCallShare || ''}`; const a = agg.get(k) || { t: r.symbol || '', nm: r.nameOfIssuer || '', pc: r.putCallShare || '', sh: 0, v: 0 }; a.sh += r.shares || 0; a.v += r.value || 0; agg.set(k, a); });
+    return { agg, head: rows[0] || {} };
+  };
+  const [d0, d1] = dates;
+  const [cur, old, perfRows, indRows] = await Promise.all([ex(d0.year, d0.quarter), d1 ? ex(d1.year, d1.quarter) : { agg: new Map() }, FMPX.get('institutional-ownership/holder-performance-summary', { cik }, 3600e3), FMPX.get('institutional-ownership/holder-industry-breakdown', { cik, year: d0.year, quarter: d0.quarter }, 3600e3)]);
+  const tot = [...cur.agg.values()].reduce((a, x) => a + x.v, 0) || 1;
+  const holdings = [...cur.agg.entries()].map(([k, a]) => { const o = old.agg.get(k); return { ...a, w: a.v / tot * 100, psh: o ? o.sh : 0, pv: o ? o.v : 0, st: !o ? 'NEW' : a.sh > o.sh * 1.001 ? 'ADD' : a.sh < o.sh * 0.999 ? 'TRIM' : 'SAME' }; }).sort((a, b) => b.v - a.v);
+  const sold = [...old.agg.entries()].filter(([k]) => !cur.agg.has(k)).map(([, o]) => ({ ...o, st: 'SOLD' })).sort((a, b) => b.v - a.v);
+  const perf = (perfRows || []).slice(0, 24).map(r => ({ d: r.date, mv: r.marketValue, n: r.portfolioSize, added: r.securitiesAdded, removed: r.securitiesRemoved, turn: r.turnover, perf: r.performancePercentage, hold: r.averageHoldingPeriod, hold10: r.averageHoldingPeriodTop10, name: r.investorName }));
+  const counts = { NEW: 0, ADD: 0, TRIM: 0, SAME: 0, SOLD: sold.length }; holdings.forEach(h => counts[h.st]++);
+  return { cik, name: (perf[0] && perf[0].name) || cik, label: (perf[0] && perf[0].name) || cik, q: d0.date, prevQ: d1 && d1.date, filingDate: cur.head.filingDate, link: cur.head.link, total: tot, n: holdings.length, holdings, sold, perf, counts,
+    ind: (indRows || []).map(r => ({ ind: r.industryTitle, w: r.weight, lw: r.lastWeight })).sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 25), live: true };
+}
+const MST = { NEW: ['New', 'up'], ADD: ['Added', 'up'], TRIM: ['Trimmed', 'down'], SOLD: ['Sold out', 'down'], SAME: ['Unchanged', 'muted'] };
+function mgrDetail(M, el) {
+  const stF = LS.get('dmwp:mgrst', 'all');
+  const perf = (M.perf || []).slice().reverse();
+  el.innerHTML = `<div class="row between"><div><h2 style="margin:0">${esc(M.label)}</h2><div class="tiny muted">${esc(M.name)} · CIK ${esc(M.cik)} · quarter ending ${dshort(M.q)} · filed ${dshort(M.filingDate)}${M.link ? ` · <a href="${esc(M.link)}" target="_blank" rel="noopener">SEC filing</a>` : ''}${M.live ? ' · live' : ''}</div></div></div>
+    <div class="kv" style="margin-top:10px">${[['Reported value', usdB(M.total)], ['Positions', M.n], ['New', M.counts.NEW], ['Added to', M.counts.ADD], ['Trimmed', M.counts.TRIM], ['Sold out', M.counts.SOLD],
+      ['Quarter performance', perf.length ? `<span class="${cls(perf[perf.length - 1].perf)}">${pctS(perf[perf.length - 1].perf)}</span>` : '—'], ['Turnover', perf.length && isNum(perf[perf.length - 1].turn) ? frac(perf[perf.length - 1].turn) : '—'], ['Avg holding period', perf.length && isNum(perf[perf.length - 1].hold) ? perf[perf.length - 1].hold + ' qtrs' : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+    ${perf.length > 2 ? `<div class="chartcard" style="margin-top:12px;border-radius:10px;padding:8px"><div class="tiny" style="color:#5B6474">Reported 13F value by quarter</div><div id="mgrCh" style="height:200px"></div></div>` : ''}
+    <div class="row between" style="margin-top:12px"><h3 style="margin:0">Positions</h3>${segHTML('mgrSt', [['all', 'All'], ['NEW', 'New'], ['ADD', 'Added'], ['TRIM', 'Trimmed'], ['SOLD', 'Sold out']], stF)}</div><div id="mgrTbl"></div>
+    ${M.ind && M.ind.length ? `<h3>Industry mix</h3>${hbars(M.ind.slice(0, 15).map(r => [esc(String(r.ind || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40)), r.w, isNum(r.lw) ? ` <span class="tiny muted">was ${r.lw.toFixed(1)}</span>` : '']), v => fmt.w(v, 1))}` : ''}
+    <p class="tiny muted">13F filings list U.S.-listed long positions (plus options) as of quarter end, filed up to 45 days later — no shorts, cash, bonds or foreign holdings. Changes compare share counts with the prior quarter${M.prevQ ? ' (' + dshort(M.prevQ) + ')' : ''}. Performance and turnover are FMP's estimates.</p>`;
+  const draw = st => {
+    LS.set('dmwp:mgrst', st);
+    const rows = st === 'SOLD' ? (M.sold || []) : (M.holdings || []).filter(h => st === 'all' || h.st === st);
+    $('#mgrTbl').innerHTML = tbl(['Ticker', '*Company', 'Weight', 'Value', 'Shares', 'Change in shares', '*Status'], rows.slice(0, 200).map(h => { const ch = h.st === 'SOLD' ? -h.sh : h.sh - (h.psh || 0), pct = h.psh ? ch / h.psh : null;
+      return tr([h.t ? coLink(h.t) : '—', L(esc(String(h.nm || '').slice(0, 34)) + (h.pc && h.pc !== 'Share' ? ` <span class="tiny muted">${esc(h.pc)}</span>` : '')), h.st === 'SOLD' ? '—' : fmt.w(h.w), usdB(h.st === 'SOLD' ? h.v : h.v), fmt.big(h.sh), h.st === 'NEW' ? '<span class="up">new</span>' : `<span class="${cls(ch)}">${ch ? (ch > 0 ? '+' : '') + fmt.big(ch) : '0'}${isNum(pct) && ch ? ` (${fmt.pct(pct, 0)})` : ''}</span>`, L(`<span class="${MST[h.st][1]}">${MST[h.st][0]}</span>`)]); }), 'Nothing in this group.');
+  };
+  wireSeg('mgrSt', draw); draw(stF);
+  if ($('#mgrCh')) new Chart($('#mgrCh')).set({ x: perf.map(p => p.d), series: [{ name: 'Value', y: perf.map(p => p.mv), type: 'area' }], yfmt: v => '$' + fmt.big(v) });
+}
+
 /* ======================= INSIDERS & CONGRESS ======================= */
 async function vSmart() {
   main().innerHTML = `<h1>Insiders, Congress &amp; 13F</h1><div id="smBody"><p class="muted small">Loading…</p></div>`;
-  const [M, BY] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json')]);
+  const [M, BY, MG] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json'), dataFile('data/market/managers.json')]);
   if (!$('#smBody')) return;
   if (!M) { $('#smBody').innerHTML = '<div class="notice">This page fills in after the next daily robot run with your FMP key.</div>'; return; }
   const mine = new Set([...D.universe, ...(WS.watchlists || []).flatMap(w => w.tickers || [])]);
   const inFunds = new Set(Object.keys((BY && BY.map) || {}));
   const F = Object.assign({ tab: 'congress', who: 'all', side: 'all', q: '' }, LS.get('dmwp:smart', {}));
-  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['congress', 'Congress'], ['ins', 'Insiders'], ['f13', '13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
+  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['congress', 'Congress'], ['ins', 'Insiders'], ['mgr', '13F managers'], ['f13', 'Latest 13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
     <div class="row" style="margin-top:10px">${segHTML('smWho', [['all', 'All'], ['mine', 'My tickers'], ['funds', 'Held by my funds']], F.who)}${segHTML('smSide', [['all', 'Buys + sells'], ['buy', 'Buys'], ['sell', 'Sells']], F.side)}<input class="in" id="smQ" placeholder="Ticker / name" value="${esc(F.q)}" style="width:160px"></div><div id="smOut" style="margin-top:10px"></div></div>
     <p class="tiny muted">Congress members must disclose trades within 45 days, so "traded" can be weeks before "disclosed". Insider trades come from SEC Form 4 (P = open-market buy, S = sale; awards and option exercises are usually routine).</p>`;
   const keep = sym => F.who === 'all' || (F.who === 'mine' ? mine.has(sym) : inFunds.has(sym) || mine.has(sym));
   const qok = (...xs) => !F.q || xs.join(' ').toLowerCase().includes(F.q.toLowerCase());
   const run = () => {
     LS.set('dmwp:smart', F); const out = $('#smOut');
-    $('#smSide').style.display = F.tab === 'f13' ? 'none' : ''; $('#smWho').style.display = F.tab === 'f13' ? 'none' : '';
+    $('#smSide').style.display = /f13|mgr/.test(F.tab) ? 'none' : ''; $('#smWho').style.display = /f13|mgr/.test(F.tab) ? 'none' : '';
     if (F.tab === 'congress') {
       const rows = [...(M.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(M.house || []).map(x => ({ ...x, ch: 'House' }))]
         .filter(x => keep(x.symbol) && (F.side === 'all' || (F.side === 'buy' ? /Purchase/i.test(x.type) : /Sale/i.test(x.type))) && qok(x.symbol, x.firstName, x.lastName, x.office, x.assetDescription))
@@ -4633,9 +4679,21 @@ async function vSmart() {
     } else if (F.tab === 'ins') {
       const rows = (M.insiders || []).filter(x => keep(x.symbol) && (F.side === 'all' || (F.side === 'buy' ? /^P/.test(x.transactionType || '') : /^S/.test(x.transactionType || ''))) && qok(x.symbol, x.reportingName));
       out.innerHTML = tbl(['Traded', 'Ticker', '*Insider', '*Role', '*Type', 'Shares', 'Price', 'Value'], rows.map(x => tr([dshort(x.transactionDate), coLink(x.symbol), L(esc(x.reportingName)), L(esc(x.typeOfOwner || '')), L(`<span class="${/^P/.test(x.transactionType) ? 'up' : /^S/.test(x.transactionType) ? 'down' : 'muted'}">${esc(x.transactionType || '')}</span>`), fmt.big(x.securitiesTransacted), fmt.p(x.price), x.price ? usdB(x.price * x.securitiesTransacted) : '—'])), 'No trades match.');
+    } else if (F.tab === 'mgr') {
+      const list = ((MG && MG.managers) || []).filter(m => qok(m.label, m.name, m.cik, ...(m.holdings || []).slice(0, 20).map(h => h.t)));
+      out.innerHTML = `${list.length ? `<p class="tiny muted">Tap a manager for its full 13F portfolio and what changed last quarter. Search also matches the tickers they hold. Updated ${MG ? esc(new Date(MG.at).toLocaleDateString()) : ''}.</p>` : '<p class="muted small">Manager profiles appear after the next daily robot run.</p>'}
+        ${tbl(['*Manager', 'Quarter', 'Value', 'Positions', 'New', 'Added', 'Trimmed', 'Sold', 'Qtr perf.', '*Top holdings'], list.map((m, i) => { const p0 = (m.perf || [])[0] || {};
+          return `<tr class="click" data-mg="${i}">` + tr([`<b>${esc(m.label)}</b>`, dshort(m.q), usdB(m.total), m.n, `<span class="up">${m.counts.NEW}</span>`, m.counts.ADD, m.counts.TRIM, `<span class="down">${m.counts.SOLD}</span>`, `<span class="${cls(p0.perf)}">${pctS(p0.perf, 1)}</span>`, L(`<span class="small">${(m.holdings || []).slice(0, 5).map(h => esc(h.t || h.nm.slice(0, 10))).join(', ')}</span>`)]).slice(4); }))}
+        <div class="card" id="mgrBox" style="margin-top:12px;display:none"></div>`;
+      $$('#smOut tr[data-mg]').forEach(r => r.onclick = () => { const b = $('#mgrBox'); b.style.display = ''; mgrDetail(list[+r.dataset.mg], b); b.scrollIntoView({ behavior: 'smooth' }); });
     } else {
       const rows = (M.filings13f || []).filter(x => qok(x.name, x.cik));
-      out.innerHTML = tbl(['Filed', '*Manager', 'Quarter end', '*Form', '*Link'], rows.map(x => tr([dshort(x.filingDate), L(esc(x.name)), dshort(x.date), L(esc(x.formType)), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">SEC</a>` : '')])), 'No filings.');
+      out.innerHTML = `<p class="tiny muted">${FMPX.on() ? 'Tap any filer to build its full portfolio and quarter-over-quarter changes live.' : 'Add your FMP key in Settings to open any filer\'s full portfolio here.'}</p>
+        ${tbl(['Filed', '*Manager', 'Quarter end', '*Form', '*Link'], rows.map((x, i) => `<tr class="click" data-f="${i}">` + tr([dshort(x.filingDate), L(`<b>${esc(x.name)}</b>`), dshort(x.date), L(esc(x.formType)), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">SEC</a>` : '')]).slice(4)), 'No filings.')}
+        <div class="card" id="mgrBox" style="margin-top:12px;display:none"></div>`;
+      $$('#smOut tr[data-f]').forEach(r => r.onclick = async () => { const x = rows[+r.dataset.f], b = $('#mgrBox'); b.style.display = ''; b.scrollIntoView({ behavior: 'smooth' });
+        if (!FMPX.on()) { b.innerHTML = needKey('Full portfolios for any filer load live.'); return; }
+        b.innerHTML = `<p class="muted small">Building ${esc(x.name)}'s portfolio…</p>`; const Mg = await mgrLive(x.cik); if (!Mg) { b.innerHTML = '<p class="muted small">FMP has no position data for this filer yet.</p>'; return; } Mg.label = x.name; mgrDetail(Mg, b); });
     }
   };
   wireSeg('smTab', k => { F.tab = k; run(); }); wireSeg('smWho', k => { F.who = k; run(); }); wireSeg('smSide', k => { F.side = k; run(); });
