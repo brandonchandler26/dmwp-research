@@ -532,21 +532,22 @@ function mgrDetail(M, el) {
 
 /* ======================= INSIDERS & CONGRESS ======================= */
 async function vSmart() {
-  main().innerHTML = `<h1>Insiders, Congress &amp; 13F</h1><div id="smBody"><p class="muted small">Loading…</p></div>`;
-  const [M, BY, MG] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json'), dataFile('data/market/managers.json')]);
+  main().innerHTML = `<h1>Smart money</h1><p class="small muted" style="margin:-6px 0 10px">Active ETF managers (daily), insiders (Form 4), Congress (STOCK Act) and 13F filers (quarterly)</p><div id="smBody"><p class="muted small">Loading…</p></div>`;
+  const [M, BY, MG, AF] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json'), dataFile('data/market/managers.json'), dataFile('data/market/active_flows.json')]);
   if (!$('#smBody')) return;
   if (!M) { $('#smBody').innerHTML = '<div class="notice">This page fills in after the next daily robot run with your FMP key.</div>'; return; }
   const mine = new Set([...D.universe, ...(WS.watchlists || []).flatMap(w => w.tickers || [])]);
   const inFunds = new Set(Object.keys((BY && BY.map) || {}));
-  const F = Object.assign({ tab: 'congress', who: 'all', side: 'all', q: '' }, LS.get('dmwp:smart', {}));
-  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['congress', 'Congress'], ['ins', 'Insiders'], ['mgr', '13F managers'], ['f13', 'Latest 13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
+  const F = Object.assign({ tab: 'af', who: 'all', side: 'all', q: '' }, LS.get('dmwp:smart', {}));
+  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['af', 'Active ETF flows'], ['congress', 'Congress'], ['ins', 'Insiders'], ['mgr', '13F managers'], ['f13', 'Latest 13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
     <div class="row" style="margin-top:10px">${segHTML('smWho', [['all', 'All'], ['mine', 'My tickers'], ['funds', 'Held by my funds']], F.who)}${segHTML('smSide', [['all', 'Buys + sells'], ['buy', 'Buys'], ['sell', 'Sells']], F.side)}<input class="in" id="smQ" placeholder="Ticker / name" value="${esc(F.q)}" style="width:160px"></div><div id="smOut" style="margin-top:10px"></div></div>
     <p class="tiny muted">Congress members must disclose trades within 45 days, so "traded" can be weeks before "disclosed". Insider trades come from SEC Form 4 (P = open-market buy, S = sale; awards and option exercises are usually routine).</p>`;
   const keep = sym => F.who === 'all' || (F.who === 'mine' ? mine.has(sym) : inFunds.has(sym) || mine.has(sym));
   const qok = (...xs) => !F.q || xs.join(' ').toLowerCase().includes(F.q.toLowerCase());
   const run = () => {
     LS.set('dmwp:smart', F); const out = $('#smOut');
-    $('#smSide').style.display = /f13|mgr/.test(F.tab) ? 'none' : ''; $('#smWho').style.display = /f13|mgr/.test(F.tab) ? 'none' : '';
+    $('#smSide').style.display = /f13|mgr|af/.test(F.tab) ? 'none' : ''; $('#smWho').style.display = /f13|mgr|af/.test(F.tab) ? 'none' : '';
+    if (F.tab === 'af') return activeFlows(out, AF, F.q);
     if (F.tab === 'congress') {
       const rows = [...(M.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(M.house || []).map(x => ({ ...x, ch: 'House' }))]
         .filter(x => keep(x.symbol) && (F.side === 'all' || (F.side === 'buy' ? /Purchase/i.test(x.type) : /Sale/i.test(x.type))) && qok(x.symbol, x.firstName, x.lastName, x.office, x.assetDescription))
@@ -581,4 +582,43 @@ async function vSmart() {
 function vMore() {
   const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]);
   main().innerHTML = `<h1>All pages</h1><div class="tiles">${items.map(([h, l]) => `<a class="tile" href="${h}" style="text-decoration:none;color:var(--ink);font-weight:600;display:flex;gap:8px;align-items:center">${l}</a>`).join('')}</div>`;
+}
+
+/* ======================= ACTIVE ETF FLOWS ("Blue Horseshoe" idea, Eric Balchunas) ======================= */
+function activeFlows(out, AF, q = '') {
+  if (!AF || !AF.windows) { out.innerHTML = '<div class="notice">The active-manager tracker starts with the next daily robot run: day one records every fund\'s holdings, and buys and sells appear from the second day on.</div>'; return; }
+  const S = Object.assign({ w: 'd1', iss: 'All', view: 'buy', min: 1 }, LS.get('dmwp:af', {}));
+  const issuers = ['All', ...new Set(AF.funds.map(f => f.issuer))];
+  const ready = AF.funds.filter(f => f.days > 0).length;
+  out.innerHTML = `<p class="small" style="margin:0 0 8px">Active ETFs publish their full holdings <b>every day</b>, so their managers' trades show up the next morning instead of 45 days after quarter end. Each fund is compared with the day before, its own inflows/outflows are netted out, and trades are added up across ${AF.funds.length} funds from ${issuers.length - 1} firms: <b>what are several managers buying at the same time?</b></p>
+    <div class="row" style="gap:8px;margin-bottom:8px">${segHTML('afW', [['d1', 'Latest day'], ['d5', '5 days'], ['d20', '20 days']], S.w)}${segHTML('afV', [['buy', 'Most bought'], ['sell', 'Most sold'], ['fund', 'By fund']], S.view)}
+      <select class="in" id="afMin">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+S.min === n ? 'selected' : ''}>${n === 1 ? 'Any # of funds' : n + '+ funds'}</option>`).join('')}</select></div>
+    <div class="row" style="gap:6px;margin-bottom:8px">${issuers.map(i => `<span class="chip ${S.iss === i ? 'on' : ''}" data-iss="${esc(i)}">${esc(i)}</span>`).join('')}</div><div id="afOut"></div>
+    <p class="tiny muted" style="margin-top:8px">${ready} of ${AF.funds.length} funds have at least one day-over-day comparison. Dollar amounts are estimates: shares traded beyond the fund's own creations/redemptions × the price in its holdings file. Market moves and options/swaps aren't trades and are left out. Updated ${esc(new Date(AF.at).toLocaleString())}. Idea credit: Eric Balchunas (Bloomberg).</p>`;
+  const draw = () => {
+    LS.set('dmwp:af', S);
+    const W = AF.windows[S.w] || { stocks: [], funds: {} };
+    const inIss = f => S.iss === 'All' || f[1] === S.iss;
+    const qq = q.toLowerCase();
+    if (S.view === 'fund') {
+      const fs = AF.funds.filter(f => S.iss === 'All' || f.issuer === S.iss).filter(f => !qq || `${f.t} ${f.name}`.toLowerCase().includes(qq));
+      $('#afOut').innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${fs.map(f => { const pf = W.funds[f.t] || { buys: [], sells: [] };
+        const li = (x, c) => `<div class="row between small" style="padding:2px 0;border-bottom:1px solid var(--line)"><span>${coLink(x[0])} <span class="tiny muted">${esc(x[2] === 'NEW' ? 'new' : x[2] === 'EXIT' ? 'sold out' : '')}</span></span><span class="num ${c}">${x[1] ? usdB(x[1]) : '—'}</span></div>`;
+        return `<div class="card" style="margin:0"><div class="row between"><b>${coLink(f.t)}</b><span class="tiny muted">${esc(f.issuer)} · ${f.n || '—'} holdings</span></div><div class="tiny muted" style="margin-bottom:6px">${esc(String(f.name).slice(0, 44))}${f.lastChange ? ' · last change ' + dshort(f.lastChange) : ' · waiting for 2nd day'}</div>
+          <div class="grid g2" style="gap:8px"><div><div class="tiny up">Bought</div>${pf.buys.slice(0, 6).map(x => li(x, 'up')).join('') || '<div class="tiny muted">—</div>'}</div><div><div class="tiny down">Sold</div>${pf.sells.slice(0, 6).map(x => li(x, 'down')).join('') || '<div class="tiny muted">—</div>'}</div></div></div>`; }).join('')}</div>`;
+      return;
+    }
+    const rows = W.stocks.map(s => { const f = s.f.filter(inIss), b = f.filter(x => x[2] > 0 || (x[2] === 0 && ['NEW', 'ADD'].includes(x[3]))), sl = f.filter(x => !b.includes(x));
+        return { ...s, f, buy: b.length, sell: sl.length, netUsd: f.reduce((a, x) => a + x[2], 0) }; })
+      .filter(s => s.f.length && (S.view === 'buy' ? s.buy >= +S.min && s.netUsd >= 0 : s.sell >= +S.min && s.netUsd <= 0) && (!qq || `${s.tk} ${s.nm}`.toLowerCase().includes(qq)))
+      .sort((a, b) => S.view === 'buy' ? (b.buy - a.buy) || (b.netUsd - a.netUsd) : (b.sell - a.sell) || (a.netUsd - b.netUsd)).slice(0, 150);
+    $('#afOut').innerHTML = tbl(['Stock', '*Company', 'Funds buying', 'Funds selling', 'Net $ (est.)', '*Who'], rows.map((s, i) => `<tr class="click" data-i="${i}">` + tr([coLink(s.tk), L(esc(String(s.nm || nameOf(s.tk) || '').slice(0, 30))), s.buy ? `<b class="up">${s.buy}</b>` : '0', s.sell ? `<b class="down">${s.sell}</b>` : '0', `<b class="${cls(s.netUsd)}">${s.netUsd ? (s.netUsd > 0 ? '+' : '−') + usdB(Math.abs(s.netUsd)) : '—'}</b>`,
+        L(`<span class="small">${s.f.slice(0, 6).map(x => `<span class="${x[2] > 0 || x[3] === 'NEW' || x[3] === 'ADD' ? 'up' : 'down'}">${esc(x[0])}${x[3] === 'NEW' ? '★' : x[3] === 'EXIT' ? '✕' : ''}</span>`).join(' ')}${s.f.length > 6 ? ` +${s.f.length - 6}` : ''}</span>`)]).slice(4) + `<tr class="afDet" data-d="${i}" style="display:none"><td colspan="6" class="txt l">${tbl(['Fund', '*Firm', '*Trade', 'Shares vs. prior day', 'Est. $', 'Date'], s.f.map(x => tr([coLink(x[0]), L(esc(x[1])), L(esc({ NEW: 'New position', ADD: 'Added', TRIM: 'Trimmed', EXIT: 'Sold out' }[x[3]] || x[3])), isNum(x[4]) ? `<span class="${cls(x[4])}">${pctS(x[4], 1)}</span>` : '—', `<span class="${cls(x[2])}">${x[2] ? usdB(Math.abs(x[2])) : '—'}</span>`, dshort(x[5])])))}</td></tr>`),
+      S.view === 'buy' ? 'No stocks bought by that many funds in this window yet.' : 'No stocks sold by that many funds in this window yet.') + '<p class="tiny muted">★ new position · ✕ sold out · tap a row for each fund\'s trade.</p>';
+    $$('#afOut tr[data-i]').forEach(r => r.onclick = () => { const d = $(`#afOut tr[data-d="${r.dataset.i}"]`); d.style.display = d.style.display === 'none' ? '' : 'none'; });
+  };
+  wireSeg('afW', k => { S.w = k; draw(); }); wireSeg('afV', k => { S.view = k; draw(); });
+  $('#afMin').onchange = e => { S.min = +e.target.value; draw(); };
+  $$('[data-iss]', out).forEach(c => c.onclick = () => { S.iss = c.dataset.iss; $$('[data-iss]', out).forEach(x => x.classList.toggle('on', x === c)); draw(); });
+  draw();
 }

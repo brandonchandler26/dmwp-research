@@ -1,0 +1,9 @@
+{
+  "_note": "Active ETFs whose daily holdings feed the 'Blue Horseshoe' active-manager flow tracker (Insiders & Congress -> Active ETF flows). Active ETFs disclose full holdings every day. Add or remove tickers freely; quant/factor funds with thousands of names (Dimensional, Avantis) are left out on purpose.",
+  "JPMorgan": ["JEPI", "JEPQ", "JGRO", "JAVA", "JPEF"],
+  "Fidelity": ["FBCG", "FBCV", "FMAG", "FGRO", "FFLC", "FELG", "FELC", "FELV"],
+  "BlackRock": ["BAI", "DYNF", "BALI", "THRO"],
+  "Capital Group": ["CGGR", "CGDV", "CGUS", "CGCV", "CGGO", "CGXU"],
+  "T. Rowe Price": ["TCAF", "TCHP", "TVAL", "TSPA", "TGRW"],
+  "ARK": ["ARKK", "ARKW", "ARKG", "ARKQ"]
+}

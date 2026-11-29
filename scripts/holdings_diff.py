@@ -65,10 +65,32 @@ def diff(prev, cur, weight_pct_pts=0.10, share_change_pct=1.0):
             "dw": round(wc - wp, 4),
         }
 
+    def px(h):
+        """price per share implied by the holdings file (market value / shares)"""
+        try:
+            return h["mv"] / h["sh"] if h.get("mv") and h.get("sh") else None
+        except (TypeError, ZeroDivisionError):
+            return None
+
+    def money(e, h, trade_sh):
+        """estimated dollar size of the trade (flow-adjusted shares x price) - additive fields"""
+        pr = px(h)
+        if trade_sh is not None:
+            e["tradeSh"] = round(trade_sh, 2)
+            if pr:
+                e["px"] = round(pr, 4)
+                e["tradeUsd"] = round(trade_sh * pr)
+
     for k in c.keys() - p.keys():
-        ev.append(base(k, None, c[k], "NEW" if complete else "ENTER_TOP"))
+        e = base(k, None, c[k], "NEW" if complete else "ENTER_TOP")
+        if complete:
+            money(e, c[k], c[k].get("sh"))
+        ev.append(e)
     for k in p.keys() - c.keys():
-        ev.append(base(k, p[k], None, "EXIT" if complete else "LEAVE_TOP"))
+        e = base(k, p[k], None, "EXIT" if complete else "LEAVE_TOP")
+        if complete:
+            money(e, p[k], -(p[k].get("sh") or 0) or None)
+        ev.append(e)
 
     for k in p.keys() & c.keys():
         hp, hc = p[k], c[k]
@@ -88,6 +110,8 @@ def diff(prev, cur, weight_pct_pts=0.10, share_change_pct=1.0):
             e["sh0"], e["sh1"] = sp, sc
             e["shChg"] = round(raw * 100, 3)
             e["relChg"] = round(rel * 100, 3)
+            if e["type"] in ("ADD", "TRIM"):
+                money(e, hc, sc - sp * (1 + flow))     # shares bought/sold beyond what the fund's own inflow/outflow explains
             ev.append(e)
         elif abs(dw) >= weight_pct_pts:
             ev.append(base(k, hp, hc, "WEIGHT"))

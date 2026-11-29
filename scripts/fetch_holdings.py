@@ -339,6 +339,11 @@ def main():
     meta = load_json(DATA / "meta.json", {}) or {}
     for t in ws.get("holdingsTrack", []) + model_funds(ws, meta):
         funds.setdefault(t.upper(), {"adapter": "auto"})
+    # active ETFs for the active-manager flow tracker (daily full holdings; short snapshot history to keep the repo small)
+    active = load_json(CONFIG / "active_etfs.json", {}) or {}
+    act_set = {t.upper() for k, v in active.items() if not k.startswith("_") for t in v}
+    for t in act_set:
+        funds.setdefault(t, {"adapter": "fmp" if FMP_KEY else "auto", "keep": 5})
     today = dt.date.today().isoformat()
     index = load_json(DATA / "holdings" / "index.json", {}) or {}
     only = [a.upper() for a in sys.argv[1:] if not a.startswith("-")]
@@ -397,7 +402,7 @@ def main():
         events, flow = diff(prev, snap, th.get("weight_pct_pts", 0.10), th.get("share_change_pct", 1.0))
         save_json(folder / "latest.json", snap)
         save_json(folder / "hist" / f"{today}.json", snap)
-        for old in sorted((folder / "hist").glob("*.json"))[:-90]:
+        for old in sorted((folder / "hist").glob("*.json"))[:-(cfg.get("keep") or 90)]:
             old.unlink()
         save_json(folder / "hist_index.json", {"dates": sorted(p.stem for p in (folder / "hist").glob("*.json"))})
         ch = load_json(folder / "changes.json", {"etf": t, "days": []})
@@ -437,7 +442,10 @@ def main():
     # Aggregate feed (last 30 days)
     cutoff = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     feed = []
+    own = {k.upper() for k in cfg_all.get("holdings", {}) if not k.startswith("_")} | {t.upper() for t in ws.get("holdingsTrack", []) + model_funds(ws, meta)}
     for t in index:
+        if t in act_set and t not in own:
+            continue            # active-tracker-only funds have their own page (Active ETF flows)
         ch = load_json(DATA / "holdings" / safe_name(t) / "changes.json", {}) or {}
         for d in ch.get("days", []):
             if d["d"] >= cutoff:
