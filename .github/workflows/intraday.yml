@@ -1,12 +1,11 @@
-name: Intraday bars + quotes (every 15 min, 4am-8pm ET)
+name: Intraday + overnight (every 15 min)
 
 on:
   schedule:
-    - cron: "*/15 8-23 * * 1-5"    # UTC; pre-market, regular and after-hours sessions
-    - cron: "*/15 0-1 * * 2-6"
+    - cron: "*/15 * * * 0-5"     # Sun–Fri UTC; the gate below decides what runs
   workflow_dispatch:
   push:
-    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py"]
+    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py", "scripts/fetch_overnight.py"]
 
 concurrency:
   group: data-robot
@@ -18,26 +17,41 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
-      - name: Skip outside US trading sessions (4am-8pm ET)
+      - name: Which sessions are open?
         id: gate
         run: |
           H=$(TZ=America/New_York date +%H%M); D=$(TZ=America/New_York date +%u)
-          if [ "$D" -le 5 ] && [ "$H" -ge 0400 ] && [ "$H" -le 2015 ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "go=0" >> $GITHUB_OUTPUT; fi
+          STOCK=0; FUT=0
+          # stock pre-market, regular and after-hours: 4:00am–8:15pm ET, Mon–Fri
+          if [ "$D" -le 5 ] && [ "$H" -ge 0400 ] && [ "$H" -le 2015 ]; then STOCK=1; fi
+          # CME Globex: Sun 6pm – Fri 5pm ET, daily break 5–6pm
+          if [ "$D" -eq 7 ] && [ "$H" -ge 1800 ]; then FUT=1; fi
+          if [ "$D" -ge 1 ] && [ "$D" -le 4 ] && { [ "$H" -lt 1700 ] || [ "$H" -ge 1800 ]; }; then FUT=1; fi
+          if [ "$D" -eq 5 ] && [ "$H" -lt 1715 ]; then FUT=1; fi
+          if [ "${{ github.event_name }}" != "schedule" ]; then STOCK=1; FUT=1; fi
+          echo "stock=$STOCK" >> $GITHUB_OUTPUT; echo "fut=$FUT" >> $GITHUB_OUTPUT
       - uses: actions/checkout@v4
-        if: steps.gate.outputs.go == '1' || github.event_name != 'schedule'
+        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
       - uses: actions/setup-python@v5
-        if: steps.gate.outputs.go == '1' || github.event_name != 'schedule'
+        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
         with:
           python-version: "3.12"
-      - if: steps.gate.outputs.go == '1' || github.event_name != 'schedule'
+      - if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
+        run: pip install -r requirements.txt
+      - name: Intraday bars + quotes (incl. pre/after-hours)
+        if: steps.gate.outputs.stock == '1'
+        run: FINNHUB_API_KEY="${{ secrets.FINNHUB_API_KEY }}" python scripts/fetch_intraday.py
+      - name: Futures board
+        if: steps.gate.outputs.fut == '1'
+        run: python scripts/fetch_overnight.py
+      - name: Commit
+        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
         run: |
-          pip install -r requirements.txt
-          FINNHUB_API_KEY="${{ secrets.FINNHUB_API_KEY }}" python scripts/fetch_intraday.py
           git config user.name "dmwp-data-robot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/intraday data/quotes.json data/status.json
+          git add data
           git diff --cached --quiet && exit 0
-          git commit -m "data: intraday $(date -u +%FT%H%M)"
+          git commit -m "data: intraday/overnight $(date -u +%FT%H%M)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

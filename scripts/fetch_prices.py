@@ -23,7 +23,7 @@ TIINGO_MAX = int(os.environ.get("TIINGO_MAX_PER_RUN", "40"))
 
 
 def from_tiingo(t):
-    if t.startswith("^"):
+    if t.startswith("^") or "=" in t or t.endswith(".NYB"):
         return None
     url = f"https://api.tiingo.com/tiingo/daily/{t}/prices"
     r = requests.get(url, params={"startDate": START, "token": TIINGO}, timeout=60)
@@ -148,7 +148,7 @@ def main():
     got = {}
     if TIINGO:
         meta0 = load_json(DATA / "meta.json", {}) or {}
-        order = sorted([t for t in tickers if not t.startswith("^")],
+        order = sorted([t for t in tickers if not t.startswith("^") and "=" not in t and not t.endswith(".NYB")],
                        key=lambda t: 0 if (meta0.get(t, {}).get("type") == "MUTUALFUND" or (len(t) == 5 and t.endswith("X"))) else 1)
         for t in order[:TIINGO_MAX]:
             try:

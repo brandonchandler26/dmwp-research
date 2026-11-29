@@ -1,5 +1,5 @@
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
+const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = VIEWS[parts[0]] ? parts[0] : 'markets';

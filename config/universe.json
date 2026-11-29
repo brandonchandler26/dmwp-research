@@ -120,5 +120,20 @@
     "weight_pct_pts": 0.1,
     "share_change_pct": 1.0
   },
-  "_rev": 5
+  "_rev": 5,
+  "futures": [
+    "ES=F",
+    "NQ=F",
+    "YM=F",
+    "RTY=F",
+    "ZN=F",
+    "ZB=F",
+    "CL=F",
+    "NG=F",
+    "GC=F",
+    "SI=F",
+    "HG=F",
+    "DX-Y.NYB",
+    "BTC=F"
+  ]
 }

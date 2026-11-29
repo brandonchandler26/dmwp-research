@@ -50,7 +50,7 @@ def universe():
     cfg = load_json(CONFIG / "universe.json", {})
     ws = load_json(CONFIG / "workspace.json", {}) or {}
     tickers = []
-    for k in ("markets", "sectors", "extra"):
+    for k in ("markets", "sectors", "extra", "futures"):
         tickers += cfg.get(k, [])
     tickers += [t for t in cfg.get("holdings", {}) if not t.startswith("_")]
     for m in ws.get("models", []):
