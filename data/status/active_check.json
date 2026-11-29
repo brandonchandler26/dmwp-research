@@ -1,0 +1,477 @@
+{
+ "at": "2026-11-29T19:58:03Z",
+ "funds": [
+  {
+   "t": "DYNF",
+   "name": "iShares U.S. Equity Factor Rotation Active ETF",
+   "company": "IShares",
+   "aum": 40966798058,
+   "n": 274,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BAI",
+   "name": "iShares A.I. Innovation and Tech Active ETF",
+   "company": "IShares",
+   "aum": 10836803253,
+   "n": 62,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BALI",
+   "name": "iShares U.S. Large Cap Premium Income Active ETF",
+   "company": "IShares",
+   "aum": 1521808432,
+   "n": 199,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "THRO",
+   "name": "iShares U.S. Thematic Rotation Active ETF",
+   "company": "IShares",
+   "aum": 10717759930,
+   "n": 275,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BLCR",
+   "name": "iShares Large Cap Core Active ETF",
+   "company": "IShares",
+   "aum": 9668473204,
+   "n": 53,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BGRO",
+   "name": "iShares Large Cap Growth Active ETF",
+   "company": "IShares",
+   "aum": 8587428,
+   "n": 45,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BLCV",
+   "name": "iShares Large Cap Value Active ETF",
+   "company": "IShares",
+   "aum": 355158910,
+   "n": 52,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BTEK",
+   "name": "BlackRock Future Tech ETF",
+   "company": "BlackRock",
+   "aum": 12052196,
+   "n": 5,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BMED",
+   "name": "iShares Health Innovation Active ETF",
+   "company": "IShares",
+   "aum": 14596464,
+   "n": 54,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BIDD",
+   "name": "iShares International Dividend Active ETF",
+   "company": "IShares",
+   "aum": 354309821,
+   "n": 53,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BDVG",
+   "name": "iMGP Berkshire Dividend Growth ETF",
+   "company": "IMGP",
+   "aum": 22742500,
+   "n": 32,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "TEK",
+   "name": "iShares Technology Opportunities Active ETF",
+   "company": "IShares",
+   "aum": 35958097,
+   "n": 57,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BUSA",
+   "name": "Brandes U.S. Value ETF",
+   "company": "Brandes",
+   "aum": 418940017,
+   "n": 66,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BPAY",
+   "name": "iShares FinTech Active ETF",
+   "company": "IShares",
+   "aum": 8562027,
+   "n": 31,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BECO",
+   "name": "BlackRock Future Climate and Sustainable Economy ETF",
+   "company": "BlackRock",
+   "aum": 3239727,
+   "n": 6,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "IWLG",
+   "name": "NYLI Winslow Large Cap Growth ETF",
+   "company": "NY Life Investments",
+   "aum": 277599667,
+   "n": 37,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "IWMV",
+   "name": null,
+   "company": null,
+   "aum": null,
+   "n": null,
+   "assetClass": null
+  },
+  {
+   "t": "BRLN",
+   "name": "iShares Floating Rate Loan Active ETF",
+   "company": "IShares",
+   "aum": 50706159,
+   "n": 500,
+   "assetClass": "Fixed Income"
+  },
+  {
+   "t": "DYNI",
+   "name": "IDX Dynamic Innovation ETF",
+   "company": null,
+   "aum": 30193687,
+   "n": 0,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BMAX",
+   "name": "REX Bitcoin Corporate Treasury Convertible Bond ETF",
+   "company": "Rexshares",
+   "aum": 5992500,
+   "n": 1,
+   "assetClass": "US Equity"
+  },
+  {
+   "t": "BINT",
+   "name": "Bluemonte Global Equity ETF",
+   "company": "Bluemonte",
+   "aum": 425813082,
+   "n": 4,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "BEMG",
+   "name": null,
+   "company": null,
+   "aum": null,
+   "n": null,
+   "assetClass": null
+  },
+  {
+   "t": "BLCG",
+   "name": null,
+   "company": null,
+   "aum": null,
+   "n": null,
+   "assetClass": null
+  },
+  {
+   "t": "BAMI",
+   "name": null,
+   "company": null,
+   "aum": null,
+   "n": null,
+   "assetClass": null
+  },
+  {
+   "t": "BGLD",
+   "name": "FT Vest Gold Strategy Quarterly Buffer ETF",
+   "company": "First Trust",
+   "aum": 54601276,
+   "n": 3,
+   "assetClass": "Multi-Asset"
+  },
+  {
+   "t": "BMID",
+   "name": null,
+   "company": null,
+   "aum": null,
+   "n": null,
+   "assetClass": null
+  },
+  {
+   "t": "ARKK",
+   "name": "ARK Innovation ETF",
+   "company": "ARK",
+   "aum": 6123000000,
+   "n": 44,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKW",
+   "name": "ARK Next Generation Internet ETF",
+   "company": "ARK",
+   "aum": 1675000000,
+   "n": 42,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKG",
+   "name": "ARK Genomic Revolution ETF",
+   "company": "ARK",
+   "aum": 2211000000,
+   "n": 34,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKQ",
+   "name": "ARK Autonomous Technology & Robotics ETF",
+   "company": "ARK",
+   "aum": 1743000000,
+   "n": 40,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKF",
+   "name": "ARK Blockchain & Fintech Innovation ETF",
+   "company": "ARK",
+   "aum": 727000000,
+   "n": 10,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKX",
+   "name": "ARK Space & Defense Innovation ETF",
+   "company": "ARK",
+   "aum": 684600000,
+   "n": 45,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKD",
+   "name": "ARK DIET Q1 Buffer ETF",
+   "company": "ARK",
+   "aum": 1000000,
+   "n": 0,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKT",
+   "name": "ARK DIET Q4 Buffer ETF",
+   "company": "ARK",
+   "aum": 1900000,
+   "n": 0,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "ARKY",
+   "name": "ARK Active Autocallable Income ETF",
+   "company": "ARK",
+   "aum": 64600000,
+   "n": 0,
+   "assetClass": ""
+  },
+  {
+   "t": "ARKV",
+   "name": null,
+   "company": null,
+   "aum": null,
+   "n": null,
+   "assetClass": null
+  },
+  {
+   "t": "FBCG",
+   "name": "Fidelity Blue Chip Growth ETF",
+   "company": "Fidelity",
+   "aum": 7310000000,
+   "n": 35,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FBCV",
+   "name": "Fidelity Blue Chip Value ETF",
+   "company": "Fidelity",
+   "aum": 198850000,
+   "n": 0,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FMAG",
+   "name": "Fidelity Magellan ETF",
+   "company": "Fidelity",
+   "aum": 228330000,
+   "n": 2,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FGRO",
+   "name": "Fidelity Growth Opportunities ETF",
+   "company": "Fidelity",
+   "aum": 433329,
+   "n": 35,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FFLC",
+   "name": "Fidelity Fundamental Large Cap Core ETF",
+   "company": "Fidelity",
+   "aum": 1240000000,
+   "n": 103,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FDTX",
+   "name": "Fidelity Disruptive Technology ETF",
+   "company": "Fidelity",
+   "aum": 286420000,
+   "n": 50,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FBOT",
+   "name": "Fidelity Disruptive Automation ETF",
+   "company": "Fidelity",
+   "aum": 204920000,
+   "n": 46,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FDCF",
+   "name": "Fidelity Disruptive Communications ETF",
+   "company": "Fidelity",
+   "aum": 94520000,
+   "n": 42,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FENI",
+   "name": "Fidelity Enhanced International ETF",
+   "company": "Fidelity",
+   "aum": 11630000000,
+   "n": 313,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FMDE",
+   "name": "Fidelity Enhanced Mid Cap ETF",
+   "company": "Fidelity",
+   "aum": 8620000000,
+   "n": 316,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FESM",
+   "name": "Fidelity Enhanced Small Cap ETF",
+   "company": "Fidelity",
+   "aum": 6740000000,
+   "n": 632,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FEMR",
+   "name": "Fidelity Covington Trust - Fidelity Enhanced Emerging Markets ETF",
+   "company": "Fidelity",
+   "aum": 201700000,
+   "n": 171,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "FSEG",
+   "name": "Fidelity Enhanced Small Cap Growth ETF",
+   "company": "Fidelity",
+   "aum": 7750000,
+   "n": 331,
+   "assetClass": "Equity"
+  },
+  {
+   "t": "JIRE",
+   "name": "JPMorgan International Research Enhanced Equity ETF",
+   "company": "J.P. Morgan",
+   "aum": 11103360954,
+   "n": 208,
+   "assetClass": "International Equity"
+  },
+  {
+   "t": "JGLO",
+   "name": "JPMorgan Global Select Equity ETF",
+   "company": "J.P. Morgan",
+   "aum": 5678141186,
+   "n": 81,
+   "assetClass": "Global Equity"
+  },
+  {
+   "t": "HELO",
+   "name": "JPMorgan Hedged Equity Laddered Overlay ETF",
+   "company": "J.P. Morgan",
+   "aum": 4721034832,
+   "n": 152,
+   "assetClass": "US Equity"
+  },
+  {
+   "t": "JIVE",
+   "name": "JPMorgan International Value ETF",
+   "company": "J.P. Morgan",
+   "aum": 4896584694,
+   "n": 354,
+   "assetClass": "International Equity"
+  },
+  {
+   "t": "JTEK",
+   "name": "JPMorgan U.S. Tech Leaders ETF",
+   "company": "J.P. Morgan",
+   "aum": 3976314523,
+   "n": 64,
+   "assetClass": "US Equity"
+  },
+  {
+   "t": "JMEE",
+   "name": "JPMorgan Small & Mid Cap Enhanced Equity ETF",
+   "company": "J.P. Morgan",
+   "aum": 2889350492,
+   "n": 674,
+   "assetClass": "US Equity"
+  },
+  {
+   "t": "JEMA",
+   "name": "JPMorgan ActiveBuilders Emerging Markets Equity ETF",
+   "company": "J.P. Morgan",
+   "aum": 1591370308,
+   "n": 434,
+   "assetClass": "International Equity"
+  },
+  {
+   "t": "LGDS",
+   "name": "JPMorgan Fundamental Data Science Large Growth ETF",
+   "company": "J.P. Morgan",
+   "aum": 965727798,
+   "n": 105,
+   "assetClass": "US Equity"
+  },
+  {
+   "t": "ROCY",
+   "name": "JPMorgan Equity Premium Yield ETF",
+   "company": "J.P. Morgan",
+   "aum": 949243894,
+   "n": 111,
+   "assetClass": "US Equity"
+  },
+  {
+   "t": "JUSA",
+   "name": "JPMorgan U.S. Research Enhanced Large Cap ETF",
+   "company": "J.P. Morgan",
+   "aum": 933782124,
+   "n": 260,
+   "assetClass": "US Equity"
+  }
+ ]
+}
