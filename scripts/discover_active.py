@@ -11,7 +11,21 @@ KEYS = {"JPMorgan": ["jpmorgan", "j.p. morgan"], "Fidelity": ["fidelity"], "Blac
 ACTIVE = re.compile(r"actively[- ]managed|is an active|active(ly)? manage|does not seek to (track|replicate)|not an index fund|uses an active", re.I)
 
 
+CHECK = ["DYNF", "BAI", "BALI", "THRO", "BLCR", "BGRO", "BLCV", "BTEK", "BMED", "BIDD", "BDVG", "TEK", "BUSA", "BPAY", "BECO", "IWLG", "IWMV", "BRLN", "DYNI", "BMAX", "BINT", "BEMG", "BLCG", "BAMI", "BGLD", "BMID",
+         "ARKK", "ARKW", "ARKG", "ARKQ", "ARKF", "ARKX", "ARKD", "ARKT", "ARKY", "ARKV",
+         "FBCG", "FBCV", "FMAG", "FGRO", "FFLC", "FDTX", "FBOT", "FDCF", "FENI", "FMDE", "FESM", "FEMR", "FSEG",
+         "JIRE", "JGLO", "HELO", "JIVE", "JTEK", "JMEE", "JEMA", "LGDS", "ROCY", "JUSA"]
+
+
+def check():
+    got = fmp.pmap(lambda t: fmp.one("etf/info", symbol=t), CHECK, workers=8)
+    out = [{"t": t, "name": (got.get(t) or {}).get("name"), "company": (got.get(t) or {}).get("etfCompany"), "aum": (got.get(t) or {}).get("assetsUnderManagement"),
+            "n": (got.get(t) or {}).get("holdingsCount"), "assetClass": (got.get(t) or {}).get("assetClass")} for t in CHECK]
+    save_json(DATA / "status" / "active_check.json", {"at": now_iso(), "funds": out}, compact=False)
+
+
 def main():
+    check()
     s = load_json(DATA / "market" / "screener.json", {})
     rows = [dict(zip(s["cols"], r)) for r in s["rows"] if r[10] == "E"]
     cand = []

@@ -172,7 +172,7 @@ def indexes():
     print("indexes:", {k: len(v) for k, v in out.items() if isinstance(v, list)})
 
 
-US_EX = {"NYSE", "NASDAQ", "AMEX"}
+US_EX = {"NYSE", "NASDAQ", "AMEX", "CBOE", "BATS", "NYSEARCA"}   # many ETFs (ARK, T. Rowe, …) list on Cboe
 
 
 def screener():
