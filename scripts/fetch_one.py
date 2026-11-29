@@ -10,7 +10,7 @@ import sys
 import re
 
 from common import DATA, save_json, safe_name, now_iso, load_json, guard_series
-from fetch_prices import from_tiingo, from_fmp, yf_batch, meta_for, TIINGO, FMP
+from fetch_prices import from_tiingo, from_fmp, yf_batch, meta_for, actions_for, TIINGO, FMP
 
 
 def intraday(t):
@@ -58,6 +58,12 @@ def main(raw):
             save_json(DATA / "ondemand" / f"{safe_name(t)}.json", status)
             continue
         s = keep
+        try:
+            a = actions_for(t)
+            if a is not None:
+                save_json(DATA / "actions" / f"{safe_name(t)}.json", a)
+        except Exception as e:  # noqa
+            print(f"actions fail {t}: {e}")
         if keep is not old:
             save_json(pf, {"t": t, **{k: v for k, v in s.items() if k != "t"}})
         try:

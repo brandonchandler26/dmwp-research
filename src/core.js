@@ -979,3 +979,50 @@ async function runSet(models, benchStr, period) {
 }
 const PROXY_HINT = [[/tech/i, 'XLK'], [/large growth/i, 'QQQ'], [/large value/i, 'IWD'], [/large blend/i, 'SPY'], [/mid/i, 'IJH'], [/small/i, 'IWM'], [/foreign large|developed|eafe/i, 'EFA'], [/emerging/i, 'EEM'], [/high yield/i, 'HYG'], [/long gov|long-term/i, 'TLT'], [/short/i, 'SHY'], [/bond|core/i, 'AGG'], [/health/i, 'XLV'], [/financ/i, 'XLF'], [/energy|natural res/i, 'XLE'], [/real estate/i, 'VNQ'], [/utilit/i, 'XLU'], [/communica/i, 'VOX'], [/consumer cyc|discret/i, 'XLY'], [/consumer def|staples/i, 'XLP'], [/semicond/i, 'SMH'], [/industr/i, 'XLI'], [/dividend/i, 'DVY']];
 function suggestProxy(t) { const m = metaOf(t); const txt = `${m.category || ''} ${m.name || nameOf(t)}`; for (const [re, p] of PROXY_HINT) if (re.test(txt) && p !== t) return p; return 'SPY'; }
+
+/* ---------- Historical prices & IRS date-of-death valuation ----------
+   Price files are split-adjusted; `acts` (data/actions/<T>.json) holds splits/dividends so any day can be shown
+   "as traded" (the actual price that day) by multiplying back the splits that happened after it. */
+const splitFactorAfter = (acts, ds) => ((acts && acts.splits) || []).filter(([d]) => d > ds).reduce((a, [, r]) => a * r, 1);
+function barAt(s, i, acts, asTraded = true, basisDate = null) {
+  // basisDate: express prices per share as held on that date (so bars on both sides of a split are comparable)
+  const f = asTraded ? splitFactorAfter(acts, basisDate || s.d[i]) : 1, m = x => isNum(x) ? x * f : null;
+  return { d: s.d[i], o: m(s.o && s.o[i]), h: m(s.h && s.h[i]), l: m(s.l && s.l[i]), c: m(s.c[i]), ac: s.ac[i], v: s.v ? (isNum(s.v[i]) ? s.v[i] / f : null) : null, f };
+}
+const _idx = (d, ds) => { let lo = 0, hi = d.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (d[m] === ds) return m; if (d[m] < ds) lo = m + 1; else hi = m - 1; } return -1; };
+/* position of a date on the market calendar (SPY's trading days): a trading day gets its index; a weekend or
+   holiday sits half-way between its neighbours, so a Saturday is "half a day" from both Friday and Monday. */
+function calRank(cal, ds) { const i = _idx(cal, ds); if (i >= 0) return i; const j = _onOrBefore(cal, ds); return j + 0.5; }
+/* Fair market value per share on a valuation date, per Treas. Reg. §20.2031-2(b) (exchange-traded: stocks, ETFs)
+   or §20.2031-8(b) (mutual funds: NAV that day, else the last NAV before it). Returns the audit trail too. */
+function irsValue(s, acts, cal, ds, kind, basis = null) {   // basis: price per share as held on this date (default: the valuation date)
+  if (!s || !s.d || !s.d.length) return { err: 'No price history' };
+  if (ds < s.d[0]) return { err: `Price history starts ${s.d[0]}` };
+  if (ds > s.d[s.d.length - 1]) return { err: `Latest price on file is ${s.d[s.d.length - 1]}` };
+  const i = _idx(s.d, ds);
+  if (kind === 'nav') {
+    const j = i >= 0 ? i : _onOrBefore(s.d, ds), b = barAt(s, j, acts, true, basis || ds);
+    return { fmv: b.c, method: i >= 0 ? 'NAV (redemption price) on the date — Reg. §20.2031-8(b)' : `No NAV that day; last NAV before it (${b.d}) — Reg. §20.2031-8(b)`, used: [{ ...b, mean: b.c, w: 1 }], factor: b.f };
+  }
+  const hasHL = k => isNum(s.h && s.h[k]) && isNum(s.l && s.l[k]) && s.h[k] > 0 && s.l[k] > 0;
+  if (i >= 0 && hasHL(i)) { const b = barAt(s, i, acts, true, basis || ds); return { fmv: (b.h + b.l) / 2, method: 'Mean of the high and low on the date — Reg. §20.2031-2(b)(1)', used: [{ ...b, mean: (b.h + b.l) / 2, w: 1 }], factor: b.f }; }
+  // no sales that day: weighted average of the means on the nearest trading days before and after,
+  // weighted inversely by the number of trading days from each to the valuation date
+  let ib = (i >= 0 ? i : _onOrBefore(s.d, ds) + 1) - 1; while (ib >= 0 && !hasHL(ib)) ib--;
+  let ia = i >= 0 ? i + 1 : _onOrBefore(s.d, ds) + 1; while (ia < s.d.length && !hasHL(ia)) ia++;
+  const B = ib >= 0 ? barAt(s, ib, acts, true, basis || ds) : null, A = ia < s.d.length ? barAt(s, ia, acts, true, basis || ds) : null;
+  if (!B && !A) return { err: 'No high/low prices near that date' };
+  if (!A || !B) { const x = A || B; return { fmv: (x.h + x.l) / 2, method: `Only one side available — mean of high and low on ${x.d}`, used: [{ ...x, mean: (x.h + x.l) / 2, w: 1 }], factor: x.f, warn: 'The regulation calls for trading days on both sides; check this one.' }; }
+  const C = cal && cal.length ? cal : s.d, r0 = calRank(C, ds);
+  const a = r0 - calRank(C, B.d), b = calRank(C, A.d) - r0;           // trading days before / after
+  const mB = (B.h + B.l) / 2, mA = (A.h + A.l) / 2;
+  return { fmv: (b * mB + a * mA) / (a + b), method: `No trading that day — weighted average of the means on ${B.d} and ${A.d}, weighted inversely by trading days (${a === b ? 'equal weights' : `${fmtN(a)} before, ${fmtN(b)} after`}) — Reg. §20.2031-2(b)(1)`, used: [{ ...B, mean: mB, w: b / (a + b) }, { ...A, mean: mA, w: a / (a + b) }], factor: B.f };
+}
+const fmtN = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+/* alternate valuation date: six months after death (same day of the month, or the last day if that month is shorter) */
+function avdDate(ds) { return _shiftD(ds, -6); }
+/* dividends that went ex within the 45 days before death (possible receivable per Reg. §20.2031-2(i)), per share as of the date */
+function exDividendsNear(acts, ds, days = 45) {
+  const lo = new Date(Date.parse(ds) - days * 864e5).toISOString().slice(0, 10);
+  return ((acts && acts.divs) || []).filter(([d]) => d > lo && d <= ds).map(([d, amt]) => ({ d, amt: amt * splitFactorAfter(acts, d) }));
+}

@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})(),document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -106,4 +106,27 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const sw=y1.bt.T.map(t=>y1.bt.wd[t][0]); ok(Math.abs(sw[0]-0.5)>1e-6,'1Y starts from drifted weights, not reset targets ('+sw.map(x=>(x*100).toFixed(1)).join('/')+')');
     const sumC=y1.contrib.reduce((a,x)=>a+x.ct,0); ok(Math.abs(sumC-y1.sp.R)<1e-9,'sliced window: contributions still tie out');
     const acc=await runModel({...m,feeAccrue:true},'ytd'); ok(acc.sp.R<ytd.sp.R,'accruing the unbilled quarter lowers YTD ('+((ytd.sp.R-acc.sp.R)*100).toFixed(3)+'%)'); }
+
+  // ---- IRS date-of-death valuation ----
+  { const I=ctx.API.irsValue;
+    // the regulation's own example: valuation Friday June 15; sales Wednesday June 13 (mean $15) and Wednesday June 20 (mean $10)
+    const cal=['2001-06-11','2001-06-12','2001-06-13','2001-06-14','2001-06-15','2001-06-18','2001-06-19','2001-06-20'];
+    const s={d:['2001-06-13','2001-06-20'],o:[15,10],h:[16,11],l:[14,9],c:[15,10],ac:[15,10]};
+    const v=I(s,null,cal,'2001-06-15','mean'); ok(Math.abs(v.fmv-13)<1e-12,'Reg. example 1: [(3×15)+(2×10)]/5 = $13 ('+v.fmv+')');
+    const s2={...s,h:[16,16],l:[14,4]}; const v2=I(s2,null,cal,'2001-06-15','mean'); ok(Math.abs(v2.fmv-(3*15+2*10)/5)<1e-12,'Reg. example 2 means 15 and 10 -> $13');
+    // Saturday death: equal weight Friday and Monday
+    const cal2=['2026-11-20','2026-11-23']; const s3={d:cal2,o:[100,104],h:[102,106],l:[98,102],c:[100,104],ac:[100,104]};
+    const v3=I(s3,null,cal2,'2026-11-21','mean'); ok(Math.abs(v3.fmv-102)<1e-12,'Saturday: average of Friday and Monday means ('+v3.fmv+')');
+    const v4=I(s3,null,cal2,'2026-11-23','mean'); ok(Math.abs(v4.fmv-104)<1e-12,'trading day: mean of high and low');
+    const v5=I(s3,null,cal2,'2026-11-22','nav'); ok(v5.fmv===100,'mutual fund on Sunday: last NAV before (Friday)');
+    // split after death: as-traded = split-adjusted x 4
+    const acts={splits:[['2026-11-23',4]],divs:[['2026-11-10',0.25]]};
+    const v6=I(s3,acts,cal2,'2026-11-20','mean'); ok(Math.abs(v6.fmv-400)<1e-9,'split after death restores the as-traded price ('+v6.fmv+')');
+    ok(ctx.API.avdDate('2026-08-31')==='2027-02-28','alternate valuation date clamps to month end');
+    const dv=ctx.API.exDividendsNear(acts,'2026-11-21'); ok(dv.length===1&&Math.abs(dv[0].amt-1)<1e-12,'ex-dividend before death flagged, per pre-split share ($1.00)'); }
+
+  { // split between the date of death and the next trading day (AAPL 4-for-1 on Mon Aug 31 2020, death Sat Aug 29)
+    const cal=['2020-08-28','2020-08-31']; const s={d:cal,o:[125,127],h:[126.4425,131],l:[124.5775,126],c:[124.8,129],ac:[124.8,129]};
+    const v=ctx.API.irsValue(s,{splits:[['2020-08-31',4]]},cal,'2020-08-29','mean');
+    ok(Math.abs(v.fmv-(502.04+514)/2)<1e-6,'split right after death: both days priced per pre-split share ($'+v.fmv.toFixed(2)+')'); }
 })();

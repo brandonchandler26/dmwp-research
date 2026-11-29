@@ -54,6 +54,22 @@ def from_fmp(t):
             "v": [x.get("volume") for x in rows], "src": "FMP"}
 
 
+def actions_for(t):
+    """Splits and dividends (ex-dates, per-share amounts in today's split-adjusted shares) from Yahoo."""
+    if t.startswith("^") or "=" in t or t.endswith(".NYB"):
+        return None
+    import yfinance as yf
+    a = yf.Ticker(t).actions
+    out = {"t": t, "splits": [], "divs": []}
+    if a is None or a.empty:
+        return out
+    if "Stock Splits" in a:
+        out["splits"] = [[i.strftime("%Y-%m-%d"), float(v)] for i, v in a["Stock Splits"].items() if v and float(v) not in (0.0, 1.0)]
+    if "Dividends" in a:
+        out["divs"] = [[i.strftime("%Y-%m-%d"), round(float(v), 6)] for i, v in a["Dividends"].items() if v and float(v) > 0]
+    return out
+
+
 def agrees(new, old, tol=0.005):
     """New provider's closes must match what's on file (median gap over the last 60 shared days under 0.5%)
     and its total-return path must match too (daily returns, so differently-scaled adjusted series still compare)."""
@@ -81,14 +97,21 @@ def from_tiingo(t):
     rows = r.json()
     if not rows:
         return None
+    # Tiingo's open/high/low/close are as traded (not split-adjusted). Convert to split-adjusted like every
+    # other source, using Tiingo's own splitFactor: prices before a split are divided by that split's ratio.
+    n, cum = len(rows), 1.0
+    f = [1.0] * n
+    for i in range(n - 1, -1, -1):
+        f[i] = cum
+        sf = rows[i].get("splitFactor") or 1.0
+        if sf and abs(sf - 1.0) > 1e-9:
+            cum *= sf
+    adj = lambda k: [round(x[k] / f[i], 4) if x.get(k) is not None else None for i, x in enumerate(rows)]
     return {
         "d": [x["date"][:10] for x in rows],
-        "o": [x["open"] for x in rows],
-        "h": [x["high"] for x in rows],
-        "l": [x["low"] for x in rows],
-        "c": [x["close"] for x in rows],
+        "o": adj("open"), "h": adj("high"), "l": adj("low"), "c": adj("close"),
         "ac": [x["adjClose"] for x in rows],
-        "v": [x["volume"] for x in rows],
+        "v": [int((x.get("volume") or 0) * f[i]) for i, x in enumerate(rows)],
         "src": "Tiingo",
     }
 
@@ -271,6 +294,18 @@ def main():
     prev = set((load_json(DATA / "universe.json", {}) or {}).get("tickers", []))
     kept = {t for t in prev if (DATA / "prices" / f"{safe_name(t)}.json").exists()}
     save_json(DATA / "universe.json", {"tickers": sorted(set(got) | kept), "missing": missing})
+    # splits + dividends (for as-traded historical prices and date-of-death valuations)
+    t0, n_act = time.time(), 0
+    for t in sorted(got):
+        if time.time() - t0 > 240:
+            print("  actions: time budget reached; the rest refresh next run"); break
+        try:
+            a = actions_for(t)
+            if a is not None:
+                save_json(DATA / "actions" / f"{safe_name(t)}.json", a); n_act += 1
+        except Exception as e:  # noqa
+            print(f"  actions fail {t}: {e}")
+    print(f"actions saved for {n_act} tickers")
     update_status("prices", {"ok": len(got), "missing": missing, "guarded": guarded, "fmpRejected": fmp_rejected,
                              "sources": {k: sum(1 for v in got.values() if v.get("src") == k) for k in ("FMP", "Tiingo", "Yahoo")}})
     print(f"Saved {len(got)}; missing {missing}")

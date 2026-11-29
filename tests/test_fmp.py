@@ -78,3 +78,15 @@ def test_fmp_prices_and_crosscheck(monkeypatch):
     # no dividend-adjusted series -> refuse (fallback to Tiingo/Yahoo) except for indexes
     monkeypatch.setattr(fp.requests, "get", lambda url, params=None, timeout=None: R(full if url.endswith("full") else []))
     assert fp.from_fmp("VTI") is None and fp.from_fmp("^GSPC")["src"] == "FMP"
+
+
+def test_tiingo_split_adjust(monkeypatch):
+    monkeypatch.setenv("TIINGO_API_KEY", "x")
+    import fetch_prices as fp
+    fp = importlib.reload(fp)
+    rows = [{"date": "2020-08-27", "open": 500, "high": 510, "low": 490, "close": 500, "adjClose": 124, "volume": 100, "splitFactor": 1.0},
+            {"date": "2020-08-28", "open": 504, "high": 506, "low": 498, "close": 500, "adjClose": 125, "volume": 100, "splitFactor": 1.0},
+            {"date": "2020-08-31", "open": 127, "high": 131, "low": 126, "close": 129, "adjClose": 129, "volume": 400, "splitFactor": 4.0}]
+    monkeypatch.setattr(fp.requests, "get", lambda url, params=None, timeout=None: R(rows))
+    r = fp.from_tiingo("AAPL")
+    assert r["c"] == [125.0, 125.0, 129.0] and r["h"][0] == 127.5 and r["v"] == [400, 400, 400]
