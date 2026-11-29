@@ -44,6 +44,38 @@ class Chart {
     co.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !this.M) this.cross(null); });
     co.addEventListener('contextmenu', e => e.preventDefault());
     this.ro = new ResizeObserver(() => this.cfg && this.draw()); this.ro.observe(this.cv);
+    // full-screen toggle on every chart
+    const fb = document.createElement('button'); fb.className = 'fsbtn'; fb.type = 'button'; fb.title = 'Full screen'; fb.setAttribute('aria-label', 'Full screen'); fb.innerHTML = '⤢';
+    fb.onclick = e => { e.stopPropagation(); this.fullscreen(!this.fs); };
+    this.cv.appendChild(fb); this.fb = fb;
+  }
+  /* Full screen: the chart's card (controls, legend and chart) fills the screen.
+     Uses the browser's real full-screen mode where available (desktop, iPad) and a full-window overlay on iPhone. */
+  fullscreen(on) {
+    const box = this.el.closest('.chartcard, .pcbox') || this.el;
+    if (on === !!this.fs) return;
+    this.fs = on;
+    if (on) {
+      this._h = this.el.style.height; this._box = box;
+      box.classList.add('fs-on'); document.body.classList.add('fs-lock');
+      this.fb.innerHTML = '✕'; this.fb.title = 'Exit full screen'; this.fb.classList.add('on');
+      const fit = () => { if (!this.fs) return; const top = this.el.getBoundingClientRect().top - box.getBoundingClientRect().top; this.el.style.height = Math.max(240, box.clientHeight - top - 12) + 'px'; };
+      this._fit = fit; this._key = e => { if (e.key === 'Escape') this.fullscreen(false); };
+      this._fsc = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && this.fs) this.fullscreen(false); };
+      addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('keydown', this._key);
+      document.addEventListener('fullscreenchange', this._fsc); document.addEventListener('webkitfullscreenchange', this._fsc);
+      const req = box.requestFullscreen || box.webkitRequestFullscreen;
+      try { const p = req && req.call(box); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+      requestAnimationFrame(() => { fit(); setTimeout(fit, 250); });
+    } else {
+      const box2 = this._box || box;
+      box2.classList.remove('fs-on'); document.body.classList.remove('fs-lock');
+      this.fb.innerHTML = '⤢'; this.fb.title = 'Full screen'; this.fb.classList.remove('on');
+      this.el.style.height = this._h || '';
+      removeEventListener('resize', this._fit); removeEventListener('orientationchange', this._fit); removeEventListener('keydown', this._key);
+      document.removeEventListener('fullscreenchange', this._fsc); document.removeEventListener('webkitfullscreenchange', this._fsc);
+      if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
+    }
   }
   set(cfg) { this.cfg = cfg; this.M = null; this.draw(); }
   draw() {

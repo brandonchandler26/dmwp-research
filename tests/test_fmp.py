@@ -57,3 +57,24 @@ def test_model_funds():
     ws = {"models": [{"holdings": [{"t": "SCHG"}, {"t": "AAPL"}, {"t": "@Other"}, {"t": "CASH"}], "versions": [{"holdings": [{"t": "FAGCX"}]}]}]}
     meta = {"SCHG": {"type": "ETF"}, "AAPL": {"type": "EQUITY"}, "FAGCX": {"type": "MUTUALFUND"}}
     assert fh.model_funds(ws, meta) == ["FAGCX", "SCHG"]
+
+
+def test_fmp_prices_and_crosscheck(monkeypatch):
+    monkeypatch.setenv("FMP_API_KEY", "x")
+    import fetch_prices as fp
+    fp = importlib.reload(fp)
+    days = [f"2026-01-{i:02d}" for i in range(1, 31)]
+    full = [{"date": d, "open": 100 + i, "high": 101 + i, "low": 99 + i, "close": 100 + i, "volume": 1000} for i, d in enumerate(days)]
+    adj = [{"date": d, "adjClose": (100 + i) * 0.98} for i, d in enumerate(days)]
+    monkeypatch.setattr(fp.requests, "get", lambda url, params=None, timeout=None: R(full if url.endswith("full") else adj))
+    r = fp.from_fmp("VTI")
+    assert r["src"] == "FMP" and len(r["d"]) == 30 and abs(r["ac"][0] - 98) < 1e-9
+    same = {"d": days, "c": [100 + i for i in range(30)], "ac": [(100 + i) * 0.5 for i in range(30)]}   # same returns, different scale
+    assert fp.agrees(r, same)[0]
+    off = {"d": days, "c": [(100 + i) * 1.03 for i in range(30)], "ac": same["ac"]}                    # 3% different closes
+    assert not fp.agrees(r, off)[0]
+    divgap = {"d": days, "c": same["c"], "ac": [(100 + i) * (1 + (0.01 if i == 15 else 0)) for i in range(30)]}
+    assert fp.agrees(r, divgap)[0]   # one odd day doesn't fail the median test
+    # no dividend-adjusted series -> refuse (fallback to Tiingo/Yahoo) except for indexes
+    monkeypatch.setattr(fp.requests, "get", lambda url, params=None, timeout=None: R(full if url.endswith("full") else []))
+    assert fp.from_fmp("VTI") is None and fp.from_fmp("^GSPC")["src"] == "FMP"

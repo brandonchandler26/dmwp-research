@@ -231,6 +231,16 @@ table.mret td.hm{text-align:right}table.mret td.na{background:#E5E7EB;color:#9CA
 /* home-screen app: keep the header clear of the iPhone status bar / notch */
 header.top{padding-top:max(10px, env(safe-area-inset-top))}
 
+/* full-screen charts */
+.fsbtn{position:absolute;top:4px;right:4px;z-index:6;width:30px;height:30px;border-radius:7px;border:1px solid #D5D9E0;background:rgba(255,255,255,.92);color:#00205B;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.fsbtn:hover{background:#fff;border-color:#00205B}
+.fsbtn.on{position:fixed;top:max(10px, env(safe-area-inset-top));right:max(10px, env(safe-area-inset-right));width:40px;height:40px;font-size:18px;background:#00205B;color:#fff;border-color:#00205B;z-index:1002}
+.fs-on{position:fixed!important;inset:0!important;z-index:1001!important;margin:0!important;border-radius:0!important;max-width:none!important;width:auto!important;height:100%!important;overflow:auto;background:var(--panel)!important;padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))!important;box-sizing:border-box}
+.chartcard.fs-on,.pcbox.fs-on{background:#fff!important}
+body.fs-lock{overflow:hidden}
+body.fs-lock header.top,body.fs-lock nav.bottom{visibility:hidden}
+@media(max-width:720px){.fs-on{padding-top:calc(max(12px, env(safe-area-inset-top)) + 50px)!important}}
+
 </style>
 </head>
 <body>
@@ -1293,6 +1303,38 @@ class Chart {
     co.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !this.M) this.cross(null); });
     co.addEventListener('contextmenu', e => e.preventDefault());
     this.ro = new ResizeObserver(() => this.cfg && this.draw()); this.ro.observe(this.cv);
+    // full-screen toggle on every chart
+    const fb = document.createElement('button'); fb.className = 'fsbtn'; fb.type = 'button'; fb.title = 'Full screen'; fb.setAttribute('aria-label', 'Full screen'); fb.innerHTML = '⤢';
+    fb.onclick = e => { e.stopPropagation(); this.fullscreen(!this.fs); };
+    this.cv.appendChild(fb); this.fb = fb;
+  }
+  /* Full screen: the chart's card (controls, legend and chart) fills the screen.
+     Uses the browser's real full-screen mode where available (desktop, iPad) and a full-window overlay on iPhone. */
+  fullscreen(on) {
+    const box = this.el.closest('.chartcard, .pcbox') || this.el;
+    if (on === !!this.fs) return;
+    this.fs = on;
+    if (on) {
+      this._h = this.el.style.height; this._box = box;
+      box.classList.add('fs-on'); document.body.classList.add('fs-lock');
+      this.fb.innerHTML = '✕'; this.fb.title = 'Exit full screen'; this.fb.classList.add('on');
+      const fit = () => { if (!this.fs) return; const top = this.el.getBoundingClientRect().top - box.getBoundingClientRect().top; this.el.style.height = Math.max(240, box.clientHeight - top - 12) + 'px'; };
+      this._fit = fit; this._key = e => { if (e.key === 'Escape') this.fullscreen(false); };
+      this._fsc = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && this.fs) this.fullscreen(false); };
+      addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('keydown', this._key);
+      document.addEventListener('fullscreenchange', this._fsc); document.addEventListener('webkitfullscreenchange', this._fsc);
+      const req = box.requestFullscreen || box.webkitRequestFullscreen;
+      try { const p = req && req.call(box); if (p && p.catch) p.catch(() => { }); } catch (e) { }
+      requestAnimationFrame(() => { fit(); setTimeout(fit, 250); });
+    } else {
+      const box2 = this._box || box;
+      box2.classList.remove('fs-on'); document.body.classList.remove('fs-lock');
+      this.fb.innerHTML = '⤢'; this.fb.title = 'Full screen'; this.fb.classList.remove('on');
+      this.el.style.height = this._h || '';
+      removeEventListener('resize', this._fit); removeEventListener('orientationchange', this._fit); removeEventListener('keydown', this._key);
+      document.removeEventListener('fullscreenchange', this._fsc); document.removeEventListener('webkitfullscreenchange', this._fsc);
+      if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
+    }
   }
   set(cfg) { this.cfg = cfg; this.M = null; this.draw(); }
   draw() {
@@ -3576,7 +3618,7 @@ async function dataSourcesCard() {
   <div class="tbl-wrap"><table class="t"><tr><th class="l">Source</th><th class="l">Status</th><th class="l">What it adds</th><th class="l">How to connect</th></tr>
   ${row('Tiingo', k.tiingo, `Clean end-of-day prices${k.tiingo ? ` · up to ${k.tiingoMax || 40} tickers per run` : ''}. On the Power plan, set it to cover everything.`, 'Secret <code>TIINGO_API_KEY</code>. After upgrading to Power: add a repo <b>variable</b> <code>TIINGO_MAX_PER_RUN</code> = <code>2000</code>.')}
   ${row('Finnhub', k.finnhub, 'Real-time quotes, company profiles, analyst ratings, news.', 'Secret <code>FINNHUB_API_KEY</code> (and the same key in this page\'s Finnhub box for live in-browser quotes).')}
-  ${row('Financial Modeling Prep (FMP)', k.fmp, 'Full holdings for funds the issuers don\'t publish (Schwab, Fidelity, iShares without a URL, mutual funds), plus country and sector weights → the Country exposure tab and fund pages.', 'Secret <code>FMP_API_KEY</code>. Needs a plan that includes ETF &amp; fund holdings. Used automatically on the next morning run.')}
+  ${row('Financial Modeling Prep (FMP)', k.fmp, 'First-choice daily prices for everything (checked against what\'s on file before it\'s used), plus full holdings for funds the issuers don\'t publish (Schwab, Fidelity, iShares without a URL, mutual funds), plus country and sector weights → the Country exposure tab and fund pages.', 'Secret <code>FMP_API_KEY</code>. Needs a plan that includes ETF &amp; fund holdings. Used automatically on the next morning run.')}
   ${row('ntfy phone push', k.ntfy, 'Alerts as push notifications on your phone.', 'Secret <code>NTFY_TOPIC</code> — see Alerts.')}
   ${row('SMTP email', k.smtp, 'Alerts emailed directly.', 'Secrets <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>ALERT_EMAIL</code>.')}
   ${row('Yahoo Finance', true, 'Fallback prices, fund facts (category, expense ratio, yield), top-10 holdings, indexes, futures.', 'Built in — no key.')}</table></div></div>`;

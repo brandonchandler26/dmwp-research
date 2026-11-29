@@ -27,6 +27,7 @@ jobs:
       - name: Fetch
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
         run: python scripts/fetch_one.py "$TICKERS"
       - name: Commit

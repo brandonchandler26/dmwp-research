@@ -10,7 +10,7 @@ import sys
 import re
 
 from common import DATA, save_json, safe_name, now_iso, load_json, guard_series
-from fetch_prices import from_tiingo, yf_batch, meta_for, TIINGO
+from fetch_prices import from_tiingo, from_fmp, yf_batch, meta_for, TIINGO, FMP
 
 
 def intraday(t):
@@ -31,7 +31,12 @@ def main(raw):
     for t in tickers:
         status = {"t": t, "at": now_iso(), "ok": False}
         s = None
-        if TIINGO and not t.startswith("^"):
+        if FMP:
+            try:
+                s = from_fmp(t)
+            except Exception as e:  # noqa
+                print(f"fmp fail {t}: {e}")
+        if not s and TIINGO and not t.startswith("^"):
             try:
                 s = from_tiingo(t)
             except Exception as e:  # noqa

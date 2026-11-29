@@ -35,6 +35,7 @@ jobs:
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
           TIINGO_MAX_PER_RUN: ${{ vars.TIINGO_MAX_PER_RUN || '40' }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_prices.py ${{ inputs.full_meta && '--full-meta' || '' }}
       - name: ETF holdings + change detection
         env:

@@ -1,7 +1,8 @@
 """Daily prices + fund/stock metadata.
 
-Source order per ticker: Tiingo (if TIINGO_API_KEY secret is set; licensed,
-covers stocks/ETFs/mutual funds) -> Yahoo via yfinance (no key).
+Source order per ticker: FMP (if FMP_API_KEY is set) -> Tiingo (if TIINGO_API_KEY is set) -> Yahoo via yfinance (no key).
+FMP prices are cross-checked against the prices already on file before they're accepted, so switching
+providers can never silently change history.
 Output (columnar, small):
   data/prices/<T>.json  {t, d:[dates], o,h,l,c,ac,v, src}
   data/meta.json        {T: {...name, type, expense ratio, sectors...}}
@@ -20,6 +21,54 @@ TIINGO = os.environ.get("TIINGO_API_KEY", "").strip()
 # Free Tiingo tier = 50 requests/hour. Cap per run (raise to 9999 on Power). Mutual funds go first
 # because Yahoo is weakest on NAVs; everything over the cap falls back to Yahoo.
 TIINGO_MAX = int(os.environ.get("TIINGO_MAX_PER_RUN", "40"))
+FMP = os.environ.get("FMP_API_KEY", "").strip()
+FMP_BASE = "https://financialmodelingprep.com/stable/historical-price-eod/"
+
+
+def _fmp_rows(kind, t):
+    r = requests.get(FMP_BASE + kind, params={"symbol": t, "from": START, "apikey": FMP}, timeout=90)
+    if r.status_code != 200:
+        return []
+    js = r.json()
+    if isinstance(js, dict):
+        js = js.get("historical") or []
+    return js or []
+
+
+def from_fmp(t):
+    """Split-adjusted OHLCV from FMP 'full' + dividend-adjusted close from FMP 'dividend-adjusted'.
+    Without the dividend-adjusted series total returns would be wrong, so then we return None (fallback)."""
+    if "=" in t or t.endswith(".NYB"):
+        return None
+    rows = sorted(_fmp_rows("full", t), key=lambda x: x["date"])
+    if not rows:
+        return None
+    adj = {x["date"][:10]: x.get("adjClose") for x in _fmp_rows("dividend-adjusted", t) if x.get("adjClose") is not None}
+    if t.startswith("^"):      # indexes: no dividends, total return = price
+        adj = adj or {x["date"][:10]: x["close"] for x in rows}
+    if not adj:
+        return None
+    rows = [x for x in rows if x["date"][:10] in adj and x.get("close")]
+    return {"d": [x["date"][:10] for x in rows], "o": [x.get("open") for x in rows], "h": [x.get("high") for x in rows],
+            "l": [x.get("low") for x in rows], "c": [x["close"] for x in rows], "ac": [adj[x["date"][:10]] for x in rows],
+            "v": [x.get("volume") for x in rows], "src": "FMP"}
+
+
+def agrees(new, old, tol=0.005):
+    """New provider's closes must match what's on file (median gap over the last 60 shared days under 0.5%)
+    and its total-return path must match too (daily returns, so differently-scaled adjusted series still compare)."""
+    if not old or not old.get("d"):
+        return True, "no prior data"
+    om = dict(zip(old["d"], zip(old["c"], old["ac"])))
+    shared = [i for i, d in enumerate(new["d"]) if d in om][-61:]
+    if len(shared) < 20:
+        return True, "little overlap"
+    gaps = sorted(abs(new["c"][i] / om[new["d"][i]][0] - 1) for i in shared)
+    med = gaps[len(gaps) // 2]
+    rgap = sorted(abs((new["ac"][b] / new["ac"][a]) - (om[new["d"][b]][1] / om[new["d"][a]][1])) for a, b in zip(shared, shared[1:]))
+    rmed = rgap[len(rgap) // 2]
+    ok = med < tol and rmed < 0.002
+    return ok, f"median close gap {med * 100:.3f}%, return gap {rmed * 100:.3f}%"
 
 
 def from_tiingo(t):
@@ -146,10 +195,28 @@ def main():
     tickers = universe()
     print(f"Universe: {len(tickers)} tickers")
     got = {}
+    fmp_rejected = []
+    if FMP:
+        for t in tickers:
+            try:
+                r = from_fmp(t)
+                if not r:
+                    continue
+                ok, why = agrees(r, load_json(DATA / "prices" / f"{safe_name(t)}.json", None))
+                if ok:
+                    got[t] = r
+                else:
+                    fmp_rejected.append(f"{t}: {why}")
+                    print(f"  FMP disagrees with saved data for {t} ({why}) - using fallback source")
+            except Exception as e:  # noqa
+                print(f"  fmp fail {t}: {e}")
+            time.sleep(0.05)
+        print(f"FMP: {len(got)}/{len(tickers)} tickers")
     if TIINGO:
         meta0 = load_json(DATA / "meta.json", {}) or {}
         order = sorted([t for t in tickers if not t.startswith("^") and "=" not in t and not t.endswith(".NYB")],
                        key=lambda t: 0 if (meta0.get(t, {}).get("type") == "MUTUALFUND" or (len(t) == 5 and t.endswith("X"))) else 1)
+        order = [t for t in order if t not in got]
         for t in order[:TIINGO_MAX]:
             try:
                 r = from_tiingo(t)
@@ -204,7 +271,8 @@ def main():
     prev = set((load_json(DATA / "universe.json", {}) or {}).get("tickers", []))
     kept = {t for t in prev if (DATA / "prices" / f"{safe_name(t)}.json").exists()}
     save_json(DATA / "universe.json", {"tickers": sorted(set(got) | kept), "missing": missing})
-    update_status("prices", {"ok": len(got), "missing": missing, "guarded": guarded})
+    update_status("prices", {"ok": len(got), "missing": missing, "guarded": guarded, "fmpRejected": fmp_rejected,
+                             "sources": {k: sum(1 for v in got.values() if v.get("src") == k) for k in ("FMP", "Tiingo", "Yahoo")}})
     print(f"Saved {len(got)}; missing {missing}")
 
 
