@@ -87,7 +87,7 @@ const WSX = {
     WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []);
     WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
     const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
-    WS.tomb = tomb; WSX.last = null; WSX.stamp();
+    WS.tomb = tomb; syncComposites(); WSX.last = null; WSX.stamp();
     return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts]);
   },
   // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
@@ -100,7 +100,69 @@ const WSX = {
   },
   restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
 };
+/* ---------- Composite models: e.g. 60/40 = 60% of the Equity model + 40% of the Fixed Income model, looked through to the funds.
+   m.comp = [{ ref: <model id> | <ticker>, w: % }]; m.compBench !== false -> benchmark blended from the parts' benchmarks.
+   Holdings (and dated allocation versions) are regenerated from the parts whenever anything is saved. */
+function holdingsAt(m, date) {
+  if (!date || !m.versions || !m.versions.length) return m.holdings || [];
+  const v = m.versions.filter(x => x.from <= date).sort((a, b) => a.from < b.from ? 1 : -1)[0] || m.versions.slice().sort((a, b) => a.from < b.from ? -1 : 1)[0];
+  return v.holdings || [];
+}
+const compPart = ref => WS.models.find(x => x.id === ref) || null;
+function compositeFlatten(parts, date = null, depth = 0, seen = new Set()) {
+  const acc = new Map(), add = (t, w, proxy) => { const o = acc.get(t) || { t, w: 0 }; o.w += w; if (proxy && !o.proxy) o.proxy = proxy; acc.set(t, o); };
+  for (const p of parts || []) {
+    const pw = +p.w || 0; if (!pw) continue;
+    const m = compPart(p.ref);
+    if (!m) { if (p.ref && !/^[a-z0-9]{7}$/.test(p.ref)) add(String(p.ref).toUpperCase(), pw); continue; }   // a plain ticker such as CASH or BIL
+    if (seen.has(m.id) || depth > 4) continue;
+    const hs = m.comp && m.comp.length ? compositeFlatten(m.comp, date, depth + 1, new Set([...seen, m.id])) : holdingsAt(m, date);
+    const tot = hs.reduce((a, h) => a + (+h.w || 0), 0) || 1;
+    hs.forEach(h => add(h.t, pw * (+h.w || 0) / tot, h.proxy));
+  }
+  return [...acc.values()].filter(h => h.w > 1e-9).map(h => ({ ...h, w: +h.w.toFixed(4) })).sort((a, b) => b.w - a.w);
+}
+function compositeDates(parts, depth = 0) {
+  const ds = new Set();
+  for (const p of parts || []) { const m = compPart(p.ref); if (!m || depth > 4) continue; (m.versions || []).forEach(v => ds.add(v.from)); if (m.comp) compositeDates(m.comp, depth + 1).forEach(d => ds.add(d)); }
+  return [...ds].sort();
+}
+function compositeBench(parts) {
+  // cash / ticker sleeves are benchmarked inside the last model sleeve, so 80 / 19.5 / 0.5 cash -> "ACWI 80, AGG 20"
+  const ms = (parts || []).filter(p => compPart(p.ref)), extra = (parts || []).filter(p => !compPart(p.ref)).reduce((a, p) => a + (+p.w || 0), 0);
+  if (ms.length) parts = ms.map((p, i) => i === ms.length - 1 ? { ...p, w: (+p.w || 0) + extra } : p);
+  const acc = new Map();
+  for (const p of parts || []) {
+    const pw = +p.w || 0, m = compPart(p.ref); if (!pw) continue;
+    const b = m ? parseBlend(m.benchmark || 'SPY') : [{ t: String(p.ref).toUpperCase(), w: 100 }];
+    const tot = b.reduce((a, x) => a + x.w, 0) || 1; b.forEach(x => acc.set(x.t, (acc.get(x.t) || 0) + pw * x.w / tot));
+  }
+  return [...acc.entries()].filter(([, w]) => w > 1e-6).sort((a, b) => b[1] - a[1]).map(([t, w]) => `${t} ${+w.toFixed(2)}`).join(', ');
+}
+/* returns the composites whose holdings changed (each change is written to that model's change log) */
+function syncComposites() {
+  const changed = [];
+  for (let pass = 0; pass < 3; pass++) {           // composites of composites settle within a few passes
+    let any = false;
+    for (const m of WS.models) {
+      if (!m.comp || !m.comp.length) continue;
+      const ds = compositeDates(m.comp);
+      const holdings = compositeFlatten(m.comp);
+      const versions = ds.length ? ds.map(d => ({ from: d, holdings: compositeFlatten(m.comp, d) })) : [];
+      const bench = m.compBench === false ? m.benchmark : (compositeBench(m.comp) || m.benchmark);
+      if (JSON.stringify([m.holdings, m.versions || [], m.benchmark]) === JSON.stringify([holdings, versions, bench])) continue;
+      const before = JSON.parse(JSON.stringify({ ...m, log: undefined }));
+      m.holdings = holdings; m.versions = versions; m.benchmark = bench;
+      if (typeof logModelChange === 'function') logModelChange(m, before, 'Auto-updated from ' + m.comp.map(p => (compPart(p.ref) || { name: p.ref }).name).join(' + '));
+      if (!changed.includes(m)) changed.push(m);
+      any = true;
+    }
+    if (!any) break;
+  }
+  return changed;
+}
 const saveWS = (sync = true) => {
+  const comp = syncComposites(); if (comp.length && typeof document !== 'undefined' && document.body) toast(`Updated ${comp.length} composite model${comp.length > 1 ? 's' : ''}`);
   WSX.stamp(); WS.dirty = sync ? Date.now() : WS.dirty;
   if (!LS.set('dmwp:ws', WS)) toast('⚠ Couldn\'t save on this device (storage full or blocked) — use Settings → Back up to file');
   WSX.snap();

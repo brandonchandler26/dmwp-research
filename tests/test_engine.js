@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})(),document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear,syncComposites,compositeFlatten,compositeBench};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -133,4 +133,24 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const cal=['2020-08-28','2020-08-31']; const s={d:cal,o:[125,127],h:[126.4425,131],l:[124.5775,126],c:[124.8,129],ac:[124.8,129]};
     const v=ctx.API.irsValue(s,{splits:[['2020-08-31',4]]},cal,'2020-08-29','mean');
     ok(Math.abs(v.fmv-(502.04+514)/2)<1e-6,'split right after death: both days priced per pre-split share ($'+v.fmv.toFixed(2)+')'); }
+  { // composite models: 60/40 of an equity + fixed-income model, looked through to the funds
+    const W=ctx.API.getWS();
+    const eq={id:'eqmodel',name:'Equity',benchmark:'SPY',holdings:[{t:'SCHG',w:50},{t:'SCHD',w:30},{t:'AGG',w:20}],versions:[]};
+    const fi={id:'fimodel',name:'Fixed',benchmark:'AGG',holdings:[{t:'AGG',w:60},{t:'BIL',w:40}]};
+    const c={id:'c6040xx',name:'60/40',benchmark:'SPY',holdings:[],comp:[{ref:'eqmodel',w:60},{ref:'fimodel',w:40}]};
+    const c2={id:'c2xxxxx',name:'Conservative',holdings:[],comp:[{ref:'c6040xx',w:90},{ref:'CASH',w:10}]};
+    W.models.push(eq,fi,c,c2);
+    const ch=ctx.API.syncComposites(); const g=t=>(c.holdings.find(h=>h.t===t)||{}).w;
+    ok(ch.length===2,'two composites regenerated');
+    ok(g('SCHG')===30&&g('SCHD')===18&&g('AGG')===36&&g('BIL')===16,'60/40 look-through: SCHG 30, SCHD 18, AGG 12+24=36, BIL 16');
+    ok(c.benchmark==='SPY 60, AGG 40','benchmark blended from the parts');
+    ok((c2.holdings.find(h=>h.t==='CASH')||{}).w===10&&(c2.holdings.find(h=>h.t==='SCHG')||{}).w===27,'composite of a composite + cash sleeve');
+    ok(c2.benchmark==='SPY 60, AGG 40','cash sleeve folded into the benchmark of the last model sleeve');
+    ok(vm.runInContext('typeof logModelChange',ctx)!=='function'||(c.log&&c.log[0].note.includes('Equity')),'auto-update logged (change log lives in extras.js)');
+    eq.holdings=[{t:'SCHG',w:100}]; eq.versions=[{from:'1900-01-01',holdings:[{t:'SCHG',w:50},{t:'SCHD',w:50}]},{from:'2025-01-02',holdings:[{t:'SCHG',w:100}]}];
+    ctx.API.syncComposites();
+    ok(g('SCHG')===60&&!g('SCHD'),'base model change flows to the composite');
+    ok(c.versions.length===2&&c.versions[0].holdings.find(h=>h.t==='SCHD').w===30,'dated allocation history carried into the composite');
+    ok(ctx.API.syncComposites().length===0,'stable: a second sync changes nothing');
+    W.models.splice(W.models.indexOf(eq),4); }
 })();

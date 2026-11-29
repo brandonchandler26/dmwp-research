@@ -303,7 +303,7 @@ function holdingsEditor(box, rows, onChange) {
   const sumHtml = () => { const s = total(), left = 100 - s; return `Total <b class="num ${Math.abs(left) < 0.005 ? 'up' : 'down'}">${s.toFixed(2)}%</b>${Math.abs(left) < 0.005 ? ' ✓' : ` · <span class="${left > 0 ? '' : 'down'}">${left > 0 ? 'remaining' : 'over by'} <b class="num">${Math.abs(left).toFixed(2)}%</b></span>`}`; };
   const emit = () => { const el = $('.edSum', box); if (el) el.innerHTML = sumHtml(); onChange && onChange(rows.filter(r => r.t)); };
   const draw = () => {
-    box.innerHTML = `<datalist id="mdlList">${WS.models.map(x => `<option value="@${esc(x.name)}">`).join('')}</datalist><div class="row between" style="margin-bottom:8px"><div class="seg edMode">${[['table', 'Enter one by one'], ['paste', 'Paste from Excel']].map(([k, l]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="small edSum">${sumHtml()}</span></div>
+    box.innerHTML = IMP.html() + `<datalist id="mdlList">${WS.models.map(x => `<option value="@${esc(x.name)}">`).join('')}</datalist><div class="row between" style="margin-bottom:8px"><div class="seg edMode">${[['table', 'Enter one by one'], ['paste', 'Paste from Excel']].map(([k, l]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="small edSum">${sumHtml()}</span></div>
     ${mode === 'table' ? `<div class="tbl-wrap"><table class="t edT"><tr><th class="l">Ticker</th><th>Weight %</th><th class="l">Proxy for early history <span class="tiny muted" title="Used only before this fund existed">(optional)</span></th><th></th></tr>
       ${rows.map((r, i) => `<tr data-i="${i}"><td class="l"><input class="in edTk" list="mdlList" value="${esc(r.t || '')}" placeholder="SCHG or @model" style="width:130px"></td>
         <td><input class="in edW num" type="number" inputmode="decimal" step="0.01" min="0" value="${r.w === '' || r.w === undefined ? '' : esc(r.w)}" style="width:90px;text-align:right"></td>
@@ -313,6 +313,11 @@ function holdingsEditor(box, rows, onChange) {
     : `<textarea class="in edPaste" rows="${Math.max(6, rows.length + 2)}" spellcheck="false" placeholder="Copy the two (or three) columns from Excel and paste here:&#10;SCHG	25%&#10;QQQ	25&#10;BAI	10	XLK   ← optional 3rd column = proxy">${esc(rows.map(r => [r.t, r.w, r.proxy || ''].join('\t').trim()).join('\n'))}</textarea>
       <div class="tiny muted" style="margin-top:4px">Accepts tabs, commas or spaces; weights as 25, 25% or 0.25; a header row is ignored. Third column (optional) = proxy ticker. Use <b>@Model name</b> to hold another model as a sleeve.</div>`}`;
     $$('.edMode button', box).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set('dmwp:edmode', mode); draw(); });
+    IMP.zone($('.imZone', box), r => {
+      if (r.mode === 'replace') rows = r.rows.map(x => { const old = rows.find(y => y.t === x.t); return old && old.proxy ? { ...x, proxy: old.proxy } : x; });
+      else r.rows.forEach(x => { const y = rows.find(z => z.t === x.t); if (y) y.w = x.w; else rows.push(x); });
+      rows = rows.filter(x => x.t); draw(); emit(); toast(`Imported ${r.rows.length} holdings — review, then Save`);
+    });
     if (mode === 'table') {
       $$('tr[data-i]', box).forEach(tr => {
         const i = +tr.dataset.i;
@@ -335,11 +340,12 @@ function holdingsEditor(box, rows, onChange) {
 
 async function vModels(arg) {
   if (arg === 'compare') return vCompare();
+  if (arg === 'composite') return vCompositeBuilder();
   if (arg && arg.startsWith('test/')) return vTest(arg.slice(5));
   let m = WS.models.find(x => x.id === arg) || WS.models.find(x => x.id === LS.get('dmwp:lastM')) || WS.models[0];
   if (m) LS.set('dmwp:lastM', m.id);
-  main().innerHTML = `<div class="row between"><h1>Model portfolios</h1><div class="row noprint"><button class="btn sm" id="mNew">+ New model</button><a class="btn sm" href="#/models/compare">Compare models</a></div></div>
-  <div class="grid g-side"><div class="card noprint" style="padding:8px">${WS.models.map(x => `<div class="list-item ${m && x.id === m.id ? 'on' : ''}" data-id="${x.id}"><span>${esc(x.name)}</span><span class="tiny muted">${x.holdings.length}</span></div>`).join('') || '<p class="muted small">No models yet.</p>'}</div>
+  main().innerHTML = `<div class="row between"><h1>Model portfolios</h1><div class="row noprint"><button class="btn sm" id="mNew">+ New model</button><a class="btn sm" href="#/models/composite">◧ Composite builder</a><a class="btn sm" href="#/models/compare">Compare models</a></div></div>
+  <div class="grid g-side"><div class="card noprint" style="padding:8px">${WS.models.map(x => `<div class="list-item ${m && x.id === m.id ? 'on' : ''}" data-id="${x.id}"><span>${isComp(x) ? '<span title="Composite — follows its sleeve models" style="color:var(--accent)">◧</span> ' : ''}${esc(x.name)}</span><span class="tiny muted">${usedBy(x).length ? `<span title="Used by ${usedBy(x).length} composite models">⇢${usedBy(x).length}</span> · ` : ''}${x.holdings.length}</span></div>`).join('') || '<p class="muted small">No models yet.</p>'}</div>
   <div id="mBody"></div></div>`;
   $$('.list-item[data-id]').forEach(li => li.onclick = () => nav('#/models/' + li.dataset.id));
   $('#mNew').onclick = () => { const x = { id: uid(), name: 'New model', benchmark: 'SPY', rebalance: 'Q', holdings: [], notes: '' }; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
@@ -365,13 +371,24 @@ async function vModels(arg) {
     <div class="row noprint" id="mPerWrap" style="margin:8px 0;gap:8px;flex-wrap:wrap"><div class="seg sm" id="mPer">${[...PERIODS.map(p => p[0]), 'Custom'].map(l => `<button class="${l === LS.get('dmwp:mper', '1Y') ? 'on' : ''}">${l}</button>`).join('')}</div>
       <span id="mCustom" style="display:${LS.get('dmwp:mper', '1Y') === 'Custom' ? 'inline-flex' : 'none'};gap:6px;align-items:center"><input class="in sm" type="date" id="mFrom" value="${esc(LS.get('dmwp:mrange', {}).from || '')}"> → <input class="in sm" type="date" id="mTo" value="${esc(LS.get('dmwp:mrange', {}).to || '')}"><button class="btn sm pri" id="mGo">Apply</button></span></div>
     <div id="mOut"><p class="muted">Calculating…</p></div></div>`;
-  const ed = holdingsEditor($('#mEd'), m.holdings, rows => { const unk = rows.filter(x => pending(x.t)).map(x => x.t); $('#mWarn').textContent = unk.length ? `New tickers ${unk.join(', ')} will be loaded when you save.` : ''; });
+  if (usedBy(m).length) $('#mEd').insertAdjacentHTML('beforebegin', `<div class="notice">Saving this model also re-weights <b>${usedBy(m).length}</b> composite model${usedBy(m).length > 1 ? 's' : ''}: ${usedBy(m).map(x => `<a href="#/models/${x.id}">${esc(x.name)}</a>`).join(', ')}.</div>`);
+  if (!isComp(m)) $('#mEd').insertAdjacentHTML('beforebegin', `<div class="row" style="margin:-2px 0 8px"><button class="btn sm" id="mToComp" title="Build this model from other models (e.g. 80% Equity + 19.5% Fixed Income + 0.5% cash)">◧ Make this a composite of models</button></div>`);
+  if ($('#mToComp')) $('#mToComp').onclick = () => { m.comp = []; vModels(m.id).then(() => { const d = $('details.card'); if (d) d.open = true; }); };
+  if (isComp(m)) { const vc = $('#mVerOn'); if (vc) vc.closest('.card').style.display = 'none'; }
+  const ed = m.comp ? compositeEditor($('#mEd'), m) : holdingsEditor($('#mEd'), m.holdings, rows => { const unk = rows.filter(x => pending(x.t)).map(x => x.t); $('#mWarn').textContent = unk.length ? `New tickers ${unk.join(', ')} will be loaded when you save.` : ''; });
   $('#mSave').onclick = () => {
     const before = JSON.parse(JSON.stringify({ ...m, log: undefined }));
     const nh = ed.get();
+    if (ed.composite) {
+      const ps = ed.parts(), tot = ps.reduce((a, p) => a + p.w, 0);
+      if (!ps.length) return toast('Add at least one sleeve');
+      if (Math.abs(tot - 100) > 0.01) return toast(`Sleeves add to ${tot.toFixed(2)}% — make them 100%`);
+      m.comp = ps; m.compBench = ed.auto();
+    }
     if (nh.some(h => h.t.startsWith('@') && modelByRef(h.t) === m)) return toast("A model can't hold itself");
     const badRef = nh.find(h => h.t.startsWith('@') && !modelByRef(h.t)); if (badRef) return toast(`No model named ${badRef.t.slice(1)}`);
-    if ($('#mVerOn').checked) {
+    if (ed.composite) { /* holdings + dated versions come from the sleeves (syncComposites) */ }
+    else if ($('#mVerOn').checked) {
       const d = $('#mVerDate').value; if (!d) return toast('Pick the effective date');
       if (!m.versions || !m.versions.length) m.versions = [{ from: '1900-01-01', holdings: JSON.parse(JSON.stringify(m.holdings)) }];
       m.versions = m.versions.filter(x => x.from !== d); m.versions.push({ from: d, holdings: nh });
@@ -383,7 +400,7 @@ async function vModels(arg) {
   };
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
   $('#mDup').onclick = () => { const x = JSON.parse(JSON.stringify(m)); x.id = uid(); x.name = m.name + ' (copy)'; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
-  $('#mDel').onclick = async () => { if (await sure(`Delete model "${m.name}"?`)) { WS.models = WS.models.filter(x => x !== m); saveWS(); nav('#/models'); } };
+  $('#mDel').onclick = async () => { if (usedBy(m).length) return dlg(`<p style="margin:0">"${esc(m.name)}" is a sleeve in ${usedBy(m).map(x => '<b>' + esc(x.name) + '</b>').join(', ')}. Remove it from those composites (or convert them to regular models) before deleting it.</p>`, [{ l: 'OK', pri: 1 }]); if (await sure(`Delete model "${m.name}"?`)) { WS.models = WS.models.filter(x => x !== m); saveWS(); nav('#/models'); } };
   $$('#mPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); $$('#mPer button').forEach(x => x.classList.toggle('on', x === b)); $('#mCustom').style.display = b.textContent === 'Custom' ? 'inline-flex' : 'none'; if (b.textContent !== 'Custom' || (LS.get('dmwp:mrange', {}).from)) analyze(m); });
   $('#mGo').onclick = () => { const f = $('#mFrom').value, t = $('#mTo').value; if (!f) return toast('Pick a start date'); LS.set('dmwp:mrange', { from: f, to: t || null }); analyze(m); };
   $$('#mTab button').forEach(b => b.onclick = () => { LS.set('dmwp:mtab', b.textContent); $$('#mTab button').forEach(x => x.classList.toggle('on', x === b)); analyze(m); });
