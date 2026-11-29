@@ -1,5 +1,5 @@
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory };
+const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, more: vMore };
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = VIEWS[parts[0]] ? parts[0] : 'markets';
@@ -19,7 +19,7 @@ function setupSearch() {
     dd.innerHTML = (hits.includes(q) ? '' : `<div data-t="${esc(q)}"><b>${esc(q)}</b><span class="muted small">open</span></div>`) + hits.map(t => `<div data-t="${esc(t)}"><b>${esc(t)}</b><span class="muted small">${esc(nameOf(t))}</span></div>`).join('');
     dd.classList.remove('hide');
     $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
-    if (hits.length < 3 && WS.settings.finnhub) remote(q);
+    if (hits.length < 3 && (WS.settings.finnhub || WS.settings.fmp)) remote(q);
   };
   const remote = debounce(async q => {
     const res = await OD.search(q); if (inp.value.trim().toUpperCase() !== q || !res.length) return;
@@ -42,7 +42,7 @@ function setupSearch() {
     // tickers loaded on demand after the last Pages deploy
     try { const r = await fetch(`https://api.github.com/repos/${WS.settings.gh.owner}/${WS.settings.gh.repo}/contents/data/ondemand?ref=${WS.settings.gh.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${WS.settings.gh.token}` } }); if (r.ok) (await r.json()).forEach(f => { const t = f.name.replace(/\.json$/, '').replace(/^_/, '^'); if (!D.universe.has(t)) OD.known[t] = true; }); } catch (e) { }
   }
-  const b = $('#modeBadge'); b.textContent = D.mode === 'demo' ? 'Demo data' : (WS.settings.finnhub ? 'Live' : 'Delayed'); b.classList.toggle('live', D.mode === 'live');
+  const b = $('#modeBadge'); b.textContent = D.mode === 'demo' ? 'Demo data' : (WS.settings.fmp || WS.settings.finnhub ? 'Live' : 'Delayed'); b.classList.toggle('live', D.mode === 'live');
   { const h = (D.status || {}).health; if (h && !h.ok) { b.textContent = 'Check data'; b.classList.remove('live'); b.classList.add('warn'); b.style.cursor = 'pointer'; b.title = h.problems.join('\n'); b.onclick = () => nav('#/settings'); } }
   window.addEventListener('hashchange', route);
   route();

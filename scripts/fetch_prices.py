@@ -27,14 +27,27 @@ FMP_BASE = "https://financialmodelingprep.com/stable/historical-price-eod/"
 
 
 def _fmp_rows(kind, t):
+    """FMP caps one answer at ~5,000 rows (about 20 years), so ask in 10-year windows and stitch them together."""
     t = fmp.fut_symbol(t) or t
-    r = requests.get(FMP_BASE + kind, params={"symbol": t, "from": START, "apikey": FMP}, timeout=90)
-    if r.status_code != 200:
-        return []
-    js = r.json()
-    if isinstance(js, dict):
-        js = js.get("historical") or []
-    return js or []
+    start, today = dt.date.fromisoformat(START), dt.date.today()
+    out, seen = [], set()
+    a = start
+    while a <= today:
+        b = min(today, dt.date(a.year + 9, 12, 31))
+        r = requests.get(FMP_BASE + kind, params={"symbol": t, "from": a.isoformat(), "to": b.isoformat(), "apikey": FMP}, timeout=90)
+        if r.status_code != 200:
+            if a == start:
+                a = b + dt.timedelta(days=1); continue      # no data that far back is normal; a later window can still work
+            return []
+        js = r.json()
+        if isinstance(js, dict):
+            js = js.get("historical") or []
+        for x in js or []:
+            d = str(x.get("date", ""))[:10]
+            if d and d not in seen:
+                seen.add(d); out.append(x)
+        a = b + dt.timedelta(days=1)
+    return out
 
 
 def from_fmp(t):

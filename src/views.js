@@ -25,8 +25,9 @@ const QW = {
   watch(ts) { ts.forEach(t => this.set.add(t)); this.tick(); if (!this.timer) this.timer = setInterval(() => this.tick(), 20000); },
   clear() { this.set.clear(); },
   async tick() {
-    for (const t of [...this.set]) {
-      const q = await Q.get(t); if (!q) continue;
+    const ts = [...this.set], all = await Promise.all(ts.map(t => Q.get(t).catch(() => null)));   // parallel so FMP batches them
+    for (const [i, t] of ts.entries()) {
+      const q = all[i]; if (!q) continue;
       $$(`[data-q="${CSS.escape(t)}"]`).forEach(el => {
         const f = el.dataset.f;
         if (f === 'p') el.textContent = fmt.p(q.p);
@@ -80,7 +81,7 @@ async function vMarkets() {
   indexReturns($('#idxTbl'));
   const y = await yields(); $('#yc').innerHTML = y ? yieldCurveSVG(y) : '<p class="muted small">Yield data loads after the first daily data run.</p>';
   const st = await tickerStats('SPY');
-  $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
+  $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
 }
 function yieldCurveSVG(y) {
   const n = y.d.length, idx = [[n - 1, 'Today', 'var(--c1)', ''], [Math.max(0, n - 22), '1M ago', 'var(--c2)', '4 3'], [Math.max(0, n - 253), '1Y ago', 'var(--muted)', '2 3']];
@@ -122,7 +123,7 @@ async function vChart(t) {
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
-    <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button><button class="btn sm" id="addAl" title="Create an alert">🔔 Alert</button><a class="btn sm" href="#/history/${encodeURIComponent(t)}" onclick="LS.set('dmwp:htab','Price history')">⌛ Prices</a></div></div>
+    <div class="row noprint">${tp !== 'INDEX' && tp !== 'FUTURE' && !t.startsWith('@') ? `<a class="btn sm" href="#/company/${encodeURIComponent(t)}">◎ Research</a>` : ''}${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button><button class="btn sm" id="addAl" title="Create an alert">🔔 Alert</button><a class="btn sm" href="#/history/${encodeURIComponent(t)}" onclick="LS.set('dmwp:htab','Price history')">⌛ Prices</a></div></div>
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row"><div class="seg" id="typ">${[['candle', 'Candle'], ['ohlc', 'Bars'], ['line', 'Line'], ['area', 'Area']].map(([x, lb]) => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${lb}</button>`).join('')}</div>
@@ -140,7 +141,7 @@ async function vChart(t) {
   <div class="card"><h2>Key stats</h2><div class="kv" id="kv"></div></div>
   ${tp === 'EQUITY' || (pending(t) && !/X$/.test(t)) ? '<div class="card" id="coCard"><h2>Company</h2><div id="co"></div></div>' : ''}`;
   CH = new Chart($('#chart'));
-  if ($('#co')) companyPanel(t, $('#co'));
+  if ($('#co')) coSummary(t, $('#co'));
   const redraw = async () => { S.cmp = S.cmpList.join(','); LS.set('dmwp:chart', S); await drawMain(t, S); };
   $$('#rng button').forEach(b => b.onclick = () => { S.range = b.textContent; $$('#rng button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   $$('#typ button').forEach(b => b.onclick = () => { S.type = b.dataset.v; $$('#typ button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
@@ -1068,7 +1069,7 @@ async function vFunds(t) {
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
-    <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" id="fAlert" title="Get an alert when this fund buys or sells">🔔 Holdings alert</button><button class="btn sm" onclick="window.print()">Print</button></div></div>
+    <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a><a class="btn sm" href="#/company/${encodeURIComponent(t)}">◎ Research</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" id="fAlert" title="Get an alert when this fund buys or sells">🔔 Holdings alert</button><button class="btn sm" onclick="window.print()">Print</button></div></div>
   <div class="card" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
   <div class="grid g2"><div class="card"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
   <div class="card"><h2>Sector mix</h2><div id="fSec"></div></div></div>
@@ -1151,9 +1152,11 @@ function vSettings() {
   const st = D.status || {};
   main().innerHTML = `<h1>Settings &amp; data</h1><div id="dsCard"></div>
   <div class="grid g2"><div>
-  <div class="card"><h2>Live quotes</h2><p class="small">Free <b>Finnhub</b> key gives real-time US stock &amp; ETF quotes (60 per minute). Without it, quotes are 15-minute delayed from the data robot. Mutual funds always show end-of-day NAV.</p>
+  <div class="card"><h2>Live data in this browser</h2><p class="small">Your <b>FMP</b> key here turns on real-time and pre/after-market quotes for everything (stocks, ETFs, fund NAVs, indexes, futures), symbol search across all US listings, and live company / fund research for <i>any</i> ticker — not just the ones the robot tracks. Without it, pages use the robot's files (quotes every 15 minutes, research nightly).</p>
+    <div class="row"><input class="in" id="sFmp" type="password" placeholder="FMP API key" value="${esc(WS.settings.fmp || '')}" style="flex:1"><button class="btn pri" id="sFmpSave">Save</button><button class="btn" id="sFmpTest">Test</button></div>
+    <p class="tiny muted" id="sFmpMsg">financialmodelingprep.com → Dashboard → API key. It's stored only in this browser's local storage — never synced to GitHub. Add it once on your phone and once on your work computer.</p>
+    <p class="small" style="margin-top:12px"><b>Finnhub</b> (backup, used only when there's no FMP key here)</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
-    <p class="tiny muted">Get one at finnhub.io → Sign up → Dashboard. The key is stored only in this browser.</p>
     <p class="tiny muted"><b>Tiingo key:</b> not entered here — it lives in your GitHub repo as the secret <code>TIINGO_API_KEY</code>, where the data robot uses it for daily prices. ${D.status && D.status.prices ? 'Last price run: ' + esc(new Date(D.status.prices.at).toLocaleString()) + '.' : ''}</p></div>
   <div class="card"><h2>GitHub connection</h2><p class="small">Turns on two things: <b>instant loading</b> of any ticker you type (the app asks your repo's data robot to fetch it, about a minute), and <b>syncing</b> your models and watchlists between your phone and work computer. Create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, limited to <i>only</i> the dmwp-research repo, with <i>Contents: read &amp; write</i>. It's stored only in this browser.</p>
     <div class="grid g2"><input class="in" id="gOwner" placeholder="GitHub username" value="${esc(g.owner)}" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="in" id="gRepo" placeholder="repo name" value="${esc(g.repo)}" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
@@ -1174,15 +1177,20 @@ function vSettings() {
     <tr><td class="txt">Tickers loaded</td><td class="txt l">${D.universe.size}</td></tr><tr><td class="txt">Funds with holdings</td><td class="txt l">${Object.keys(D.hindex || {}).length}</td></tr></table>
     ${st.holdings && st.holdings.log ? `<details style="margin-top:8px"><summary class="small">Holdings run log</summary><table class="t small">${st.holdings.log.map(x => `<tr><td>${esc(x.t)}</td><td class="txt l ${x.ok ? 'up' : 'down'}">${x.ok ? `${esc(x.src)} · ${x.n} holdings · ${x.events} changes` : esc((x.err || []).join(' | '))}</td></tr>`).join('')}</table></details>` : ''}</div>
   <div class="card"><h2>Where the data comes from</h2><table class="t small">
-    <tr><td class="txt l">Daily prices, NAVs, total return</td><td class="txt l">Yahoo via yfinance (free) · Tiingo if you add a key</td></tr>
-    <tr><td class="txt l">Intraday 5-min bars</td><td class="txt l">Yahoo, every 15 min in market hours</td></tr>
-    <tr><td class="txt l">Real-time quotes</td><td class="txt l">Finnhub free key (stocks/ETFs)</td></tr>
-    <tr><td class="txt l">ETF holdings (full)</td><td class="txt l">Issuer files: State Street, Invesco, Vanguard, iShares, any CSV/XLSX link</td></tr>
-    <tr><td class="txt l">Fund holdings (top 10), sectors, expense ratio</td><td class="txt l">Yahoo fund data</td></tr>
-    <tr><td class="txt l">Treasury yields</td><td class="txt l">FRED (St. Louis Fed)</td></tr></table>
-    <p class="tiny muted">Yahoo data is unofficial and meant for personal research. For anything client-facing, use a licensed feed (Tiingo, or your firm's FactSet) and get compliance approval.</p></div>
+    <tr><td class="txt l">Daily prices, NAVs, total return, dividends, splits</td><td class="txt l">FMP (checked against history on file) · Tiingo, then Yahoo, only if FMP fails a ticker</td></tr>
+    <tr><td class="txt l">Intraday 5-min bars, futures board</td><td class="txt l">FMP every 15 min · Yahoo backup (and yen futures)</td></tr>
+    <tr><td class="txt l">Real-time + pre/after-market quotes</td><td class="txt l">FMP (robot every 15 min; live with the key above)</td></tr>
+    <tr><td class="txt l">Fund holdings, sectors, countries, expense ratio, AUM, inception</td><td class="txt l">FMP · issuer files as backup</td></tr>
+    <tr><td class="txt l">Fund category, asset mix, bond credit quality / duration</td><td class="txt l">Yahoo (FMP doesn't publish these)</td></tr>
+    <tr><td class="txt l">Treasury yields</td><td class="txt l">FMP · FRED backup</td></tr>
+    <tr><td class="txt l">Company research, calendars, economy, screener, Congress / insiders / 13F</td><td class="txt l">FMP</td></tr>
+    <tr><td class="txt l">Bond / Treasury CUSIPs</td><td class="txt l">TreasuryDirect, OpenFIGI (FMP covers stock &amp; fund CUSIPs only)</td></tr>
+    <tr><td class="txt l">Hyperliquid perps</td><td class="txt l">Hyperliquid's own API</td></tr></table>
+    <p class="tiny muted">FMP is a licensed commercial feed. Even so, for client-facing material follow RBC compliance on approved data sources.</p></div>
   </div></div>`;
   $('#sFhSave').onclick = () => { WS.settings.finnhub = $('#sFh').value.trim(); saveWS(false); D.quotes = {}; toast('Saved'); };
+  $('#sFmpSave').onclick = () => { WS.settings.fmp = $('#sFmp').value.trim(); saveWS(false); D.quotes = {}; FMPX._c.clear(); toast('Saved'); };
+  $('#sFmpTest').onclick = async () => { WS.settings.fmp = $('#sFmp').value.trim(); FMPX._c.clear(); const q = await FMPX.one('quote', { symbol: 'SPY' }, 0); $('#sFmpMsg').innerHTML = q && q.price ? `<span class="up">✓ Working</span> — SPY ${fmt.p(q.price)} real-time. Click Save to keep it.` : '<span class="down">✕ No answer from FMP with that key.</span>'; };
   $('#gSave').onclick = async () => { Object.assign(g, { owner: $('#gOwner').value.trim().toLowerCase(), repo: $('#gRepo').value.trim().toLowerCase(), token: $('#gTok').value.trim(), auto: $('#gAuto').checked }); saveWS(false);
     try { const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}`, { headers: { Authorization: `Bearer ${g.token}` } }); const j = await r.json(); toast(r.ok && j.permissions && j.permissions.push ? 'Connected to GitHub ✓' : r.ok ? 'Connected, but the token can\'t write — give it Contents: Read and write' : 'GitHub said ' + r.status + ' — check username, repo and token'); } catch (e) { toast('Could not reach GitHub'); } };
   $('#gPull').onclick = async () => { await GH.pull(); };

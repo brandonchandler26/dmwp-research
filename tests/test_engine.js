@@ -123,7 +123,11 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const acts={splits:[['2026-11-23',4]],divs:[['2026-11-10',0.25]]};
     const v6=I(s3,acts,cal2,'2026-11-20','mean'); ok(Math.abs(v6.fmv-400)<1e-9,'split after death restores the as-traded price ('+v6.fmv+')');
     ok(ctx.API.avdDate('2026-08-31')==='2027-02-28','alternate valuation date clamps to month end');
-    const dv=ctx.API.exDividendsNear(acts,'2026-11-21'); ok(dv.length===1&&Math.abs(dv[0].amt-1)<1e-12,'ex-dividend before death flagged, per pre-split share ($1.00)'); }
+    const dv=ctx.API.exDividendsNear(acts,'2026-11-21'); ok(dv.length===1&&Math.abs(dv[0].amt-1)<1e-12&&dv[0].status==='check','ex-dividend before death flagged, per pre-split share ($1.00); no pay date -> check');
+    const a2={splits:[],divs:[['2026-11-10',0.5,'2026-11-26','2026-11-11'],['2026-10-01',0.5,'2026-10-15','2026-10-02']]};
+    const d2=ctx.API.exDividendsNear(a2,'2026-11-21',60); ok(d2.find(x=>x.d==='2026-11-10').status==='receivable','ex before death, paid after -> receivable');
+    ok(d2.find(x=>x.d==='2026-10-01').status==='paid','paid before death -> not a receivable');
+    ok(ctx.API.exDividendsNear(a2,'2026-11-09',60).every(x=>x.d!=='2026-11-10'),'death before ex-date -> no receivable (price still includes it)'); }
 
   { // split between the date of death and the next trading day (AAPL 4-for-1 on Mon Aug 31 2020, death Sat Aug 29)
     const cal=['2020-08-28','2020-08-31']; const s={d:cal,o:[125,127],h:[126.4425,131],l:[124.5775,126],c:[124.8,129],ac:[124.8,129]};

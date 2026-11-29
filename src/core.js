@@ -55,7 +55,7 @@ const DEFAULT_WS = {
     { id: 'w3', name: 'Macro', tickers: ['SPY', 'QQQ', 'IWM', 'EFA', 'EEM', 'AGG', 'TLT', 'HYG', 'GLD', 'USO', 'UUP', '^VIX', '^TNX'] },
   ],
   holdingsTrack: [],
-  settings: { theme: 'light', finnhub: '', gh: { owner: '', repo: '', branch: 'main', token: '', auto: true } }
+  settings: { theme: 'light', finnhub: '', fmp: '', gh: { owner: '', repo: '', branch: 'main', token: '', auto: true } }
 };
 let WS = LS.get('dmwp:ws', null) || JSON.parse(JSON.stringify(DEFAULT_WS));
 WS.settings = Object.assign({}, DEFAULT_WS.settings, WS.settings || {});
@@ -273,7 +273,8 @@ const Q = {
     } else {
       const key = WS.settings.finnhub;
       const tp = typeOf(t);
-      if (key && tp !== 'MUTUALFUND' && tp !== 'INDEX') q = await this.finnhub(t, key);
+      if (FMPX.on()) { await FMPX.loadFut(); q = await FMPX.quote(t); if (q && tp === 'MUTUALFUND') q.src = 'NAV (FMP)'; }
+      if (!q && key && tp !== 'MUTUALFUND' && tp !== 'INDEX') q = await this.finnhub(t, key);
       if (!q) {
         const b = await this.board(); const bq = b && b.q && b.q[t];
         if (bq) {
@@ -283,7 +284,12 @@ const Q = {
       }
       if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };
     }
-    if (q && D.mode === 'live') { const b = await this.board(); const e = b && b.q && b.q[t] && b.q[t].ext; if (e) q.ext = e; }
+    if (q && D.mode === 'live') {
+      let e = null;
+      if (FMPX.on() && ['EQUITY', 'ETF'].includes(typeOf(t))) e = await FMPX.ext(t);
+      if (!e) { const b = await this.board(); e = b && b.q && b.q[t] && b.q[t].ext; }
+      if (e) q.ext = e;
+    }
     if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; if (q.ext) { q.ext.chg = q.ext.p - q.p; q.ext.pct = q.ext.p / q.p - 1; } D.quotes[t] = q; }
     return q;
   },
@@ -353,13 +359,16 @@ const OD = {
   known: {}, jobs: {}, listeners: new Set(),
   have(t) { return t === 'CASH' || t.startsWith('@') || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
   async profile(t) {
-    const key = WS.settings.finnhub; if (!key || D.meta[t] && D.meta[t].name) return;
+    if (D.meta[t] && D.meta[t].name) return;
+    if (FMPX.on()) { const p = await FMPX.profile(t); if (p) { D.meta[t] = Object.assign(p, D.meta[t] || {}); return; } }
+    const key = WS.settings.finnhub; if (!key) return;
     try {
       const j = await (await fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(key)}`)).json();
       if (j && j.name) D.meta[t] = Object.assign({ name: j.name, sector: j.finnhubIndustry, mcap: j.marketCapitalization ? j.marketCapitalization * 1e6 : undefined, exch: j.exchange }, D.meta[t] || {});
     } catch (e) { }
   },
   async search(q) {
+    if (FMPX.on()) { const r = await FMPX.search(q); if (r.length) return r; }
     const key = WS.settings.finnhub; if (!key || q.length < 2) return [];
     try { const j = await (await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&exchange=US&token=${encodeURIComponent(key)}`)).json(); return (j.result || []).filter(x => !x.symbol.includes('.') || /\.[AB]$/.test(x.symbol)).slice(0, 8).map(x => ({ t: x.symbol, nm: x.description })); } catch (e) { return []; }
   },
@@ -1024,5 +1033,7 @@ function avdDate(ds) { return _shiftD(ds, -6); }
 /* dividends that went ex within the 45 days before death (possible receivable per Reg. §20.2031-2(i)), per share as of the date */
 function exDividendsNear(acts, ds, days = 45) {
   const lo = new Date(Date.parse(ds) - days * 864e5).toISOString().slice(0, 10);
-  return ((acts && acts.divs) || []).filter(([d]) => d > lo && d <= ds).map(([d, amt]) => ({ d, amt: amt * splitFactorAfter(acts, d) }));
+  // Reg. §20.2031-2(i): a dividend is a receivable when death falls on/after the ex-date but before payment.
+  // FMP rows carry [ex, amount, pay, record, declared, paid]; older Yahoo rows have no pay date -> 'check'.
+  return ((acts && acts.divs) || []).filter(([d]) => d > lo && d <= ds).map(([d, amt, pay, rec]) => ({ d, amt: amt * splitFactorAfter(acts, d), pay: pay || null, rec: rec || null, status: !pay ? 'check' : pay > ds ? 'receivable' : 'paid' }));
 }

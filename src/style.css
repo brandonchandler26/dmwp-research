@@ -78,6 +78,7 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .tile:hover{border-color:var(--accent)}
 .tile .p{font-family:var(--mono);font-size:17px;margin:2px 0}
 .bar-row{display:grid;grid-template-columns:90px 1fr 64px;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+.bar-row.wide{grid-template-columns:minmax(110px,190px) 1fr 92px}
 .bar-track{position:relative;height:14px;background:var(--panel2);border-radius:3px}
 .bar-track .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted);opacity:.5}
 .bar-fill{position:absolute;top:0;bottom:0;border-radius:3px}
@@ -119,6 +120,7 @@ details summary{cursor:pointer;font-weight:600}
   main{padding:12px 12px 90px}
   .bfull,.bsub{display:none}.brand .bshort{display:inline}.search{max-width:none}header.top{gap:8px;padding:10px 12px}
   .hide-sm{display:none!important}
+  .bar-row.wide{grid-template-columns:118px 1fr 70px}
   .chartbox{height:380px}
   h1{font-size:22px}
   table.t td,table.t th{padding:6px 6px}

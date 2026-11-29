@@ -1,0 +1,499 @@
+/* ===== Research dashboards (FMP): Company, Market pulse, Economy, Calendars, Screener, Insiders & Congress, More ===== */
+const coLink = (t, label) => `<a class="tk" href="#/company/${encodeURIComponent(t)}">${esc(label || t)}</a>`;
+const dshort = d => d ? esc(String(d).slice(0, 10)) : '—';
+const pctS = (v, d = 2) => isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(d) + '%' : '—';          // value already in percent points
+const frac = (v, d = 1) => isNum(v) ? (v * 100).toFixed(d) + '%' : '—';                     // fraction -> percent
+const N = v => v === null || v === undefined || v === '' ? null : (isNum(+v) ? +v : null);
+const usdB = v => isNum(v) ? (Math.abs(v) >= 1e5 ? '$' + fmt.big(v) : '$' + fmt.p(v)) : '—';
+const segHTML = (id, items, cur) => `<div class="seg" id="${id}">${items.map(([k, l]) => `<button data-k="${esc(k)}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+function wireSeg(id, fn) { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.k); }); }
+const tbl = (head, rows, empty = 'Nothing to show.') => rows.length ? `<div class="tbl-wrap"><table class="t"><tr>${head.map((h, i) => `<th class="${i === 0 || /^\*/.test(h) ? 'l' : ''}">${h.replace(/^\*/, '')}</th>`).join('')}</tr>${rows.join('')}</table></div>` : `<p class="muted small">${empty}</p>`;
+const tr = cells => `<tr>${cells.map((c, i) => `<td class="${i === 0 ? 'txt l' : typeof c === 'object' && c && c.l ? 'txt l' : ''}">${typeof c === 'object' && c ? c.h : c}</td>`).join('')}</tr>`;
+const L = h => ({ l: 1, h });                                                                  // left-aligned text cell
+function hbars(rows, fmtv = pctS) {
+  const m = Math.max(...rows.map(r => Math.abs(r[1] || 0)), 1e-9);
+  return rows.map(([l, v, extra]) => `<div class="bar-row wide"><span>${l}</span><div class="bar-track">${rows.some(r => r[1] < 0) ? '<div class="mid"></div>' : ''}${isNum(v) ? `<div class="bar-fill" style="${rows.some(r => r[1] < 0) ? (v >= 0 ? 'left:50%' : 'right:50%') + `;width:${Math.abs(v) / m * 50}%` : `left:0;width:${Math.abs(v) / m * 100}%`};background:var(${v >= 0 ? '--up' : '--down'})"></div>` : ''}</div><span class="num ${cls(v)}">${fmtv(v)}${extra || ''}</span></div>`).join('');
+}
+function colBars(labels, series, fmtv = v => fmt.big(v)) {
+  const all = series.flatMap(s => s.vals).filter(isNum); if (!all.length) return '';
+  const W = Math.max(360, labels.length * 60), H = 180, base = H - 20;
+  const mx = Math.max(0, ...all), mn = Math.min(0, ...all), span = mx - mn || 1, Y = v => 8 + (mx - v) / span * (base - 8);
+  const gw = W / labels.length, bw = Math.min(20, (gw - 10) / series.length);
+  let g = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
+  labels.forEach((l, i) => {
+    const x0 = i * gw + (gw - bw * series.length) / 2;
+    series.forEach((s, j) => { const v = s.vals[i]; if (!isNum(v)) return; g += `<rect x="${x0 + j * bw}" y="${Math.min(Y(v), Y(0))}" width="${bw - 2}" height="${Math.max(1, Math.abs(Y(v) - Y(0)))}" fill="${v < 0 ? 'var(--down)' : s.color}" rx="2"><title>${esc(s.name)} · ${esc(l)}: ${fmtv(v)}</title></rect>`; });
+    g += `<text x="${i * gw + gw / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(l)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:220px">${g}</svg><div class="row tiny muted">${series.map(s => `<span><span style="display:inline-block;width:10px;height:10px;background:${s.color};border-radius:2px;vertical-align:-1px"></span> ${esc(s.name)}</span>`).join('')}</div>`;
+}
+const RPAL = ['#00205B', '#D4A017', '#0E9F9F', '#7A5AA6', '#E07B00', '#5C8A2E', '#C0392B', '#2E86C1', '#8E6C3A', '#AD1457', '#546E7A', '#1B5E20'];
+const needKey = what => `<div class="notice">${what} Add your FMP key in <a href="#/settings">Settings</a> to load it live in this browser for any ticker.</div>`;
+const srcLine = (R, extra = '') => `<p class="tiny muted" style="margin-top:8px">Source: ${esc(R && R.src || 'FMP')}${R && R.at ? ' · ' + esc(new Date(R.at).toLocaleString()) : ''}${extra}</p>`;
+
+/* ======================= COMPANY / FUND RESEARCH ======================= */
+const CO_TABS = [['ov', 'Overview'], ['fin', 'Financials'], ['an', 'Analysts'], ['ern', 'Earnings'], ['own', 'Ownership'], ['news', 'News & filings']];
+async function vCompany(t) {
+  t = (t || '').toUpperCase().trim();
+  if (!t) return coLanding();
+  const rec = LS.get('dmwp:coRecent', []).filter(x => x !== t); rec.unshift(t); LS.set('dmwp:coRecent', rec.slice(0, 12));
+  await OD.profile(t);
+  let tp = typeOf(t);
+  main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div></div>
+    <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">∿ Chart</a>${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">▤ Holdings</a>` : ''}<button class="btn sm" id="coRefresh">↻ Refresh</button></div></div>
+    <div id="coBody"><p class="muted small" style="margin-top:14px">Loading research…</p></div>`;
+  QW.watch([t]);
+  const load = async () => {
+    const R0 = await researchOf(t, (tp === 'ETF' || tp === 'MUTUALFUND') ? 'fund' : 'stock');
+    if (location.hash.split('/')[2] && decodeURIComponent(location.hash.split('/')[2]).toUpperCase() !== t) return;
+    let R = R0;
+    // a ticker we hadn't typed yet: the stock spec came back fund-like (no statements) -> retry as a fund
+    if (R && R.kind === 'stock' && R.profile && (R.profile.isEtf || R.profile.isFund)) { tp = R.profile.isEtf ? 'ETF' : 'MUTUALFUND'; R = await researchOf(t, 'fund'); }
+    const body = $('#coBody'); if (!body) return;
+    if (!R) {
+      body.innerHTML = needKey(`No research on file for ${esc(t)} yet.`) + (GH.ok() ? `<button class="btn" id="coRobot">Ask the robot to fetch ${esc(t)} (about a minute)</button>` : '');
+      if ($('#coRobot')) $('#coRobot').onclick = async () => { $('#coRobot').disabled = true; $('#coRobot').textContent = 'Working…'; const r = await OD.ensure([t], s => { $('#coRobot').textContent = s; }); if (r.ok) setTimeout(load, 2000); else $('#coRobot').textContent = r.msg || 'Could not fetch'; };
+      return;
+    }
+    if (R.kind === 'fund') return fundResearch(t, R, body);
+    const cur = LS.get('dmwp:cotab', 'ov');
+    body.innerHTML = `<div style="margin:12px 0">${segHTML('coTabs', CO_TABS, cur)}</div><div id="coTab"></div>`;
+    const show = k => { LS.set('dmwp:cotab', k); const el = $('#coTab'); el.innerHTML = ''; ({ ov: coOverview, fin: coFinancials, an: coAnalysts, ern: coEarnings, own: coOwnership, news: coNews })[k](t, R, el); };
+    wireSeg('coTabs', show); show(CO_TABS.some(x => x[0] === cur) ? cur : 'ov');
+  };
+  $('#coRefresh').onclick = () => { FMPX._c.clear(); $('#coBody').innerHTML = '<p class="muted small" style="margin-top:14px">Refreshing…</p>'; load(); };
+  load();
+}
+function coLanding() {
+  const rec = LS.get('dmwp:coRecent', []);
+  main().innerHTML = `<h1>Company research</h1>
+  <div class="card"><div class="row"><input class="in" id="coQ" placeholder="Ticker or company name" style="flex:1;max-width:420px;text-transform:uppercase"><button class="btn pri" id="coGo">Open</button></div><div id="coHits" style="margin-top:8px"></div>
+  ${rec.length ? `<p class="small muted" style="margin-top:10px">Recent: ${rec.map(x => coLink(x)).join(' · ')}</p>` : ''}
+  ${FMPX.on() ? '<p class="tiny muted">Live from FMP for any US-listed stock, ETF or mutual fund.</p>' : needKey('Without a browser key, research is available for the tickers the robot tracks.')}</div>
+  <div class="card"><h2>What's on a company page</h2><div class="kv">${[['Overview', 'Profile, valuation, quality scores, DCF, float, peers, executives &amp; pay'], ['Financials', '10 years / 12 quarters of income, balance sheet, cash flow, growth, revenue by product &amp; region'], ['Analysts', 'Price targets, ratings, rating changes, estimates'], ['Earnings', 'Beat / miss history, next date, call transcripts'], ['Ownership', '13F institutions, ETFs that hold it, insiders, Congress'], ['News &amp; filings', 'Headlines, press releases, SEC filings']].map(([a, b]) => `<div>${a}<b style="font-family:var(--sans);font-size:12px;white-space:normal">${b}</b></div>`).join('')}</div></div>`;
+  const go = t => t && nav('#/company/' + encodeURIComponent(t.toUpperCase()));
+  $('#coGo').onclick = () => go($('#coQ').value.trim());
+  $('#coQ').onkeydown = e => { if (e.key === 'Enter') go($('#coQ').value.trim()); };
+  $('#coQ').oninput = debounce(async () => { const q = $('#coQ').value.trim(); if (q.length < 2) { $('#coHits').innerHTML = ''; return; } const r = await OD.search(q); $('#coHits').innerHTML = r.map(x => `<div class="small" style="padding:3px 0">${coLink(x.t)} <span class="muted">${esc(x.nm)}</span></div>`).join(''); }, 300);
+  $('#coQ').focus();
+}
+const zone = z => !isNum(z) ? '' : z > 2.99 ? ' <span class="up tiny">safe</span>' : z >= 1.81 ? ' <span class="tiny muted">grey zone</span>' : ' <span class="down tiny">distress</span>';
+function coOverview(t, R, el) {
+  const p = R.profile || {}, q = R.quote || {}, ra = R.ratios || {}, me = R.metrics || {}, sc = R.scores || {}, dc = R.dcf || {}, fl = R.float || {};
+  const px = q.price ?? p.price, dcf = N(dc.dcf);
+  const kv = [['Sector', esc(p.sector || '—')], ['Industry', esc(p.industry || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['Enterprise value', usdB(me.enterpriseValueTTM)],
+    ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : esc(p.range || '—')], ['50D / 200D avg', isNum(q.priceAvg50) ? `${fmt.p(q.priceAvg50)} / ${fmt.p(q.priceAvg200)}` : '—'],
+    ['Beta', fmt.x(p.beta)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ['PEG', fmt.x(ra.priceToEarningsGrowthRatioTTM)], ['Fwd PEG', fmt.x(ra.forwardPriceToEarningsGrowthRatioTTM)],
+    ['P/B', fmt.x(ra.priceToBookRatioTTM)], ['P/S', fmt.x(ra.priceToSalesRatioTTM)], ['P/FCF', fmt.x(ra.priceToFreeCashFlowRatioTTM, 1)], ['EV/EBITDA', fmt.x(me.evToEBITDATTM, 1)], ['EV/Sales', fmt.x(me.evToSalesTTM)],
+    ['Earnings yield', frac(me.earningsYieldTTM)], ['FCF yield', frac(me.freeCashFlowYieldTTM)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Dividend / share', fmt.p(ra.dividendPerShareTTM)], ['Payout ratio', frac(ra.dividendPayoutRatioTTM)],
+    ['Gross margin', frac(ra.grossProfitMarginTTM)], ['Operating margin', frac(ra.operatingProfitMarginTTM)], ['Net margin', frac(ra.netProfitMarginTTM)], ['ROE', frac(me.returnOnEquityTTM)], ['ROIC', frac(me.returnOnInvestedCapitalTTM)], ['ROA', frac(me.returnOnAssetsTTM)],
+    ['Debt / equity', fmt.x(ra.debtToEquityRatioTTM)], ['Net debt / EBITDA', fmt.x(me.netDebtToEBITDATTM)], ['Current ratio', fmt.x(ra.currentRatioTTM)], ['Interest coverage', fmt.x(ra.interestCoverageRatioTTM, 1)],
+    ['Altman Z', fmt.x(sc.altmanZScore) + zone(sc.altmanZScore)], ['Piotroski F', isNum(sc.piotroskiScore) ? sc.piotroskiScore + ' / 9' : '—'],
+    ['DCF value', isNum(dcf) ? `${fmt.p(dcf)}${isNum(px) ? ` <span class="tiny ${cls(dcf / px - 1)}">${fmt.pct(dcf / px - 1, 0)}</span>` : ''}` : '—'],
+    ['Shares out', fmt.big(fl.outstandingShares)], ['Float', isNum(fl.freeFloat) ? fl.freeFloat.toFixed(1) + '%' : '—'], ['Employees', isNum(p.fullTimeEmployees) ? (+p.fullTimeEmployees).toLocaleString() : fmt.big(N(p.fullTimeEmployees))], ['CEO', esc(p.ceo || '—')], ['IPO', dshort(p.ipoDate)], ['Exchange', esc(p.exchange || '—')], ['Country', esc(p.country || '—')]];
+  const peers = (R.peers || []).filter(x => x.symbol && !/\.[A-Z]+$/.test(x.symbol));
+  const execs = R.execs || [];
+  const yrs = [...new Set((R.comp || []).map(c => c.year))].sort((a, b) => b - a), cy = yrs[0];
+  const comp = (R.comp || []).filter(c => c.year === cy).sort((a, b) => (b.total || 0) - (a.total || 0));
+  el.innerHTML = `<div class="card"><h2>Key numbers</h2><div class="kv">${kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+    <p class="tiny muted" style="margin-top:8px">Altman Z above 3 = financially safe, below 1.8 = distress risk. Piotroski 8–9 = strong fundamentals, 0–2 = weak. DCF is FMP's discounted-cash-flow estimate of fair value — a model, not a target.</p></div>
+  <div class="card"><h2>Price, 1 year</h2><div class="chartbox" id="coPx" style="height:260px"></div></div>
+  ${p.description ? `<div class="card"><h2>About</h2><p class="small" style="line-height:1.55">${esc(p.description)}</p>${p.website ? `<a class="small" href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>` : ''}</div>` : ''}
+  ${peers.length ? `<div class="card"><h2>Peers</h2>${tbl(['Ticker', '*Company', 'Price', 'Market cap'], peers.map(x => tr([coLink(x.symbol), L(esc(x.companyName || '')), fmt.p(x.price), usdB(x.mktCap)])))}</div>` : ''}
+  <div class="grid g2"><div class="card"><h2>Executives</h2>${tbl(['*Name', '*Title', 'Pay'], execs.map(x => tr([esc(x.name), L(esc(x.title || '')), x.pay ? usdB(x.pay) : '—'])))}</div>
+  <div class="card"><h2>Executive pay${cy ? ' · ' + cy : ''}</h2>${tbl(['*Name', 'Salary', 'Bonus + incentive', 'Stock', 'Total'], comp.slice(0, 10).map(c => tr([esc(String(c.nameAndPosition || '').slice(0, 60)), usdB(c.salary), usdB((c.bonus || 0) + (c.incentivePlanCompensation || 0)), usdB((c.stockAward || 0) + (c.optionAward || 0)), `<b>${usdB(c.total)}</b>`])), 'No proxy compensation data.')}</div></div>
+  ${srcLine(R)}`;
+  coPriceChart(t, $('#coPx'));
+}
+async function coPriceChart(t, box) {
+  let x = [], y = [];
+  const s = OD.have(t) ? await prices(t) : null;
+  if (s && s.d.length) { const i0 = Math.max(0, s.d.length - 252); x = s.d.slice(i0); y = s.c.slice(i0); }
+  else if (FMPX.on()) { const rows = (await FMPX.get('historical-price-eod/light', { symbol: t, from: ymd(new Date(Date.now() - 366 * 864e5)) }, 3600e3) || []).slice().reverse(); x = rows.map(r => r.date); y = rows.map(r => r.price); }
+  if (!box) return;
+  if (x.length < 2) { box.outerHTML = '<p class="muted small">No price history.</p>'; return; }
+  new Chart(box).set({ x, series: [{ name: t, y, type: 'area' }], endLabels: true });
+}
+const INC = [['Revenue', ['revenue']], ['Cost of revenue', ['costOfRevenue']], ['Gross profit', ['grossProfit']], ['R&D', ['researchAndDevelopmentExpenses']], ['SG&A', ['sellingGeneralAndAdministrativeExpenses']], ['Operating expenses', ['operatingExpenses']],
+  ['Operating income', ['operatingIncome']], ['EBITDA', ['ebitda']], ['Interest expense', ['interestExpense']], ['Pre-tax income', ['incomeBeforeTax']], ['Income tax', ['incomeTaxExpense']], ['Net income', ['netIncome']],
+  ['EPS', ['eps'], 'p'], ['EPS (diluted)', ['epsDiluted', 'epsdiluted'], 'p'], ['Diluted shares', ['weightedAverageShsOutDil']], ['Gross margin', r => r.revenue ? r.grossProfit / r.revenue : null, '%'], ['Operating margin', r => r.revenue ? r.operatingIncome / r.revenue : null, '%'], ['Net margin', r => r.revenue ? r.netIncome / r.revenue : null, '%']];
+const BAL = [['Cash & equivalents', ['cashAndCashEquivalents']], ['Cash + short-term investments', ['cashAndShortTermInvestments']], ['Receivables', ['netReceivables']], ['Inventory', ['inventory']], ['Total current assets', ['totalCurrentAssets']],
+  ['PP&E (net)', ['propertyPlantEquipmentNet']], ['Goodwill', ['goodwill']], ['Intangibles', ['intangibleAssets']], ['Total assets', ['totalAssets']], ['Accounts payable', ['accountPayables', 'accountsPayables']], ['Short-term debt', ['shortTermDebt']],
+  ['Total current liabilities', ['totalCurrentLiabilities']], ['Long-term debt', ['longTermDebt']], ['Total liabilities', ['totalLiabilities']], ['Shareholders\' equity', ['totalStockholdersEquity']], ['Total debt', ['totalDebt']], ['Net debt', ['netDebt']], ['Retained earnings', ['retainedEarnings']]];
+const CFS = [['Net income', ['netIncome']], ['Depreciation & amortization', ['depreciationAndAmortization']], ['Stock-based comp', ['stockBasedCompensation']], ['Change in working capital', ['changeInWorkingCapital']], ['Operating cash flow', ['operatingCashFlow', 'netCashProvidedByOperatingActivities']],
+  ['Capital expenditure', ['capitalExpenditure']], ['Acquisitions', ['acquisitionsNet']], ['Investing cash flow', ['netCashProvidedByInvestingActivities', 'netCashUsedForInvestingActivites']], ['Dividends paid', ['commonDividendsPaid', 'netDividendsPaid', 'dividendsPaid']],
+  ['Buybacks', ['commonStockRepurchased']], ['Net debt issued', ['netDebtIssuance']], ['Financing cash flow', ['netCashProvidedByFinancingActivities', 'netCashUsedProvidedByFinancingActivities']], ['Free cash flow', ['freeCashFlow']]];
+const GRO = [['Revenue', 'revenueGrowth'], ['Gross profit', 'grossProfitGrowth'], ['Operating income', 'operatingIncomeGrowth'], ['Net income', 'netIncomeGrowth'], ['EPS (diluted)', 'epsdilutedGrowth'], ['Operating cash flow', 'operatingCashFlowGrowth'], ['Free cash flow', 'freeCashFlowGrowth'],
+  ['Dividends / share', 'dividendsPerShareGrowth', 'dividendsperShareGrowth'], ['Shares (diluted)', 'weightedAverageSharesDilutedGrowth'], ['Book value / share', 'bookValueperShareGrowth'], ['Debt', 'debtGrowth'], ['R&D', 'rdexpenseGrowth'],
+  ['3Y revenue / share (ann.)', 'threeYRevenueGrowthPerShare'], ['5Y revenue / share (ann.)', 'fiveYRevenueGrowthPerShare'], ['10Y revenue / share (ann.)', 'tenYRevenueGrowthPerShare'], ['5Y net income / share', 'fiveYNetIncomeGrowthPerShare'], ['5Y dividends / share', 'fiveYDividendperShareGrowthPerShare']];
+const perLbl = r => r.period && r.period !== 'FY' ? `${r.period} '${String(r.fiscalYear || r.date).slice(2, 4)}` : String(r.fiscalYear || String(r.date).slice(0, 4));
+const pickV = (r, keys) => typeof keys === 'function' ? keys(r) : keys.map(k => r[k]).find(v => v !== undefined && v !== null);
+function coFinancials(t, R, el) {
+  const S = LS.get('dmwp:cofin', { st: 'inc', per: 'A' });
+  el.innerHTML = `<div class="card"><div class="row between"><div class="row">${segHTML('finSt', [['inc', 'Income'], ['bal', 'Balance sheet'], ['cf', 'Cash flow'], ['gro', 'Growth'], ['seg', 'Segments']], S.st)}${segHTML('finPer', [['A', 'Annual'], ['Q', 'Quarterly']], S.per)}</div></div><div id="finOut" style="margin-top:10px"></div></div>${srcLine(R, ' · figures in reported currency')}`;
+  const draw = () => {
+    LS.set('dmwp:cofin', S);
+    const out = $('#finOut');
+    if (S.st === 'seg') return segView(R, out);
+    if (S.st === 'gro') {
+      const rows = (R.growth || []).slice().reverse();
+      if (!rows.length) { out.innerHTML = '<p class="muted small">No growth data.</p>'; return; }
+      out.innerHTML = colBars(rows.map(perLbl), [{ name: 'Revenue growth', vals: rows.map(r => r.revenueGrowth * 100), color: RPAL[0] }, { name: 'EPS growth', vals: rows.map(r => (r.epsdilutedGrowth ?? r.epsgrowth) * 100), color: RPAL[1] }], v => pctS(v, 1)) +
+        tbl(['*Year-over-year', ...rows.map(perLbl)], GRO.filter(([, ...ks]) => rows.some(r => ks.some(k => isNum(r[k])))).map(([l, ...ks]) => tr([esc(l), ...rows.map(r => { const v = ks.map(k => r[k]).find(isNum); return `<span class="${cls(v)}">${frac(v)}</span>`; })])));
+      return;
+    }
+    const key = { inc: 'inc', bal: 'bal', cf: 'cf' }[S.st] + S.per, LINES = { inc: INC, bal: BAL, cf: CFS }[S.st];
+    const rows = (R[key] || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (!rows.length) { out.innerHTML = '<p class="muted small">No statement data.</p>'; return; }
+    const chartSpec = { inc: [['Revenue', 'revenue'], ['Net income', 'netIncome']], bal: [['Total assets', 'totalAssets'], ['Total liabilities', 'totalLiabilities'], ['Equity', 'totalStockholdersEquity']], cf: [['Operating cash flow', 'operatingCashFlow'], ['Free cash flow', 'freeCashFlow']] }[S.st];
+    out.innerHTML = colBars(rows.map(perLbl), chartSpec.map(([n, k], i) => ({ name: n, vals: rows.map(r => r[k] ?? (k === 'operatingCashFlow' ? r.netCashProvidedByOperatingActivities : null)), color: RPAL[i] }))) +
+      tbl(['*' + (S.per === 'A' ? 'Fiscal year' : 'Quarter'), ...rows.map(perLbl)], LINES.filter(([, k]) => rows.some(r => isNum(pickV(r, k)))).map(([l, k, f]) => tr([esc(l), ...rows.map(r => { const v = pickV(r, k); return f === 'p' ? fmt.p(v) : f === '%' ? frac(v) : isNum(v) ? fmt.big(v) : '—'; })]))) +
+      `<p class="tiny muted">Period ends: ${rows.map(r => dshort(r.date)).join(' · ')}. Latest filing ${dshort(rows[rows.length - 1].filingDate)}.</p>`;
+  };
+  wireSeg('finSt', k => { S.st = k; draw(); }); wireSeg('finPer', k => { S.per = k; draw(); }); draw();
+}
+function segView(R, out) {
+  const one = (rows, title) => {
+    rows = (rows || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (!rows.length) return `<h3>${title}</h3><p class="muted small">Not reported.</p>`;
+    const last = rows[rows.length - 1].data || {}, tot = Object.values(last).reduce((a, v) => a + (+v || 0), 0) || 1;
+    const names = [...new Set(rows.flatMap(r => Object.keys(r.data || {})))].sort((a, b) => (last[b] || 0) - (last[a] || 0));
+    return `<h3>${title} · FY${esc(String(rows[rows.length - 1].fiscalYear || ''))}</h3>${hbars(names.filter(n => last[n]).map(n => [esc(n), last[n] / tot * 100]), v => fmt.w(v, 1))}
+      ${tbl(['*Segment', ...rows.map(r => 'FY' + r.fiscalYear)], names.map(n => tr([esc(n), ...rows.map(r => isNum(r.data && r.data[n]) ? fmt.big(r.data[n]) : '—')])))}`;
+  };
+  out.innerHTML = `<div class="grid g2"><div>${one(R.segP, 'Revenue by product / segment')}</div><div>${one(R.segG, 'Revenue by region')}</div></div>`;
+}
+function coAnalysts(t, R, el) {
+  const pt = R.target || {}, ts = R.targetSum || {}, gc = R.gradesCons || {}, q = R.quote || {}, px = q.price;
+  const lo = N(pt.targetLow), hi = N(pt.targetHigh), con = N(pt.targetConsensus), med = N(pt.targetMedian);
+  const span = isNum(lo) && isNum(hi) ? [Math.min(lo, px ?? lo), Math.max(hi, px ?? hi)] : null, X = v => span ? (v - span[0]) / (span[1] - span[0] || 1) * 100 : 0;
+  const tot = ['strongBuy', 'buy', 'hold', 'sell', 'strongSell'].reduce((a, k) => a + (gc[k] || 0), 0);
+  const seg = (n, c, l) => tot && n ? `<div style="width:${n / tot * 100}%;background:${c};color:#fff;font-size:10px;text-align:center;line-height:16px" title="${l} ${n}">${n}</div>` : '';
+  const est = (R.estimates || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  el.innerHTML = `<div class="grid g2"><div class="card"><h2>Price targets</h2>
+    ${span ? `<div style="position:relative;height:46px;margin:18px 6px 6px"><div style="position:absolute;top:20px;left:0;right:0;height:6px;background:var(--panel2);border-radius:3px"></div>
+      <div style="position:absolute;top:20px;left:${X(lo)}%;width:${X(hi) - X(lo)}%;height:6px;background:var(--accent);opacity:.35;border-radius:3px"></div>
+      ${[[lo, 'Low'], [con, 'Consensus'], [hi, 'High']].map(([v, l]) => isNum(v) ? `<div style="position:absolute;left:${X(v)}%;top:0;transform:translateX(-50%);text-align:center" class="tiny"><b>${fmt.p(v, 0)}</b><div style="width:2px;height:14px;background:var(--accent);margin:2px auto"></div></div><div style="position:absolute;left:${X(v)}%;top:30px;transform:translateX(-50%)" class="tiny muted">${l}</div>` : '').join('')}
+      ${isNum(px) ? `<div style="position:absolute;left:${X(px)}%;top:14px;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--panel)" title="Price ${fmt.p(px)}"></div>` : ''}</div>` : '<p class="muted small">No price targets.</p>'}
+    <div class="kv" style="margin-top:12px">${[['Consensus', fmt.p(con)], ['Median', fmt.p(med)], ['Upside to consensus', isNum(con) && isNum(px) ? `<span class="${cls(con / px - 1)}">${fmt.pct(con / px - 1, 1)}</span>` : '—'],
+      ['Last month', ts.lastMonthCount ? `${fmt.p(ts.lastMonthAvgPriceTarget)} <span class="tiny muted">(${ts.lastMonthCount})</span>` : '—'], ['Last quarter', ts.lastQuarterCount ? `${fmt.p(ts.lastQuarterAvgPriceTarget)} <span class="tiny muted">(${ts.lastQuarterCount})</span>` : '—'], ['Last year', ts.lastYearCount ? `${fmt.p(ts.lastYearAvgPriceTarget)} <span class="tiny muted">(${ts.lastYearCount})</span>` : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
+  <div class="card"><h2>Ratings${gc.consensus ? ` <span class="tiny muted">consensus: <b>${esc(gc.consensus)}</b> · ${tot} analysts</span>` : ''}</h2>
+    ${tot ? `<div style="display:flex;height:16px;border-radius:4px;overflow:hidden;margin:10px 0">${seg(gc.strongBuy, '#166534', 'Strong buy')}${seg(gc.buy, '#22C55E', 'Buy')}${seg(gc.hold, '#94A3B8', 'Hold')}${seg(gc.sell, '#F87171', 'Sell')}${seg(gc.strongSell, '#B91C1C', 'Strong sell')}</div>
+    <div class="tiny muted">Strong buy ${gc.strongBuy || 0} · Buy ${gc.buy || 0} · Hold ${gc.hold || 0} · Sell ${gc.sell || 0} · Strong sell ${gc.strongSell || 0}</div>` : '<p class="muted small">No ratings.</p>'}</div></div>
+  <div class="card"><h2>Consensus estimates (annual)</h2>${tbl(['*Fiscal year end', 'Revenue (avg)', 'Low', 'High', 'EPS (avg)', 'Low', 'High', 'EBITDA (avg)', 'Net income (avg)', 'Analysts'], est.map(e => tr([dshort(e.date), fmt.big(e.revenueAvg), fmt.big(e.revenueLow), fmt.big(e.revenueHigh), `<b>${fmt.p(e.epsAvg)}</b>`, fmt.p(e.epsLow), fmt.p(e.epsHigh), fmt.big(e.ebitdaAvg), fmt.big(e.netIncomeAvg), e.numAnalystsEps ?? e.numAnalystsRevenue ?? '—'])))}</div>
+  <div class="grid g2"><div class="card"><h2>Rating changes</h2>${tbl(['Date', '*Firm', '*Change', '*Action'], (R.grades || []).slice(0, 40).map(g => tr([dshort(g.date), L(esc(g.gradingCompany)), L(`${esc(g.previousGrade || '—')} → <b>${esc(g.newGrade || '')}</b>`), L(`<span class="${g.action === 'upgrade' ? 'up' : g.action === 'downgrade' ? 'down' : 'muted'}">${esc(g.action || '')}</span>`)])))}</div>
+  <div class="card"><h2>Price target changes</h2>${(R.ptNews || []).map(n => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row between"><b class="num">${fmt.p(n.priceTarget)}</b><span class="tiny muted">${dshort(n.publishedDate)}</span></div><a class="small" href="${esc(n.newsURL)}" target="_blank" rel="noopener">${esc(n.newsTitle)}</a><div class="tiny muted">${esc(n.analystCompany || n.newsPublisher || '')}${isNum(n.priceWhenPosted) ? ' · price then ' + fmt.p(n.priceWhenPosted) : ''}</div></div>`).join('') || '<p class="muted small">None.</p>'}
+  ${(R.gradesNews || []).length ? `<h3 style="margin-top:14px">Rating headlines</h3>${R.gradesNews.map(n => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><a class="small" href="${esc(n.newsURL)}" target="_blank" rel="noopener">${esc(n.newsTitle)}</a><div class="tiny muted">${dshort(n.publishedDate)} · ${esc(n.newsPublisher || '')}</div></div>`).join('')}` : ''}</div></div>${srcLine(R)}`;
+}
+function coEarnings(t, R, el) {
+  const today = ymd(new Date());
+  const rows = (R.earnings || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const next = rows.filter(r => r.date > today || (r.date === today && r.epsActual == null)).pop();
+  const past = rows.filter(r => r.epsActual != null);
+  const sur = (a, e) => isNum(a) && isNum(e) && e !== 0 ? (a - e) / Math.abs(e) : null;
+  const lastN = past.slice(0, 12).reverse();
+  el.innerHTML = `<div class="grid g2"><div class="card"><h2>Next report</h2>${next ? `<div class="kv"><div>Date<b>${dshort(next.date)}</b></div><div>EPS estimate<b>${fmt.p(next.epsEstimated)}</b></div><div>Revenue estimate<b>${fmt.big(next.revenueEstimated)}</b></div><div>Beat rate (last 12)<b>${past.slice(0, 12).filter(r => r.epsActual > r.epsEstimated).length} / ${Math.min(12, past.length)}</b></div></div>` : '<p class="muted small">Not scheduled yet.</p>'}</div>
+    <div class="card"><h2>EPS: actual vs estimate</h2>${colBars(lastN.map(r => String(r.date).slice(2, 7)), [{ name: 'Estimate', vals: lastN.map(r => r.epsEstimated), color: '#94A3B8' }, { name: 'Actual', vals: lastN.map(r => r.epsActual), color: RPAL[0] }], v => fmt.p(v))}</div></div>
+  <div class="card"><h2>History</h2>${tbl(['Date', 'EPS', 'Estimate', 'Surprise', 'Revenue', 'Estimate', 'Surprise'], past.slice(0, 24).map(r => { const s1 = sur(r.epsActual, r.epsEstimated), s2 = sur(r.revenueActual, r.revenueEstimated); return tr([dshort(r.date), `<b>${fmt.p(r.epsActual)}</b>`, fmt.p(r.epsEstimated), `<span class="${cls(s1)}">${fmt.pct(s1, 1)}</span>`, fmt.big(r.revenueActual), fmt.big(r.revenueEstimated), `<span class="${cls(s2)}">${fmt.pct(s2, 1)}</span>`]); }))}</div>
+  <div class="card"><h2>Earnings-call transcripts</h2><div class="row" id="trList">${(R.tdates || []).map((d, i) => `<button class="btn sm" data-i="${i}">Q${d.quarter} ${d.fiscalYear}<span class="tiny muted"> · ${dshort(d.date)}</span></button>`).join('') || '<span class="muted small">None listed.</span>'}</div><div id="trBox" style="margin-top:10px"></div></div>${srcLine(R)}`;
+  $$('#trList button').forEach(b => b.onclick = async () => {
+    const d = R.tdates[+b.dataset.i], box = $('#trBox'); box.innerHTML = '<p class="muted small">Loading transcript…</p>';
+    let tx = null;
+    const f = await dataFile(`data/transcripts/${safeT(t)}.json`); if (f && f.year == d.fiscalYear && f.quarter == d.quarter) tx = f;
+    if (!tx && FMPX.on()) { const r = await FMPX.one('earning-call-transcript', { symbol: t, year: d.fiscalYear, quarter: d.quarter }, 86400e3); if (r && r.content) tx = r; }
+    if (!tx) { box.innerHTML = needKey('The robot keeps only the latest transcript.'); return; }
+    const paras = String(tx.content).split(/\n+/).filter(Boolean);
+    box.innerHTML = `<div class="row between"><b>Q${d.quarter} ${d.fiscalYear} call · ${dshort(tx.date || d.date)}</b><input class="in" id="trFind" placeholder="Find in transcript" style="width:200px"></div>
+      <div id="trText" style="max-height:520px;overflow:auto;margin-top:8px;padding-right:6px;line-height:1.55" class="small">${paras.map(p => { const m = p.match(/^([^:]{2,60}):\s([\s\S]*)$/); return `<p>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(p)}</p>`; }).join('')}</div>`;
+    $('#trFind').oninput = debounce(() => { const q = $('#trFind').value.trim().toLowerCase(); $$('#trText p').forEach(p => { p.style.display = !q || p.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }, 200);
+  });
+}
+const INST_LBL = [['Institutions holding', 'investorsHolding', 'investorsHoldingChange', 'n'], ['Institutional ownership', 'ownershipPercent', 'ownershipPercentChange', '%'], ['13F shares', 'numberOf13Fshares', 'numberOf13FsharesChange', 'big'], ['Value held', 'totalInvested', 'totalInvestedChange', '$'],
+  ['New positions', 'newPositions', 'newPositionsChange', 'n'], ['Added to', 'increasedPositions', 'increasedPositionsChange', 'n'], ['Trimmed', 'reducedPositions', 'reducedPositionsChange', 'n'], ['Sold out', 'closedPositions', 'closedPositionsChange', 'n'], ['Put / call ratio', 'putCallRatio', 'putCallRatioChange', 'x']];
+function coOwnership(t, R, el) {
+  const s = R.instSum || {};
+  const f = (v, k) => k === '%' ? fmt.w(v) : k === 'big' ? fmt.big(v) : k === '$' ? usdB(v) : k === 'x' ? fmt.x(v) : isNum(v) ? v.toLocaleString() : '—';
+  const etfs = (R.etfs || []).filter(x => x.symbol);
+  const ins = R.insider || [];
+  const congress = [...(R.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(R.house || []).map(x => ({ ...x, ch: 'House' }))].sort((a, b) => String(b.transactionDate).localeCompare(String(a.transactionDate)));
+  const buys = ins.filter(x => /^P/.test(x.transactionType || '')), sells = ins.filter(x => /^S/.test(x.transactionType || ''));
+  el.innerHTML = `<div class="card"><h2>Institutional ownership (13F) <span class="tiny muted">${esc(R.q13f || '')} filings · changes vs the prior quarter</span></h2>
+    <div class="kv">${INST_LBL.filter(([, k]) => s[k] != null).map(([l, k, c, fm]) => `<div>${l}<b>${f(s[k], fm)}${isNum(s[c]) && s[c] !== 0 ? ` <span class="tiny ${cls(s[c])}">${s[c] > 0 ? '+' : ''}${f(s[c], fm)}</span>` : ''}</b></div>`).join('') || '<p class="muted small">No 13F summary.</p>'}</div>
+    <h3 style="margin-top:14px">Largest holders</h3>${tbl(['*Institution', 'Shares', 'Change', 'Change %', 'Value', '% of their portfolio', '% of company'], (R.instTop || []).map(h => tr([esc(h.investorName) + (h.isNew ? ' <span class="tiny up">new</span>' : '') + (h.isSoldOut ? ' <span class="tiny down">sold out</span>' : ''), fmt.big(h.sharesNumber), `<span class="${cls(h.changeInSharesNumber)}">${fmt.big(h.changeInSharesNumber)}</span>`, `<span class="${cls(h.changeInSharesNumberPercentage)}">${pctS(h.changeInSharesNumberPercentage, 1)}</span>`, usdB(h.marketValue), fmt.w(h.weight), fmt.w(h.ownership)])))}</div>
+  <div class="card"><div class="row between"><h2>ETFs that hold ${esc(t)}</h2><label class="small"><input type="checkbox" id="etfUs" checked> U.S.-listed only</label></div><div id="etfTbl"></div></div>
+  <div class="card"><h2>Insider trades <span class="tiny muted">${buys.length} buys · ${sells.length} sells in the last ${ins.length}</span></h2>${tbl(['Date', '*Insider', '*Role', '*Type', 'Shares', 'Price', 'Value', 'Owned after'], ins.map(x => tr([dshort(x.transactionDate), L(esc(x.reportingName)), L(esc(x.typeOfOwner || '')), L(`<span class="${/^P/.test(x.transactionType) ? 'up' : /^S/.test(x.transactionType) ? 'down' : 'muted'}">${esc(x.transactionType || x.acquisitionOrDisposition || '')}</span>`), fmt.big(x.securitiesTransacted), fmt.p(x.price), x.price ? usdB(x.price * x.securitiesTransacted) : '—', fmt.big(x.securitiesOwned)])), 'No insider filings.')}</div>
+  <div class="card"><h2>Congress trades</h2>${tbl(['Traded', 'Disclosed', '*Member', '*Chamber', '*Owner', '*Type', '*Amount'], congress.map(x => tr([dshort(x.transactionDate), dshort(x.disclosureDate), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(`${x.firstName || ''} ${x.lastName || ''}`.trim() || x.office)}</a>` : esc(x.office)), L(x.ch), L(esc(x.owner || '')), L(`<span class="${/Purchase/i.test(x.type) ? 'up' : /Sale/i.test(x.type) ? 'down' : ''}">${esc(x.type || '')}</span>`), L(esc(x.amount || ''))])), 'No disclosed trades by members of Congress.')}</div>${srcLine(R)}`;
+  const drawEtf = () => { const us = $('#etfUs').checked; const rows = etfs.filter(x => !us || !/[.\-]/.test(x.symbol)).slice(0, 40); $('#etfTbl').innerHTML = tbl(['ETF', '*Name', 'Weight', 'Shares', 'Value'], rows.map(x => tr([coLink(x.symbol), L(esc(nameOf(x.symbol) || '')), fmt.w(x.weightPercentage), fmt.big(x.sharesNumber), usdB(x.marketValue)])), 'No ETF holdings found.'); };
+  $('#etfUs').onchange = drawEtf; drawEtf();
+}
+function coNews(t, R, el) {
+  const item = n => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="tiny muted">${esc(n.publisher || n.site || '')} · ${esc(String(n.publishedDate || '').slice(0, 16))}</div>${n.text ? `<div class="small muted" style="margin-top:2px">${esc(n.text)}</div>` : ''}</div>`;
+  const forms = [...new Set((R.filings || []).map(f => f.formType))];
+  el.innerHTML = `<div class="grid g2"><div class="card"><h2>News</h2>${(R.news || []).map(item).join('') || '<p class="muted small">No recent news.</p>'}</div>
+    <div class="card"><h2>Press releases</h2>${(R.press || []).map(item).join('') || '<p class="muted small">None.</p>'}</div></div>
+  <div class="card"><div class="row between"><h2>SEC filings · last 12 months</h2><select class="in" id="fForm"><option value="">All forms</option>${forms.map(f => `<option>${esc(f)}</option>`).join('')}</select></div><div id="fTbl"></div>
+    <p class="tiny muted">10-K annual · 10-Q quarterly · 8-K events · 4 insider trades · DEF 14A proxy · 13G/13D 5%+ owners.</p></div>${srcLine(R)}`;
+  const draw = () => { const f = $('#fForm').value; $('#fTbl').innerHTML = tbl(['Filed', '*Form', '*Links'], (R.filings || []).filter(x => !f || x.formType === f).map(x => tr([dshort(x.filingDate), L(`<b>${esc(x.formType)}</b>`), L(`<a href="${esc(x.link)}" target="_blank" rel="noopener">index</a>${x.finalLink ? ` · <a href="${esc(x.finalLink)}" target="_blank" rel="noopener">document</a>` : ''}`)])), 'No filings.'); };
+  $('#fForm').onchange = draw; draw();
+}
+function fundResearch(t, R, body) {
+  const i = R.info || {}, p = R.profile || {}, q = R.quote || {};
+  const secs = (R.sectors || []).map(x => [esc(x.sector), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const ctry = (R.countries || []).map(x => [esc(x.country), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate)],
+    ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', fmt.p(q.price)], ['Avg volume', fmt.big(i.avgVolume ?? q.volume)], ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
+  body.innerHTML = `<div class="card" style="margin-top:12px"><h2>Fund facts</h2><div class="kv">${kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>${i.website ? `<p class="small" style="margin-top:8px"><a href="${esc(i.website)}" target="_blank" rel="noopener">${esc(i.website)}</a></p>` : ''}</div>
+  <div class="card"><h2>Price, 1 year</h2><div class="chartbox" id="coPx" style="height:240px"></div></div>
+  <div class="grid g2"><div class="card"><h2>Sectors</h2>${secs.length ? hbars(secs, v => fmt.w(v, 1)) : '<p class="muted small">Not reported.</p>'}</div><div class="card"><h2>Countries</h2>${ctry.length ? hbars(ctry, v => fmt.w(v, 1)) : '<p class="muted small">Not reported.</p>'}</div></div>
+  ${(i.description || p.description) ? `<div class="card"><h2>About</h2><p class="small" style="line-height:1.55">${esc(i.description || p.description)}</p></div>` : ''}
+  <div class="card"><h2>News</h2>${(R.news || []).map(n => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="tiny muted">${esc(n.publisher || '')} · ${esc(String(n.publishedDate || '').slice(0, 16))}</div></div>`).join('') || '<p class="muted small">No recent news.</p>'}</div>
+  <p class="small"><a href="#/funds/${encodeURIComponent(t)}">Full holdings, overlap and change history on the fund page →</a></p>${srcLine(R)}`;
+  coPriceChart(t, $('#coPx'));
+}
+const fmp_pct = v => typeof v === 'string' ? parseFloat(v.replace('%', '')) : v;
+/* compact company card on the chart page */
+async function coSummary(t, el) {
+  const R = await researchOf(t, 'stock');
+  if (!R || R.kind !== 'stock') return companyPanel(t, el);
+  const p = R.profile || {}, ra = R.ratios || {}, pt = R.target || {}, gc = R.gradesCons || {}, sc = R.scores || {}, q = R.quote || {};
+  const nx = (R.earnings || []).filter(r => r.epsActual == null && r.date >= ymd(new Date())).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  el.innerHTML = `<div class="kv">${[['Sector', esc(p.sector || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Net margin', frac(ra.netProfitMarginTTM)],
+    ['Target (consensus)', fmt.p(N(pt.targetConsensus))], ['Ratings', esc(gc.consensus || '—')], ['Altman Z / Piotroski', `${fmt.x(sc.altmanZScore, 1)} / ${sc.piotroskiScore ?? '—'}`], ['Next earnings', nx ? dshort(nx.date) : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+    <p style="margin-top:10px"><a class="btn sm pri" href="#/company/${encodeURIComponent(t)}">Full company research →</a></p>`;
+}
+
+/* ======================= MARKET PULSE ======================= */
+async function pulseLive(robot) {
+  const [g, l, a] = await Promise.all(['biggest-gainers', 'biggest-losers', 'most-actives'].map(e => FMPX.get(e, {}, 60e3)));
+  const syms = ['commodities', 'fx', 'crypto', 'indexes'].flatMap(k => (robot[k] || []).map(x => x.symbol));
+  const qs = {};
+  for (let i = 0; i < syms.length; i += 100) (await FMPX.get('batch-quote', { symbols: syms.slice(i, i + 100).join(',') }, 30e3) || []).forEach(r => { if (r && r.symbol) qs[r.symbol] = r; });
+  const upd = arr => (arr || []).map(x => qs[x.symbol] ? { ...x, ...Object.fromEntries(Object.entries(qs[x.symbol]).filter(([k, v]) => v != null && k !== 'name')) } : x);
+  const mv = r => r && r.length ? r.map(x => ({ symbol: x.symbol, name: x.name, price: x.price, change: x.change, changesPercentage: x.changesPercentage, exchange: x.exchange })) : null;
+  return { ...robot, gainers: mv(g) || robot.gainers, losers: mv(l) || robot.losers, actives: mv(a) || robot.actives, commodities: upd(robot.commodities), fx: upd(robot.fx), crypto: upd(robot.crypto), indexes: upd(robot.indexes), at: new Date().toISOString(), src: 'FMP (live)' };
+}
+const COMM_GRP = [['Energy', /crude|brent|oil|gas|gasoline|heating/i], ['Metals', /gold|silver|copper|platinum|palladium|alumin/i], ['Grains & oilseeds', /corn|wheat|soy|oat|rice|canola/i], ['Softs', /coffee|cocoa|sugar|cotton|orange|lumber/i], ['Livestock', /cattle|hog|pork|milk/i], ['Index & rates', /s&p|nasdaq|dow|russell|treasury|note|bond|dollar|vix|e-mini|mini/i]];
+async function vPulse() {
+  main().innerHTML = `<div class="row between"><h1>Market pulse</h1><div class="row"><span class="small muted" id="puAt"></span><button class="btn sm" id="puRef">↻ Refresh</button></div></div><div id="puBody"><p class="muted small">Loading…</p></div>`;
+  const draw = async live => {
+    const robot = await dataFile('data/market/pulse.json');
+    if (!robot) { $('#puBody').innerHTML = '<div class="notice">The market pulse appears after the data robot\'s next 15-minute run with your FMP key.</div>'; return; }
+    const P = live && FMPX.on() ? await pulseLive(robot) : robot;
+    const SX = await dataFile('data/market/sectors.json') || {};
+    if (!$('#puBody')) return;
+    $('#puAt').textContent = `${P.src || 'FMP'} · ${new Date(P.at).toLocaleString()}`;
+    const mS = LS.get('dmwp:pulse', { mv: 'gainers', min: 5, per: '1D', reg: 'Americas' });
+    $('#puBody').innerHTML = `<div class="card"><div class="row between"><h2>World indexes</h2>${segHTML('puReg', ['Americas', 'Europe', 'Asia-Pacific'].map(r => [r, r]), mS.reg)}</div><div id="puIdx"></div></div>
+    <div class="grid g2"><div class="card"><div class="row between"><h2>Movers</h2><div class="row">${segHTML('puMv', [['gainers', 'Gainers'], ['losers', 'Losers'], ['actives', 'Most active']], mS.mv)}<select class="in" id="puMin">${[[0, 'All prices'], [1, '≥ $1'], [5, '≥ $5'], [10, '≥ $10'], [20, '≥ $20']].map(([v, l]) => `<option value="${v}" ${+mS.min === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div id="puMvT"></div></div>
+      <div class="card"><div class="row between"><h2>Sectors</h2>${segHTML('puPer', [['1D', '1D'], ['1W', '1W'], ['1M', '1M'], ['3M', '3M'], ['YTD', 'YTD'], ['1Y', '1Y']], mS.per)}</div><div id="puSec"></div></div></div>
+    <div class="card"><h2>Sector ETFs, total return</h2><div class="chartbox" id="puSecCh" style="height:300px"></div></div>
+    <div class="card"><h2>Daily sector breadth <span class="tiny muted">average % move of each sector's stocks, last 10 sessions (FMP)</span></h2><div id="puHeat"></div></div>
+    <div class="card"><div class="row between"><h2>Industries <span class="tiny muted">${esc(SX.date || '')}</span></h2><input class="in" id="puInd" placeholder="Filter industries" style="width:200px"></div><div id="puIndT" style="max-height:420px;overflow:auto"></div></div>
+    <div class="card"><h2>Commodities</h2><div id="puCom"></div></div>
+    <div class="grid g2"><div class="card"><h2>Currencies</h2>${qTable(P.fx, 4)}</div><div class="card"><h2>Crypto</h2>${qTable(P.crypto, 2)}</div></div>
+    <p class="tiny muted">Movers cover the whole U.S. market (FMP). Industry moves are FMP's average daily change across each industry's stocks.</p>`;
+    const drawIdx = r => { mS.reg = r; LS.set('dmwp:pulse', mS); $('#puIdx').innerHTML = qTable((P.indexes || []).filter(x => x.region === r), 2, true); };
+    const drawMv = () => { const rows = (P[mS.mv] || []).filter(x => (x.price || 0) >= +mS.min).slice(0, 25); $('#puMvT').innerHTML = tbl(['Ticker', 'Price', 'Chg', '%'], rows.map(x => tr([`${coLink(x.symbol)}<div class="tiny muted" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || '')}</div>`, fmt.p(x.price), `<span class="${cls(x.change)}">${fmt.pp(x.change)}</span>`, `<b class="${cls(x.changesPercentage)}">${pctS(x.changesPercentage)}</b>`]))); };
+    const ETF = { 'Technology': 'XLK', 'Communication Services': 'XLC', 'Consumer Cyclical': 'XLY', 'Financial Services': 'XLF', 'Healthcare': 'XLV', 'Industrials': 'XLI', 'Consumer Defensive': 'XLP', 'Energy': 'XLE', 'Basic Materials': 'XLB', 'Utilities': 'XLU', 'Real Estate': 'XLRE' };
+    const PK = { '1W': 'w1', '1M': 'm1', '3M': 'm3', 'YTD': 'ytd', '1Y': 'y1' };
+    const names = [...new Set([...(SX.snapshot || []), ...(P.sectors || [])].map(x => x.sector))];
+    const drawSec = async per => {
+      mS.per = per; LS.set('dmwp:pulse', mS);
+      let rows;
+      if (per === '1D') rows = names.map(n => { const live = (P.sectors || []).find(x => x.sector === n), s0 = (SX.snapshot || []).find(x => x.sector === n); return [n, (live || s0 || {}).chg]; });
+      else rows = await Promise.all(names.map(async n => { const st = ETF[n] ? await tickerStats(ETF[n]) : null; return [n, st && isNum(st[PK[per]]) ? st[PK[per]] * 100 : null]; }));
+      rows.sort((a, b) => (b[1] ?? -1e9) - (a[1] ?? -1e9));
+      if (!$('#puSec')) return;
+      $('#puSec').innerHTML = hbars(rows.map(([n, v]) => [`${esc(n)}<div class="tiny muted">${per === '1D' ? '' : esc(ETF[n] || '') + ' · '}P/E ${fmt.x((SX.pe || {})[n], 0)}</div>`, v])) +
+        `<p class="tiny muted">${per === '1D' ? 'Average move of all U.S. stocks in each sector today (FMP, equal-weighted).' : 'Total return of the SPDR sector ETF (cap-weighted, the standard sector yardstick).'} P/E is FMP's sector average.</p>`;
+      const pick = per === '1D' || per === '1W' ? 5 : per === '1M' ? 21 : per === '3M' ? 63 : per === 'YTD' ? 'ytd' : 252;
+      const ser = [];
+      for (const [i, n] of names.entries()) {
+        const s = ETF[n] ? await prices(ETF[n]) : null; if (!s) continue;
+        const i0 = pick === 'ytd' ? Math.max(0, s.d.findIndex(d => d >= s.d[s.d.length - 1].slice(0, 4) + '-01-01') - 1) : Math.max(0, s.d.length - 1 - pick);
+        ser.push({ name: ETF[n] + ' ' + n, color: RPAL[i % RPAL.length], type: 'line', x: s.d.slice(i0), y: s.ac.slice(i0) });
+      }
+      if (ser.length && $('#puSecCh')) { const x = ser[0].x; new Chart($('#puSecCh')).set({ x, series: ser.map(z => ({ ...z, y: x.map(d => { const k = z.x.indexOf(d); return k >= 0 ? z.y[k] : null; }) })), pct: true, endLabels: true }); }
+    };
+    const drawHeat = () => {
+      const H = SX.hist || {}, ds = [...new Set(Object.values(H).flatMap(h => h.map(x => x[0])))].sort().slice(-10);
+      if (!ds.length || !$('#puHeat')) return;
+      $('#puHeat').innerHTML = `<div class="tbl-wrap"><table class="t"><tr><th class="l">Sector</th>${ds.map(d => `<th>${esc(d.slice(5))}</th>`).join('')}</tr>${names.map(n => { const m = Object.fromEntries(H[n] || []); return `<tr><td class="txt l">${esc(n)}</td>${ds.map(d => `<td style="${heat(isNum(m[d]) ? m[d] / 100 : null, 0.02)}">${isNum(m[d]) ? m[d].toFixed(1) : '—'}</td>`).join('')}</tr>`; }).join('')}</table></div>`;
+    };
+    const drawInd = () => { const f = $('#puInd').value.trim().toLowerCase(); $('#puIndT').innerHTML = tbl(['*Industry', 'Day', 'P/E'], (SX.industries || []).filter(x => !f || x.industry.toLowerCase().includes(f)).map(x => tr([esc(x.industry), `<b class="${cls(x.chg)}">${pctS(x.chg)}</b>`, fmt.x((SX.industryPe || {})[x.industry], 1)]))); };
+    const com = P.commodities || [];
+    const grp = x => (COMM_GRP.find(([, re]) => re.test(x.name || x.symbol)) || ['Other'])[0];
+    $('#puCom').innerHTML = [...COMM_GRP.map(g => g[0]), 'Other'].map(g => { const rows = com.filter(x => grp(x) === g); return rows.length ? `<h3>${g}</h3>${qTable(rows, 2)}` : ''; }).join('');
+    wireSeg('puReg', drawIdx); wireSeg('puMv', k => { mS.mv = k; LS.set('dmwp:pulse', mS); drawMv(); }); $('#puMin').onchange = () => { mS.min = +$('#puMin').value; LS.set('dmwp:pulse', mS); drawMv(); };
+    wireSeg('puPer', drawSec); $('#puInd').oninput = drawInd;
+    drawIdx(mS.reg); drawMv(); drawSec(mS.per); drawHeat(); drawInd();
+  };
+  $('#puRef').onclick = () => draw(true);
+  draw(FMPX.on());
+}
+function qTable(rows, d = 2, link = false) {
+  return tbl(['*Name', 'Last', 'Chg', '%', '50D', '200D', '52-wk range'], (rows || []).map(x => {
+    const pos = isNum(x.yearLow) && x.yearHigh > x.yearLow ? (x.price - x.yearLow) / (x.yearHigh - x.yearLow) : null;
+    const chg = x.change, pc = isNum(x.changePercentage) ? x.changePercentage : (isNum(chg) && x.price - chg ? chg / (x.price - chg) * 100 : null);
+    return tr([`${link && /^\^(GSPC|DJI|IXIC|NDX|RUT|VIX)$/.test(x.symbol) ? tkLink(x.symbol) : `<b>${esc(x.symbol)}</b>`} <span class="muted small">${esc(String(x.name || '').slice(0, 30))}</span>`, fmt.p(x.price, d), `<span class="${cls(chg)}">${isNum(chg) ? (chg > 0 ? '+' : '') + chg.toFixed(d) : '—'}</span>`, `<b class="${cls(pc)}">${pctS(pc)}</b>`,
+      isNum(x.priceAvg50) ? `<span class="${cls(x.price - x.priceAvg50)}">${fmt.pct(x.price / x.priceAvg50 - 1, 1)}</span>` : '—', isNum(x.priceAvg200) ? `<span class="${cls(x.price - x.priceAvg200)}">${fmt.pct(x.price / x.priceAvg200 - 1, 1)}</span>` : '—',
+      isNum(pos) ? `<span style="display:inline-block;width:70px;height:6px;background:var(--panel2);border-radius:3px;position:relative;vertical-align:middle"><span style="position:absolute;left:${Math.max(0, Math.min(100, pos * 100))}%;top:-2px;width:3px;height:10px;background:var(--accent)"></span></span>` : '—']);
+  }), 'No data yet.');
+}
+
+/* ======================= ECONOMY ======================= */
+async function vEconomy() {
+  main().innerHTML = `<h1>Economy</h1><div id="ecBody"><p class="muted small">Loading…</p></div>`;
+  const [E, Y, C] = await Promise.all([dataFile('data/macro/econ.json'), yields(), dataFile('data/calendar.json')]);
+  if (!$('#ecBody')) return;
+  if (!E) { $('#ecBody').innerHTML = '<div class="notice">Economic data appears after the next daily robot run with your FMP key.</div>'; return; }
+  const S = { ...(E.series || {}) };
+  // derived: CPI year over year
+  if (S.CPI && S.CPI.d.length > 13) { const d = S.CPI.d, v = S.CPI.v; const yy = d.map((x, i) => { const j = d.indexOf(String(+x.slice(0, 4) - 1) + x.slice(4)); return j >= 0 ? (v[i] / v[j] - 1) * 100 : null; }); const k = yy.findIndex(isNum); if (k >= 0) S.CPIyoy = { d: d.slice(k), v: yy.slice(k), label: 'CPI, year over year', unit: '%', grp: 'Inflation' }; }
+  const order = ['Growth', 'Jobs', 'Inflation', 'Rates', 'Consumer', 'Housing', 'Risk'];
+  const fv = (v, u) => !isNum(v) ? '—' : u === '%' ? v.toFixed(2) + '%' : u === '$bn' ? '$' + fmt.big(v * 1e9) : u === '$m' ? '$' + fmt.big(v * 1e6) : u === 'thousands' ? fmt.big(v * 1e3) : u === '$' ? '$' + Math.round(v).toLocaleString() : Math.abs(v) >= 1e4 ? fmt.big(v) : v.toFixed(1);
+  const card = (k, s) => { const n = s.v.length, last = s.v[n - 1], prev = s.v[n - 2]; const ch = s.unit === '%' ? last - prev : prev ? last / prev - 1 : null;
+    return `<div class="tile" data-k="${esc(k)}"><div class="row between"><b class="small">${esc(s.label)}</b><span class="tiny muted">${dshort(s.d[n - 1])}</span></div><div class="p">${fv(last, s.unit)}</div><div class="small ${cls(ch)}">${isNum(ch) ? (s.unit === '%' ? (ch > 0 ? '+' : '') + ch.toFixed(2) + ' pts' : fmt.pct(ch, 1)) + ' vs prior' : ''}</div><div>${sparkSVG(s.v.slice(-60), 150, 26)}</div></div>`; };
+  const yc = Y && Y.d && Y.d.length ? Y : null;
+  const ycRow = i => yc.tenors.map(t => yc.s[t][i]);
+  const back = days => { const target = ymd(new Date(new Date(yc.d[yc.d.length - 1]) - days * 864e5)); let i = yc.d.length - 1; while (i > 0 && yc.d[i] > target) i--; return i; };
+  const ev = (C && C.economic) || [];
+  const erp = E.erp;
+  $('#ecBody').innerHTML = `<div class="card"><div class="row between"><h2 id="ecTitle">—</h2>${segHTML('ecRng', [['2', '2Y'], ['5', '5Y'], ['10', '10Y'], ['30', 'Max']], LS.get('dmwp:ecrng', '10'))}</div><div class="chartbox" id="ecCh" style="height:300px"></div><p class="tiny muted" id="ecNote"></p></div>
+    ${order.map(g => { const ks = Object.keys(S).filter(k => S[k].grp === g && S[k].v && S[k].v.length); return ks.length ? `<h2 style="margin:16px 0 8px">${g}</h2><div class="tiles">${ks.map(k => card(k, S[k])).join('')}</div>` : ''; }).join('')}
+    ${yc ? `<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Treasury curve</h2>${tbl(['*Tenor', 'Now', '1M ago', '1Y ago', 'Δ 1Y'], yc.tenors.map((t, j) => { const a = ycRow(yc.d.length - 1)[j], b = ycRow(back(30))[j], c = ycRow(back(365))[j]; return tr([t, fmt.x(a), fmt.x(b), fmt.x(c), `<span class="${cls(a - c)}">${isNum(a) && isNum(c) ? ((a - c) * 100 > 0 ? '+' : '') + ((a - c) * 100).toFixed(0) + ' bp' : '—'}</span>`]); }))}<p class="tiny muted">As of ${dshort(yc.d[yc.d.length - 1])} · ${esc(yc.src || 'FRED')}</p></div>
+      <div class="card"><h2>Curve spreads</h2><div class="chartbox" id="ecSpr" style="height:260px"></div><p class="tiny muted">Below zero = inverted curve, historically an early recession warning.</p></div></div>` : ''}
+    ${erp ? `<div class="card"><h2>Equity risk premium (U.S.)</h2><div class="kv"><div>Total equity risk premium<b>${fmt.w(erp.totalEquityRiskPremium)}</b></div><div>Country risk premium<b>${fmt.w(erp.countryRiskPremium)}</b></div></div><p class="tiny muted">Expected stock return above the risk-free rate (FMP, Damodaran method).</p></div>` : ''}
+    <div class="card"><h2>Economic calendar <span class="tiny muted">U.S., high &amp; medium impact</span></h2>${econCal(ev)}<p class="small"><a href="#/calendar">All calendars →</a></p></div>
+    <p class="tiny muted">Source: FMP economic indicators (from the Fed, BLS, BEA and Census) · updated ${esc(new Date(E.at).toLocaleString())}.</p>`;
+  let cur = LS.get('dmwp:eck', 'unemploymentRate'); if (!S[cur]) cur = Object.keys(S)[0];
+  const drawE = () => {
+    const s = S[cur]; if (!s) return; const yrs = +LS.get('dmwp:ecrng', '10'); const from = String(new Date().getFullYear() - yrs) + ymd(new Date()).slice(4);
+    const i0 = Math.max(0, s.d.findIndex(d => d >= from)); $('#ecTitle').textContent = s.label;
+    new Chart($('#ecCh')).set({ x: s.d.slice(i0), series: [{ name: s.label, y: s.v.slice(i0), type: 'area' }], yfmt: v => fv(v, s.unit), endLabels: true });
+    $('#ecNote').textContent = `${s.d.length} observations since ${s.d[0]} · tap any tile to chart it`;
+    $$('.tiles .tile[data-k]').forEach(t => t.style.borderColor = t.dataset.k === cur ? 'var(--accent)' : '');
+  };
+  $$('.tiles .tile[data-k]').forEach(t => t.onclick = () => { cur = t.dataset.k; LS.set('dmwp:eck', cur); drawE(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  wireSeg('ecRng', k => { LS.set('dmwp:ecrng', k); drawE(); }); drawE();
+  if (yc && $('#ecSpr')) { const ix = t => yc.tenors.indexOf(t); const sp = (a, b) => yc.d.map((_, i) => isNum(yc.s[a][i]) && isNum(yc.s[b][i]) ? +(yc.s[a][i] - yc.s[b][i]).toFixed(3) : null); if (ix('10Y') >= 0 && ix('2Y') >= 0) new Chart($('#ecSpr')).set({ x: yc.d, series: [{ name: '10Y − 2Y', y: sp('10Y', '2Y'), type: 'line', color: RPAL[0] }, ...(ix('3M') >= 0 ? [{ name: '10Y − 3M', y: sp('10Y', '3M'), type: 'line', color: RPAL[1] }] : [])], yfmt: v => v.toFixed(2), zero: true, endLabels: true }); }
+}
+function econCal(ev) {
+  if (!ev.length) return '<p class="muted small">No releases on file.</p>';
+  const by = {}; ev.forEach(e => (by[String(e.date).slice(0, 10)] = by[String(e.date).slice(0, 10)] || []).push(e));
+  return Object.keys(by).sort().map(d => `<h3 style="margin:10px 0 4px">${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</h3>${tbl(['Time (ET)', '*Release', '*Impact', 'Prior', 'Forecast', 'Actual'], by[d].map(e => tr([esc(new Date(String(e.date).replace(' ', 'T') + 'Z').toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })), L(esc(e.event)), L(`<span class="${e.impact === 'High' ? 'down' : 'muted'}">${esc(e.impact)}</span>`), fmt.x(e.previous), fmt.x(e.estimate), e.actual != null ? `<b>${fmt.x(e.actual)}</b>` : '—'])))}`).join('');
+}
+
+/* ======================= CALENDARS ======================= */
+async function vCalendar() {
+  main().innerHTML = `<h1>Calendars</h1><div id="caBody"><p class="muted small">Loading…</p></div>`;
+  const C = await dataFile('data/calendar.json');
+  if (!$('#caBody')) return;
+  if (!C) { $('#caBody').innerHTML = '<div class="notice">Calendars appear after the next daily robot run with your FMP key.</div>'; return; }
+  const tab = LS.get('dmwp:caltab', 'earn');
+  $('#caBody').innerHTML = `<div class="row between" style="margin-bottom:10px">${segHTML('caTab', [['earn', 'Earnings'], ['div', 'Dividends'], ['eco', 'Economic'], ['ipo', 'IPOs'], ['spl', 'Splits']], tab)}<span class="tiny muted">Updated ${esc(new Date(C.at).toLocaleString())}</span></div><div id="caOut"></div>`;
+  const cut = ymd(new Date(Date.now() - 3 * 864e5));
+  const byDate = (rows, key, render, head) => { const by = {}; rows.filter(r => String(r[key]).slice(0, 10) >= cut).forEach(r => (by[String(r[key]).slice(0, 10)] = by[String(r[key]).slice(0, 10)] || []).push(r)); const ks = Object.keys(by).sort(); return ks.length ? ks.map(d => `<h3 style="margin:12px 0 4px">${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${d === ymd(new Date()) ? ' <span class="tiny up">today</span>' : ''}</h3>${tbl(head, by[d].map(render))}`).join('') : '<p class="muted small">Nothing scheduled.</p>'; };
+  const show = k => {
+    LS.set('dmwp:caltab', k); const out = $('#caOut');
+    if (k === 'earn') {
+      const sub = LS.get('dmwp:calearn', 'mine');
+      out.innerHTML = `<div class="card"><div class="row between">${segHTML('caE', [['mine', 'My tickers'], ['funds', 'Inside my funds'], ['big', 'All large caps ($10B+)']], sub)}<span class="tiny muted">"Inside my funds" = stocks that are 1%+ of a fund you track</span></div><div id="caEo"></div></div>`;
+      const d = s => { LS.set('dmwp:calearn', s); const rows = s === 'mine' ? (C.earnings || []).filter(r => r.mine) : s === 'funds' ? (C.earnings || []).filter(r => !r.mine && (r.via || []).length) : (C.earningsAll || []);
+        $('#caEo').innerHTML = byDate(rows, 'date', r => tr([coLink(r.symbol) + ` <span class="muted small">${esc((nameOf(r.symbol) || '').slice(0, 28))}</span>`, fmt.p(r.epsEstimated), fmt.big(r.revenueEstimated), r.mcap ? usdB(r.mcap) : '', L(esc((r.via || []).join(', ')))]), ['Company', 'EPS est.', 'Revenue est.', 'Mkt cap', '*In funds']); };
+      wireSeg('caE', d); d(sub);
+    } else if (k === 'div') out.innerHTML = `<div class="card">${byDate(C.dividends || [], 'date', r => tr([tkLink(r.symbol) + ` <span class="muted small">${esc((nameOf(r.symbol) || '').slice(0, 28))}</span>`, fmt.p(r.dividend, 4), isNum(r.yield) ? fmt.w(r.yield) : '—', dshort(r.recordDate), dshort(r.paymentDate), L(esc(r.frequency || ''))]), ['Ex-dividend', 'Amount', 'Yield', 'Record', 'Pay', '*Frequency'])}<p class="tiny muted">Grouped by ex-dividend date — own it the day before to get paid. Your tickers only.</p></div>`;
+    else if (k === 'eco') out.innerHTML = `<div class="card">${econCal(C.economic || [])}</div>`;
+    else if (k === 'ipo') out.innerHTML = `<div class="card">${byDate(C.ipos || [], 'date', r => tr([`<b>${esc(r.symbol)}</b> <span class="muted small">${esc(r.company || '')}</span>`, L(esc(r.exchange || '')), L(esc(r.actions || '')), fmt.big(r.shares), L(esc(r.priceRange || '—')), usdB(r.marketCap)]), ['Company', '*Exchange', '*Status', 'Shares', '*Price range', 'Mkt cap'])}</div>`;
+    else out.innerHTML = `<div class="card">${byDate((C.splits || []).slice().sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0)), 'date', r => tr([coLink(r.symbol) + (r.mine ? ' <span class="tiny up">yours</span>' : ''), `${r.numerator} : ${r.denominator}`, L(r.numerator > r.denominator ? 'Forward split' : 'Reverse split')]), ['Ticker', 'Ratio', '*Kind'])}</div>`;
+  };
+  wireSeg('caTab', show); show(tab);
+}
+
+/* ======================= SCREENER ======================= */
+const SCR_COLS = [['t', 'Ticker'], ['nm', 'Name'], ['sector', 'Sector'], ['industry', 'Industry'], ['mcap', 'Mkt cap'], ['px', 'Price'], ['yld', 'Div yield'], ['beta', 'Beta'], ['avgVol', 'Avg volume']];
+async function vScreener() {
+  main().innerHTML = `<h1>Screener</h1><div id="scBody"><p class="muted small">Loading…</p></div>`;
+  const [S, IX] = await Promise.all([dataFile('data/market/screener.json'), dataFile('data/market/indexes.json')]);
+  if (!$('#scBody')) return;
+  if (!S) { $('#scBody').innerHTML = '<div class="notice">The screener appears after the next daily robot run with your FMP key.</div>'; return; }
+  const ci = Object.fromEntries(S.cols.map((c, i) => [c, i]));
+  const all = S.rows.map(r => { const o = Object.fromEntries(S.cols.map((c, i) => [c, r[i]])); o.yld = o.px && o.div ? o.div / o.px * 100 : null; return o; });
+  const sets = { sp500: new Set((IX && IX.sp500 || []).map(r => r[0])), nasdaq100: new Set((IX && IX.nasdaq100 || []).map(r => r[0])), dow30: new Set((IX && IX.dow30 || []).map(r => r[0])) };
+  const F = Object.assign({ u: 'stocks', sector: '', mcap: 0, yld: '', bmin: '', bmax: '', pmin: '', q: '', sort: 'mcap', dir: -1 }, LS.get('dmwp:scr', {}));
+  const sectors = [...new Set(all.filter(r => r.type === 'S').map(r => r.sector).filter(Boolean))].sort();
+  $('#scBody').innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px">${segHTML('scU', [['stocks', 'All stocks'], ['sp500', 'S&P 500'], ['nasdaq100', 'Nasdaq-100'], ['dow30', 'Dow 30'], ['etf', 'ETFs'], ['fund', 'Mutual funds'], ['chg', 'S&P 500 changes']], F.u)}</div>
+    <div class="row" id="scF"><input class="in" id="scQ" placeholder="Name / ticker / industry" value="${esc(F.q)}" style="width:190px">
+      <select class="in" id="scSec"><option value="">All sectors</option>${sectors.map(s => `<option ${s === F.sector ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <select class="in" id="scCap">${[[0, 'Any size'], [300e6, '≥ $300M'], [2e9, '≥ $2B (mid+)'], [10e9, '≥ $10B (large)'], [200e9, '≥ $200B (mega)']].map(([v, l]) => `<option value="${v}" ${+F.mcap === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <input class="in" id="scY" type="number" step="0.1" placeholder="Min yield %" value="${esc(F.yld)}" style="width:110px"><input class="in" id="scB1" type="number" step="0.1" placeholder="Beta ≥" value="${esc(F.bmin)}" style="width:80px"><input class="in" id="scB2" type="number" step="0.1" placeholder="Beta ≤" value="${esc(F.bmax)}" style="width:80px"><input class="in" id="scP" type="number" placeholder="Price ≥" value="${esc(F.pmin)}" style="width:90px">
+      <button class="btn sm" id="scReset">Reset</button><button class="btn sm" id="scCsv">⤓ CSV</button></div>
+    <div class="row between" style="margin-top:8px"><span class="small muted" id="scN"></span><span class="tiny muted">Snapshot ${esc(new Date(S.at).toLocaleString())} · FMP</span></div><div id="scT" style="margin-top:6px"></div></div>`;
+  let shown = 200, cur = [];
+  const run = () => {
+    LS.set('dmwp:scr', F);
+    if (F.u === 'chg') { $('#scF').style.display = 'none'; $('#scN').textContent = ''; $('#scT').innerHTML = tbl(['Date', '*Added', '*Removed', '*Reason'], ((IX && IX.sp500Changes) || []).map(c => tr([dshort(c.date), L(c.addedTicker ? `${coLink(c.addedTicker)} <span class="muted small">${esc(c.addedSecurity || '')}</span>` : '—'), L(c.removedTicker ? `<b>${esc(c.removedTicker)}</b> <span class="muted small">${esc(c.removedSecurity || '')}</span>` : '—'), L(`<span class="small" style="white-space:normal">${esc(c.reason || '')}</span>`)]))); return; }
+    $('#scF').style.display = '';
+    const q = F.q.trim().toLowerCase();
+    cur = all.filter(r => (F.u === 'etf' ? r.type === 'E' : F.u === 'fund' ? r.type === 'F' : r.type === 'S' && (F.u === 'stocks' || sets[F.u].has(r.t)))
+      && (!F.sector || r.sector === F.sector) && (!+F.mcap || (r.mcap || 0) >= +F.mcap) && (F.yld === '' || (r.yld || 0) >= +F.yld)
+      && (F.bmin === '' || (isNum(r.beta) && r.beta >= +F.bmin)) && (F.bmax === '' || (isNum(r.beta) && r.beta <= +F.bmax)) && (F.pmin === '' || (r.px || 0) >= +F.pmin)
+      && (!q || `${r.t} ${r.nm} ${r.industry}`.toLowerCase().includes(q)));
+    cur.sort((a, b) => { const x = a[F.sort], y = b[F.sort]; return (typeof x === 'string' || typeof y === 'string' ? String(x || '').localeCompare(String(y || '')) : (x ?? -Infinity) - (y ?? -Infinity)) * F.dir; });
+    $('#scN').textContent = `${cur.length.toLocaleString()} match${cur.length === 1 ? '' : 'es'}`;
+    $('#scT').innerHTML = `<div class="tbl-wrap"><table class="t"><tr>${SCR_COLS.map(([k, l], i) => `<th class="sort ${i < 4 ? 'l' : ''} ${['sector', 'industry'].includes(k) ? 'hide-sm' : ''}" data-k="${k}">${l}${F.sort === k ? (F.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>
+      ${cur.slice(0, shown).map(r => `<tr><td>${coLink(r.t)}</td><td class="txt l">${esc(String(r.nm || '').slice(0, 40))}</td><td class="txt l hide-sm">${esc(r.sector || '')}</td><td class="txt l hide-sm">${esc(String(r.industry || '').slice(0, 30))}</td><td>${usdB(r.mcap)}</td><td>${fmt.p(r.px)}</td><td>${isNum(r.yld) ? r.yld.toFixed(2) + '%' : '—'}</td><td>${fmt.x(r.beta)}</td><td>${fmt.big(r.avgVol)}</td></tr>`).join('')}</table></div>
+      ${cur.length > shown ? `<p><button class="btn sm" id="scMore">Show ${Math.min(200, cur.length - shown)} more</button></p>` : ''}`;
+    $$('#scT th.sort').forEach(th => th.onclick = () => { const k = th.dataset.k; if (F.sort === k) F.dir *= -1; else { F.sort = k; F.dir = ['t', 'nm', 'sector', 'industry'].includes(k) ? 1 : -1; } run(); });
+    if ($('#scMore')) $('#scMore').onclick = () => { shown += 200; run(); };
+  };
+  wireSeg('scU', k => { F.u = k; shown = 200; run(); });
+  const bind = (id, key) => { $('#' + id).oninput = debounce(() => { F[key] = $('#' + id).value; shown = 200; run(); }, 250); };
+  bind('scQ', 'q'); bind('scY', 'yld'); bind('scB1', 'bmin'); bind('scB2', 'bmax'); bind('scP', 'pmin');
+  $('#scSec').onchange = () => { F.sector = $('#scSec').value; run(); }; $('#scCap').onchange = () => { F.mcap = +$('#scCap').value; run(); };
+  $('#scReset').onclick = () => { LS.set('dmwp:scr', { u: F.u }); vScreener(); };
+  $('#scCsv').onclick = () => { const head = SCR_COLS.map(c => c[1]); const lines = [head.join(','), ...cur.map(r => SCR_COLS.map(([k]) => { const v = k === 'yld' && isNum(r.yld) ? r.yld.toFixed(3) : r[k]; return /[",]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : (v ?? ''); }).join(','))]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `screener-${ymd(new Date())}.csv`; a.click(); };
+  run();
+}
+
+/* ======================= INSIDERS & CONGRESS ======================= */
+async function vSmart() {
+  main().innerHTML = `<h1>Insiders, Congress &amp; 13F</h1><div id="smBody"><p class="muted small">Loading…</p></div>`;
+  const [M, BY] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json')]);
+  if (!$('#smBody')) return;
+  if (!M) { $('#smBody').innerHTML = '<div class="notice">This page fills in after the next daily robot run with your FMP key.</div>'; return; }
+  const mine = new Set([...D.universe, ...(WS.watchlists || []).flatMap(w => w.tickers || [])]);
+  const inFunds = new Set(Object.keys((BY && BY.map) || {}));
+  const F = Object.assign({ tab: 'congress', who: 'all', side: 'all', q: '' }, LS.get('dmwp:smart', {}));
+  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['congress', 'Congress'], ['ins', 'Insiders'], ['f13', '13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
+    <div class="row" style="margin-top:10px">${segHTML('smWho', [['all', 'All'], ['mine', 'My tickers'], ['funds', 'Held by my funds']], F.who)}${segHTML('smSide', [['all', 'Buys + sells'], ['buy', 'Buys'], ['sell', 'Sells']], F.side)}<input class="in" id="smQ" placeholder="Ticker / name" value="${esc(F.q)}" style="width:160px"></div><div id="smOut" style="margin-top:10px"></div></div>
+    <p class="tiny muted">Congress members must disclose trades within 45 days, so "traded" can be weeks before "disclosed". Insider trades come from SEC Form 4 (P = open-market buy, S = sale; awards and option exercises are usually routine).</p>`;
+  const keep = sym => F.who === 'all' || (F.who === 'mine' ? mine.has(sym) : inFunds.has(sym) || mine.has(sym));
+  const qok = (...xs) => !F.q || xs.join(' ').toLowerCase().includes(F.q.toLowerCase());
+  const run = () => {
+    LS.set('dmwp:smart', F); const out = $('#smOut');
+    $('#smSide').style.display = F.tab === 'f13' ? 'none' : ''; $('#smWho').style.display = F.tab === 'f13' ? 'none' : '';
+    if (F.tab === 'congress') {
+      const rows = [...(M.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(M.house || []).map(x => ({ ...x, ch: 'House' }))]
+        .filter(x => keep(x.symbol) && (F.side === 'all' || (F.side === 'buy' ? /Purchase/i.test(x.type) : /Sale/i.test(x.type))) && qok(x.symbol, x.firstName, x.lastName, x.office, x.assetDescription))
+        .sort((a, b) => String(b.disclosureDate).localeCompare(String(a.disclosureDate)));
+      out.innerHTML = tbl(['Disclosed', 'Traded', 'Ticker', '*Member', '*Chamber', '*Owner', '*Type', '*Amount'], rows.map(x => tr([dshort(x.disclosureDate), dshort(x.transactionDate), x.symbol ? coLink(x.symbol) : '—', L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(`${x.firstName || ''} ${x.lastName || ''}`.trim() || x.office)}</a>` : esc(x.office)), L(x.ch), L(esc(x.owner || '')), L(`<span class="${/Purchase/i.test(x.type) ? 'up' : /Sale/i.test(x.type) ? 'down' : ''}">${esc(x.type || '')}</span>`), L(esc(x.amount || ''))])), 'No trades match.');
+    } else if (F.tab === 'ins') {
+      const rows = (M.insiders || []).filter(x => keep(x.symbol) && (F.side === 'all' || (F.side === 'buy' ? /^P/.test(x.transactionType || '') : /^S/.test(x.transactionType || ''))) && qok(x.symbol, x.reportingName));
+      out.innerHTML = tbl(['Traded', 'Ticker', '*Insider', '*Role', '*Type', 'Shares', 'Price', 'Value'], rows.map(x => tr([dshort(x.transactionDate), coLink(x.symbol), L(esc(x.reportingName)), L(esc(x.typeOfOwner || '')), L(`<span class="${/^P/.test(x.transactionType) ? 'up' : /^S/.test(x.transactionType) ? 'down' : 'muted'}">${esc(x.transactionType || '')}</span>`), fmt.big(x.securitiesTransacted), fmt.p(x.price), x.price ? usdB(x.price * x.securitiesTransacted) : '—'])), 'No trades match.');
+    } else {
+      const rows = (M.filings13f || []).filter(x => qok(x.name, x.cik));
+      out.innerHTML = tbl(['Filed', '*Manager', 'Quarter end', '*Form', '*Link'], rows.map(x => tr([dshort(x.filingDate), L(esc(x.name)), dshort(x.date), L(esc(x.formType)), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">SEC</a>` : '')])), 'No filings.');
+    }
+  };
+  wireSeg('smTab', k => { F.tab = k; run(); }); wireSeg('smWho', k => { F.who = k; run(); }); wireSeg('smSide', k => { F.side = k; run(); });
+  $('#smQ').oninput = debounce(() => { F.q = $('#smQ').value.trim(); run(); }, 250);
+  run();
+}
+
+/* ======================= MORE (phone menu) ======================= */
+function vMore() {
+  const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]);
+  main().innerHTML = `<h1>All pages</h1><div class="tiles">${items.map(([h, l]) => `<a class="tile" href="${h}" style="text-decoration:none;color:var(--ink);font-weight:600;display:flex;gap:8px;align-items:center">${l}</a>`).join('')}</div>`;
+}
