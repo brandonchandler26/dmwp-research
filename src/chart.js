@@ -32,11 +32,11 @@ class Chart {
     });
     co.addEventListener('pointermove', e => {
       const p = pos(e); if (pts.has(e.pointerId)) pts.set(e.pointerId, p);
+      if (this.M && this.M.done) return;   // finished measurement stays put until the next tap/click
       if (pts.size === 2 && mode === 'measure') { two(); return; }
       if (mode === 'measure' && this.M) { e.preventDefault(); this.M.b = idxAt(p.x); this.cross(null); return; }
       if (down && !down.touch && e.buttons === 1 && Math.abs(p.x - down.x) > 4) { mode = 'measure'; this.M = { a: idxAt(down.x), b: idxAt(p.x) }; this.cross(null); return; }
       if (down && down.touch && Math.hypot(p.x - down.x, p.y - down.y) > 8) clearTimeout(lp);   // a scrub, not a hold
-      if (this.M && this.M.done) return;   // keep the finished measurement on screen
       this.cross(p.x, p.y);
     });
     const end = e => { pts.delete(e.pointerId); clearTimeout(lp); if (this.M && mode === 'measure') { this.M.done = true; if (this.M.a === this.M.b) this.M = null; this.cross(null); } if (!pts.size) { mode = null; down = null; } };
