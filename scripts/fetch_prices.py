@@ -1,0 +1,170 @@
+"""Daily prices + fund/stock metadata.
+
+Source order per ticker: Tiingo (if TIINGO_API_KEY secret is set; licensed,
+covers stocks/ETFs/mutual funds) -> Yahoo via yfinance (no key).
+Output (columnar, small):
+  data/prices/<T>.json  {t, d:[dates], o,h,l,c,ac,v, src}
+  data/meta.json        {T: {...name, type, expense ratio, sectors...}}
+"""
+import os
+import sys
+import time
+import datetime as dt
+
+import requests
+
+from common import DATA, universe, save_json, load_json, safe_name, update_status
+
+START = "2000-01-01"
+TIINGO = os.environ.get("TIINGO_API_KEY", "").strip()
+# Free Tiingo tier = 50 requests/hour. Cap per run (raise to 9999 on Power). Mutual funds go first
+# because Yahoo is weakest on NAVs; everything over the cap falls back to Yahoo.
+TIINGO_MAX = int(os.environ.get("TIINGO_MAX_PER_RUN", "40"))
+
+
+def from_tiingo(t):
+    if t.startswith("^"):
+        return None
+    url = f"https://api.tiingo.com/tiingo/daily/{t}/prices"
+    r = requests.get(url, params={"startDate": START, "token": TIINGO}, timeout=60)
+    if r.status_code != 200:
+        return None
+    rows = r.json()
+    if not rows:
+        return None
+    return {
+        "d": [x["date"][:10] for x in rows],
+        "o": [x["open"] for x in rows],
+        "h": [x["high"] for x in rows],
+        "l": [x["low"] for x in rows],
+        "c": [x["close"] for x in rows],
+        "ac": [x["adjClose"] for x in rows],
+        "v": [x["volume"] for x in rows],
+        "src": "Tiingo",
+    }
+
+
+def yf_batch(tickers):
+    import yfinance as yf
+    out = {}
+    df = yf.download(tickers, start=START, auto_adjust=False, actions=False,
+                     group_by="ticker", threads=True, progress=False)
+    for t in tickers:
+        try:
+            sub = df[t] if len(tickers) > 1 else df
+            sub = sub.dropna(subset=["Close"])
+            if sub.empty:
+                continue
+            ac = sub["Adj Close"] if "Adj Close" in sub else sub["Close"]
+            out[t] = {
+                "d": [i.strftime("%Y-%m-%d") for i in sub.index],
+                "o": sub["Open"].round(4).tolist(),
+                "h": sub["High"].round(4).tolist(),
+                "l": sub["Low"].round(4).tolist(),
+                "c": sub["Close"].round(4).tolist(),
+                "ac": ac.round(4).tolist(),
+                "v": sub["Volume"].fillna(0).astype("int64").tolist(),
+                "src": "Yahoo",
+            }
+        except Exception as e:  # noqa
+            print(f"  yfinance parse fail {t}: {e}")
+    return out
+
+
+META_KEYS = {
+    "longName": "name", "shortName": "short", "quoteType": "type", "fundFamily": "family",
+    "category": "category", "netExpenseRatio": "erNet", "annualReportExpenseRatio": "erAnnual",
+    "totalAssets": "aum", "yield": "yield", "trailingAnnualDividendYield": "divYield",
+    "dividendYield": "divYield2", "beta3Year": "beta3y", "beta": "beta", "fundInceptionDate": "inception",
+    "sector": "sector", "industry": "industry", "marketCap": "mcap", "trailingPE": "pe",
+    "forwardPE": "fpe", "exchange": "exch", "currency": "ccy", "legalType": "legal",
+}
+
+
+def meta_for(t):
+    import yfinance as yf
+    m = {}
+    tk = yf.Ticker(t)
+    try:
+        info = tk.info or {}
+        for k, v in META_KEYS.items():
+            if info.get(k) is not None:
+                m[v] = info[k]
+    except Exception as e:  # noqa
+        print(f"  info fail {t}: {e}")
+    if m.get("type") in ("ETF", "MUTUALFUND"):
+        try:
+            fd = tk.funds_data
+            sw = fd.sector_weightings or {}
+            m["sectors"] = {k: round(float(v) * 100, 2) for k, v in sw.items() if v}
+            ac = fd.asset_classes or {}
+            m["assets"] = {k: round(float(v) * 100, 2) for k, v in ac.items() if v}
+            th = fd.top_holdings
+            if th is not None and not th.empty:
+                m["top"] = [{"tk": str(i), "nm": str(r.get("Name", "")), "w": round(float(r.get("Holding Percent", 0)) * 100, 3)}
+                            for i, r in th.iterrows()]
+            ov = fd.fund_overview or {}
+            if ov.get("categoryName"):
+                m["category"] = ov["categoryName"]
+            ops = fd.fund_operations
+            if ops is not None and not ops.empty and "Annual Report Expense Ratio" in ops.index:
+                v = ops.loc["Annual Report Expense Ratio"].iloc[0]
+                if v == v:
+                    m["erPct"] = round(float(v) * 100, 4)   # fund_operations is a fraction
+        except Exception as e:  # noqa
+            print(f"  funds_data fail {t}: {e}")
+        # Fallbacks. Yahoo's netExpenseRatio is already in percent; annualReportExpenseRatio is a fraction.
+        if "erPct" not in m:
+            if m.get("erNet") is not None:
+                m["erPct"] = float(m["erNet"])
+            elif m.get("erAnnual") is not None:
+                m["erPct"] = float(m["erAnnual"]) * 100
+    return m
+
+
+def main():
+    tickers = universe()
+    print(f"Universe: {len(tickers)} tickers")
+    got = {}
+    if TIINGO:
+        meta0 = load_json(DATA / "meta.json", {}) or {}
+        order = sorted([t for t in tickers if not t.startswith("^")],
+                       key=lambda t: 0 if (meta0.get(t, {}).get("type") == "MUTUALFUND" or (len(t) == 5 and t.endswith("X"))) else 1)
+        for t in order[:TIINGO_MAX]:
+            try:
+                r = from_tiingo(t)
+                if r:
+                    got[t] = r
+            except Exception as e:  # noqa
+                print(f"  tiingo fail {t}: {e}")
+            time.sleep(0.2)
+    rest = [t for t in tickers if t not in got]
+    for i in range(0, len(rest), 40):
+        got.update(yf_batch(rest[i:i + 40]))
+    missing = [t for t in tickers if t not in got]
+    for t, s in got.items():
+        save_json(DATA / "prices" / f"{safe_name(t)}.json", {"t": t, **s})
+
+    # Metadata: refresh fully on Mondays or when missing; otherwise keep
+    meta = load_json(DATA / "meta.json", {}) or {}
+    full = dt.date.today().weekday() == 0 or "--full-meta" in sys.argv
+    for t in tickers:
+        if full or t not in meta:
+            try:
+                meta[t] = meta_for(t)
+            except Exception as e:  # noqa
+                print(f"  meta fail {t}: {e}")
+            time.sleep(0.4)
+        if t in got:
+            meta.setdefault(t, {})
+            meta[t]["first"] = got[t]["d"][0]
+            meta[t]["last"] = got[t]["d"][-1]
+            meta[t]["src"] = got[t]["src"]
+    save_json(DATA / "meta.json", meta)
+    save_json(DATA / "universe.json", {"tickers": sorted(got.keys()), "missing": missing})
+    update_status("prices", {"ok": len(got), "missing": missing})
+    print(f"Saved {len(got)}; missing {missing}")
+
+
+if __name__ == "__main__":
+    main()

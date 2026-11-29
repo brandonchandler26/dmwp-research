@@ -1,0 +1,594 @@
+/* ===== DMWP Research — core: utils, workspace, data layer, demo data, indicators, portfolio engine ===== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+};
+const isNum = v => typeof v === 'number' && isFinite(v);
+const fmt = {
+  p(v, d = 2) { return isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—'; },
+  pct(v, d = 2, sign = true) { return isNum(v) ? (sign && v > 0 ? '+' : '') + (v * 100).toFixed(d) + '%' : '—'; },
+  pp(v, d = 2) { return isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(d) : '—'; },   // already in percent points
+  w(v, d = 2) { return isNum(v) ? v.toFixed(d) + '%' : '—'; },
+  big(v) { if (!isNum(v)) return '—'; const a = Math.abs(v); return a >= 1e12 ? (v / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : v.toFixed(0); },
+  x(v, d = 2) { return isNum(v) ? v.toFixed(d) : '—'; },
+};
+const cls = v => !isNum(v) || v === 0 ? '' : v > 0 ? 'up' : 'down';
+const heat = (v, scale = 0.1) => { if (!isNum(v)) return ''; const a = Math.min(1, Math.abs(v) / scale) * 0.32; return `background:${v >= 0 ? `rgba(31,138,76,${a})` : `rgba(192,57,43,${a})`}`; };
+function toast(msg, ms = 2600) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+/* In-page dialogs (browser prompt/confirm are blocked in some embedded viewers) */
+function dlg(html, buttons) {
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'modal';
+    o.innerHTML = `<div class="mbox">${html}<div class="row" style="justify-content:flex-end;margin-top:14px">${buttons.map((b, i) => `<button class="btn ${b.pri ? 'pri' : ''}" data-i="${i}">${b.l}</button>`).join('')}</div></div>`;
+    document.body.appendChild(o);
+    const inp = o.querySelector('input,select'); if (inp) { inp.focus(); if (inp.select) inp.select(); }
+    const done = i => { const v = inp ? inp.value : null; o.remove(); res(i === null ? null : buttons[i].v === undefined ? v : buttons[i].v); };
+    o.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => done(+b.dataset.i));
+    o.onclick = e => { if (e.target === o) done(null); };
+    o.addEventListener('keydown', e => { if (e.key === 'Enter') done(buttons.findIndex(b => b.pri)); if (e.key === 'Escape') done(null); });
+  });
+}
+const ask = (title, def = '') => dlg(`<h3>${esc(title)}</h3><input class="in" style="width:100%" value="${esc(def)}">`, [{ l: 'Cancel', v: null }, { l: 'OK', pri: 1 }]);
+const sure = msg => dlg(`<p style="margin:0">${esc(msg)}</p>`, [{ l: 'Cancel', v: false }, { l: 'Yes', pri: 1, v: true }]);
+const choose = (title, opts) => dlg(`<h3>${esc(title)}</h3><select class="in" style="width:100%">${opts.map((o, i) => `<option value="${i}">${esc(o)}</option>`).join('')}</select>`, [{ l: 'Cancel', v: null }, { l: 'Add', pri: 1 }]);
+const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
+const safeT = t => t.replace('^', '_').replace('/', '-');
+const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(); return d >= 1 && d <= 5 && m >= 570 && m < 960; }
+const ymd = d => d.toISOString().slice(0, 10);
+
+/* ---------- Workspace (models, watchlists, settings) ---------- */
+const DEFAULT_WS = {
+  v: 1,
+  models: [
+    { id: 'm1', name: 'Growth Sleeve (sample)', benchmark: 'QQQ', rebalance: 'Q', holdings: [{ t: 'SCHG', w: 25 }, { t: 'QQQ', w: 25 }, { t: 'ILCG', w: 25 }, { t: 'FAGCX', w: 25 }], notes: '' },
+    { id: 'm2', name: 'Value Sleeve (sample)', benchmark: 'SPY', rebalance: 'Q', holdings: [{ t: 'SCHV', w: 25 }, { t: 'DGRO', w: 25 }, { t: 'FVAL', w: 25 }, { t: 'SCHD', w: 25 }], notes: '' },
+    { id: 'm3', name: 'Balanced 60/40 (sample)', benchmark: 'SPY 60, AGG 40', rebalance: 'Q', holdings: [{ t: 'VOO', w: 30 }, { t: 'SCHG', w: 10 }, { t: 'SCHD', w: 10 }, { t: 'VEA', w: 7 }, { t: 'IEMG', w: 3 }, { t: 'BND', w: 25 }, { t: 'BIV', w: 10 }, { t: 'CASH', w: 5 }], notes: '' },
+  ],
+  watchlists: [
+    { id: 'w1', name: 'Core Sleeves', tickers: ['SCHG', 'QQQ', 'ILCG', 'WINN', 'FAGCX', 'SCHV', 'DGRO', 'FVAL', 'SCHD', 'DYNF', 'VOO'] },
+    { id: 'w2', name: 'Sectors', tickers: ['XLK', 'XLC', 'XLY', 'XLF', 'XLV', 'XLI', 'XLP', 'XLE', 'XLB', 'XLU', 'XLRE'] },
+    { id: 'w3', name: 'Macro', tickers: ['SPY', 'QQQ', 'IWM', 'EFA', 'EEM', 'AGG', 'TLT', 'HYG', 'GLD', 'USO', 'UUP', '^VIX', '^TNX'] },
+  ],
+  holdingsTrack: [],
+  settings: { theme: 'light', finnhub: '', gh: { owner: '', repo: '', branch: 'main', token: '', auto: true } }
+};
+let WS = LS.get('dmwp:ws', null) || JSON.parse(JSON.stringify(DEFAULT_WS));
+WS.settings = Object.assign({}, DEFAULT_WS.settings, WS.settings || {});
+WS.settings.gh = Object.assign({}, DEFAULT_WS.settings.gh, WS.settings.gh || {});
+WS.holdingsTrack = WS.holdingsTrack || [];
+const saveWS = (sync = true) => { LS.set('dmwp:ws', WS); if (sync) GH.autoPush(); };
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function parseBlend(s) {
+  const out = [];
+  String(s || '').split(/[,\n;]+/).forEach(p => {
+    const m = p.trim().match(/^([\^A-Za-z0-9.\-\/]+)\s*[:=]?\s*([\d.]+)?\s*%?$/);
+    if (m) out.push({ t: m[1].toUpperCase(), w: m[2] ? +m[2] : null });
+  });
+  if (out.length && out.every(x => x.w === null)) out.forEach(x => x.w = 100 / out.length);
+  return out.filter(x => x.w !== null);
+}
+function parseHoldingsText(txt) {
+  const rows = [];
+  String(txt || '').split(/\n|,(?=\s*[\^A-Za-z])/).forEach(line => {
+    const m = line.trim().match(/^([\^A-Za-z0-9.\-\/]+)[\s\t:=]+([\d.]+)\s*%?/);
+    if (m) rows.push({ t: m[1].toUpperCase(), w: +m[2] });
+  });
+  return rows;
+}
+
+/* ---------- GitHub sync (models + watchlists live in config/workspace.json) ---------- */
+const GH = {
+  ok() { const g = WS.settings.gh; return g.owner && g.repo && g.token; },
+  async req(path, opts = {}) {
+    const g = WS.settings.gh;
+    const url = `https://api.github.com/repos/${g.owner}/${g.repo}/contents/${path}` + (opts.method ? '' : `?ref=${g.branch || 'main'}`);
+    const r = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`GitHub ${r.status}`);
+    return r.json();
+  },
+  payload() { return { v: 1, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack }; },
+  async pull(silent) {
+    if (!GH.ok()) return false;
+    try {
+      const f = await GH.req('config/workspace.json');
+      if (!f) { if (!silent) toast('No workspace on GitHub yet — push first'); return false; }
+      const js = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, '')))));
+      GH.sha = f.sha;
+      if (js.models) WS.models = js.models;
+      if (js.watchlists) WS.watchlists = js.watchlists;
+      if (js.holdingsTrack) WS.holdingsTrack = js.holdingsTrack;
+      saveWS(false);
+      if (!silent) toast('Pulled models & watchlists from GitHub');
+      return true;
+    } catch (e) { if (!silent) toast('GitHub pull failed: ' + e.message); return false; }
+  },
+  async push(silent) {
+    if (!GH.ok()) return;
+    try {
+      const cur = await GH.req('config/workspace.json');
+      const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(GH.payload(), null, 1)))) };
+      if (cur) body.sha = cur.sha;
+      await GH.req('config/workspace.json', { method: 'PUT', body: JSON.stringify(body) });
+      if (!silent) toast('Saved to GitHub — new tickers load after the next data run');
+    } catch (e) { toast('GitHub save failed: ' + e.message); }
+  },
+};
+GH.autoPush = debounce(() => { if (GH.ok() && WS.settings.gh.auto) GH.push(true); }, 4000);
+
+/* ---------- Data layer ---------- */
+const D = { mode: null, meta: {}, universe: new Set(), cache: {}, intra: {}, quotes: {}, qboard: null, hold: {}, chg: {}, feed: null, status: {}, yields: null, hindex: {} };
+async function getJSON(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }
+
+async function initData() {
+  try {
+    const u = await getJSON('data/universe.json');
+    D.mode = 'live';
+    (u.tickers || []).forEach(t => D.universe.add(t));
+    const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), getJSON('data/status.json').catch(() => ({})), getJSON('data/holdings/index.json').catch(() => ({}))]);
+    D.meta = meta; D.status = status; D.hindex = hidx;
+  } catch (e) {
+    D.mode = 'demo';
+    Demo.init();
+  }
+}
+function prep(s) {
+  if (!s || s._prep) return s;
+  s.ac = s.ac || s.c; s._prep = true; return s;
+}
+async function prices(t) {
+  t = t.toUpperCase();
+  if (t === 'CASH') return null;
+  if (t in D.cache) return D.cache[t];
+  let s = null;
+  if (D.mode === 'demo') s = Demo.prices(t);
+  else { try { s = await getJSON(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; } }
+  D.cache[t] = prep(s);
+  return D.cache[t];
+}
+async function intraday(t) {
+  t = t.toUpperCase();
+  if (t in D.intra) return D.intra[t];
+  let s = null;
+  if (D.mode === 'demo') s = Demo.intraday(t);
+  else { try { s = await getJSON(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; } }
+  return (D.intra[t] = s);
+}
+function metaOf(t) { return D.meta[t] || {}; }
+function nameOf(t) { const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
+function typeOf(t) { const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
+
+/* Quotes: Finnhub (real-time, free key) -> delayed board from intraday job -> last close */
+const Q = {
+  queue: [], busy: false, last: {},
+  async board() {
+    if (D.mode === 'demo') return null;
+    if (D.qboard && Date.now() - D.qboard._at < 60000) return D.qboard;
+    try { D.qboard = await getJSON('data/quotes.json'); D.qboard._at = Date.now(); } catch (e) { D.qboard = { q: {}, _at: Date.now() }; }
+    return D.qboard;
+  },
+  async get(t) {
+    t = t.toUpperCase();
+    const c = D.quotes[t];
+    if (c && Date.now() - c._at < 20000) return c;
+    let q = null;
+    const s = await prices(t);
+    const lastC = s ? s.c[s.c.length - 1] : null, prevC = s ? s.c[s.c.length - 2] : null;
+    if (D.mode === 'demo') {
+      const j = (this.last[t] ?? 0) + (Math.random() - 0.5) * 0.0012; this.last[t] = Math.max(-0.01, Math.min(0.01, j));
+      q = s ? { p: lastC * (1 + this.last[t]), pc: prevC, src: 'demo', ts: Date.now() / 1000 } : null;
+    } else {
+      const key = WS.settings.finnhub;
+      const tp = typeOf(t);
+      if (key && tp !== 'MUTUALFUND' && tp !== 'INDEX') q = await this.finnhub(t, key);
+      if (!q) {
+        const b = await this.board(); const bq = b && b.q && b.q[t];
+        if (bq) {
+          // A board quote from an earlier session is still the latest price; compare to its own prior close
+          q = { p: bq.p, pc: bq.pc, src: '15-min delayed', ts: bq.ts };
+        }
+      }
+      if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };
+    }
+    if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; D.quotes[t] = q; }
+    return q;
+  },
+  finnhub(t, key) {
+    return new Promise(res => {
+      this.queue.push({ t, key, res });
+      this.pump();
+    });
+  },
+  async pump() {
+    if (this.busy) return; this.busy = true;
+    while (this.queue.length) {
+      const { t, key, res } = this.queue.shift();
+      try {
+        const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(key)}`);
+        const j = await r.json();
+        res(j && j.c ? { p: j.c, pc: j.pc, src: 'real-time', ts: j.t } : null);
+      } catch (e) { res(null); }
+      await new Promise(r => setTimeout(r, 1100)); // stay under 60/min
+    }
+    this.busy = false;
+  }
+};
+
+async function holdingsOf(t) {
+  t = t.toUpperCase();
+  if (t in D.hold) return D.hold[t];
+  let h = null;
+  if (D.mode === 'demo') h = Demo.holdings(t);
+  else {
+    try { h = await getJSON(`data/holdings/${safeT(t)}/latest.json`); } catch (e) { h = null; }
+    if (!h) { const m = metaOf(t); if (m.top && m.top.length) h = { etf: t, asOf: m.last, source: 'top10 (Yahoo)', complete: false, n: m.top.length, holdings: m.top.map(x => ({ ...x, k: x.tk })) }; }
+  }
+  return (D.hold[t] = h);
+}
+async function changesOf(t) {
+  t = t.toUpperCase();
+  if (t in D.chg) return D.chg[t];
+  let c = null;
+  if (D.mode === 'demo') c = Demo.changes(t);
+  else { try { c = await getJSON(`data/holdings/${safeT(t)}/changes.json`); } catch (e) { c = null; } }
+  return (D.chg[t] = c);
+}
+async function changeFeed() {
+  if (D.feed) return D.feed;
+  if (D.mode === 'demo') D.feed = Demo.feed();
+  else { try { D.feed = await getJSON('data/holdings_changes.json'); } catch (e) { D.feed = { ev: [] }; } }
+  return D.feed;
+}
+async function yields() {
+  if (D.yields !== null) return D.yields;
+  if (D.mode === 'demo') D.yields = Demo.yields();
+  else { try { D.yields = await getJSON('data/macro/yields.json'); } catch (e) { D.yields = false; } }
+  return D.yields;
+}
+function trackedFunds() {
+  const set = new Set([...Object.keys(D.hindex || {}), ...WS.holdingsTrack]);
+  return [...set];
+}
+
+/* ---------- JS port of scripts/holdings_diff.py (used for demo + checks) ---------- */
+function diffHoldings(prev, cur, wpp = 0.10, shp = 1.0) {
+  if (!prev || !cur) return { ev: [], flow: null };
+  const idx = s => Object.fromEntries((s.holdings || []).map(h => [h.k, h]));
+  const p = idx(prev), c = idx(cur), complete = prev.complete && cur.complete;
+  const both = Object.keys(c).filter(k => k in p);
+  const ratios = both.map(k => [p[k].sh, c[k].sh]).filter(([a, b]) => a > 0 && b > 0).map(([a, b]) => b / a - 1).sort((a, b) => a - b);
+  const haveSh = ratios.length >= Math.max(3, 0.5 * (both.length || 1));
+  const median = a => a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+  const flow = haveSh ? median(ratios) : null;
+  const ev = [];
+  const base = (k, hp, hc, type) => { const h = hc || hp; const w0 = hp ? hp.w || 0 : 0, w1 = hc ? hc.w || 0 : 0; return { type, k, tk: h.tk, nm: h.nm, sec: h.sec, w0, w1, dw: w1 - w0 }; };
+  Object.keys(c).filter(k => !(k in p)).forEach(k => ev.push(base(k, null, c[k], complete ? 'NEW' : 'ENTER_TOP')));
+  Object.keys(p).filter(k => !(k in c)).forEach(k => ev.push(base(k, p[k], null, complete ? 'EXIT' : 'LEAVE_TOP')));
+  both.forEach(k => {
+    const hp = p[k], hc = c[k], dw = (hc.w || 0) - (hp.w || 0);
+    if (haveSh && hp.sh > 0 && hc.sh > 0) {
+      const raw = hc.sh / hp.sh - 1, rel = (1 + raw) / (1 + flow) - 1;
+      let e;
+      if (rel * 100 >= shp) e = base(k, hp, hc, 'ADD'); else if (rel * 100 <= -shp) e = base(k, hp, hc, 'TRIM'); else if (Math.abs(dw) >= wpp) e = base(k, hp, hc, 'DRIFT'); else return;
+      Object.assign(e, { sh0: hp.sh, sh1: hc.sh, shChg: raw * 100, relChg: rel * 100 }); ev.push(e);
+    } else if (Math.abs(dw) >= wpp) ev.push(base(k, hp, hc, 'WEIGHT'));
+  });
+  const order = { NEW: 0, EXIT: 1, ADD: 2, TRIM: 3, ENTER_TOP: 4, LEAVE_TOP: 5, WEIGHT: 6, DRIFT: 7 };
+  ev.sort((a, b) => order[a.type] - order[b.type] || Math.abs(b.dw) - Math.abs(a.dw));
+  return { ev, flow: flow === null ? null : flow * 100 };
+}
+const CHG_LABEL = { NEW: 'New buy', EXIT: 'Sold out', ADD: 'Added', TRIM: 'Trimmed', DRIFT: 'Drift', ENTER_TOP: 'Entered top', LEAVE_TOP: 'Left top', WEIGHT: 'Weight Δ' };
+
+/* ---------- Demo data (synthetic, clearly labeled) ---------- */
+const Demo = (() => {
+  const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const NAMES = {
+    SPY: 'SPDR S&P 500 ETF Trust', VOO: 'Vanguard S&P 500 ETF', VTI: 'Vanguard Total Stock Market ETF', QQQ: 'Invesco QQQ Trust', IWM: 'iShares Russell 2000 ETF', DIA: 'SPDR Dow Jones Industrial Average ETF', VXUS: 'Vanguard Total International Stock ETF', EFA: 'iShares MSCI EAFE ETF', EEM: 'iShares MSCI Emerging Markets ETF', AGG: 'iShares Core U.S. Aggregate Bond ETF', BND: 'Vanguard Total Bond Market ETF', TLT: 'iShares 20+ Year Treasury Bond ETF', IEF: 'iShares 7-10 Year Treasury Bond ETF', SHY: 'iShares 1-3 Year Treasury Bond ETF', HYG: 'iShares iBoxx $ High Yield Corp Bond ETF', LQD: 'iShares iBoxx $ Inv Grade Corp Bond ETF', GLD: 'SPDR Gold Shares', SLV: 'iShares Silver Trust', USO: 'United States Oil Fund', UUP: 'Invesco DB US Dollar Index Bullish', '^VIX': 'CBOE Volatility Index', '^TNX': '10-Year Treasury Yield (x10)', '^IRX': '13-Week T-Bill Yield',
+    XLK: 'Technology Select Sector SPDR', XLF: 'Financial Select Sector SPDR', XLV: 'Health Care Select Sector SPDR', XLY: 'Consumer Discretionary Select Sector SPDR', XLP: 'Consumer Staples Select Sector SPDR', XLE: 'Energy Select Sector SPDR', XLI: 'Industrial Select Sector SPDR', XLB: 'Materials Select Sector SPDR', XLU: 'Utilities Select Sector SPDR', XLRE: 'Real Estate Select Sector SPDR', XLC: 'Communication Services Select Sector SPDR',
+    SCHG: 'Schwab U.S. Large-Cap Growth ETF', ILCG: 'iShares Morningstar Growth ETF', WINN: 'Harbor Long-Term Growers ETF', SCHV: 'Schwab U.S. Large-Cap Value ETF', DGRO: 'iShares Core Dividend Growth ETF', FVAL: 'Fidelity Value Factor ETF', SCHD: 'Schwab U.S. Dividend Equity ETF', FAGCX: 'Fidelity Advisor Growth Opportunities (MF)', IEMG: 'iShares Core MSCI Emerging Markets ETF', VEA: 'Vanguard FTSE Developed Markets ETF', BIV: 'Vanguard Intermediate-Term Bond ETF', FNDF: 'Schwab Fundamental Intl Equity ETF', FBND: 'Fidelity Total Bond ETF', DYNF: 'iShares U.S. Equity Factor Rotation Active ETF', RSP: 'Invesco S&P 500 Equal Weight ETF'
+  };
+  const STOCKS = [['NVDA', 'Technology'], ['AAPL', 'Technology'], ['MSFT', 'Technology'], ['AMZN', 'Consumer Disc.'], ['GOOGL', 'Communication'], ['META', 'Communication'], ['AVGO', 'Technology'], ['TSLA', 'Consumer Disc.'], ['BRK.B', 'Financials'], ['JPM', 'Financials'], ['LLY', 'Health Care'], ['V', 'Financials'], ['ORCL', 'Technology'], ['MA', 'Financials'], ['XOM', 'Energy'], ['NFLX', 'Communication'], ['COST', 'Consumer Staples'], ['WMT', 'Consumer Staples'], ['UNH', 'Health Care'], ['HD', 'Consumer Disc.'], ['PG', 'Consumer Staples'], ['JNJ', 'Health Care'], ['ABBV', 'Health Care'], ['BAC', 'Financials'], ['AMD', 'Technology'], ['CRM', 'Technology'], ['KO', 'Consumer Staples'], ['CVX', 'Energy'], ['MRK', 'Health Care'], ['CSCO', 'Technology'], ['PEP', 'Consumer Staples'], ['ADBE', 'Technology'], ['LIN', 'Materials'], ['TMO', 'Health Care'], ['ACN', 'Technology'], ['MCD', 'Consumer Disc.'], ['WFC', 'Financials'], ['ABT', 'Health Care'], ['GE', 'Industrials'], ['IBM', 'Technology'], ['CAT', 'Industrials'], ['INTU', 'Technology'], ['DIS', 'Communication'], ['QCOM', 'Technology'], ['TXN', 'Technology'], ['VZ', 'Communication'], ['GS', 'Financials'], ['AMGN', 'Health Care'], ['RTX', 'Industrials'], ['NEE', 'Utilities'], ['UNP', 'Industrials'], ['HON', 'Industrials'], ['SPGI', 'Financials'], ['LOW', 'Consumer Disc.'], ['BLK', 'Financials'], ['PLD', 'Real Estate'], ['AMT', 'Real Estate'], ['DUK', 'Utilities'], ['SO', 'Utilities'], ['SHW', 'Materials'], ['DE', 'Industrials'], ['COP', 'Energy'], ['SBUX', 'Consumer Disc.'], ['NKE', 'Consumer Disc.'], ['EQIX', 'Real Estate'], ['FCX', 'Materials'], ['EOG', 'Energy'], ['CMCSA', 'Communication'], ['PFE', 'Health Care'], ['MDLZ', 'Consumer Staples']];
+  const SECTOR = Object.fromEntries(STOCKS);
+  const P = {};
+  const prof = (list, o) => list.split(' ').forEach(t => P[t] = o);
+  prof('QQQ SCHG ILCG WINN FAGCX XLK XLC XLY', { mu: .13, vol: .24, beta: 1.2 });
+  prof('SPY VOO VTI DIA DYNF RSP SCHV DGRO FVAL SCHD XLF XLV XLI XLB XLP XLU XLRE', { mu: .09, vol: .17, beta: 1 });
+  prof('IWM', { mu: .08, vol: .23, beta: 1.15 }); prof('XLE', { mu: .06, vol: .28, beta: 1 });
+  prof('VXUS EFA VEA FNDF', { mu: .06, vol: .17, beta: .85 }); prof('EEM IEMG', { mu: .05, vol: .22, beta: .9 });
+  prof('AGG BND BIV FBND IEF', { mu: .03, vol: .055, beta: -.04 }); prof('TLT', { mu: .03, vol: .14, beta: -.15 }); prof('SHY', { mu: .025, vol: .015, beta: -.01 });
+  prof('HYG', { mu: .05, vol: .08, beta: .35 }); prof('LQD', { mu: .04, vol: .08, beta: .1 });
+  prof('GLD', { mu: .07, vol: .15, beta: .05 }); prof('SLV', { mu: .05, vol: .27, beta: .2 }); prof('USO', { mu: 0, vol: .35, beta: .4 }); prof('UUP', { mu: .01, vol: .07, beta: -.1 });
+  let DATES = [], MKT = [];
+  const cache = {};
+  function init() {
+    const end = new Date(); end.setHours(12, 0, 0, 0);
+    while (end.getDay() === 0 || end.getDay() === 6) end.setDate(end.getDate() - 1);
+    const d = new Date('2006-01-03T12:00:00');
+    while (d <= end) { if (d.getDay() > 0 && d.getDay() < 6) DATES.push(ymd(d)); d.setDate(d.getDate() + 1); }
+    const r = rng(42); MKT = DATES.map(() => 0.0003 + gauss(r) * 0.0108);
+    for (const [t, s] of STOCKS) { NAMES[t] = NAMES[t] || t + ' (demo stock)'; }
+    Object.keys(NAMES).forEach(t => D.universe.add(t));
+    for (const t of D.universe) {
+      const ty = t.startsWith('^') ? 'INDEX' : SECTOR[t] ? 'EQUITY' : t === 'FAGCX' ? 'MUTUALFUND' : 'ETF';
+      const h = hash(t);
+      D.meta[t] = { name: NAMES[t], type: ty, family: t.startsWith('SCH') ? 'Schwab' : t.startsWith('X') || t === 'SPY' || t === 'DIA' || t === 'GLD' ? 'State Street' : /^(QQQ|RSP|UUP)$/.test(t) ? 'Invesco' : /^(V|B)/.test(t) ? 'Vanguard' : 'iShares', erPct: ty === 'ETF' || ty === 'MUTUALFUND' ? (ty === 'MUTUALFUND' ? 0.78 : +(0.03 + (h % 50) / 100).toFixed(2)) : null, aum: ty === 'ETF' ? 1e9 * (5 + h % 400) : null, sector: SECTOR[t] || null, src: 'demo', category: P[t] && P[t].vol < .06 ? 'Intermediate Core Bond' : P[t] && P[t].mu > .1 ? 'Large Growth' : ty === 'ETF' ? 'Large Blend' : null };
+    }
+    D.hindex = {}; HOLD_FUNDS.forEach(t => D.hindex[t] = { asOf: DATES[DATES.length - 1], source: 'demo', complete: t !== 'FAGCX' });
+  }
+  function prices(t) {
+    if (cache[t]) return cache[t];
+    if (!DATES.length) init();
+    const h = hash(t), r = rng(h);
+    const pr = P[t] || (SECTOR[t] ? { mu: .08 + (h % 9) / 100, vol: .22 + (h % 15) / 100, beta: .8 + (h % 7) / 10 } : { mu: .07, vol: .2, beta: 1 });
+    const start = t === 'WINN' ? 3900 : t === 'DYNF' ? 3600 : t === 'ILCG' ? 400 : 0;  // a few late inceptions to exercise common-start logic
+    const d = [], o = [], hi = [], lo = [], c = [], v = [];
+    let px = 20 + (h % 380);
+    if (t === '^VIX') px = 18; if (t === '^TNX') px = 4.2; if (t === '^IRX') px = 3.0;
+    const sm = 0.0108, idio = Math.sqrt(Math.max(pr.vol * pr.vol / 252 - pr.beta * pr.beta * sm * sm, 0.000004));
+    for (let i = start; i < DATES.length; i++) {
+      let ret;
+      if (t === '^VIX') { const nxt = px + 0.04 * (18 - px) - MKT[i] * 60 + gauss(r) * 0.9; ret = Math.max(9, nxt) / px - 1; }
+      else if (t === '^TNX' || t === '^IRX') { const tgt = t === '^TNX' ? 3.6 : 2.6; const nxt = Math.max(0.05, px + 0.002 * (tgt - px) + gauss(r) * 0.04); ret = nxt / px - 1; }
+      else ret = (pr.mu - pr.beta * 0.075) / 252 + pr.beta * MKT[i] + idio * gauss(r);
+      const prev = px; px = px * (1 + ret);
+      const rangeP = Math.abs(gauss(r)) * pr.vol / Math.sqrt(252) * 0.8 + 0.002;
+      const op = prev * (1 + gauss(r) * pr.vol / Math.sqrt(252) * 0.25);
+      d.push(DATES[i]); o.push(+op.toFixed(4)); c.push(+px.toFixed(4));
+      hi.push(+(Math.max(op, px) * (1 + rangeP / 2)).toFixed(4)); lo.push(+(Math.min(op, px) * (1 - rangeP / 2)).toFixed(4));
+      v.push(t.startsWith('^') ? 0 : Math.round(Math.exp(15 + (h % 4) + gauss(r) * 0.35 + Math.abs(ret) * 25)));
+    }
+    return (cache[t] = { t, d, o, h: hi, l: lo, c, ac: c.slice(), v, src: 'demo' });
+  }
+  function intraday(t) {
+    const s = prices(t); if (!s) return null; const r = rng(hash(t) + 7); const n = s.c.length;
+    const ts = [], o = [], hi = [], lo = [], c = [], v = [];
+    for (let k = 5; k >= 1; k--) {
+      const day = s.d[n - k]; const c0 = s.c[n - k - 1], c1 = s.c[n - k];
+      const base = Date.parse(day + 'T14:30:00Z') / 1000; let px = c0; const steps = 78;
+      for (let j = 0; j < steps; j++) {
+        const target = c0 + (c1 - c0) * (j + 1) / steps; const nxt = j === steps - 1 ? c1 : target + (px - target) * 0.85 + gauss(r) * c0 * 0.0009;
+        ts.push(base + j * 300); o.push(px); c.push(nxt); hi.push(Math.max(px, nxt) * (1 + Math.abs(gauss(r)) * 0.0004)); lo.push(Math.min(px, nxt) * (1 - Math.abs(gauss(r)) * 0.0004)); v.push(Math.round(s.v[n - k] / steps * (0.5 + r() * (j < 6 || j > 70 ? 3 : 1))));
+        px = nxt;
+      }
+    }
+    return { t, ts, o, h: hi, l: lo, c, v };
+  }
+  const HOLD_FUNDS = ['SPY', 'QQQ', 'XLK', 'XLF', 'VOO', 'SCHG', 'ILCG', 'WINN', 'SCHV', 'DGRO', 'FVAL', 'SCHD', 'DYNF', 'RSP', 'VTI', 'FAGCX'];
+  const STYLE = {
+    growth: { 'Technology': 2.2, 'Communication': 1.6, 'Consumer Disc.': 1.4, 'Health Care': .7, 'Financials': .6, 'Industrials': .5, 'Consumer Staples': .2, 'Energy': .1, 'Utilities': .05, 'Real Estate': .2, 'Materials': .2 },
+    value: { 'Technology': .35, 'Communication': .5, 'Consumer Disc.': .6, 'Health Care': 1.6, 'Financials': 1.8, 'Industrials': 1.4, 'Consumer Staples': 1.7, 'Energy': 1.8, 'Utilities': 1.5, 'Real Estate': 1.2, 'Materials': 1.3 },
+    blend: {}
+  };
+  const fundStyle = t => /QQQ|SCHG|ILCG|WINN|FAGCX|XLK/.test(t) ? 'growth' : /SCHV|DGRO|FVAL|SCHD/.test(t) ? 'value' : 'blend';
+  const hcache = {};
+  function history(t) {
+    if (hcache[t]) return hcache[t];
+    if (!HOLD_FUNDS.includes(t)) return null;
+    const r = rng(hash(t) + 99), st = STYLE[fundStyle(t)];
+    const sectorOnly = t === 'XLK' ? 'Technology' : t === 'XLF' ? 'Financials' : null;
+    let pool = STOCKS.filter(([s, sec]) => !sectorOnly || sec === sectorOnly);
+    const nHold = sectorOnly ? pool.length : t === 'FAGCX' ? 10 : fundStyle(t) === 'blend' ? 55 : 38;
+    const scored = pool.map(([s, sec], i) => ({ s, sec, sc: (1 / (i + 3)) * (st[sec] || 1) * (t === 'RSP' ? 0 : 1) + (t === 'RSP' ? 1 : 0) * (0.9 + r() * 0.2) * 0.02 + r() * 0.004 }));
+    scored.sort((a, b) => b.sc - a.sc);
+    let held = scored.slice(0, nHold), bench = scored.slice(nHold);
+    const NAV = 1e9 * (20 + hash(t) % 300);
+    const nd = DATES.length; const days = DATES.slice(nd - 7);
+    const pxOf = (s, d) => { const ps = prices(s); const i = ps.d.lastIndexOf(d); return ps.c[i >= 0 ? i : ps.c.length - 1]; };
+    const tot = held.reduce((a, x) => a + x.sc, 0);
+    let sh = Object.fromEntries(held.map(x => [x.s, NAV * 0.99 * x.sc / tot / pxOf(x.s, days[0])]));
+    const snaps = [];
+    days.forEach((d, di) => {
+      if (di > 0) {
+        const flow = (r() - 0.45) * 0.03; Object.keys(sh).forEach(k => sh[k] *= 1 + flow);
+        if (r() < 0.75 && !sectorOnly) { const keys = Object.keys(sh); const k = keys[Math.floor(r() * keys.length)]; sh[k] *= 1 + (r() < 0.5 ? -1 : 1) * (0.04 + r() * 0.12); }
+        if (r() < 0.45 && bench.length && !sectorOnly && t !== 'FAGCX') { const add = bench.shift(); const v = NAV * (0.002 + r() * 0.006); sh[add.s] = v / pxOf(add.s, d); held.push(add); }
+        if (r() < 0.35 && !sectorOnly && t !== 'FAGCX') { const keys = Object.keys(sh).sort((a, b) => sh[a] * pxOf(a, d) - sh[b] * pxOf(b, d)); const gone = keys[0]; delete sh[gone]; held = held.filter(x => x.s !== gone); bench.push(scored.find(x => x.s === gone)); }
+      }
+      const mv = Object.fromEntries(Object.keys(sh).map(k => [k, sh[k] * pxOf(k, d)]));
+      const tmv = Object.values(mv).reduce((a, b) => a + b, 0) / 0.99;
+      const hs = Object.keys(sh).map(k => ({ k, tk: k, nm: NAMES[k] || k, w: mv[k] / tmv * 100, sh: Math.round(sh[k]), sec: SECTOR[k] })).sort((a, b) => b.w - a.w);
+      hs.push({ k: 'CASH_USD', tk: '', nm: 'Cash & equivalents', w: 1.0, sec: 'Cash' });
+      const complete = t !== 'FAGCX';
+      const shown = complete ? hs : hs.slice(0, 10).map(h => ({ ...h, sh: undefined }));
+      snaps.push({ etf: t, asOf: d, source: 'demo', complete, n: shown.length, holdings: shown });
+    });
+    return (hcache[t] = snaps);
+  }
+  function holdingsFn(t) { const h = history(t); return h ? h[h.length - 1] : null; }
+  function changes(t) {
+    const h = history(t); if (!h) return null;
+    const days = [];
+    for (let i = 1; i < h.length; i++) { const { ev, flow } = diffHoldings(h[i - 1], h[i]); days.push({ d: h[i].asOf, from: h[i - 1].asOf, flow, ev }); }
+    return { etf: t, days };
+  }
+  function feed() {
+    const ev = [];
+    HOLD_FUNDS.forEach(t => { const c = changes(t); c && c.days.forEach(d => d.ev.forEach(e => ev.push({ etf: t, d: d.d, flow: d.flow, ...e }))); });
+    ev.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : Math.abs(b.dw) - Math.abs(a.dw));
+    return { ev };
+  }
+  function yieldsFn() {
+    const tenors = ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y'];
+    const base = [3.9, 3.85, 3.75, 3.6, 3.45, 3.45, 3.6, 3.8, 4.05, 4.55, 4.6];
+    const n = 520, d = DATES.slice(DATES.length - n), r = rng(5); const s = {};
+    tenors.forEach((t, i) => { let v = base[i] + 0.6; s[t] = d.map((_, j) => +(v += (base[i] - v) * 0.01 + gauss(r) * 0.025).toFixed(3)); });
+    return { tenors, d, s };
+  }
+  return { init, prices, intraday, holdings: holdingsFn, changes, feed, yields: yieldsFn, SECTOR };
+})();
+
+/* ---------- Indicators (computed on full history, then sliced) ---------- */
+const Ind = {
+  sma(a, n) { const o = new Array(a.length).fill(null); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) o[i] = s / n; } return o; },
+  ema(a, n) { const o = new Array(a.length).fill(null), k = 2 / (n + 1); let e = null; for (let i = 0; i < a.length; i++) { if (i === n - 1) { let s = 0; for (let j = 0; j < n; j++) s += a[j]; e = s / n; } else if (i >= n) e = a[i] * k + e * (1 - k); if (i >= n - 1) o[i] = e; } return o; },
+  boll(a, n = 20, k = 2) {
+    const m = Ind.sma(a, n), up = new Array(a.length).fill(null), lo = new Array(a.length).fill(null);
+    for (let i = n - 1; i < a.length; i++) { let s = 0; for (let j = i - n + 1; j <= i; j++) s += (a[j] - m[i]) ** 2; const sd = Math.sqrt(s / n); up[i] = m[i] + k * sd; lo[i] = m[i] - k * sd; }
+    return { mid: m, up, lo };
+  },
+  rsi(a, n = 14) {  // Wilder smoothing
+    const o = new Array(a.length).fill(null); if (a.length <= n) return o;
+    let g = 0, l = 0;
+    for (let i = 1; i <= n; i++) { const d = a[i] - a[i - 1]; if (d > 0) g += d; else l -= d; }
+    g /= n; l /= n; o[n] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+    for (let i = n + 1; i < a.length; i++) { const d = a[i] - a[i - 1]; g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    return o;
+  },
+  macd(a, f = 12, s = 26, sig = 9) {
+    const ef = Ind.ema(a, f), es = Ind.ema(a, s); const m = a.map((_, i) => ef[i] !== null && es[i] !== null ? ef[i] - es[i] : null);
+    const first = m.findIndex(v => v !== null); const sg = new Array(a.length).fill(null);
+    if (first >= 0) { const e = Ind.ema(m.slice(first), sig); e.forEach((v, i) => sg[first + i] = v); }
+    return { macd: m, signal: sg, hist: m.map((v, i) => v !== null && sg[i] !== null ? v - sg[i] : null) };
+  },
+};
+
+/* ---------- Quick per-ticker stats for tables ---------- */
+const STATS = {};
+function retFrom(s, nBack) { const a = s.ac, n = a.length; if (n <= nBack) return null; return a[n - 1] / a[n - 1 - nBack] - 1; }
+function retSince(s, dateStr) { const i = s.d.findIndex(d => d > dateStr); if (i <= 0) return null; return s.ac[s.ac.length - 1] / s.ac[i - 1] - 1; }
+function annRet(s, years) { const n = Math.round(252 * years); const r = retFrom(s, n); return r === null ? null : Math.pow(1 + r, 1 / years) - 1; }
+async function tickerStats(t) {
+  if (STATS[t]) return STATS[t];
+  const s = await prices(t); if (!s || s.c.length < 2) return (STATS[t] = null);
+  const n = s.c.length, y = new Date().getFullYear();
+  const s50 = Ind.sma(s.c, 50), s200 = Ind.sma(s.c, 200), rsi = Ind.rsi(s.c, 14);
+  const last = s.c[n - 1];
+  const yr = s.c.slice(-252);
+  return (STATS[t] = {
+    last, prev: s.c[n - 2], d1: s.ac[n - 1] / s.ac[n - 2] - 1, w1: retFrom(s, 5), m1: retFrom(s, 21), m3: retFrom(s, 63), m6: retFrom(s, 126),
+    ytd: retSince(s, `${y - 1}-12-31`), y1: retFrom(s, 252), y3: annRet(s, 3), y5: annRet(s, 5), y10: annRet(s, 10),
+    sma50: s50[n - 1], sma200: s200[n - 1], rsi: rsi[n - 1], hi52: Math.max(...yr), lo52: Math.min(...yr),
+    avgVol: s.v.slice(-63).reduce((a, b) => a + b, 0) / Math.min(63, n), first: s.d[0], lastDate: s.d[n - 1], spark: s.c.slice(-63)
+  });
+}
+function sparkSVG(a, w = 90, h = 26) {
+  if (!a || a.length < 2) return '';
+  const mn = Math.min(...a), mx = Math.max(...a), rg = mx - mn || 1;
+  const pts = a.map((v, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 2 - (v - mn) / rg * (h - 4)).toFixed(1)}`).join(' ');
+  const col = a[a.length - 1] >= a[0] ? 'var(--up)' : 'var(--down)';
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.4" points="${pts}"/></svg>`;
+}
+
+/* ---------- Portfolio engine ---------- */
+const PERIODS = [['1M', 21], ['3M', 63], ['YTD', 'ytd'], ['1Y', 252], ['3Y', 756], ['5Y', 1260], ['10Y', 2520], ['Max', 'max']];
+function periodStart(dates, p) {
+  const n = dates.length; if (p === 'max') return 0;
+  if (p === 'ytd') { const y = new Date().getFullYear(); const i = dates.findIndex(d => d >= `${y}-01-01`); return Math.max(0, i - 1); }
+  return Math.max(0, n - 1 - p);
+}
+/* Aligns adjusted-close series on a common calendar, starting where every holding has a price. */
+async function alignSeries(tickers) {
+  const ser = {}; const missing = [];
+  for (const t of tickers) { if (t === 'CASH') continue; const s = await prices(t); if (s && s.ac.length) ser[t] = s; else missing.push(t); }
+  const ts = Object.keys(ser);
+  if (!ts.length) return { dates: [], px: {}, missing, limiter: null };
+  let start = '0000', limiter = null;
+  ts.forEach(t => { if (ser[t].d[0] > start) { start = ser[t].d[0]; limiter = t; } });
+  const set = new Set(); ts.forEach(t => ser[t].d.forEach(d => { if (d >= start) set.add(d); }));
+  const dates = [...set].sort();
+  const px = {};
+  ts.forEach(t => {
+    const s = ser[t], out = new Array(dates.length); let j = 0, last = null;
+    for (let i = 0; i < dates.length; i++) { while (j < s.d.length && s.d[j] <= dates[i]) { last = s.ac[j]; j++; } out[i] = last; }
+    px[t] = out;
+  });
+  if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
+  return { dates, px, missing, limiter: ts.length > 1 ? limiter : null, start };
+}
+const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
+/* Daily backtest with drifting weights; rebalance to targets at the close of each period end. */
+function backtest(targets, al, i0, i1, reb) {
+  const T = Object.keys(targets).filter(t => al.px[t]);
+  const tot = T.reduce((a, t) => a + targets[t], 0) || 1;
+  const tw = Object.fromEntries(T.map(t => [t, targets[t] / tot]));
+  let w = { ...tw };
+  const r = [], c = Object.fromEntries(T.map(t => [t, []])), wsum = Object.fromEntries(T.map(t => [t, 0])), val = [1], dates = [al.dates[i0]];
+  const hr = Object.fromEntries(T.map(t => [t, []])), wd = Object.fromEntries(T.map(t => [t, []]));
+  for (let i = i0 + 1; i <= i1; i++) {
+    let rp = 0;
+    const ri = {};
+    T.forEach(t => { const a = al.px[t][i - 1], b = al.px[t][i]; ri[t] = a && b ? b / a - 1 : 0; hr[t].push(ri[t]); wd[t].push(w[t]); rp += w[t] * ri[t]; c[t].push(w[t] * ri[t]); wsum[t] += w[t]; });
+    r.push(rp); val.push(val[val.length - 1] * (1 + rp)); dates.push(al.dates[i]);
+    T.forEach(t => w[t] = w[t] * (1 + ri[t]) / (1 + rp));
+    if (reb !== 'N' && i < i1 && periodKey(al.dates[i], reb) !== periodKey(al.dates[i + 1], reb)) w = { ...tw };
+  }
+  const n = r.length || 1;
+  return { r, c, val, dates, hr, wd, tw, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T };
+}
+/* Carino linking: daily contributions -> period contributions that add up exactly to the compounded return */
+function carino(daily, rTotal, rDaily) {
+  const k = x => Math.abs(x) < 1e-12 ? 1 : Math.log(1 + x) / x;
+  const K = k(rTotal);
+  return daily.reduce((s, ct, i) => s + ct * k(rDaily[i]) / K, 0);
+}
+function carinoActive(dailyActive, Rp, Rb, rp, rb) {
+  const kk = (a, b) => Math.abs(a - b) < 1e-12 ? 1 / (1 + a) : (Math.log(1 + a) - Math.log(1 + b)) / (a - b);
+  const K = kk(Rp, Rb);
+  return dailyActive.reduce((s, a, i) => s + a * kk(rp[i], rb[i]) / K, 0);
+}
+const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
+function cov(a, b) { const ma = mean(a), mb = mean(b); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - ma) * (b[i] - mb); return s / Math.max(1, a.length - 1); }
+function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out.push(acc - 1); acc = 1; } k = m; acc *= 1 + r[i]; } out.push(acc - 1); return out; }
+function perfStats(bt, bb, rfAnn) {
+  const R = bt.val[bt.val.length - 1] - 1;
+  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days / 365.25;
+  const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yrs) - 1 : null;
+  const vol = sd(bt.r) * Math.sqrt(252);
+  const rfD = Math.pow(1 + (rfAnn || 0), 1 / 252) - 1;
+  const sharpe = vol ? mean(bt.r.map(x => x - rfD)) * 252 / vol : null;
+  let pk = 1, mdd = 0, ddArr = [];
+  bt.val.forEach(v => { pk = Math.max(pk, v); const dd = v / pk - 1; ddArr.push(dd); mdd = Math.min(mdd, dd); });
+  const s = { R, ann, vol, sharpe, mdd, dd: ddArr, yrs };
+  if (bb) {
+    s.beta = cov(bt.r, bb.r) / (sd(bb.r) ** 2 || 1); s.corr = cov(bt.r, bb.r) / (sd(bt.r) * sd(bb.r) || 1);
+    const act = bt.r.map((x, i) => x - bb.r[i]); s.te = sd(act) * Math.sqrt(252); s.ir = s.te ? mean(act) * 252 / s.te : null;
+    const mp = monthly(bt.r, bt.dates), mb = monthly(bb.r, bb.dates);
+    const up = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x > 0), dn = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x < 0);
+    s.upCap = up.length ? mean(up.map(a => a[0])) / mean(up.map(a => a[1])) : null;
+    s.dnCap = dn.length ? mean(dn.map(a => a[0])) / mean(dn.map(a => a[1])) : null;
+  }
+  return s;
+}
+function calendarYears(bt) {
+  const out = {}; let y = null, acc = 1;
+  for (let i = 0; i < bt.r.length; i++) { const yy = bt.dates[i + 1].slice(0, 4); if (y !== null && yy !== y) { out[y] = acc - 1; acc = 1; } y = yy; acc *= 1 + bt.r[i]; }
+  if (y) out[y] = acc - 1; return out;
+}
+async function riskFree(al, i0, i1) {
+  const s = await prices('^IRX'); if (!s) return { rf: 0, src: 'none (0%)' };
+  const from = al.dates[i0], to = al.dates[i1]; const v = s.c.filter((_, i) => s.d[i] >= from && s.d[i] <= to);
+  return v.length ? { rf: mean(v) / 100, src: '13-wk T-bill avg' } : { rf: 0, src: 'none (0%)' };
+}
+async function runModel(model, period) {
+  const hold = model.holdings.filter(h => h.t && h.w > 0);
+  const bench = parseBlend(model.benchmark || 'SPY');
+  const all = [...new Set([...hold.map(h => h.t), ...bench.map(b => b.t)])];
+  const al = await alignSeries(all);
+  if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
+  const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
+  const tg = {}; hold.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w);
+  const bt = backtest(tg, al, i0, i1, model.rebalance || 'Q');
+  const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
+  const bb = backtest(bg, al, i0, i1, 'M');
+  const { rf, src } = await riskFree(al, i0, i1);
+  const sp = perfStats(bt, bb, rf), sb = perfStats(bb, null, rf);
+  const Rp = sp.R, Rb = sb.R;
+  // Contribution: daily w_i*r_i, Carino-linked so rows add up to the model's compounded return.
+  // Active contribution vs benchmark: daily w_i*(r_i - r_bench); rows add up to model minus benchmark.
+  const contrib = bt.T.map(t => {
+    const ret = bt.hr[t].reduce((a, x) => a * (1 + x), 1) - 1;
+    const ct = carino(bt.c[t], Rp, bt.r);
+    const act = carinoActive(bt.hr[t].map((ri, i) => bt.wd[t][i] * (ri - bb.r[i])), Rp, Rb, bt.r, bb.r);
+    return { t, target: bt.tw[t], avgw: bt.avgw[t], ret, ct, act };
+  });
+  return { bt, bb, sp, sb, contrib, al, i0, i1, rf, rfSrc: src, bench, cal: calendarYears(bt), calB: calendarYears(bb) };
+}

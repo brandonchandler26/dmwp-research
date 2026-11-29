@@ -1,0 +1,84 @@
+# DMWP Research
+
+A research terminal in the style of Koyfin, branded for **Defining Moments Wealth Planners**. One web address works on a phone and a desktop. It runs on free GitHub hosting with free data sources.
+
+**What's in it**
+
+| Area | What it does |
+|---|---|
+| Markets | Index, bond, commodity and VIX tiles. Sector performance (1D–1Y). Asset-class scoreboard. Treasury yield curve (today, 1M ago, 1Y ago) with 10Y–2Y and 10Y–3M spreads |
+| Watchlists | Unlimited lists. Live quotes every 20 seconds. Columns: 1M/YTD/1Y, distance from the 50- and 200-day moving averages, RSI, 3-month sparkline. Sortable |
+| Charts | 1D/5D intraday (5-min bars) through 25 years of daily data. Candle, line or area. Indicators: SMA 50, SMA 200, EMA 20, Bollinger 20/2, volume, RSI 14, MACD. Compare up to 4 tickers on total return. Crosshair readout |
+| Models | Paste `TICKER weight` lines. Ticker or blended benchmark (`SPY 60, AGG 40`). Monthly, quarterly, annual or no rebalancing. Back-test across periods (1M–Max) |
+| Model analytics | Return, volatility, Sharpe, max drawdown, beta, correlation, up/down capture, tracking error, information ratio. Calendar-year returns. Growth of $10k with a drawdown chart |
+| Contribution & attribution | Each holding's contribution, plus contribution vs the benchmark, linked with the Carino method. Both columns tie out exactly to the model total |
+| Look-through | Underlying stock exposure across all funds in a model. Sector mix. Fund-to-fund overlap matrix. Correlation matrix |
+| Compare models | Several models on one chart, all starting on the same day |
+| Funds | Expense ratio, category, AUM, trailing returns, sector mix, full holdings table, overlap vs any other fund, change history |
+| Holdings changes | Daily feed of new buys, sell-outs, adds and trims across tracked ETFs. Strips out creation/redemption flows and price drift, so only real trades are flagged. Also flags names that several funds bought or sold in the same window |
+
+## How it works
+
+```
+GitHub repo ──► GitHub Pages serves index.html (the app) + data/*.json
+     ▲
+     └── GitHub Actions ("data robot", free on public repos)
+           • weekdays ~4:40pm ET   prices, NAVs, fund data (Yahoo; Tiingo if key added)
+           • weekdays ~7:20am ET   ETF holdings from issuer files → change detection
+           • every 15 min (market hours)  5-min intraday bars + delayed quote board
+           • daily                 Treasury yields from FRED
+Phone / work PC ──► the app ──► Finnhub (optional free key) for real-time quotes
+```
+
+There's no server to run and nothing to pay for. Models and watchlists stay in each browser. You can also sync them through the repo; see step 5.
+
+## Setup (about 15 minutes)
+
+1. **Create the repo.** At github.com, click **New repository** and name it `dmwp-research`. Make it **Public**: Actions minutes and Pages are free on public repos. Only market data lives in it, and your models stay private unless you choose to sync them (step 5).
+2. **Upload these files.** Click **Add file → Upload files** and drag in everything from this folder, keeping the `.github` folder. Then click **Commit**.
+3. **Turn on Pages.** Go to **Settings → Pages → Build and deployment**. Set Source to *Deploy from a branch*, branch `main`, folder `/ (root)`, then click **Save**. Your address will be `https://<you>.github.io/dmwp-research/`.
+4. **Run the data robot once.** Go to **Actions → Daily data → Run workflow**, then tick *Refresh all fund metadata*. It takes about 5–10 minutes. Then do the same for **Intraday bars**.
+   - Open the app and confirm the badge says **Delayed** or **Live** instead of *Demo data*.
+5. **Optional: sync models across devices.**
+   - Create a token at GitHub **Settings → Developer settings → Fine-grained tokens**. Limit it to this one repo with **Contents: Read and write**.
+   - Paste it in the app under **Settings → Sync**.
+   - Saving a model then writes `config/workspace.json`. The robot pulls data for any new ticker in your models or watchlists.
+   - Note: in a public repo, that file is visible to anyone. If that matters, a private repo + GitHub Pro costs $4/mo.
+6. **Optional: real-time quotes.** Create a free key at finnhub.io and paste it into **Settings → Live quotes**.
+7. **Optional: licensed prices.** Create a Tiingo key (free tier, or $30/mo Power). Add it under repo **Settings → Secrets and variables → Actions** as `TIINGO_API_KEY`.
+8. **Phone.** Open the URL in Safari, tap **Share → Add to Home Screen**, and it opens like an app.
+
+**Work computer:** first, just open the URL. If RBC's network blocks `github.io` or outside APIs, that settles where you can use it. Either way, check with compliance before using it for anything that touches clients.
+
+## Adding funds to holdings tracking
+
+Edit `config/universe.json → holdings`, or tap **Track holdings daily** on a fund page with sync on.
+
+| adapter | use for |
+|---|---|
+| `ssga` | SPDR funds: SPY, XLK, … |
+| `invesco` | QQQ, RSP, … |
+| `vanguard` | VOO, VTI, … (verify on first run) |
+| `ishares` | needs `"url"`: the fund's ishares.com product page |
+| `url` | any CSV/XLSX holdings download link from any issuer |
+| `top10` | anything else, including mutual funds: top 10 from Yahoo |
+| `auto` | guess from fund family, then top 10 |
+
+After each run, the run log is under **Settings → Data status → Holdings run log**. Issuers change their download links occasionally, so that's where breakages show up.
+
+## Running locally / editing
+
+The app source is in `src/`. Run `python build.py` to rebuild `index.html`. There are no frameworks and no CDNs (Google Fonts only; it falls back to system fonts).
+
+Tests: `python tests/test_diff.py` and `node tests/test_engine.js`.
+
+## Honest gaps vs Koyfin (decision checklist)
+
+| Koyfin has | Here |
+|---|---|
+| 10 years of financials & estimates, screener with thousands of filters, transcripts, news | Not included. Needs a paid fundamentals feed (FMP, EODHD) |
+| Licensed, reliable data with support | Yahoo is unofficial and can break or rate-limit. Tiingo is the licensed swap ($0–30/mo) |
+| Client-ready, compliance-friendly reports and proposals | Print one-pager only. Internal research use |
+| Custodian/statement import, households | Models only (by design, no tax lots) |
+| Daily holdings for every ETF and mutual fund | Full daily files for issuers with downloads; top 10 for the rest. Mutual funds publish full holdings only monthly or quarterly anywhere |
+| Works on day one | Needs the 15-minute setup and occasional adapter fixes |

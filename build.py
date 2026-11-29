@@ -1,0 +1,12 @@
+"""Build index.html from src/ (single self-contained file, no CDNs).
+Usage: python build.py
+"""
+from pathlib import Path
+
+src = Path(__file__).parent / "src"
+html = (src / "template.html").read_text()
+css = (src / "style.css").read_text()
+js = "\n".join((src / f).read_text() for f in ["core.js", "chart.js", "views.js", "main.js"])
+html = html.replace("/*CSS*/", css).replace("/*JS*/", js)
+(Path(__file__).parent / "index.html").write_text(html)
+print(f"index.html: {len(html) / 1024:.0f} KB")

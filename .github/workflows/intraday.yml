@@ -1,0 +1,40 @@
+name: Intraday bars (every 15 min, market hours)
+
+on:
+  schedule:
+    - cron: "*/15 13-21 * * 1-5"   # UTC; covers 9:30-4:00 ET in both EST and EDT
+  workflow_dispatch:
+
+concurrency:
+  group: data-robot
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Skip outside US market hours
+        id: gate
+        run: |
+          H=$(TZ=America/New_York date +%H%M); D=$(TZ=America/New_York date +%u)
+          if [ "$D" -le 5 ] && [ "$H" -ge 0925 ] && [ "$H" -le 1615 ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "go=0" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == '1' || github.event_name == 'workflow_dispatch'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == '1' || github.event_name == 'workflow_dispatch'
+        with:
+          python-version: "3.12"
+      - if: steps.gate.outputs.go == '1' || github.event_name == 'workflow_dispatch'
+        run: |
+          pip install -r requirements.txt
+          FINNHUB_API_KEY="${{ secrets.FINNHUB_API_KEY }}" python scripts/fetch_intraday.py
+          git config user.name "dmwp-data-robot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/intraday data/quotes.json data/status.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: intraday $(date -u +%FT%H%M)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
