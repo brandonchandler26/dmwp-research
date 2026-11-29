@@ -15,6 +15,7 @@ import datetime as dt
 import requests
 
 from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series
+import fmp
 
 START = "2000-01-01"
 TIINGO = os.environ.get("TIINGO_API_KEY", "").strip()
@@ -55,9 +56,16 @@ def from_fmp(t):
 
 
 def actions_for(t):
-    """Splits and dividends (ex-dates, per-share amounts in today's split-adjusted shares) from Yahoo."""
+    """Splits and dividends. FMP first (adds record / payment / declaration dates), Yahoo as fallback."""
     if t.startswith("^") or "=" in t or t.endswith(".NYB"):
         return None
+    if fmp.on():
+        try:
+            a = fmp.actions(t)
+            if a["divs"] or a["splits"]:
+                return a
+        except Exception as e:  # noqa
+            print(f"  fmp actions fail {t}: {e}")
     import yfinance as yf
     a = yf.Ticker(t).actions
     out = {"t": t, "splits": [], "divs": []}
@@ -289,6 +297,19 @@ def main():
             meta[t]["first"] = got[t]["d"][0]
             meta[t]["last"] = got[t]["d"][-1]
             meta[t]["src"] = got[t]["src"]
+    # FMP fund facts (expense ratio, AUM, inception, holdings count) and company profiles override Yahoo's
+    if fmp.on():
+        nf = 0
+        for t in tickers:
+            if t.startswith("^") or "=" in t or t.endswith(".NYB"):
+                continue
+            try:
+                f = fmp.facts(t, (meta.get(t) or {}).get("type"))
+                if f:
+                    meta.setdefault(t, {}).update(f); nf += 1
+            except Exception as e:  # noqa
+                print(f"  fmp facts fail {t}: {e}")
+        print(f"FMP facts merged for {nf} tickers")
     save_json(DATA / "meta.json", meta)
     # a ticker that failed today keeps its saved file and stays in the universe (flagged stale by the health check)
     prev = set((load_json(DATA / "universe.json", {}) or {}).get("tickers", []))

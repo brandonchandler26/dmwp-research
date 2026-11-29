@@ -57,6 +57,15 @@ def main():
         row["ok"] = row.get("status") == 200 and not row.get("error") and (row.get("rows") or 0) > 0
         out["results"].append(row)
         print(("OK  " if row["ok"] else "--  ") + path, params, row.get("rows"), row.get("error", ""))
+    # can a web page call FMP directly? (needs Access-Control-Allow-Origin)
+    try:
+        r = requests.get(B + "quote", params={"symbol": "AAPL", "apikey": KEY}, headers={"Origin": "https://brandonchandler26.github.io"}, timeout=30)
+        out["cors"] = {"status": r.status_code, "allowOrigin": r.headers.get("Access-Control-Allow-Origin")}
+        r2 = requests.options(B + "quote", headers={"Origin": "https://brandonchandler26.github.io", "Access-Control-Request-Method": "GET"}, timeout=30)
+        out["corsPreflight"] = {"status": r2.status_code, "allowOrigin": r2.headers.get("Access-Control-Allow-Origin")}
+    except Exception as e:  # noqa
+        out["cors"] = {"error": str(e)[:150]}
+    print("CORS:", out.get("cors"), out.get("corsPreflight"))
     save_json(DATA / "status" / "fmp_probe.json", out, compact=False)
 
 

@@ -11,6 +11,7 @@ import time
 import requests
 
 from common import DATA, universe, save_json, safe_name, update_status, now_iso, load_json
+import fmp
 
 FINNHUB = os.environ.get("FINNHUB_API_KEY", "").strip()
 
@@ -35,6 +36,44 @@ def extended(tickers, quotes):
         except Exception as e:  # noqa
             print(f"  ext fail {t}: {e}")
     print(f"Extended-hours quotes: {n}")
+
+
+def fmp_quotes(tickers, quotes):
+    """Real-time quotes for everything (stocks, ETFs, mutual-fund NAVs, indexes) in a few batch calls,
+    plus pre-market / after-hours last trades outside regular hours."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    n = 0
+    syms = [t for t in tickers if "=" not in t and not t.endswith(".NYB")]
+    for i in range(0, len(syms), 100):
+        try:
+            for q in fmp.get("batch-quote", symbols=",".join(syms[i:i + 100])) or []:
+                t = q.get("symbol")
+                if not t or q.get("price") is None:
+                    continue
+                quotes[t] = {**quotes.get(t, {}), "p": q["price"], "pc": q.get("previousClose"), "ts": q.get("timestamp"),
+                             "o": q.get("open"), "h": q.get("dayHigh"), "l": q.get("dayLow"), "v": q.get("volume"), "src": "FMP"}
+                n += 1
+        except Exception as e:  # noqa
+            print(f"  fmp batch-quote fail: {e}")
+    now = dt.datetime.now(ZoneInfo("America/New_York")); hm = now.hour * 100 + now.minute
+    kind = "pre" if 400 <= hm < 930 else "post" if 1600 <= hm < 2000 else None
+    ne = 0
+    if kind and now.isoweekday() <= 5:
+        meta = load_json(DATA / "meta.json", {}) or {}
+        for t in syms:
+            if t.startswith("^") or meta.get(t, {}).get("type") == "MUTUALFUND":
+                continue
+            try:
+                a = fmp.one("aftermarket-trade", symbol=t)
+                if a and a.get("price") and t in quotes:
+                    ts = int(a["timestamp"] / 1000) if a.get("timestamp", 0) > 1e11 else a.get("timestamp")
+                    quotes[t]["ext"] = {"kind": kind, "p": a["price"], "ts": ts, "base": quotes[t]["p"] if kind == "post" else quotes[t].get("pc")}
+                    ne += 1
+            except Exception as e:  # noqa
+                print(f"  fmp aftermarket fail {t}: {e}")
+    print(f"FMP quotes: {n}, extended-hours: {ne}")
+    return n
 
 
 def finnhub_quotes(tickers, quotes):
@@ -88,9 +127,12 @@ def main():
                 }
             except Exception as e:  # noqa
                 print(f"  intraday fail {t}: {e}")
-    if FINNHUB:
-        finnhub_quotes(tickers, quotes)
-    extended(tickers, quotes)
+    if fmp.on() and fmp_quotes(tickers, quotes) > 0:
+        pass   # FMP covers real-time + extended hours; skip the slower Finnhub / Yahoo passes
+    else:
+        if FINNHUB:
+            finnhub_quotes(tickers, quotes)
+        extended(tickers, quotes)
     save_json(DATA / "quotes.json", {"at": now_iso(), "q": quotes})
     update_status("intraday", {"ok": len(quotes)})
     print(f"Intraday saved for {len(quotes)} tickers")

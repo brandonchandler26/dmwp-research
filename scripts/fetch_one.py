@@ -10,6 +10,7 @@ import sys
 import re
 
 from common import DATA, save_json, safe_name, now_iso, load_json, guard_series
+import fmp
 from fetch_prices import from_tiingo, from_fmp, yf_batch, meta_for, actions_for, TIINGO, FMP
 
 
@@ -71,6 +72,11 @@ def main(raw):
         except Exception as e:  # noqa
             m = {}
             print(f"meta fail {t}: {e}")
+        if fmp.on():
+            try:
+                m.update(fmp.facts(t, m.get("type")))
+            except Exception as e:  # noqa
+                print(f"fmp facts fail {t}: {e}")
         m.update({"first": s["d"][0], "last": s["d"][-1], "src": s["src"]})
         try:
             i = intraday(t)
