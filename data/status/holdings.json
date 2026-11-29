@@ -1,10 +1,10 @@
 {
- "at": "2026-11-29T16:02:49Z",
+ "at": "2026-11-29T16:33:00Z",
  "log": [
   {
    "t": "SPY",
    "ok": true,
-   "src": "ssga",
+   "src": "fmp",
    "n": 505,
    "events": 0,
    "err": []
@@ -12,24 +12,24 @@
   {
    "t": "XLK",
    "ok": true,
-   "src": "ssga",
-   "n": 79,
+   "src": "fmp",
+   "n": 78,
    "events": 0,
    "err": []
   },
   {
    "t": "XLF",
    "ok": true,
-   "src": "ssga",
-   "n": 80,
+   "src": "fmp",
+   "n": 78,
    "events": 0,
    "err": []
   },
   {
    "t": "XLV",
    "ok": true,
-   "src": "ssga",
-   "n": 64,
+   "src": "fmp",
+   "n": 63,
    "events": 0,
    "err": []
   },
@@ -39,10 +39,7 @@
    "src": "fmp",
    "n": 102,
    "events": 0,
-   "err": [
-    "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
-    "invesco_api: 406 Client Error: Not Acceptable for url: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/"
-   ]
+   "err": []
   },
   {
    "t": "RSP",
@@ -50,48 +47,45 @@
    "src": "fmp",
    "n": 505,
    "events": 0,
-   "err": [
-    "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
-    "invesco_api: 406 Client Error: Not Acceptable for url: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/RSP/holdings/"
-   ]
+   "err": []
   },
   {
    "t": "VOO",
    "ok": true,
-   "src": "vanguard",
-   "n": 503,
+   "src": "fmp",
+   "n": 504,
    "events": 0,
    "err": []
   },
   {
    "t": "VTI",
    "ok": true,
-   "src": "vanguard",
-   "n": 3475,
+   "src": "fmp",
+   "n": 3469,
    "events": 0,
    "err": []
   },
   {
    "t": "IEMG",
    "ok": true,
-   "src": "ishares",
-   "n": 2823,
+   "src": "fmp",
+   "n": 2685,
    "events": 0,
    "err": []
   },
   {
    "t": "DYNF",
    "ok": true,
-   "src": "ishares",
-   "n": 276,
+   "src": "fmp",
+   "n": 274,
    "events": 0,
    "err": []
   },
   {
    "t": "ILCG",
    "ok": true,
-   "src": "ishares",
-   "n": 329,
+   "src": "fmp",
+   "n": 326,
    "events": 0,
    "err": []
   },
@@ -122,8 +116,8 @@
   {
    "t": "DGRO",
    "ok": true,
-   "src": "ishares",
-   "n": 398,
+   "src": "fmp",
+   "n": 391,
    "events": 0,
    "err": []
   },
@@ -146,8 +140,8 @@
   {
    "t": "FAGCX",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 88,
    "events": 0,
    "err": []
   },
@@ -173,9 +167,7 @@
    "src": "fmp",
    "n": 1,
    "events": 0,
-   "err": [
-    "vanguard: vanguard returned no entities"
-   ]
+   "err": []
   },
   {
    "t": "BND",
@@ -183,9 +175,7 @@
    "src": "fmp",
    "n": 1,
    "events": 0,
-   "err": [
-    "vanguard: vanguard returned no entities"
-   ]
+   "err": []
   },
   {
    "t": "FESM",
@@ -222,16 +212,16 @@
   {
    "t": "VEA",
    "ok": true,
-   "src": "vanguard",
-   "n": 3809,
+   "src": "fmp",
+   "n": 3824,
    "events": 0,
    "err": []
   },
   {
    "t": "VOE",
    "ok": true,
-   "src": "vanguard",
-   "n": 167,
+   "src": "fmp",
+   "n": 168,
    "events": 0,
    "err": []
   }

@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T16:02:32Z",
+ "at": "2026-11-29T16:32:56Z",
  "ok": 83,
  "missing": [],
  "guarded": [
@@ -39,16 +39,30 @@
   "^NDX: download truncated (starts 2007-01-16); spliced onto saved history from 2000-01-03",
   "^RUT: download truncated (starts 2007-01-17); spliced onto saved history from 2000-01-03",
   "^SP400: new download older than saved data (2023-07-28 < 2026-11-27); kept saved",
+  "ES=F: download truncated (starts 2007-09-26); spliced onto saved history from 2000-09-18",
+  "NQ=F: download truncated (starts 2007-05-02); spliced onto saved history from 2000-09-18",
+  "YM=F: download truncated (starts 2007-05-01); spliced onto saved history from 2002-04-05",
+  "ZN=F: download truncated (starts 2007-04-16); spliced onto saved history from 2000-09-21",
+  "ZB=F: download truncated (starts 2007-08-29); spliced onto saved history from 2000-09-21",
+  "CL=F: download truncated (starts 2007-04-24); spliced onto saved history from 2000-08-23",
+  "NG=F: rejected new download: dates out of order / duplicated",
+  "GC=F: download truncated (starts 2007-09-04); spliced onto saved history from 2000-08-30",
+  "DX-Y.NYB: download truncated (starts 2007-08-13); spliced onto saved history from 2000-01-03",
   "IMCG: download truncated (starts 2007-01-16); spliced onto saved history from 2004-07-13",
   "SMH: download truncated (starts 2007-01-16); spliced onto saved history from 2000-06-05",
   "AAPL: download truncated (starts 2007-01-16); spliced onto saved history from 2000-01-03",
   "IVE: download truncated (starts 2007-01-16); spliced onto saved history from 2000-05-26",
   "NVDA: download truncated (starts 2007-01-16); spliced onto saved history from 2000-01-03"
  ],
- "fmpRejected": [],
+ "fmpRejected": [
+  "SI=F: median close gap 0.544%, return gap 0.019%",
+  "HG=F: median close gap 0.691%, return gap 0.027%",
+  "BTC=F: median close gap 0.314%, return gap 0.416%"
+ ],
+ "bulkFilled": [],
  "sources": {
-  "FMP": 67,
+  "FMP": 76,
   "Tiingo": 1,
-  "Yahoo": 15
+  "Yahoo": 6
  }
 }
