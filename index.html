@@ -950,7 +950,17 @@ class Chart {
     // series
     S.forEach((s, si) => {
       const c = s.color || cssv('--c' + (si + 1));
-      if (s.type === 'candle' && s.o && n <= plotW / 1.6) {
+      if (s.type === 'ohlc' && s.o) {
+        // Koyfin-style OHLC bars: high-low line, open tick left, close tick right
+        const tk = Math.max(1.5, Math.min(5, step * 0.35));
+        g.lineWidth = step > 4 ? 1.4 : 1;
+        for (let i = 0; i < n; i++) {
+          if (s.c[i] === null) continue; const up = s.c[i] >= s.o[i]; g.strokeStyle = up ? col.up : col.down; const xx = Math.round(X(i)) + 0.5;
+          g.beginPath(); g.moveTo(xx, Y(s.h[i])); g.lineTo(xx, Y(s.l[i]));
+          g.moveTo(xx - tk, Y(s.o[i])); g.lineTo(xx, Y(s.o[i])); g.moveTo(xx, Y(s.c[i])); g.lineTo(xx + tk, Y(s.c[i])); g.stroke();
+        }
+        g.lineWidth = 1;
+      } else if (s.type === 'candle' && s.o && n <= plotW / 1.6) {
         const bw = Math.max(1, step * 0.62);
         for (let i = 0; i < n; i++) {
           if (s.c[i] === null) continue; const up = s.c[i] >= s.o[i]; g.strokeStyle = g.fillStyle = up ? col.up : col.down;
@@ -1226,7 +1236,7 @@ async function vChart(t) {
     <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <div class="row"><div class="seg" id="typ">${['candle', 'line', 'area'].map(x => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>
+      <div class="row"><div class="seg" id="typ">${[['candle', 'Candle'], ['ohlc', 'Bars'], ['line', 'Line'], ['area', 'Area']].map(([x, lb]) => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${lb}</button>`).join('')}</div>
       <div class="seg" id="scl">${[['auto', 'Auto'], ['lin', 'Linear'], ['log', 'Log']].map(([k, l]) => `<button data-v="${k}" class="${(S.scale || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
     <div class="row" style="margin-bottom:8px" id="inds">
       <span class="chip on" style="cursor:default">${swatch('main', col('main'), 'Price line color')}${esc(t.replace('^', ''))}</span>
@@ -1316,8 +1326,9 @@ async function drawMain(t, S) {
   const plotW = Math.max(200, ($('#chart').clientWidth || 600) - 64);
   let agg = null;
   if (!intra && !pct && S.type === 'candle') { const nd = n - i0; if (nd > plotW / 3) agg = nd / 5 > plotW / 3 ? 'M' : 'W'; }
+  if (!intra && !pct && S.type === 'ohlc') { const nd = n - i0; if (nd > plotW / 1.2) agg = nd / 5 > plotW / 1.2 ? 'M' : 'W'; }
   let idx, X, O, Hh, Lw, Cc, V;
-  if (agg) { const A = aggregateBars(x, o, h, l, c, v, i0, agg); idx = A.end; X = A.x; O = A.o; Hh = A.h; Lw = A.l; Cc = A.c; V = A.v; note += (agg === 'W' ? 'Weekly' : 'Monthly') + ' candles at this range (indicators use daily data). '; }
+  if (agg) { const A = aggregateBars(x, o, h, l, c, v, i0, agg); idx = A.end; X = A.x; O = A.o; Hh = A.h; Lw = A.l; Cc = A.c; V = A.v; note += (agg === 'W' ? 'Weekly' : 'Monthly') + (S.type === 'ohlc' ? ' bars' : ' candles') + ' at this range (indicators use daily data). '; }
   else { idx = Array.from({ length: n - i0 }, (_, k) => i0 + k); const sl = a => a.slice(i0); X = sl(x); O = sl(o); Hh = sl(h); Lw = sl(l); Cc = sl(c); V = sl(v); }
   const pick = a => idx.map(i => a[i]);   // sample a full-length daily series at the shown bars
   const auto = !intra && ['5Y', '10Y', 'Max'].includes(S.range);

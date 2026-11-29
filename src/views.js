@@ -155,7 +155,7 @@ async function vChart(t) {
     <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <div class="row"><div class="seg" id="typ">${['candle', 'line', 'area'].map(x => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>
+      <div class="row"><div class="seg" id="typ">${[['candle', 'Candle'], ['ohlc', 'Bars'], ['line', 'Line'], ['area', 'Area']].map(([x, lb]) => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${lb}</button>`).join('')}</div>
       <div class="seg" id="scl">${[['auto', 'Auto'], ['lin', 'Linear'], ['log', 'Log']].map(([k, l]) => `<button data-v="${k}" class="${(S.scale || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
     <div class="row" style="margin-bottom:8px" id="inds">
       <span class="chip on" style="cursor:default">${swatch('main', col('main'), 'Price line color')}${esc(t.replace('^', ''))}</span>
@@ -245,8 +245,9 @@ async function drawMain(t, S) {
   const plotW = Math.max(200, ($('#chart').clientWidth || 600) - 64);
   let agg = null;
   if (!intra && !pct && S.type === 'candle') { const nd = n - i0; if (nd > plotW / 3) agg = nd / 5 > plotW / 3 ? 'M' : 'W'; }
+  if (!intra && !pct && S.type === 'ohlc') { const nd = n - i0; if (nd > plotW / 1.2) agg = nd / 5 > plotW / 1.2 ? 'M' : 'W'; }
   let idx, X, O, Hh, Lw, Cc, V;
-  if (agg) { const A = aggregateBars(x, o, h, l, c, v, i0, agg); idx = A.end; X = A.x; O = A.o; Hh = A.h; Lw = A.l; Cc = A.c; V = A.v; note += (agg === 'W' ? 'Weekly' : 'Monthly') + ' candles at this range (indicators use daily data). '; }
+  if (agg) { const A = aggregateBars(x, o, h, l, c, v, i0, agg); idx = A.end; X = A.x; O = A.o; Hh = A.h; Lw = A.l; Cc = A.c; V = A.v; note += (agg === 'W' ? 'Weekly' : 'Monthly') + (S.type === 'ohlc' ? ' bars' : ' candles') + ' at this range (indicators use daily data). '; }
   else { idx = Array.from({ length: n - i0 }, (_, k) => i0 + k); const sl = a => a.slice(i0); X = sl(x); O = sl(o); Hh = sl(h); Lw = sl(l); Cc = sl(c); V = sl(v); }
   const pick = a => idx.map(i => a[i]);   // sample a full-length daily series at the shown bars
   const auto = !intra && ['5Y', '10Y', 'Max'].includes(S.range);

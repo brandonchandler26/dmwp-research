@@ -86,7 +86,17 @@ class Chart {
     // series
     S.forEach((s, si) => {
       const c = s.color || cssv('--c' + (si + 1));
-      if (s.type === 'candle' && s.o && n <= plotW / 1.6) {
+      if (s.type === 'ohlc' && s.o) {
+        // Koyfin-style OHLC bars: high-low line, open tick left, close tick right
+        const tk = Math.max(1.5, Math.min(5, step * 0.35));
+        g.lineWidth = step > 4 ? 1.4 : 1;
+        for (let i = 0; i < n; i++) {
+          if (s.c[i] === null) continue; const up = s.c[i] >= s.o[i]; g.strokeStyle = up ? col.up : col.down; const xx = Math.round(X(i)) + 0.5;
+          g.beginPath(); g.moveTo(xx, Y(s.h[i])); g.lineTo(xx, Y(s.l[i]));
+          g.moveTo(xx - tk, Y(s.o[i])); g.lineTo(xx, Y(s.o[i])); g.moveTo(xx, Y(s.c[i])); g.lineTo(xx + tk, Y(s.c[i])); g.stroke();
+        }
+        g.lineWidth = 1;
+      } else if (s.type === 'candle' && s.o && n <= plotW / 1.6) {
         const bw = Math.max(1, step * 0.62);
         for (let i = 0; i < n; i++) {
           if (s.c[i] === null) continue; const up = s.c[i] >= s.o[i]; g.strokeStyle = g.fillStyle = up ? col.up : col.down;
