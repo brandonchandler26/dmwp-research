@@ -87,11 +87,19 @@ class Chart {
     if (cfg.bg) { g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H); }
     g.font = '11px ' + cssv('--mono'); g.textBaseline = 'middle';
     // grid + y labels
-    const ticks = logPct ? niceTicks((mn - 1) * 100, (mx - 1) * 100, Math.max(3, Math.floor(mainH / 50))).map(p => 1 + p / 100).filter(r => r > 0) : useLog ? logTicks(mn, mx, Math.max(3, Math.floor(mainH / 50))) : niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
+    // dense, readable y labels: aim for one every ~30px; on log scale use round linear steps when the range is
+    // narrow (looks like Koyfin/Yahoo) and 1-2-5 style steps when it spans multiples, then drop any that crowd together
+    const plotH = mainH - (cfg.vol ? mainH * 0.18 * 0.6 : 0), want = Math.max(5, Math.floor(plotH / 24));
+    let ticks = logPct ? niceTicks((mn - 1) * 100, (mx - 1) * 100, want).map(p => 1 + p / 100).filter(r => r > 0)
+      : useLog ? (mx / mn < 3 ? niceTicks(mn, mx, want) : logTicks(mn, mx, want)) : niceTicks(mn, mx, want);
+    { const kept = []; let lastY = Infinity; ticks.slice().sort((a, b) => a - b).forEach(t => { const y = Y(t); if (lastY - y >= 16) { kept.push(t); lastY = y; } }); ticks = kept; }
+    const stepV = ticks.length > 1 ? Math.min(...ticks.slice(1).map((t, i) => t - ticks[i])) : mx - mn;
+    const dec = stepV >= 1 ? 0 : stepV >= 0.1 ? (Math.abs(stepV * 10 - Math.round(stepV * 10)) < 1e-6 ? 1 : 2) : stepV >= 0.01 ? 2 : 3;
     const pctSpan = Math.abs(asPct(mx) - asPct(mn));
-    const yf = cfg.yfmt || (v => cfg.pct ? (asPct(v) > 0 ? '+' : '') + asPct(v).toFixed(pctSpan < 5 ? 1 : 0) + '%' : fmtAxis(v, mx - mn));
+    const yf = cfg.yfmt || (v => cfg.pct ? (asPct(v) > 0 ? '+' : '') + asPct(v).toFixed(pctSpan < 5 ? 1 : 0) + '%' : Math.abs(v) >= 1e5 ? fmt.big(v) : v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }));
     g.strokeStyle = col.grid; g.fillStyle = col.muted; g.lineWidth = 1;
-    ticks.forEach(t => { const y = Y(t); if (y < padT || y > padT + mainH) return; g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); g.fillText(yf(t), W - padR + 6, y); });
+    const tagYs = cfg.pct ? [] : S.map(s => lastVal(s.y)).filter(v => v !== null && v > 0 || (!useLog && v !== null)).map(v => Y(v));
+    ticks.forEach(t => { const y = Y(t); if (y < padT || y > padT + mainH) return; g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); if (!tagYs.some(ty => Math.abs(ty - y) < 13)) g.fillText(yf(t), W - padR + 6, y); });
     if (cfg.pct) { const z = Y(logPct ? 1 : 0); g.strokeStyle = col.muted; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, z); g.lineTo(W - padR, z); g.stroke(); g.setLineDash([]); }
     // x labels
     const xl = Math.max(2, Math.floor(plotW / 90)); const xs = n / xl;
@@ -142,7 +150,7 @@ class Chart {
     });
     O.forEach(o => line(g, o.y, X, Y, o.color, o.width || 1.3, o.dash));
     // last value tags
-    S.forEach((s, si) => { const lv = lastVal(s.y); if (lv === null) return; tag(g, W - padR, Y(lv), yf(lv), s.color || cssv('--c' + (si + 1)), '#fff'); });
+    S.forEach((s, si) => { const lv = lastVal(s.y); if (lv === null) return; tag(g, W - padR, Y(lv), cfg.pct ? yf(lv) : (Math.abs(lv) >= 1e5 ? fmt.big(lv) : lv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), s.color || cssv('--c' + (si + 1)), '#fff'); });
     // sub panes
     panes.forEach((p, pi) => {
       const top = padT + mainH + pi * subH + 6, h = subH - 10;
@@ -248,7 +256,7 @@ function hexA(c, a) {
   return c.replace('rgb(', 'rgba(').replace(')', `,${a})`);
 }
 function logTicks(mn, mx, count) {
-  for (const steps of [[1, 1.5, 2, 3, 4, 5, 6, 8], [1, 2, 3, 5], [1, 2, 5], [1, 5], [1]]) {
+  for (const steps of [[1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9], [1, 1.5, 2, 3, 4, 5, 6, 8], [1, 2, 3, 5], [1, 2, 5], [1, 5], [1]]) {
     const out = [];
     for (let e = Math.floor(Math.log10(mn)) - 1; e <= Math.ceil(Math.log10(mx)); e++) steps.forEach(s => { const v = s * Math.pow(10, e); if (v >= mn && v <= mx) out.push(+v.toPrecision(6)); });
     if (out.length <= count * 1.4) return out.length >= 2 ? out : niceTicks(mn, mx, count);
