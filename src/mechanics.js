@@ -36,7 +36,7 @@ function mxDraw(tab) {
 /* ---------------- Conditions (score) ---------------- */
 function mxScore(B) {
   const S = MX.score || {}, H = MX.coreHist;
-  const parts = (S.parts || []).map(p => `<tr><td class="txt l"><b>${esc(p.k)}</b></td><td>${mxSig(p.s)}</td><td class="txt l small">${esc(p.why)}</td></tr>`).join('');
+  const parts = (S.parts || []).map(p => `<tr><td class="txt l"><b>${esc(p.k)}</b></td><td>${mxSig(p.s)}</td><td class="txt l small" style="white-space:normal;min-width:260px">${esc(p.why)}</td></tr>`).join('');
   B.innerHTML = `<div class="grid g2">
     <div class="card"><h2>Deployment conditions</h2>
       <div class="row" style="gap:14px;align-items:baseline"><div class="p ${mxVerdictCls(S.verdict)}" style="font-size:30px;font-weight:700">${esc(S.verdict || '—')}</div><div class="small muted">score ${S.total > 0 ? '+' : ''}${S.total ?? '—'} of ±${S.max ?? '—'}</div></div>
@@ -123,7 +123,8 @@ async function mxLev() {
   const LV = MX.lev || []; if (!$('#mxLevTbl')) return;
   const us = [...new Set(LV.map(x => x.u))];
   const qs = await Promise.all(us.map(u => Q.get(u).catch(() => null)));
-  const mv = {}; us.forEach((u, i) => { const q = qs[i]; if (q && isNum(q.p) && isNum(q.pc) && q.pc) mv[u] = q.p / q.pc - 1; });
+  const mv = {}; LV.forEach(x => { if (isNum(x.r)) mv[x.u] = x.r; });   // robot's last-session move, replaced by live quotes below
+  us.forEach((u, i) => { const q = qs[i]; if (q && isNum(q.p) && isNum(q.pc) && q.pc) mv[u] = q.p / q.pc - 1; });
   const rows = LV.map(x => ({ ...x, r: mv[x.u], reb: isNum(mv[x.u]) ? x.aum * x.L * (x.L - 1) * mv[x.u] : null }));
   const G = {}; rows.forEach(r => { const g = G[r.g] || (G[r.g] = { g: r.g, u: r.u, r: r.r, reb: 0, aum: 0 }); g.reb += r.reb || 0; g.aum += r.aum; });
   const tot = rows.reduce((a, r) => a + (r.reb || 0), 0);

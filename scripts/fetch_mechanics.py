@@ -408,12 +408,20 @@ def build_cta(start):
 
 def build_lev():
     info = fmp.pmap(lambda t: fmp.one("etf/info", symbol=t), [x[0] for x in LEV], workers=8)
+    us = sorted({x[2] for x in LEV})
+    mv = {}
+    try:
+        for q in fmp.get("batch-quote", symbols=",".join(us)) or []:
+            if q.get("symbol") and q.get("price") and q.get("previousClose"):
+                mv[q["symbol"]] = round(q["price"] / q["previousClose"] - 1, 5)
+    except Exception as e:  # noqa
+        print("lev quotes", e)
     out = []
     for t, L, px, grp in LEV:
         i = info.get(t) or {}
         aum = i.get("assetsUnderManagement")
         if aum:
-            out.append({"t": t, "L": L, "u": px, "g": grp, "aum": aum, "nm": i.get("name")})
+            out.append({"t": t, "L": L, "u": px, "g": grp, "aum": aum, "nm": i.get("name"), "r": mv.get(px)})
     return out
 
 
@@ -469,7 +477,7 @@ def build_flows(today):
     rows = []
     for t, h in H.items():
         if len(h) < 2:
-            rows.append({"t": t, "aum": h[-1][3] if h else None, "n": len(h)}); continue
+            rows.append({"t": t, "aum": h[-1][3] if h else None, "n": len(h), "since": h[0][0] if h else None}); continue
         def flow(k):
             j = max(0, len(h) - 1 - k)
             return sum((h[i][1] - h[i - 1][1]) * h[i][2] for i in range(j + 1, len(h)))
