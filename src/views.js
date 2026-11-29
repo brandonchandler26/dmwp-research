@@ -1172,6 +1172,9 @@ function vSettings() {
   <div class="card"><h2>Live data in this browser</h2><p class="small">Your <b>FMP</b> key here turns on real-time and pre/after-market quotes for everything (stocks, ETFs, fund NAVs, indexes, futures), symbol search across all US listings, and live company / fund research for <i>any</i> ticker — not just the ones the robot tracks. Without it, pages use the robot's files (quotes every 15 minutes, research nightly).</p>
     <div class="row"><input class="in" id="sFmp" type="password" placeholder="FMP API key" value="${esc(WS.settings.fmp || '')}" style="flex:1"><button class="btn pri" id="sFmpSave">Save</button><button class="btn" id="sFmpTest">Test</button></div>
     <p class="tiny muted" id="sFmpMsg">financialmodelingprep.com → Dashboard → API key. It's stored only in this browser's local storage — never synced to GitHub. Add it once on your phone and once on your work computer.</p>
+    <p class="small" style="margin-top:12px"><b>Massive</b> options key (formerly Polygon.io) — dealer gamma, open interest and options flow on Market mechanics</p>
+    <div class="row"><input class="in" id="sMv" type="password" placeholder="Massive API key" value="${esc(WS.settings.massive || '')}" style="flex:1"><button class="btn pri" id="sMvSave">Save</button><button class="btn" id="sMvTest">Test</button></div>
+    <p class="tiny muted" id="sMvMsg">massive.com → Dashboard → API keys. Options Starter or higher is needed for the chain snapshot. Stored only in this browser, never synced.</p>
     <p class="small" style="margin-top:12px"><b>Finnhub</b> (backup, used only when there's no FMP key here)</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
     <p class="tiny muted"><b>Tiingo key:</b> not entered here — it lives in your GitHub repo as the secret <code>TIINGO_API_KEY</code>, where the data robot uses it for daily prices. ${D.status && D.status.prices ? 'Last price run: ' + esc(new Date(D.status.prices.at).toLocaleString()) + '.' : ''}</p></div>
@@ -1205,6 +1208,10 @@ function vSettings() {
     <tr><td class="txt l">Hyperliquid perps</td><td class="txt l">Hyperliquid's own API</td></tr></table>
     <p class="tiny muted">FMP is a licensed commercial feed. Even so, for client-facing material follow RBC compliance on approved data sources.</p></div>
   </div></div>`;
+  $('#sMvSave').onclick = () => { WS.settings.massive = $('#sMv').value.trim(); saveWS(false); MV.host = null; toast('Saved'); };
+  $('#sMvTest').onclick = async () => { WS.settings.massive = $('#sMv').value.trim(); MV.host = null; const m = $('#sMvMsg'); m.textContent = 'Testing…';
+    try { const j = await MV.get('/v3/snapshot/options/SPY', { limit: 1 }); const r = (j.results || [])[0]; m.innerHTML = r ? `<span class="up">✓ Working</span> — option chain snapshot OK (${esc(r.details && r.details.ticker || '')}${isNum(r.open_interest) ? ', open interest ' + r.open_interest.toLocaleString() : ''}). Click Save to keep it.` : '<span class="down">✕ Connected, but no contracts came back.</span>'; }
+    catch (e) { m.innerHTML = String(e.message).startsWith('AUTH') ? `<span class="down">✕ Massive refused: ${esc(e.message.slice(5))}</span> — the chain snapshot needs Options Starter or higher.` : `<span class="down">✕ ${esc(e.message)}</span>`; } };
   $('#sFhSave').onclick = () => { WS.settings.finnhub = $('#sFh').value.trim(); saveWS(false); D.quotes = {}; toast('Saved'); };
   $('#sFmpSave').onclick = () => { WS.settings.fmp = $('#sFmp').value.trim(); saveWS(false); D.quotes = {}; FMPX._c.clear(); toast('Saved'); };
   $('#sFmpTest').onclick = async () => { WS.settings.fmp = $('#sFmp').value.trim(); FMPX._c.clear(); const q = await FMPX.one('quote', { symbol: 'SPY' }, 0); $('#sFmpMsg').innerHTML = q && q.price ? `<span class="up">✓ Working</span> — SPY ${fmt.p(q.price)} real-time. Click Save to keep it.` : '<span class="down">✕ No answer from FMP with that key.</span>'; };

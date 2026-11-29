@@ -1,7 +1,7 @@
 /* ===== Market mechanics: flows and positioning that move markets without any change in fundamentals =====
    Robot file: data/market/mechanics.json (scripts/fetch_mechanics.py, daily after the close).
    Live (with the browser FMP key): volatility indexes, futures, leveraged-ETF rebalance estimate, implied opening gap. */
-const MX_TABS = [['score', 'Conditions'], ['vol', 'Volatility'], ['pos', 'Positioning & forced flows'], ['opt', 'Put/call'], ['breadth', 'Breadth & credit'], ['cal', 'Calendar flows'], ['gap', 'Overnight & gaps']];
+const MX_TABS = [['score', 'Conditions'], ['gex', 'Dealer gamma'], ['vol', 'Volatility'], ['pos', 'Positioning & forced flows'], ['opt', 'Put/call'], ['breadth', 'Breadth & credit'], ['cal', 'Calendar flows'], ['gap', 'Overnight & gaps']];
 let MX = null, MXtimer = null;
 const mxNum = (v, d = 2) => isNum(v) ? (+v).toFixed(d) : '—';
 const mxPP = (v, d = 2) => isNum(v) ? (v > 0 ? '+' : '') + (+v).toFixed(d) + '%' : '—';
@@ -28,7 +28,7 @@ async function vMechanics(tab) {
 function mxDraw(tab) {
   clearInterval(MXtimer);
   const B = $('#mxBody'); if (!B) return;
-  const fn = { score: mxScore, vol: mxVol, pos: mxPos, opt: mxOpt, breadth: mxBreadth, cal: mxCal, gap: mxGap }[tab] || mxScore;
+  const fn = { score: mxScore, gex: mxGex, vol: mxVol, pos: mxPos, opt: mxOpt, breadth: mxBreadth, cal: mxCal, gap: mxGap }[tab] || mxScore;
   fn(B);
   B.insertAdjacentHTML('beforeend', `<p class="tiny muted" style="margin-top:12px">Robot data as of ${esc(new Date(MX.at).toLocaleString())} · sources: FMP (prices, volatility indexes, CFTC Commitments of Traders, ETF data, earnings calendar), Cboe daily market statistics (put/call). Every flow figure is a model estimate from public data, not a record of actual trades.${FMPX.on() ? ' Live figures update from your FMP key.' : ' Add your FMP key in Settings for live figures.'}</p>`);
 }
@@ -47,7 +47,7 @@ function mxScore(B) {
     ${H ? `<div class="card"><h2>Has the core score worked? <span class="tiny muted">S&P 500, ${dshort(H.from)} – ${dshort(H.to)}</span></h2>
       ${tbl(['*Regime', 'Days', 'Next day', 'Next 5 days', 'Next 20 days', 'Chance of a −2% day within 5 days', 'Avg worst dip, next 10 days'], ['Supportive', 'Neutral', 'Fragile'].map(k => { const r = H.reg[k]; return r ? tr([`<b class="${mxVerdictCls(k)}">${k}</b>`, r.days.toLocaleString(), mxAfter(r.after['1']), mxAfter(r.after['5']), mxAfter(r.after['20']), r.risk ? `<b>${mxNum(r.risk.bigDown, 0)}%</b>` : '—', r.risk ? `<span class="down">${mxPP(r.risk.dd10)}</span>` : '—']) : ''; }).filter(Boolean))}
       <p class="tiny muted">S&P 500 price return after each day in that regime, and the downside along the way. The pattern: Fragile readings bring more big down days <i>and</i> better 20-day returns — the case for buying in tranches on weakness rather than all at once or not at all. The back-test uses only the parts with long history (${esc(H.rule)}); put/call, breadth, COT and calendar parts join the live score. Past patterns, not a forecast.</p></div>` : ''}
-    <div class="card"><h2>Dealer gamma levels <span class="tiny muted">needs an options feed</span></h2><p class="small">Where dealers are short gamma (moves get amplified) or long gamma (moves get dampened), the "flip" level, call and put walls, and put-spread liquidation all need options open interest by strike. FMP doesn't carry options chains. Once an options data key is added, this panel fills in.</p></div>`;
+    ${mxGexCard()}`;
 }
 
 /* ---------------- Volatility ---------------- */
@@ -268,4 +268,12 @@ async function mxLiveGap() {
     $$('#mxBody tr[data-lo]').forEach(tr => { const on = g >= +tr.dataset.lo && g < +tr.dataset.hi; tr.style.background = on ? 'rgba(212,160,23,.18)' : ''; });
     box.innerHTML = `Futures point to a <b class="${cls(g)}">${mxPP(g)}</b> gap at the next open (approximate: futures vs prior settle) — highlighted below.`;
   } else box.textContent = nyM >= 570 && nyM < 960 && marketOpen() ? 'Market is open: the gap row highlights before the next open.' : 'The implied gap appears while futures trade overnight (6 pm – 9:30 am ET, with your FMP key).';
+}
+
+function mxGexCard() {
+  const g = LS.get('dmwp:gexsum', null);
+  if (!MV.on()) return `<div class="card"><h2>Dealer gamma <span class="tiny muted">needs a Massive options key</span></h2><p class="small">Add your Massive key in <a href="#/settings">Settings</a> to see whether dealers are long gamma (moves dampened) or short gamma (moves amplified), the flip level, call/put walls and unusual options flow on the <a href="#/mechanics/gex">Dealer gamma</a> tab.</p></div>`;
+  if (!g) return `<div class="card"><h2>Dealer gamma</h2><p class="small"><a href="#/mechanics/gex">Open the Dealer gamma tab →</a> to load the option chain.</p></div>`;
+  const pos = g.net >= 0;
+  return `<div class="card"><h2>Dealer gamma <span class="tiny muted">${esc(g.sym)} · loaded ${esc(new Date(g.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span></h2><div class="kv"><div>Regime<b class="${pos ? 'up' : 'down'}">${pos ? 'Long gamma (dampened)' : 'Short gamma (amplified)'}</b></div><div>Flip level<b>${g.flip ? fmt.p(g.flip) : '—'}</b></div><div>Call wall<b>${g.cw ? fmt.p(g.cw, 0) : '—'}</b></div><div>Put wall<b>${g.pw ? fmt.p(g.pw, 0) : '—'}</b></div></div><p class="small"><a href="#/mechanics/gex">Refresh on the Dealer gamma tab →</a></p></div>`;
 }
