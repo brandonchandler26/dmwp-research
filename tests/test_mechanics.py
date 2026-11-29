@@ -111,3 +111,11 @@ def test_score_and_verdict():
     assert fm.verdict(3) == "Supportive" and fm.verdict(-3) == "Fragile" and fm.verdict(0) == "Neutral"
     m2 = {"vol": {"ratio": 0.92, "renormal": True}}
     assert fm.score_parts(m2)[0]["s"] == 2
+
+
+def test_risk_stats():
+    c = [100, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107]
+    r = fm.risk_stats(c, [0], h=5, thr=-2.0, dd_h=10)
+    assert r["bigDown"] == 100 and r["dd10"] == -3.0
+    r2 = fm.risk_stats(c, [1], h=5)
+    assert r2["bigDown"] == 0

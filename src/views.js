@@ -49,6 +49,7 @@ const ASSETS = [['SPY', 'US Large Cap'], ['QQQ', 'Nasdaq 100'], ['RSP', 'S&P Equ
 async function vMarkets() {
   main().innerHTML = `<div class="row between"><h1>Markets</h1><div class="row"><span class="small muted" id="puAt"></span><button class="btn sm" id="puRef">↻ Refresh</button><a class="btn sm" href="#/overnight">◐ Overnight &amp; 24/7 →</a></div></div>
   <div class="small muted" id="fresh" style="margin:-4px 0 8px"></div>
+  <a id="mxChip" href="#/mechanics" class="hide" style="display:block;text-decoration:none;color:var(--ink);margin:0 0 10px"></a>
   <div class="tiles" id="tiles">${MKT_TILES.map(([t, n]) => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(n)}</b><span class="tiny muted">${esc(t.replace('^', '').replace('=F', '').replace('-Y.NYB', ''))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk"></div></div>`).join('')}</div>
   <div class="card" style="margin-top:14px"><div class="row between"><h2>U.S. indexes &amp; benchmarks</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
   <div id="puBody"><p class="muted small">Loading…</p></div>`;
@@ -56,6 +57,7 @@ async function vMarkets() {
   QW.watch(MKT_TILES.map(x => x[0]));
   prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`; });
   indexReturns($('#idxTbl'));
+  dataFile('data/market/mechanics.json').then(M => { const el = $('#mxChip'), S = M && M.score; if (!el || !S) return; el.classList.remove('hide'); el.innerHTML = `<div class="notice" style="margin:0">⚡ <b>Market mechanics: <span class="${mxVerdictCls(S.verdict)}">${esc(S.verdict)}</span></b> <span class="small muted">(score ${S.total > 0 ? '+' : ''}${S.total} · ${S.parts.filter(p => p.s < 0).length} headwinds, ${S.parts.filter(p => p.s > 0).length} tailwinds${S.stretched ? ' · stretched setup' : ''})</span> <span class="small">Details →</span></div>`; });
   pulseSection();
   for (const el of $$('#tiles .tile')) { const s0 = await tickerStats(el.dataset.t); if (s0 && el.isConnected) $('.spk', el).innerHTML = sparkSVG(s0.spark, 130, 28); }
 }

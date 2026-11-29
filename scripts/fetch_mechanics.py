@@ -107,6 +107,18 @@ def fwd_stats(closes, idx, horizons=(5, 10, 20)):
     return out
 
 
+def risk_stats(closes, idx, h=5, thr=-2.0, dd_h=10):
+    """Downside after each event: % of times a day of thr% or worse came within h days, and the average worst
+    drawdown from the event close over the next dd_h days."""
+    hit, dds = [], []
+    for i in idx:
+        if i + h < len(closes):
+            hit.append(any((closes[j] / closes[j - 1] - 1) * 100 <= thr for j in range(i + 1, i + h + 1)))
+        if i + dd_h < len(closes):
+            dds.append((min(closes[i + 1:i + dd_h + 1]) / closes[i] - 1) * 100)
+    return {"bigDown": round(100 * sum(hit) / len(hit), 1) if hit else None, "dd10": round(sum(dds) / len(dds), 2) if dds else None, "n": len(hit)}
+
+
 def vol_target_exposure(rv, target=TARGET_VOL, cap=1.5):
     return None if not rv else min(cap, target / rv)
 
@@ -252,9 +264,9 @@ def score_parts(m):
     r = v.get("ratio")
     if r is not None:
         if v.get("renormal"):
-            add("Volatility curve", 2, f"VIX/VIX3M just went back below 1 ({r:.2f}) after inverting: hedges are coming off, historically a tailwind.")
+            add("Volatility curve", 2, f"VIX/VIX3M just went back below 1 ({r:.3f}) after inverting: hedges are coming off, historically a tailwind.")
         elif r > 1.0:
-            add("Volatility curve", -2, f"VIX above 3-month VIX ({r:.2f}): acute stress, near-term moves tend to be large both ways.")
+            add("Volatility curve", -2, f"VIX above 3-month VIX ({r:.3f}): acute stress, near-term moves tend to be large both ways.")
         elif r > 0.95:
             add("Volatility curve", -1, f"VIX/VIX3M {r:.2f}: curve flattening, stress building.")
         else:
@@ -347,9 +359,10 @@ def build_vol(spx, start):
         if ratio[i] is not None and ratio[i] < 1 and sum(1 for x in ratio[i - 5:i] if x and x > 1) >= 3 and i - last > 10:
             ev.append(i); last = i
     allidx = list(range(len(c)))
-    out["event"] = {"name": "VIX curve back to normal after inverting", "dates": [dates[i] for i in ev][-15:],
-                    "after": fwd_stats(c, ev), "base": fwd_stats(c, allidx)}
     back = [i for i in range(len(ratio)) if ratio[i] and ratio[i] > 1]
+    out["event"] = {"name": "VIX curve back to normal after inverting", "dates": [dates[i] for i in ev][-15:],
+                    "after": fwd_stats(c, ev), "base": fwd_stats(c, allidx),
+                    "risk": {"after": risk_stats(c, ev), "inv": risk_stats(c, back), "base": risk_stats(c, allidx)}}
     out["invertedStats"] = {"name": "Any day the VIX curve is inverted", "after": fwd_stats(c, back)}
     n = 520
     out["s"] = {"d": dates[-n:], "vix": [vix.get(d) for d in dates[-n:]], "vix3m": [v3.get(d) for d in dates[-n:]], "vix9d": [v9.get(d) for d in dates[-n:]],
@@ -600,12 +613,16 @@ def build_cal(today, spx, mem_caps):
         print("pension", e)
     # buyback blackout (S&P 500, weighted by market value)
     try:
-        rows = fmp.ranged("earnings-calendar", (today - dt.timedelta(days=120)).isoformat(), (today + dt.timedelta(days=120)).isoformat())
+        wins = [(today + dt.timedelta(days=k), today + dt.timedelta(days=k + 6)) for k in range(-126, 126, 7)]
+        got = fmp.pmap(lambda w: fmp.get("earnings-calendar", **{"from": w[0].isoformat(), "to": w[1].isoformat()}) or [], wins, workers=8)
+        rows = [r for v in got.values() if v for r in v]
         E = {}
         for r in rows:
             t, d = r.get("symbol"), (r.get("date") or "")[:10]
             if t in mem_caps and d:
                 E.setdefault(t, set()).add(dt.date.fromisoformat(d))
+        if len(E) < 250:
+            raise RuntimeError(f"earnings dates for only {len(E)} members")
         tot = sum(mem_caps[t] for t in E) or 1
         def share(day):
             w = 0
@@ -697,7 +714,7 @@ def core_history(spx, ratio, rv21, vix_by_date):
         s += 1 if tr == 2 else -1 if tr == -2 else 0
         reg["Supportive" if s >= 2 else "Fragile" if s <= -2 else "Neutral"].append(i)
     return {"from": d[210], "to": d[-1], "rule": "volatility curve + implied vs realized + vol-control trend + S&P trend; Supportive ≥ +2, Fragile ≤ −2",
-            "reg": {k: {"days": len(v), "after": fwd_stats(c, v, (1, 5, 20))} for k, v in reg.items()}}
+            "reg": {k: {"days": len(v), "after": fwd_stats(c, v, (1, 5, 20)), "risk": risk_stats(c, v)} for k, v in reg.items()}}
 
 
 def main():
