@@ -5408,10 +5408,12 @@ function mxBreadth(B) {
   const R = MX.breadth || {};
   if (!R.s) { B.innerHTML = '<div class="notice">Breadth appears after the next robot run.</div>'; return; }
   const cr = R.credit || {};
-  const t = (lab, v, sub, c = '') => `<div class="tile"><b class="small">${lab}</b><div class="p ${c}">${v}</div><div class="tiny muted">${sub || ''}</div></div>`;
-  B.innerHTML = `<div class="tiles">${t('Above 20-day avg', mxNum(R.pct20, 0) + '%', 'short-term')}${t('Above 50-day avg', mxNum(R.pct50, 0) + '%', 'under 20% = washed out', R.pct50 < 20 ? 'up' : '')}${t('Above 200-day avg', mxNum(R.pct200, 0) + '%', 'long-term health')}
-    ${t('New 52-wk highs / lows', `${R.nh} / ${R.nl}`, '')}${t('Advancers / decliners', `${R.adv} / ${R.dec}`, dshort(R.asOf))}${t('Up volume', mxNum(R.upvPct, 0) + '%', '≥90% or ≤10% = a 90% day')}${t('McClellan oscillator', mxNum(R.mcc, 0), 'below −50 oversold, above +50 overbought', cls(R.mcc))}
+  const can = !!(R.stocks && R.stocks.rows && R.stocks.rows.length);
+  const t = (lab, v, sub, c = '', dr = '') => `<div class="tile"${dr && can ? ` data-dr="${dr}" style="cursor:pointer"` : ''}><div class="row between"><b class="small">${lab}</b>${dr && can ? '<span class="tiny muted">list ›</span>' : ''}</div><div class="p ${c}">${v}</div><div class="tiny muted">${sub || ''}</div></div>`;
+  B.innerHTML = `<div class="tiles" id="mxBT">${t('Above 20-day avg', mxNum(R.pct20, 0) + '%', 'short-term', '', 'd20')}${t('Above 50-day avg', mxNum(R.pct50, 0) + '%', 'under 20% = washed out', R.pct50 < 20 ? 'up' : '', 'd50')}${t('Above 200-day avg', mxNum(R.pct200, 0) + '%', 'long-term health', '', 'd200')}
+    ${t('New 52-wk highs / lows', `${R.nh} / ${R.nl}`, '', '', 'hl')}${t('Advancers / decliners', `${R.adv} / ${R.dec}`, dshort(R.asOf), '', 'ad')}${t('Up volume', mxNum(R.upvPct, 0) + '%', '≥90% or ≤10% = a 90% day', '', 'uv')}${t('McClellan oscillator', mxNum(R.mcc, 0), 'below −50 oversold, above +50 overbought', cls(R.mcc))}
     ${t('Zweig thrust gauge', mxNum(R.zweig, 3), 'from <0.40 to >0.615 in 10 days = thrust', R.zweig > 0.615 ? 'up' : R.zweig < 0.4 ? 'down' : '')}</div>
+    <div id="mxDrill"></div>
     <div class="grid g2" style="margin-top:12px"><div class="card"><h2>Signals</h2><div class="kv">
       <div>Last breadth thrust<b class="${R.thrustRecent ? 'up' : ''}">${R.thrusts && R.thrusts.length ? dshort(R.thrusts[R.thrusts.length - 1]) : 'none in 2.5 yrs'}</b></div>
       <div>90% down days (recent)<b>${(R.dn90 || []).slice(-4).map(dshort).join(', ') || '—'}</b></div><div>90% up days (recent)<b>${(R.up90 || []).slice(-4).map(dshort).join(', ') || '—'}</b></div></div>
@@ -5433,6 +5435,44 @@ function mxBreadth(B) {
     if (R.ew && $('#mxB4')) { const e = mxSlice(R.ew, ['rsp_spy', 'hyg_ief'], n); new Chart($('#mxB4')).set({ x: e.d, series: [{ name: 'RSP/SPY', y: e.rsp_spy, type: 'line', color: RPAL[3] }], endLabels: true, yfmt: v => v.toFixed(3) }); new Chart($('#mxB5')).set({ x: e.d, series: [{ name: 'HYG/IEF', y: e.hyg_ief, type: 'line', color: RPAL[4] }], endLabels: true, yfmt: v => v.toFixed(3) }); }
   };
   wireSeg('mxBr', k => { LS.set('dmwp:mxBr', k); draw(); }); draw();
+  $$('#mxBT .tile[data-dr]').forEach(el => el.onclick = () => mxDrill(el.dataset.dr === LS.get('dmwp:mxdr', '') && $('#mxDrill').innerHTML ? '' : el.dataset.dr));
+  const last = LS.get('dmwp:mxdr', ''); if (last && can) mxDrill(last, true);
+}
+
+/* Breadth drill-down: the S&P 500 stocks behind each breadth number */
+const MX_DRILL = {
+  d20: { title: '20-day average', opts: [['a', 'Above'], ['b', 'Below']], f: (r, o) => o === 'a' ? r.d20 > 0 : r.d20 <= 0, k: 'd20' },
+  d50: { title: '50-day average', opts: [['a', 'Above'], ['b', 'Below']], f: (r, o) => o === 'a' ? r.d50 > 0 : r.d50 <= 0, k: 'd50' },
+  d200: { title: '200-day average', opts: [['a', 'Above'], ['b', 'Below']], f: (r, o) => o === 'a' ? r.d200 > 0 : r.d200 <= 0, k: 'd200' },
+  hl: { title: '52-week highs & lows', opts: [['h', 'New highs'], ['l', 'New lows'], ['n', 'Within 3% of high']], f: (r, o) => o === 'h' ? r.nh : o === 'l' ? r.nl : r.offHi > -3, k: 'offHi' },
+  ad: { title: 'Advancers & decliners', opts: [['a', 'Advancing'], ['d', 'Declining'], ['u', 'Unchanged']], f: (r, o) => o === 'a' ? r.chg > 0 : o === 'd' ? r.chg < 0 : r.chg === 0, k: 'chg' },
+  uv: { title: 'Up & down volume', opts: [['a', 'Up volume'], ['d', 'Down volume']], f: (r, o) => o === 'a' ? r.chg > 0 : r.chg < 0, k: 'dv' },
+};
+function mxDrill(key, keepScroll) {
+  const box = $('#mxDrill'); if (!box) return;
+  LS.set('dmwp:mxdr', key || '');
+  $$('#mxBT .tile[data-dr]').forEach(el => el.style.borderColor = el.dataset.dr === key ? 'var(--accent)' : '');
+  if (!key || !MX_DRILL[key]) { box.innerHTML = ''; return; }
+  const R = MX.breadth, S = R.stocks, D = MX_DRILL[key];
+  const all = S.rows.map(r => Object.fromEntries(S.cols.map((c, i) => [c, r[i]])));
+  const st = LS.get('dmwp:mxdro', {}); const opt = D.opts.some(o => o[0] === st[key]) ? st[key] : D.opts[0][0];
+  const sel = all.filter(r => D.f(r, opt));
+  const byS = {}; all.forEach(r => { const g = byS[r.sec || 'Other'] || (byS[r.sec || 'Other'] = { n: 0, k: 0, dv: 0, dvAll: 0 }); g.n++; g.dvAll += r.dv || 0; if (D.f(r, opt)) { g.k++; g.dv += r.dv || 0; } });
+  const totDv = all.reduce((a, r) => a + (r.dv || 0), 0), selDv = sel.reduce((a, r) => a + (r.dv || 0), 0);
+  const label = D.opts.find(o => o[0] === opt)[1];
+  const ma = { d20: '20-day', d50: '50-day', d200: '200-day' }[key];
+  const sorted = sel.slice().sort((a, b) => key === 'uv' ? (b.dv || 0) - (a.dv || 0) : key === 'hl' && opt !== 'l' ? (b.offHi - a.offHi) || (b.chg - a.chg) : key === 'ad' && opt === 'd' ? a.chg - b.chg : ma ? (opt === 'a' ? b[key] - a[key] : a[key] - b[key]) : b.chg - a.chg);
+  box.innerHTML = `<div class="card" style="margin-top:12px"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2>${esc(D.title)} — ${sel.length} of ${all.length} stocks <span class="tiny muted">${dshort(R.asOf)}</span></h2><button class="btn sm" id="mxDrX">Close ✕</button></div>
+    <div style="margin:6px 0 10px">${segHTML('mxDrO', D.opts, opt)}</div>
+    ${key === 'uv' ? `<p class="small">${esc(label)}: <b>${mxUsd(selDv)}</b> of ${mxUsd(totDv)} traded (${mxNum(totDv ? selDv / totDv * 100 : null, 0)}%). The biggest names dominate this measure.</p>` : ''}
+    <details ${LS.get('dmwp:mxdrsec', true) ? 'open' : ''} id="mxDrSecD"><summary class="small"><b>By sector</b></summary>${tbl(['*Sector', 'Stocks', label, '% of sector', ...(key === 'uv' ? ['$ volume share'] : [])], Object.entries(byS).sort((a, b) => b[1].k / b[1].n - a[1].k / a[1].n).map(([g, v]) => tr([esc(g), v.n, v.k, `<b>${mxNum(v.k / v.n * 100, 0)}%</b>`, ...(key === 'uv' ? [mxNum(v.dvAll ? v.dv / v.dvAll * 100 : null, 0) + '%'] : [])])))}</details>
+    ${tbl(['*Ticker', '*Company', '*Sector', 'Price', 'Day', '$ volume', ...(ma ? [`vs ${ma} avg`] : ['vs 50-day avg']), 'From 52-wk high'], sorted.map(r => tr([`<a href="#/chart/${esc(r.t)}"><b>${esc(r.t)}</b></a>`, { l: 1, h: esc(r.nm) }, { l: 1, h: `<span class="small">${esc(r.sec)}</span>` }, fmt.p(r.px), `<span class="${cls(r.chg)}">${mxPP(r.chg)}</span>`, mxUsd(r.dv),
+      `<span class="${cls(ma ? r[key] : r.d50)}">${mxPP(ma ? r[key] : r.d50, 1)}</span>`, `${mxPP(r.offHi, 1)}${r.nh ? ' <span class="tiny up">new high</span>' : r.nl ? ' <span class="tiny down">new low</span>' : ''}`])), 'No stocks in this group today.')}
+    <p class="tiny muted">S&P 500 members on the latest robot day. Tap a ticker for its chart; every column sorts, and CSV/TSV export the list.</p></div>`;
+  $('#mxDrX').onclick = () => mxDrill('');
+  $('#mxDrSecD').ontoggle = e => LS.set('dmwp:mxdrsec', e.target.open);
+  wireSeg('mxDrO', k => { LS.set('dmwp:mxdro', { ...LS.get('dmwp:mxdro', {}), [key]: k }); mxDrill(key, true); });
+  if (!keepScroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* ---------------- Calendar flows ---------------- */

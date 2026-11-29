@@ -119,3 +119,13 @@ def test_risk_stats():
     assert r["bigDown"] == 100 and r["dd10"] == -3.0
     r2 = fm.risk_stats(c, [1], h=5)
     assert r2["bigDown"] == 0
+
+
+def test_member_snapshot():
+    rows = [{"d": f"d{i:03d}", "c": 100.0 + i, "v": 10} for i in range(260)]
+    H = {"AAA": rows, "OLD": rows[:-1]}
+    snap = fm.member_snapshot(H, {"AAA": ("Aaa Inc", "Tech")}, "d259")
+    assert [r[0] for r in snap["rows"]] == ["AAA"]           # stale member left out
+    r = dict(zip(snap["cols"], snap["rows"][0]))
+    assert r["nm"] == "Aaa Inc" and r["sec"] == "Tech" and r["nh"] == 1 and r["nl"] == 0
+    assert r["d50"] > 0 and r["offHi"] == 0 and r["chg"] > 0 and r["dv"] == round(10 * 359.0)

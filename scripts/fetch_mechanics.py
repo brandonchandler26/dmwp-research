@@ -485,8 +485,31 @@ def build_flows(today):
     return {"rows": rows, "since": min((h[0][0] for h in H.values() if h), default=None)}
 
 
+MEMBER_COLS = ["t", "nm", "sec", "px", "chg", "vol", "dv", "d20", "d50", "d200", "offHi", "nh", "nl"]
+
+
+def member_snapshot(H, info, last_day):
+    """Per-stock readings behind the breadth numbers on the latest day: day change, volume, distance from the
+    20/50/200-day averages (%; positive = above), % below the 52-week closing high, new high / new low flags."""
+    rows = []
+    for t, r in H.items():
+        if r[-1]["d"] != last_day or len(r) < 2:
+            continue
+        c = [x["c"] for x in r]
+        p = c[-1]
+        dist = lambda n: round((p / (sum(c[-n:]) / n) - 1) * 100, 2) if len(c) >= n else None
+        w = c[-252:]
+        full = len(c) >= 252
+        rows.append([t, info.get(t, ("", ""))[0], info.get(t, ("", ""))[1], round(p, 2), round((p / c[-2] - 1) * 100, 2), r[-1]["v"], round(r[-1]["v"] * p),
+                     dist(20), dist(50), dist(200), round((p / max(w) - 1) * 100, 2), int(full and p >= max(w)), int(full and p <= min(w))])
+    rows.sort(key=lambda x: x[0])
+    return {"cols": MEMBER_COLS, "rows": rows}
+
+
 def build_breadth(today):
-    mem = [r["symbol"] for r in (fmp.get("sp500-constituent") or []) if r.get("symbol")]
+    cons = [r for r in (fmp.get("sp500-constituent") or []) if r.get("symbol")]
+    mem = [r["symbol"] for r in cons]
+    info = {r["symbol"]: (r.get("name") or "", r.get("sector") or "") for r in cons}
     start = (today - dt.timedelta(days=int(365 * 2.6))).isoformat()
     H = fmp.pmap(lambda t: eod(t, start), mem, workers=12)
     H = {t: v for t, v in H.items() if v and len(v) > 60}
@@ -520,6 +543,7 @@ def build_breadth(today):
                     nh[i] += 1
                 if c[k] <= min(w):
                     nl[i] += 1
+    stocks = member_snapshot(H, info, dates[-1])
     pc = lambda A, Nn: [round(100 * a / n, 1) if n else None for a, n in zip(A, Nn)]
     p20, p50, p200 = pc(a20, n20), pc(a50, n50), pc(a200, n200)
     net = [a - d for a, d in zip(adv, dec)]
@@ -539,7 +563,7 @@ def build_breadth(today):
     dn90 = [dates[i] for i in range(N) if upv[i] + dnv[i] and dnv[i] / (upv[i] + dnv[i]) >= 0.9]
     up90 = [dates[i] for i in range(N) if upv[i] + dnv[i] and upv[i] / (upv[i] + dnv[i]) >= 0.9]
     n = 260
-    out = {"members": len(H), "asOf": dates[-1], "pct20": p20[-1], "pct50": p50[-1], "pct200": p200[-1], "nh": nh[-1], "nl": nl[-1], "adv": adv[-1], "dec": dec[-1],
+    out = {"members": len(H), "asOf": dates[-1], "stocks": stocks, "pct20": p20[-1], "pct50": p50[-1], "pct200": p200[-1], "nh": nh[-1], "nl": nl[-1], "adv": adv[-1], "dec": dec[-1],
            "upvPct": round(100 * upv[-1] / (upv[-1] + dnv[-1]), 1) if upv[-1] + dnv[-1] else None, "mcc": r2(mcc[-1], 1), "zweig": r2(z[-1], 3),
            "thrusts": thrusts, "dn90": dn90[-20:], "up90": up90[-20:],
            "thrustRecent": next((d for d in reversed(thrusts) if D[d] >= N - 15), None),
