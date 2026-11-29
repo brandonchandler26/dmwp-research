@@ -1,0 +1,9 @@
+{
+ "at": "2026-11-29T13:10:59Z",
+ "tiingo": true,
+ "finnhub": true,
+ "fmp": false,
+ "ntfy": false,
+ "smtp": false,
+ "tiingoMax": 40
+}

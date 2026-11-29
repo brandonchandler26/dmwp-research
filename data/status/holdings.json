@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T12:37:56Z",
+ "at": "2026-11-29T13:10:54Z",
  "log": [
   {
    "t": "SPY",
@@ -75,7 +75,7 @@
    "t": "IEMG",
    "ok": true,
    "src": "ishares",
-   "n": 2828,
+   "n": 2823,
    "events": 0,
    "err": []
   },
@@ -91,7 +91,7 @@
    "t": "ILCG",
    "ok": true,
    "src": "ishares",
-   "n": 330,
+   "n": 329,
    "events": 0,
    "err": []
   },
@@ -121,10 +121,11 @@
   },
   {
    "t": "DGRO",
-   "ok": false,
-   "err": [
-    "rejected: weights sum to 68.0%; kept previous holdings"
-   ]
+   "ok": true,
+   "src": "ishares",
+   "n": 398,
+   "events": 0,
+   "err": []
   },
   {
    "t": "FVAL",
@@ -147,6 +148,86 @@
    "ok": true,
    "src": "top10",
    "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "AVEM",
+   "ok": true,
+   "src": "top10",
+   "n": 9,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "BAI",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "BIV",
+   "ok": false,
+   "err": [
+    "vanguard: vanguard returned no entities",
+    "top10: no top holdings"
+   ]
+  },
+  {
+   "t": "BND",
+   "ok": false,
+   "err": [
+    "vanguard: vanguard returned no entities",
+    "top10: no top holdings"
+   ]
+  },
+  {
+   "t": "FESM",
+   "ok": true,
+   "src": "top10",
+   "n": 8,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "FNDF",
+   "ok": true,
+   "src": "top10",
+   "n": 9,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "IMCG",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "SMH",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "VEA",
+   "ok": true,
+   "src": "vanguard",
+   "n": 3809,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "VOE",
+   "ok": true,
+   "src": "vanguard",
+   "n": 167,
    "events": 0,
    "err": []
   }
