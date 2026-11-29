@@ -1,7 +1,7 @@
 name: Price check (diagnostic)
 on:
   push:
-    paths: ["config/diagnose.json"]
+    paths: ["scripts/price_check.py"]
   workflow_dispatch:
 jobs:
   run:

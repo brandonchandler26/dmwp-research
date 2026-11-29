@@ -383,7 +383,7 @@ async function vFunds(t) {
     return;
   }
   t = t.toUpperCase();
-  if (pending(t)) { await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
+  if (pending(t)) { const r = await OD.ensure([t]); if (r.ok) return vFunds(t); await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
   const m = metaOf(t), st = await tickerStats(t);
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>

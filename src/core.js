@@ -307,6 +307,10 @@ const OD = {
     const key = list.join(',');
     if (this.jobs[key]) return this.jobs[key];
     return (this.jobs[key] = (async () => {
+      // loaded earlier and already on the website? (daily list not refreshed yet)
+      for (const t of list) { try { const st = await getJSON(`data/ondemand/${safeT(t)}.json`); if (st && st.ok) this.adopt(t, st); } catch (e) { } }
+      list = list.filter(t => !this.have(t));
+      if (!list.length) return { ok: true };
       await Promise.all(list.map(t => this.profile(t)));
       if (!GH.ok()) return { ok: false, msg: 'nogh' };
       // already loaded by an earlier request?

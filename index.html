@@ -481,6 +481,10 @@ const OD = {
     const key = list.join(',');
     if (this.jobs[key]) return this.jobs[key];
     return (this.jobs[key] = (async () => {
+      // loaded earlier and already on the website? (daily list not refreshed yet)
+      for (const t of list) { try { const st = await getJSON(`data/ondemand/${safeT(t)}.json`); if (st && st.ok) this.adopt(t, st); } catch (e) { } }
+      list = list.filter(t => !this.have(t));
+      if (!list.length) return { ok: true };
       await Promise.all(list.map(t => this.profile(t)));
       if (!GH.ok()) return { ok: false, msg: 'nogh' };
       // already loaded by an earlier request?
@@ -1422,7 +1426,7 @@ async function vFunds(t) {
     return;
   }
   t = t.toUpperCase();
-  if (pending(t)) { await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
+  if (pending(t)) { const r = await OD.ensure([t]); if (r.ok) return vFunds(t); await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
   const m = metaOf(t), st = await tickerStats(t);
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
