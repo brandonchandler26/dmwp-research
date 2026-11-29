@@ -474,7 +474,8 @@ async function exposures(holdings, depth = 0) {
       const pe = m.eq && (m.eq['Price/Earnings'] ?? m.eq['Price/Earnings Ratio']); if (isNum(pe) && pe > 0) { E.pe += pe * w * eq; E.peW += w * eq; }
     }
     if (bd > 0) {
-      const br = m.bondRatings || {}; const bs = Object.values(br).reduce((a, b) => a + b, 0);
+      // Yahoo reports "us_government" as an overlapping share, so it's left out of the rating mix
+      const br = Object.fromEntries(Object.entries(m.bondRatings || {}).filter(([k, v]) => k !== 'us_government' && v > 0)); const bs = Object.values(br).reduce((a, b) => a + b, 0);
       if (bs) Object.entries(br).forEach(([k, v]) => add(E.credit, RATING_LBL[k] || k, w * bd * v / bs)); else add(E.credit, 'Not reported', w * bd);
       const bdat = m.bond || {}; const du = bdat.Duration ?? bdat.duration, ma = bdat.Maturity ?? bdat.maturity;
       if (isNum(du)) { E.dur += du * w * bd; E.durW += w * bd; } if (isNum(ma)) { E.mat += ma * w * bd; E.matW += w * bd; }
