@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T12:36:04Z",
+ "at": "2026-11-29T12:37:56Z",
  "log": [
   {
    "t": "SPY",
@@ -75,7 +75,7 @@
    "t": "IEMG",
    "ok": true,
    "src": "ishares",
-   "n": 2823,
+   "n": 2828,
    "events": 0,
    "err": []
   },
@@ -91,7 +91,7 @@
    "t": "ILCG",
    "ok": true,
    "src": "ishares",
-   "n": 329,
+   "n": 330,
    "events": 0,
    "err": []
   },
@@ -121,11 +121,10 @@
   },
   {
    "t": "DGRO",
-   "ok": true,
-   "src": "ishares",
-   "n": 398,
-   "events": 0,
-   "err": []
+   "ok": false,
+   "err": [
+    "rejected: weights sum to 68.0%; kept previous holdings"
+   ]
   },
   {
    "t": "FVAL",
