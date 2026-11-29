@@ -2,10 +2,10 @@ name: Intraday + overnight (every 15 min)
 
 on:
   schedule:
-    - cron: "*/15 * * * 0-5"     # Sun–Fri UTC; the gate below decides what runs
+    - cron: "*/15 * * * *"       # every day; the gate below decides what runs (Hyperliquid is 24/7)
   workflow_dispatch:
   push:
-    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py", "scripts/fetch_overnight.py"]
+    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py", "scripts/fetch_overnight.py", "scripts/fetch_hyperliquid.py"]
 
 concurrency:
   group: data-robot
@@ -33,11 +33,12 @@ jobs:
           if [ "${{ github.event_name }}" != "schedule" ]; then STOCK=1; FUT=1; fi
           echo "stock=$STOCK" >> $GITHUB_OUTPUT; echo "fut=$FUT" >> $GITHUB_OUTPUT
       - uses: actions/checkout@v4
-        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
       - uses: actions/setup-python@v5
-        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
         with:
           python-version: "3.12"
+      - name: Hyperliquid snapshot (24/7)
+        continue-on-error: true
+        run: python scripts/fetch_hyperliquid.py
       - if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
         run: pip install -r requirements.txt
       - name: Intraday bars + quotes (incl. pre/after-hours)
@@ -47,7 +48,6 @@ jobs:
         if: steps.gate.outputs.fut == '1'
         run: python scripts/fetch_overnight.py
       - name: Commit
-        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
         run: |
           git config user.name "dmwp-data-robot"
           git config user.email "actions@users.noreply.github.com"

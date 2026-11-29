@@ -994,25 +994,27 @@ const hlPost = body => fetch(HL, { method: 'POST', headers: { 'Content-Type': 'a
 const IMPLIED = [['ES=F', 'SPY'], ['NQ=F', 'QQQ'], ['YM=F', 'DIA'], ['RTY=F', 'IWM']];
 // Hyperliquid 24/7 symbol -> reference (US ticker or CME future) for "vs last close"
 const HL_REF = { GOLD: 'GC=F', SILVER: 'SI=F', CL: 'CL=F', OIL: 'CL=F', NATGAS: 'NG=F', GAS: 'NG=F', COPPER: 'HG=F', EUR: '6E=F', XYZ100: 'NQ=F', USA100: 'NQ=F', USA500: 'ES=F', BTC: 'BTC=F' };
+const put = (sel, h) => { const el = $(sel); if (el) el.innerHTML = h; return !!el; };
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
 async function vOvernight() {
   main().innerHTML = `<div class="row between"><h1>Overnight &amp; 24/7</h1><div class="row"><a class="btn sm" href="#/markets">← Markets</a><span class="tiny muted" id="ovAt"></span></div></div>
   <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted">CME via Yahoo · ~10 min delayed · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
   <div class="card"><div class="row between"><h2>Pre-market &amp; after-hours movers</h2><div class="seg" id="ovScope">${[['mine', 'My lists & models'], ['all', 'Everything tracked']].map(([k, l]) => `<button data-k="${k}" class="${LS.get('dmwp:ovscope', 'mine') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="ovMov"></div></div>
-  <div class="card"><div class="row between"><h2>24/7 stocks &amp; commodities — Hyperliquid</h2><span class="tiny muted">HIP-3 perpetuals · live</span></div><div id="ovHip"><p class="muted small">Loading…</p></div>
+  <div class="card"><div class="row between"><h2>24/7 stocks &amp; commodities — Hyperliquid</h2><span class="tiny muted">HIP-3 perpetuals · <span class="ovSrc">live</span></span></div><div id="ovHip"><p class="muted small">Loading…</p></div>
     <p class="tiny muted">Crypto-exchange perpetual contracts that track stocks, indexes and commodities around the clock — a read on weekend/overnight sentiment, not an official price. "vs last close" compares to the U.S. close or CME future.</p></div>
-  <div class="card"><div class="row between"><h2>Crypto — Hyperliquid</h2><span class="tiny muted">live · funding annualized</span></div><div id="ovCry"><p class="muted small">Loading…</p></div></div>`;
+  <div class="card"><div class="row between"><h2>Crypto — Hyperliquid</h2><span class="tiny muted"><span class="ovSrc">live</span> · funding annualized</span></div><div id="ovCry"><p class="muted small">Loading…</p></div></div>`;
   $$('#ovScope button').forEach(b => b.onclick = () => { LS.set('dmwp:ovscope', b.dataset.k); $$('#ovScope button').forEach(x => x.classList.toggle('on', x === b)); movers(); });
   const futures = async () => {
     let o = null;
     if (D.mode === 'demo') o = { at: new Date().toISOString(), fut: ['ES=F', 'NQ=F', 'YM=F', 'RTY=F', 'ZN=F', 'CL=F', 'GC=F', 'BTC=F'].map((t, i) => ({ t, name: t, grp: '', p: 100 + i, pc: 99.5 + i, ts: Date.now() / 1000 - 600, spark: Array.from({ length: 40 }, (_, k) => 100 + i + Math.sin(k / 5 + i)) })) };
     else { try { o = await getJSON('data/overnight.json'); } catch (e) { } }
-    if (!o) { $('#ovFut').innerHTML = '<p class="muted small">The futures board fills in on the first run after futures open (Sunday 5pm Central).</p>'; return; }
-    $('#ovAt').textContent = 'Futures updated ' + new Date(o.at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    if (!o) { put('#ovFut', '<p class="muted small">The futures board fills in on the first run after futures open (Sunday 5pm Central).</p>'); return; }
+    if (!$('#ovFut')) return;
+    put('#ovAt', 'Futures updated ' + new Date(o.at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
     const F = Object.fromEntries(o.fut.map(f => [f.t, f]));
-    $('#ovFut').innerHTML = o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div><div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join('');
+    put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div><div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
     const imp = []; for (const [fu, et] of IMPLIED) { const f = F[fu]; if (!f || !f.pStock) continue; const s = await prices(et); if (!s) continue; const ch = f.p / f.pStock - 1, last = s.c[s.c.length - 1]; imp.push(`<span class="chip on" style="cursor:default">${et} implied open <b class="num ${cls(ch)}" style="margin-left:4px">${fmt.p(last * (1 + ch))}</b> <span class="${cls(ch)}">${fmt.pct(ch)}</span></span>`); }
-    $('#ovImp').innerHTML = imp.join('') + (imp.length ? `<span class="tiny muted">≈ last close × futures move since the stock close${o.stockClose ? ' (' + new Date(o.stockClose * 1000).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''}</span>` : '');
+    put('#ovImp', imp.join('') + (imp.length ? `<span class="tiny muted">≈ last close × futures move since the stock close${o.stockClose ? ' (' + new Date(o.stockClose * 1000).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''}</span>` : ''));
   };
   const movers = async () => {
     const box = $('#ovMov'); if (!box) return;
@@ -1023,10 +1025,19 @@ async function vOvernight() {
     box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Session</th><th>Close</th><th>Extended</th><th>Change</th><th class="hide-sm">As of</th></tr>${rows.map(x => `<tr class="click" onclick="nav('#/chart/${encodeURIComponent(x.t)}')"><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td class="txt l"><span class="badge ${x.kind === 'post' ? 'b-DRIFT' : 'b-ADD'}">${x.kind === 'post' ? 'After hours' : 'Pre-market'}</span></td><td>${fmt.p(x.base)}</td><td><b>${fmt.p(x.p)}</b></td><td class="${cls(x.ch)}">${fmt.pct(x.ch)}</td><td class="hide-sm muted">${new Date(x.ts * 1000).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`).join('')}</table></div><p class="tiny muted">Yahoo extended-hours trades, recorded every 15 min from 4am to 8pm ET on weekdays. Thin trading — prices can jump on small volume.</p>` : '<p class="muted small">No pre-market or after-hours trades recorded yet for this list. The board updates every 15 minutes from 4am–8pm ET on weekdays.</p>';
   };
   const hyper = async () => {
+    let main0, rest, dexs, src = 'live';
     try {
-      const dexs = (await hlPost({ type: 'perpDexs' })).filter(Boolean).map(d => d.name);
-      const [main0, ...rest] = await Promise.all([hlPost({ type: 'metaAndAssetCtxs' }), ...dexs.map(d => hlPost({ type: 'metaAndAssetCtxs', dex: d }))]);
-      const rowsOf = (r, dex) => r[0].universe.map((u, i) => ({ dex, name: u.name, sym: u.name.includes(':') ? u.name.split(':')[1] : u.name, ...r[1][i] })).filter(x => x.markPx && +x.dayNtlVlm > 0);
+      const T = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timed out')), 8000))]);
+      dexs = (await T(hlPost({ type: 'perpDexs' }))).filter(Boolean).map(d => d.name);
+      main0 = await T(hlPost({ type: 'metaAndAssetCtxs' }));
+      rest = (await Promise.allSettled(dexs.map(d => T(hlPost({ type: 'metaAndAssetCtxs', dex: d }))))).map(r => r.status === 'fulfilled' ? r.value : null);
+    } catch (e) {
+      // network blocks the API (common on work/firm networks) — use the robot's 15-minute snapshot
+      try { const s = await getJSON('data/hyperliquid.json?' + Math.floor(Date.now() / 60000)); main0 = s.main; dexs = Object.keys(s.dexs); rest = dexs.map(d => s.dexs[d]); src = 'snapshot ' + ago(Date.parse(s.at) / 1000); }
+      catch (e2) { put('#ovHip', `<p class="muted small">Couldn't reach Hyperliquid from this network (${esc(e.message)}), and no snapshot yet — the data robot saves one every 15 minutes.</p>`); put('#ovCry', ''); return; }
+    }
+    try {
+      const rowsOf = (r, dex) => !r || !r[0] || !r[1] ? [] : r[0].universe.map((u, i) => ({ dex, name: u.name, sym: u.name.includes(':') ? u.name.split(':')[1] : u.name, ...r[1][i] })).filter(x => x.markPx && +x.dayNtlVlm > 0);
       const cry = rowsOf(main0, '').sort((a, b) => b.dayNtlVlm - a.dayNtlVlm).slice(0, 20);
       const hip = rest.flatMap((r, k) => rowsOf(r, dexs[k])).sort((a, b) => b.dayNtlVlm - a.dayNtlVlm);
       // keep the most-traded venue per symbol
@@ -1034,12 +1045,14 @@ async function vOvernight() {
       const refPx = async sym => { const ref = HL_REF[sym] || sym; if (ref.endsWith('=F')) { try { const o = await getJSON('data/overnight.json'); const f = o.fut.find(x => x.t === ref); return f ? { p: f.pc, ref } : null; } catch (e) { return null; } } if (!OD.have(ref) || !D.universe.has(ref)) return null; const s = await prices(ref); return s ? { p: s.c[s.c.length - 1], ref } : null; };
       const refs = await Promise.all(hip1.map(x => refPx(x.sym)));
       const money = v => '$' + fmt.big(+v);
-      $('#ovHip').innerHTML = `<div class="tbl-wrap"><table class="t"><tr><th class="l">Market</th><th>Price</th><th>24h</th><th>vs last close</th><th class="hide-sm">Funding (ann.)</th><th class="hide-sm">Open interest</th><th>24h volume</th></tr>${hip1.map((x, i) => { const p = +x.markPx, pd = +x.prevDayPx, ch = pd ? p / pd - 1 : null, r = refs[i], vs = r && r.p ? p / r.p - 1 : null, f = +x.funding * 24 * 365; return `<tr><td class="txt l"><b>${esc(x.sym)}</b> <span class="tiny muted">${esc(x.dex)}</span></td><td>${fmt.p(p, p < 10 ? 4 : 2)}</td><td class="${cls(ch)}">${fmt.pct(ch)}</td><td class="${cls(vs)}">${vs === null ? '<span class="muted">—</span>' : fmt.pct(vs) + ` <span class="tiny muted">${esc(r.ref)}</span>`}</td><td class="hide-sm ${cls(f)}">${fmt.pct(f, 1)}</td><td class="hide-sm">${money(+x.openInterest * p)}</td><td>${money(x.dayNtlVlm)}</td></tr>`; }).join('')}</table></div>`;
-      $('#ovCry').innerHTML = `<div class="tbl-wrap"><table class="t"><tr><th class="l">Coin</th><th>Price</th><th>24h</th><th class="hide-sm">Funding (ann.)</th><th>Open interest</th><th>24h volume</th></tr>${cry.map(x => { const p = +x.markPx, pd = +x.prevDayPx, ch = pd ? p / pd - 1 : null, f = +x.funding * 24 * 365; return `<tr><td class="txt l"><b>${esc(x.name)}</b></td><td>${fmt.p(p, p < 10 ? 4 : 2)}</td><td class="${cls(ch)}">${fmt.pct(ch)}</td><td class="hide-sm ${cls(f)}">${fmt.pct(f, 1)}</td><td>${money(+x.openInterest * p)}</td><td>${money(x.dayNtlVlm)}</td></tr>`; }).join('')}</table></div><p class="tiny muted">Funding = hourly rate × 24 × 365. Positive means longs pay shorts (bullish crowding); negative, the reverse.</p>`;
-    } catch (e) { $('#ovHip').innerHTML = $('#ovCry').innerHTML = `<p class="muted small">Couldn't reach Hyperliquid from this network (${esc(e.message)}).</p>`; }
+      put('#ovHip', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Market</th><th>Price</th><th>24h</th><th>vs last close</th><th class="hide-sm">Funding (ann.)</th><th class="hide-sm">Open interest</th><th>24h volume</th></tr>${hip1.map((x, i) => { const p = +x.markPx, pd = +x.prevDayPx, ch = pd ? p / pd - 1 : null, r = refs[i], vs = r && r.p ? p / r.p - 1 : null, f = +x.funding * 24 * 365; return `<tr><td class="txt l"><b>${esc(x.sym)}</b> <span class="tiny muted">${esc(x.dex)}</span></td><td>${fmt.p(p, p < 10 ? 4 : 2)}</td><td class="${cls(ch)}">${fmt.pct(ch)}</td><td class="${cls(vs)}">${vs === null ? '<span class="muted">—</span>' : fmt.pct(vs) + ` <span class="tiny muted">${esc(r.ref)}</span>`}</td><td class="hide-sm ${cls(f)}">${fmt.pct(f, 1)}</td><td class="hide-sm">${money(+x.openInterest * p)}</td><td>${money(x.dayNtlVlm)}</td></tr>`; }).join('')}</table></div>`);
+      put('#ovCry', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Coin</th><th>Price</th><th>24h</th><th class="hide-sm">Funding (ann.)</th><th>Open interest</th><th>24h volume</th></tr>${cry.map(x => { const p = +x.markPx, pd = +x.prevDayPx, ch = pd ? p / pd - 1 : null, f = +x.funding * 24 * 365; return `<tr><td class="txt l"><b>${esc(x.name)}</b></td><td>${fmt.p(p, p < 10 ? 4 : 2)}</td><td class="${cls(ch)}">${fmt.pct(ch)}</td><td class="hide-sm ${cls(f)}">${fmt.pct(f, 1)}</td><td>${money(+x.openInterest * p)}</td><td>${money(x.dayNtlVlm)}</td></tr>`; }).join('')}</table></div><p class="tiny muted">Funding = hourly rate × 24 × 365. Positive means longs pay shorts (bullish crowding); negative, the reverse.</p>`);
+      $$('.ovSrc').forEach(el => el.textContent = src === 'live' ? 'live' : src);
+    } catch (e) { put('#ovHip', `<p class="muted small">Hyperliquid data came back in an unexpected shape (${esc(e.message)}).</p>`); put('#ovCry', ''); }
   };
-  await Promise.all([futures(), movers(), hyper()]);
-  clearInterval(window._ovT); window._ovT = setInterval(() => { if (!location.hash.startsWith('#/overnight')) return clearInterval(window._ovT); hyper(); D.qboard = null; movers(); futures(); }, 30000);
+  const safe = f => f().catch(e => console.warn('overnight', e));
+  await Promise.all([safe(futures), safe(movers), safe(hyper)]);
+  clearInterval(window._ovT); window._ovT = setInterval(() => { if (!location.hash.startsWith('#/overnight')) return clearInterval(window._ovT); safe(hyper); D.qboard = null; safe(movers); safe(futures); }, 30000);
 }
 
 /* ---------- Funds ---------- */
