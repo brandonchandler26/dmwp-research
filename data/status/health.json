@@ -1,7 +1,5 @@
 {
- "at": "2026-11-29T13:14:34Z",
- "ok": false,
- "problems": [
-  "Holdings not refreshed: BIV, BND"
- ]
+ "at": "2026-11-29T16:32:08Z",
+ "ok": true,
+ "problems": []
 }
