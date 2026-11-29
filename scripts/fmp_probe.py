@@ -60,6 +60,19 @@ PROBES = [
     ("eod-bulk", {"date": "2026-11-27"}), ("commodities-list", {}), ("cryptocurrency-list", {}), ("forex-list", {}), ("index-list", {}),
     ("stock-list", {}), ("etf-list", {}), ("profile-cusip", {"cusip": "037833100"}), ("search-name", {"query": "vanguard total"}),
     ("mutual-fund-holdings", {"symbol": "VFIAX"}),
+    # round 5: market mechanics page
+    ("quote", {"symbol": "^VIX9D"}), ("quote", {"symbol": "^VIX3M"}), ("quote", {"symbol": "^VIX6M"}), ("quote", {"symbol": "^VVIX"}),
+    ("quote", {"symbol": "^VIX1D"}), ("quote", {"symbol": "^SKEW"}), ("quote", {"symbol": "^VXN"}), ("quote", {"symbol": "^RVX"}),
+    ("historical-price-eod/light", {"symbol": "^VIX3M", "from": "2026-11-01"}), ("historical-price-eod/light", {"symbol": "^VIX9D", "from": "2026-11-01"}),
+    ("historical-price-eod/light", {"symbol": "^VVIX", "from": "2026-11-01"}), ("historical-price-eod/light", {"symbol": "^SKEW", "from": "2026-11-01"}),
+    ("historical-price-eod/light", {"symbol": "VXUSD", "from": "2026-11-01"}),
+    ("commitment-of-traders-list", {}), ("commitment-of-traders-report", {"symbol": "ES", "from": "2026-09-01", "to": "2026-11-28"}),
+    ("commitment-of-traders-report", {"symbol": "ES"}), ("commitment-of-traders-analysis", {"symbol": "ES", "from": "2026-09-01", "to": "2026-11-28"}),
+    ("commitment-of-traders-report", {}),
+    ("options-chain", {"symbol": "SPY"}), ("stock-options-chain", {"symbol": "SPY"}), ("options/chain", {"symbol": "SPY"}),
+    ("etf/info", {"symbol": "TQQQ"}), ("etf/info", {"symbol": "SPY"}), ("shares-float", {"symbol": "SPY"}),
+    ("historical-chart/5min", {"symbol": "NQUSD", "from": "2026-11-20", "to": "2026-11-28"}),
+    ("historical-chart/1hour", {"symbol": "ESUSD", "from": "2026-10-01", "to": "2026-11-28"}),
     # round 3: 13F manager-level data (Berkshire Hathaway CIK 0001067983)
     ("institutional-ownership/extract", {"cik": "0001067983", "year": 2026, "quarter": 3}),
     ("institutional-ownership/dates", {"cik": "0001067983"}),
@@ -117,6 +130,24 @@ def main():
         out["commodities"] = [(r.get("symbol"), r.get("name")) for r in cl]
     except Exception as e:  # noqa
         out["findErr"] = str(e)[:150]
+    try:
+        out["volFind"] = [r for r in il if any(k in (r.get("name") or "").lower() for k in ("volatil", "vix", "skew", "put/call", "put call"))][:60]
+    except Exception:  # noqa
+        pass
+    # Cboe daily options market statistics (free, no key): which formats respond from the Actions runner
+    cb = {}
+    for name, url in [("cdnJson", "https://cdn.cboe.com/data/us/options/market_statistics/daily/2026-11-27_daily_options"),
+                      ("html", "https://www.cboe.com/us/options/market_statistics/daily/?dt=2026-11-27"),
+                      ("htmlNew", "https://www.cboe.com/markets/us/options/market-statistics/daily?dt=2026-11-27")]:
+        try:
+            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (DMWP research robot)"})
+            t = r.text or ""
+            i = t.find("PUT/CALL")
+            cb[name] = {"status": r.status_code, "ctype": r.headers.get("content-type"), "len": len(t), "head": t[:1500],
+                        "around": t[max(0, i - 800):i + 1500] if i >= 0 else None, "nextData": "__NEXT_DATA__" in t}
+        except Exception as e:  # noqa
+            cb[name] = {"error": str(e)[:200]}
+    out["cboe"] = cb
     # can a web page call FMP directly? (needs Access-Control-Allow-Origin)
     try:
         r = requests.get(B + "quote", params={"symbol": "AAPL", "apikey": KEY}, headers={"Origin": "https://brandonchandler26.github.io"}, timeout=30)
