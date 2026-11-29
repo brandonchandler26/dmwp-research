@@ -19,7 +19,14 @@ function setupSearch() {
     dd.innerHTML = (hits.includes(q) ? '' : `<div data-t="${esc(q)}"><b>${esc(q)}</b><span class="muted small">open</span></div>`) + hits.map(t => `<div data-t="${esc(t)}"><b>${esc(t)}</b><span class="muted small">${esc(nameOf(t))}</span></div>`).join('');
     dd.classList.remove('hide');
     $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
+    if (hits.length < 3 && WS.settings.finnhub) remote(q);
   };
+  const remote = debounce(async q => {
+    const res = await OD.search(q); if (inp.value.trim().toUpperCase() !== q || !res.length) return;
+    const have = new Set($$('div[data-t]', dd).map(d => d.dataset.t));
+    dd.insertAdjacentHTML('beforeend', res.filter(r => !have.has(r.t)).map(r => `<div data-t="${esc(r.t)}"><b>${esc(r.t)}</b><span class="muted small">${esc(r.nm)}</span></div>`).join(''));
+    $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
+  }, 350);
   inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) pick(inp.value.trim().toUpperCase()); if (e.key === 'Escape') { dd.classList.add('hide'); inp.blur(); } };
   inp.onblur = () => setTimeout(() => dd.classList.add('hide'), 150);
 }
@@ -28,6 +35,10 @@ function setupSearch() {
   setupSearch();
   await initData();
   if (GH.ok()) await GH.pull(true);
+  if (D.mode === 'live' && GH.ok()) {
+    // tickers loaded on demand after the last Pages deploy
+    try { const r = await fetch(`https://api.github.com/repos/${WS.settings.gh.owner}/${WS.settings.gh.repo}/contents/data/ondemand?ref=${WS.settings.gh.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${WS.settings.gh.token}` } }); if (r.ok) (await r.json()).forEach(f => { const t = f.name.replace(/\.json$/, '').replace(/^_/, '^'); if (!D.universe.has(t)) OD.known[t] = true; }); } catch (e) { }
+  }
   const b = $('#modeBadge'); b.textContent = D.mode === 'demo' ? 'Demo data' : (WS.settings.finnhub ? 'Live' : 'Delayed'); b.classList.toggle('live', D.mode === 'live');
   window.addEventListener('hashchange', route);
   route();

@@ -93,6 +93,18 @@ const GH = {
     if (!r.ok) throw new Error(`GitHub ${r.status}`);
     return r.json();
   },
+  async raw(path) {
+    const g = WS.settings.gh;
+    const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${path}?ref=${g.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github.raw+json' } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`GitHub ${r.status}`);
+    return r.json();
+  },
+  async dispatch(tickers) {
+    const g = WS.settings.gh;
+    const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: 'fetch', client_payload: { tickers: tickers.join(',') } }) });
+    if (!r.ok) throw new Error(`GitHub ${r.status} — token needs Contents: read & write`);
+  },
   payload() { return { v: 1, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack }; },
   async pull(silent) {
     if (!GH.ok()) return false;
@@ -148,7 +160,10 @@ async function prices(t) {
   if (t in D.cache) return D.cache[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.prices(t);
-  else { try { s = await getJSON(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; } }
+  else {
+    try { s = await getJSON(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; }
+    if (!s && GH.ok() && OD.known[t]) { try { s = await GH.raw(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; } }
+  }
   D.cache[t] = prep(s);
   return D.cache[t];
 }
@@ -157,7 +172,10 @@ async function intraday(t) {
   if (t in D.intra) return D.intra[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.intraday(t);
-  else { try { s = await getJSON(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; } }
+  else {
+    try { s = await getJSON(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; }
+    if (!s && GH.ok() && OD.known[t]) { try { s = await GH.raw(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; } }
+  }
   return (D.intra[t] = s);
 }
 function metaOf(t) { return D.meta[t] || {}; }
@@ -196,7 +214,8 @@ const Q = {
       }
       if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };
     }
-    if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; D.quotes[t] = q; }
+    if (q && D.mode === 'live') { const b = await this.board(); const e = b && b.q && b.q[t] && b.q[t].ext; if (e) q.ext = e; }
+    if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; if (q.ext) { q.ext.chg = q.ext.p - q.p; q.ext.pct = q.ext.p / q.p - 1; } D.quotes[t] = q; }
     return q;
   },
   finnhub(t, key) {
@@ -255,6 +274,64 @@ function trackedFunds() {
   const set = new Set([...Object.keys(D.hindex || {}), ...WS.holdingsTrack]);
   return [...set];
 }
+
+/* ---------- On-demand loading of tickers the data set doesn't have yet ----------
+   1) Finnhub (browser key) fills in the name + live price instantly.
+   2) The app asks GitHub to run the on-demand job (repository_dispatch), which pulls
+      25 years of history, fund data and intraday bars for just that ticker (~1 min).
+   3) The app polls the job's status file through the GitHub API and redraws when ready. */
+const OD = {
+  known: {}, jobs: {}, listeners: new Set(),
+  have(t) { return t === 'CASH' || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
+  async profile(t) {
+    const key = WS.settings.finnhub; if (!key || D.meta[t] && D.meta[t].name) return;
+    try {
+      const j = await (await fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(key)}`)).json();
+      if (j && j.name) D.meta[t] = Object.assign({ name: j.name, sector: j.finnhubIndustry, mcap: j.marketCapitalization ? j.marketCapitalization * 1e6 : undefined, exch: j.exchange }, D.meta[t] || {});
+    } catch (e) { }
+  },
+  async search(q) {
+    const key = WS.settings.finnhub; if (!key || q.length < 2) return [];
+    try { const j = await (await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&exchange=US&token=${encodeURIComponent(key)}`)).json(); return (j.result || []).filter(x => !x.symbol.includes('.') || /\.[AB]$/.test(x.symbol)).slice(0, 8).map(x => ({ t: x.symbol, nm: x.description })); } catch (e) { return []; }
+  },
+  async status(t) { try { return await GH.raw(`data/ondemand/${safeT(t)}.json`); } catch (e) { return null; } },
+  adopt(t, st) {
+    this.known[t] = true; D.universe.add(t);
+    if (st && st.meta) D.meta[t] = Object.assign({}, D.meta[t] || {}, st.meta);
+    delete D.cache[t]; delete D.intra[t]; delete STATS[t];
+  },
+  /* returns a promise resolving to {ok, msg}; onStep(text) reports progress */
+  ensure(list, onStep = () => { }) {
+    list = [...new Set(list.map(t => t.toUpperCase()))].filter(t => !this.have(t));
+    if (!list.length) return Promise.resolve({ ok: true });
+    const key = list.join(',');
+    if (this.jobs[key]) return this.jobs[key];
+    return (this.jobs[key] = (async () => {
+      await Promise.all(list.map(t => this.profile(t)));
+      if (!GH.ok()) return { ok: false, msg: 'nogh' };
+      // already loaded by an earlier request?
+      const pre = await Promise.all(list.map(t => this.status(t)));
+      const todo = list.filter((t, i) => { const st = pre[i]; if (st && st.ok) { this.adopt(t, st); return false; } return true; });
+      if (!todo.length) return { ok: true };
+      onStep(`Requesting ${todo.join(', ')} from the data robot…`);
+      try { await GH.dispatch(todo); } catch (e) { return { ok: false, msg: e.message }; }
+      const t0 = Date.now(), started = new Date(t0 - 5000).toISOString();
+      const left = new Set(todo); const bad = [];
+      while (left.size && Date.now() - t0 < 240000) {
+        await new Promise(r => setTimeout(r, 6000));
+        const secs = Math.round((Date.now() - t0) / 1000);
+        onStep(`Pulling 25 years of history for ${[...left].join(', ')}… ${secs}s (usually about a minute)`);
+        for (const t of [...left]) {
+          const st = await this.status(t);
+          if (st && st.at >= started.slice(0, 19)) { left.delete(t); if (st.ok) this.adopt(t, st); else bad.push(st.msg || t); }
+        }
+      }
+      delete this.jobs[key];
+      if (left.size) return { ok: false, msg: `Still waiting on ${[...left].join(', ')} — check the repo's Actions tab.` };
+      return bad.length ? { ok: false, msg: bad.join(' ') } : { ok: true };
+    })());
+  }
+};
 
 /* ---------- JS port of scripts/holdings_diff.py (used for demo + checks) ---------- */
 function diffHoldings(prev, cur, wpp = 0.10, shp = 1.0) {

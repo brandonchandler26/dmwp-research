@@ -15,6 +15,28 @@ from common import DATA, universe, save_json, safe_name, update_status, now_iso,
 FINNHUB = os.environ.get("FINNHUB_API_KEY", "").strip()
 
 
+def extended(tickers, quotes):
+    """Pre-market / after-hours last trade from Yahoo (Finnhub's free quote has regular session only)."""
+    import yfinance as yf
+    n = 0
+    for t in tickers:
+        if t.startswith("^") or (len(t) == 5 and t.endswith("X")):
+            continue
+        try:
+            info = yf.Ticker(t).info
+            for kind, pk, tk in (("post", "postMarketPrice", "postMarketTime"), ("pre", "preMarketPrice", "preMarketTime")):
+                px, ts = info.get(pk), info.get(tk)
+                reg_ts = info.get("regularMarketTime") or 0
+                if px and ts and ts > reg_ts:
+                    q = quotes.setdefault(t, {})
+                    q["ext"] = {"kind": kind, "p": round(float(px), 4), "ts": int(ts), "base": info.get("regularMarketPrice")}
+                    n += 1
+                    break
+        except Exception as e:  # noqa
+            print(f"  ext fail {t}: {e}")
+    print(f"Extended-hours quotes: {n}")
+
+
 def finnhub_quotes(tickers, quotes):
     """Overwrite stock/ETF quotes with Finnhub's (free tier: 60 calls/min)."""
     meta = load_json(DATA / "meta.json", {}) or {}
@@ -25,7 +47,7 @@ def finnhub_quotes(tickers, quotes):
         try:
             j = requests.get("https://finnhub.io/api/v1/quote", params={"symbol": t, "token": FINNHUB}, timeout=20).json()
             if j and j.get("c"):
-                quotes[t] = {"p": j["c"], "pc": j.get("pc"), "ts": j.get("t"), "src": "finnhub"}
+                quotes[t] = {**quotes.get(t, {}), "p": j["c"], "pc": j.get("pc"), "ts": j.get("t"), "src": "finnhub"}
                 n += 1
         except Exception as e:  # noqa
             print(f"  finnhub fail {t}: {e}")
@@ -43,7 +65,7 @@ def main():
                          group_by="ticker", threads=True, progress=False, prepost=False)
         for t in chunk:
             try:
-                sub = (df[t] if len(chunk) > 1 else df).dropna(subset=["Close"])
+                sub = (df[t] if (hasattr(df.columns, 'levels') and t in df.columns.get_level_values(0)) else df).dropna(subset=["Close"])
                 if sub.empty:
                     continue
                 save_json(DATA / "intraday" / f"{safe_name(t)}.json", {
@@ -68,6 +90,7 @@ def main():
                 print(f"  intraday fail {t}: {e}")
     if FINNHUB:
         finnhub_quotes(tickers, quotes)
+    extended(tickers, quotes)
     save_json(DATA / "quotes.json", {"at": now_iso(), "q": quotes})
     update_status("intraday", {"ok": len(quotes)})
     print(f"Intraday saved for {len(quotes)} tickers")

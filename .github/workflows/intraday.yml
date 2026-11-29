@@ -1,9 +1,12 @@
-name: Intraday bars (every 15 min, market hours)
+name: Intraday bars + quotes (every 15 min, 4am-8pm ET)
 
 on:
   schedule:
-    - cron: "*/15 13-21 * * 1-5"   # UTC; covers 9:30-4:00 ET in both EST and EDT
+    - cron: "*/15 8-23 * * 1-5"    # UTC; pre-market, regular and after-hours sessions
+    - cron: "*/15 0-1 * * 2-6"
   workflow_dispatch:
+  push:
+    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py"]
 
 concurrency:
   group: data-robot
@@ -17,18 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Skip outside US market hours
+      - name: Skip outside US trading sessions (4am-8pm ET)
         id: gate
         run: |
           H=$(TZ=America/New_York date +%H%M); D=$(TZ=America/New_York date +%u)
-          if [ "$D" -le 5 ] && [ "$H" -ge 0925 ] && [ "$H" -le 1615 ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "go=0" >> $GITHUB_OUTPUT; fi
+          if [ "$D" -le 5 ] && [ "$H" -ge 0400 ] && [ "$H" -le 2015 ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "go=0" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
-        if: steps.gate.outputs.go == '1' || github.event_name == 'workflow_dispatch'
+        if: steps.gate.outputs.go == '1' || github.event_name != 'schedule'
       - uses: actions/setup-python@v5
-        if: steps.gate.outputs.go == '1' || github.event_name == 'workflow_dispatch'
+        if: steps.gate.outputs.go == '1' || github.event_name != 'schedule'
         with:
           python-version: "3.12"
-      - if: steps.gate.outputs.go == '1' || github.event_name == 'workflow_dispatch'
+      - if: steps.gate.outputs.go == '1' || github.event_name != 'schedule'
         run: |
           pip install -r requirements.txt
           FINNHUB_API_KEY="${{ secrets.FINNHUB_API_KEY }}" python scripts/fetch_intraday.py

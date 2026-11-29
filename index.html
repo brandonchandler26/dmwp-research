@@ -267,6 +267,18 @@ const GH = {
     if (!r.ok) throw new Error(`GitHub ${r.status}`);
     return r.json();
   },
+  async raw(path) {
+    const g = WS.settings.gh;
+    const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${path}?ref=${g.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github.raw+json' } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`GitHub ${r.status}`);
+    return r.json();
+  },
+  async dispatch(tickers) {
+    const g = WS.settings.gh;
+    const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: 'fetch', client_payload: { tickers: tickers.join(',') } }) });
+    if (!r.ok) throw new Error(`GitHub ${r.status} — token needs Contents: read & write`);
+  },
   payload() { return { v: 1, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack }; },
   async pull(silent) {
     if (!GH.ok()) return false;
@@ -322,7 +334,10 @@ async function prices(t) {
   if (t in D.cache) return D.cache[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.prices(t);
-  else { try { s = await getJSON(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; } }
+  else {
+    try { s = await getJSON(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; }
+    if (!s && GH.ok() && OD.known[t]) { try { s = await GH.raw(`data/prices/${safeT(t)}.json`); } catch (e) { s = null; } }
+  }
   D.cache[t] = prep(s);
   return D.cache[t];
 }
@@ -331,7 +346,10 @@ async function intraday(t) {
   if (t in D.intra) return D.intra[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.intraday(t);
-  else { try { s = await getJSON(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; } }
+  else {
+    try { s = await getJSON(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; }
+    if (!s && GH.ok() && OD.known[t]) { try { s = await GH.raw(`data/intraday/${safeT(t)}.json`); } catch (e) { s = null; } }
+  }
   return (D.intra[t] = s);
 }
 function metaOf(t) { return D.meta[t] || {}; }
@@ -370,7 +388,8 @@ const Q = {
       }
       if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };
     }
-    if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; D.quotes[t] = q; }
+    if (q && D.mode === 'live') { const b = await this.board(); const e = b && b.q && b.q[t] && b.q[t].ext; if (e) q.ext = e; }
+    if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; if (q.ext) { q.ext.chg = q.ext.p - q.p; q.ext.pct = q.ext.p / q.p - 1; } D.quotes[t] = q; }
     return q;
   },
   finnhub(t, key) {
@@ -429,6 +448,64 @@ function trackedFunds() {
   const set = new Set([...Object.keys(D.hindex || {}), ...WS.holdingsTrack]);
   return [...set];
 }
+
+/* ---------- On-demand loading of tickers the data set doesn't have yet ----------
+   1) Finnhub (browser key) fills in the name + live price instantly.
+   2) The app asks GitHub to run the on-demand job (repository_dispatch), which pulls
+      25 years of history, fund data and intraday bars for just that ticker (~1 min).
+   3) The app polls the job's status file through the GitHub API and redraws when ready. */
+const OD = {
+  known: {}, jobs: {}, listeners: new Set(),
+  have(t) { return t === 'CASH' || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
+  async profile(t) {
+    const key = WS.settings.finnhub; if (!key || D.meta[t] && D.meta[t].name) return;
+    try {
+      const j = await (await fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(key)}`)).json();
+      if (j && j.name) D.meta[t] = Object.assign({ name: j.name, sector: j.finnhubIndustry, mcap: j.marketCapitalization ? j.marketCapitalization * 1e6 : undefined, exch: j.exchange }, D.meta[t] || {});
+    } catch (e) { }
+  },
+  async search(q) {
+    const key = WS.settings.finnhub; if (!key || q.length < 2) return [];
+    try { const j = await (await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&exchange=US&token=${encodeURIComponent(key)}`)).json(); return (j.result || []).filter(x => !x.symbol.includes('.') || /\.[AB]$/.test(x.symbol)).slice(0, 8).map(x => ({ t: x.symbol, nm: x.description })); } catch (e) { return []; }
+  },
+  async status(t) { try { return await GH.raw(`data/ondemand/${safeT(t)}.json`); } catch (e) { return null; } },
+  adopt(t, st) {
+    this.known[t] = true; D.universe.add(t);
+    if (st && st.meta) D.meta[t] = Object.assign({}, D.meta[t] || {}, st.meta);
+    delete D.cache[t]; delete D.intra[t]; delete STATS[t];
+  },
+  /* returns a promise resolving to {ok, msg}; onStep(text) reports progress */
+  ensure(list, onStep = () => { }) {
+    list = [...new Set(list.map(t => t.toUpperCase()))].filter(t => !this.have(t));
+    if (!list.length) return Promise.resolve({ ok: true });
+    const key = list.join(',');
+    if (this.jobs[key]) return this.jobs[key];
+    return (this.jobs[key] = (async () => {
+      await Promise.all(list.map(t => this.profile(t)));
+      if (!GH.ok()) return { ok: false, msg: 'nogh' };
+      // already loaded by an earlier request?
+      const pre = await Promise.all(list.map(t => this.status(t)));
+      const todo = list.filter((t, i) => { const st = pre[i]; if (st && st.ok) { this.adopt(t, st); return false; } return true; });
+      if (!todo.length) return { ok: true };
+      onStep(`Requesting ${todo.join(', ')} from the data robot…`);
+      try { await GH.dispatch(todo); } catch (e) { return { ok: false, msg: e.message }; }
+      const t0 = Date.now(), started = new Date(t0 - 5000).toISOString();
+      const left = new Set(todo); const bad = [];
+      while (left.size && Date.now() - t0 < 240000) {
+        await new Promise(r => setTimeout(r, 6000));
+        const secs = Math.round((Date.now() - t0) / 1000);
+        onStep(`Pulling 25 years of history for ${[...left].join(', ')}… ${secs}s (usually about a minute)`);
+        for (const t of [...left]) {
+          const st = await this.status(t);
+          if (st && st.at >= started.slice(0, 19)) { left.delete(t); if (st.ok) this.adopt(t, st); else bad.push(st.msg || t); }
+        }
+      }
+      delete this.jobs[key];
+      if (left.size) return { ok: false, msg: `Still waiting on ${[...left].join(', ')} — check the repo's Actions tab.` };
+      return bad.length ? { ok: false, msg: bad.join(' ') } : { ok: true };
+    })());
+  }
+};
 
 /* ---------- JS port of scripts/holdings_diff.py (used for demo + checks) ---------- */
 function diffHoldings(prev, cur, wpp = 0.10, shp = 1.0) {
@@ -965,7 +1042,21 @@ const main = () => $('#main');
 const nav = (h) => { location.hash = h; };
 const qspan = (t, f, extra = '') => `<span data-q="${esc(t)}" data-f="${f}" ${extra}>…</span>`;
 const tkLink = t => `<a class="tk" href="#/chart/${encodeURIComponent(t)}">${esc(t)}</a>`;
-const pending = t => D.mode === 'live' && t !== 'CASH' && !D.universe.has(t);
+const pending = t => !OD.have(t);
+/* Loader card shown while a new ticker is fetched; re-runs `redo` when data lands */
+function loadPanel(el, tickers, redo) {
+  const route = location.hash;
+  el.innerHTML = `<div class="notice" id="odMsg">Looking up ${esc(tickers.join(', '))}…</div>`;
+  OD.ensure(tickers, txt => { const m = $('#odMsg'); if (m) m.textContent = txt; }).then(res => {
+    if (location.hash !== route) return;
+    const k = route + '|' + tickers.join(','); OD.tries = OD.tries || {};
+    if (res.ok && (OD.tries[k] = (OD.tries[k] || 0) + 1) <= 2) return redo();
+    if (res.ok) res = { ok: false, msg: `No data came back for ${tickers.join(', ')}. Check the symbol.` };
+    const m = $('#odMsg'); if (!m) return;
+    m.className = 'notice warn';
+    m.innerHTML = res.msg === 'nogh' ? `${esc(tickers.join(', '))} isn't in your data set yet. To load new tickers automatically, connect GitHub once in <a href="#/settings">Settings</a> (token with Contents: read &amp; write).${WS.settings.finnhub ? '' : ' Add your Finnhub key there too for instant names and live prices.'}` : esc(res.msg);
+  });
+}
 
 /* ---------- live quote updater ---------- */
 const QW = {
@@ -981,7 +1072,8 @@ const QW = {
         else if (f === 'chg') { el.textContent = (q.chg > 0 ? '+' : '') + fmt.p(q.chg); el.className = cls(q.chg); }
         else if (f === 'pct') { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); }
         else if (f === 'both') { el.innerHTML = `<span class="${cls(q.chg)}">${q.chg > 0 ? '+' : ''}${fmt.p(q.chg)} (${fmt.pct(q.pct)})</span>`; }
-        else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = q.src + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''); }
+        else if (f === 'ext') { const e = q.ext; el.innerHTML = e ? `${e.kind === 'post' ? 'After hours' : 'Pre-market'} <b class="num">${fmt.p(e.p)}</b> <span class="${cls(e.chg)}">${e.chg > 0 ? '+' : ''}${fmt.p(e.chg)} (${fmt.pct(e.pct)})</span>` : ''; }
+        else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = (/close/.test(q.src) ? 'At close' : q.src) + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''); }
         else if (f === 'vs50' || f === 'vs200') { const st = STATS[t]; const m = st && st[f === 'vs50' ? 'sma50' : 'sma200']; const v = m ? q.p / m - 1 : null; el.textContent = fmt.pct(v, 1); el.className = cls(v); }
       });
     }
@@ -1074,6 +1166,8 @@ async function vWatch() {
   $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });
   $('#wlNote').textContent = (WS.settings.finnhub || D.mode === 'demo' ? 'Prices refresh every 20 seconds. ' : 'Prices are 15-min delayed — add a free Finnhub key in Settings for real-time. ') + 'Mutual funds show end-of-day NAV. RSI above 70 shows in red, below 30 in green.';
   QW.watch(wl.tickers);
+  const miss = wl.tickers.filter(pending);
+  if (miss.length) { $('#wlNote').insertAdjacentHTML('beforebegin', '<div id="wlLoad"></div>'); loadPanel($('#wlLoad'), miss, () => vWatch()); }
 }
 
 /* ---------- Chart ---------- */
@@ -1082,10 +1176,11 @@ const INDS = [['sma50', 'SMA 50', '#D4AF37'], ['sma200', 'SMA 200', '#7A5AA6'], 
 let CH = null;
 async function vChart(t) {
   t = (t || LS.get('dmwp:lastT', 'SPY')).toUpperCase(); LS.set('dmwp:lastT', t);
+  if (pending(t)) await OD.profile(t);
   const S = LS.get('dmwp:chart', { range: '1Y', type: 'candle', ind: { sma50: 1, sma200: 1, vol: 1, rsi: 1 }, cmp: '' });
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
   <div class="card" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -1113,7 +1208,7 @@ async function vChart(t) {
   if (m.sector) kv.push(['Sector', esc(m.sector)]);
   if (m.mcap) kv.push(['Market cap', '$' + fmt.big(m.mcap)]);
   if (m.pe) kv.push(['P/E (ttm)', fmt.x(m.pe, 1)]);
-  $('#kv').innerHTML = st ? kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') : `<p class="muted">${pending(t) ? `${esc(t)} isn't in the data set yet. Add it to a watchlist or model; with GitHub sync on, it loads after the next data run.` : 'No data.'}</p>`;
+  $('#kv').innerHTML = st ? kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') : `<p class="muted small">Stats appear once the history loads.</p>`;
 }
 async function drawMain(t, S) {
   const rk = RANGES.find(r => r[0] === S.range)[1];
@@ -1136,7 +1231,7 @@ async function drawMain(t, S) {
   let full;
   if (!intra) {
     const s = await prices(t);
-    if (!s) { $('#chart').innerHTML = `<p class="muted" style="padding:40px;text-align:center">No price data for ${esc(t)} yet.</p>`; return; }
+    if (!s) { const box = $('#chart'); box.classList.remove('chartbox'); loadPanel(box, [t], () => vChart(t)); return; }
     full = s;
     x = s.d; o = s.o; h = s.h; l = s.l; c = s.c; v = s.v;
   }
@@ -1212,6 +1307,8 @@ async function analyze(m) {
   const per = PERIODS.find(p => p[0] === LS.get('dmwp:mper', '1Y'))[1];
   const tab = LS.get('dmwp:mtab', 'Performance');
   out.innerHTML = '<p class="muted">Calculating…</p>';
+  const missM = [...m.holdings.map(h => h.t), ...parseBlend(m.benchmark).map(b => b.t)].filter(pending);
+  if (missM.length) return loadPanel(out, missM, () => analyze(m));
   if (tab === 'Look-through') return lookThrough(m, out);
   const r = await runModel(m, per);
   if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
@@ -1325,10 +1422,11 @@ async function vFunds(t) {
     return;
   }
   t = t.toUpperCase();
+  if (pending(t)) { await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
   const m = metaOf(t), st = await tickerStats(t);
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" onclick="window.print()">Print</button></div></div>
   <div class="card" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
   <div class="grid g2"><div class="card"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
@@ -1411,7 +1509,7 @@ function vSettings() {
   <div class="card"><h2>Live quotes</h2><p class="small">Free <b>Finnhub</b> key gives real-time US stock &amp; ETF quotes (60 per minute). Without it, quotes are 15-minute delayed from the data robot. Mutual funds always show end-of-day NAV.</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
     <p class="tiny muted">Get one at finnhub.io → Sign up → Dashboard. The key is stored only in this browser.</p></div>
-  <div class="card"><h2>Sync models &amp; watchlists (GitHub)</h2><p class="small">Saves your models and watchlists to <code>config/workspace.json</code> in your repo. Your phone and work computer then share them, and the data robot pulls prices for any new ticker. Use a fine-grained token limited to this one repo, with <i>Contents: read &amp; write</i>.</p>
+  <div class="card"><h2>GitHub connection</h2><p class="small">Turns on two things: <b>instant loading</b> of any ticker you type (the app asks your repo's data robot to fetch it, about a minute), and <b>syncing</b> your models and watchlists between your phone and work computer. Create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, limited to <i>only</i> the dmwp-research repo, with <i>Contents: read &amp; write</i>. It's stored only in this browser.</p>
     <div class="grid g2"><input class="in" id="gOwner" placeholder="GitHub username" value="${esc(g.owner)}"><input class="in" id="gRepo" placeholder="repo name" value="${esc(g.repo)}"></div>
     <div class="row" style="margin-top:8px"><input class="in" id="gTok" type="password" placeholder="Fine-grained token" value="${esc(g.token)}" style="flex:1"><label class="small"><input type="checkbox" id="gAuto" ${g.auto ? 'checked' : ''}> auto-save</label></div>
     <div class="row" style="margin-top:8px"><button class="btn pri" id="gSave">Save</button><button class="btn" id="gPull">Pull now</button><button class="btn" id="gPush">Push now</button></div></div>
@@ -1463,7 +1561,14 @@ function setupSearch() {
     dd.innerHTML = (hits.includes(q) ? '' : `<div data-t="${esc(q)}"><b>${esc(q)}</b><span class="muted small">open</span></div>`) + hits.map(t => `<div data-t="${esc(t)}"><b>${esc(t)}</b><span class="muted small">${esc(nameOf(t))}</span></div>`).join('');
     dd.classList.remove('hide');
     $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
+    if (hits.length < 3 && WS.settings.finnhub) remote(q);
   };
+  const remote = debounce(async q => {
+    const res = await OD.search(q); if (inp.value.trim().toUpperCase() !== q || !res.length) return;
+    const have = new Set($$('div[data-t]', dd).map(d => d.dataset.t));
+    dd.insertAdjacentHTML('beforeend', res.filter(r => !have.has(r.t)).map(r => `<div data-t="${esc(r.t)}"><b>${esc(r.t)}</b><span class="muted small">${esc(r.nm)}</span></div>`).join(''));
+    $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
+  }, 350);
   inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) pick(inp.value.trim().toUpperCase()); if (e.key === 'Escape') { dd.classList.add('hide'); inp.blur(); } };
   inp.onblur = () => setTimeout(() => dd.classList.add('hide'), 150);
 }
@@ -1472,6 +1577,10 @@ function setupSearch() {
   setupSearch();
   await initData();
   if (GH.ok()) await GH.pull(true);
+  if (D.mode === 'live' && GH.ok()) {
+    // tickers loaded on demand after the last Pages deploy
+    try { const r = await fetch(`https://api.github.com/repos/${WS.settings.gh.owner}/${WS.settings.gh.repo}/contents/data/ondemand?ref=${WS.settings.gh.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${WS.settings.gh.token}` } }); if (r.ok) (await r.json()).forEach(f => { const t = f.name.replace(/\.json$/, '').replace(/^_/, '^'); if (!D.universe.has(t)) OD.known[t] = true; }); } catch (e) { }
+  }
   const b = $('#modeBadge'); b.textContent = D.mode === 'demo' ? 'Demo data' : (WS.settings.finnhub ? 'Live' : 'Delayed'); b.classList.toggle('live', D.mode === 'live');
   window.addEventListener('hashchange', route);
   route();

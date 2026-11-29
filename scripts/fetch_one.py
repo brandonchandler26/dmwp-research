@@ -1,0 +1,65 @@
+"""On-demand loader: fetch everything for tickers the app doesn't know yet.
+
+Triggered from the app (repository_dispatch "fetch") so a new ticker typed into
+search gets history, fund data, intraday bars and top holdings in about a minute.
+Writes only per-ticker files so it never collides with the daily run:
+  data/prices/<T>.json, data/intraday/<T>.json, data/ondemand/<T>.json (status + meta)
+The daily run picks up every data/ondemand/*.json ticker from then on.
+"""
+import sys
+import re
+
+from common import DATA, save_json, safe_name, now_iso
+from fetch_prices import from_tiingo, yf_batch, meta_for, TIINGO
+
+
+def intraday(t):
+    import yfinance as yf
+    df = yf.download(t, period="5d", interval="5m", auto_adjust=False, progress=False, prepost=False)
+    if df is None or df.empty:
+        return None
+    if hasattr(df.columns, "levels"):
+        df.columns = df.columns.get_level_values(0)
+    df = df.dropna(subset=["Close"])
+    return {"t": t, "ts": [int(x.timestamp()) for x in df.index], "o": df["Open"].round(4).tolist(),
+            "h": df["High"].round(4).tolist(), "l": df["Low"].round(4).tolist(), "c": df["Close"].round(4).tolist(),
+            "v": df["Volume"].fillna(0).astype("int64").tolist()}
+
+
+def main(raw):
+    tickers = [t for t in re.split(r"[\s,;]+", raw.upper()) if re.fullmatch(r"[\^A-Z0-9.\-]{1,12}", t)][:10]
+    for t in tickers:
+        status = {"t": t, "at": now_iso(), "ok": False}
+        s = None
+        if TIINGO and not t.startswith("^"):
+            try:
+                s = from_tiingo(t)
+            except Exception as e:  # noqa
+                print(f"tiingo fail {t}: {e}")
+        if not s:
+            s = yf_batch([t]).get(t)
+        if not s:
+            status["msg"] = f"No price data found for {t}. Check the symbol."
+            save_json(DATA / "ondemand" / f"{safe_name(t)}.json", status)
+            print(status["msg"])
+            continue
+        save_json(DATA / "prices" / f"{safe_name(t)}.json", {"t": t, **s})
+        try:
+            m = meta_for(t)
+        except Exception as e:  # noqa
+            m = {}
+            print(f"meta fail {t}: {e}")
+        m.update({"first": s["d"][0], "last": s["d"][-1], "src": s["src"]})
+        try:
+            i = intraday(t)
+            if i:
+                save_json(DATA / "intraday" / f"{safe_name(t)}.json", i)
+        except Exception as e:  # noqa
+            print(f"intraday fail {t}: {e}")
+        status.update({"ok": True, "meta": m, "rows": len(s["d"])})
+        save_json(DATA / "ondemand" / f"{safe_name(t)}.json", status)
+        print(f"{t}: {len(s['d'])} rows from {s['src']}, type {m.get('type')}")
+
+
+if __name__ == "__main__":
+    main(" ".join(sys.argv[1:]))

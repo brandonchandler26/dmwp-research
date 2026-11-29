@@ -3,7 +3,21 @@ const main = () => $('#main');
 const nav = (h) => { location.hash = h; };
 const qspan = (t, f, extra = '') => `<span data-q="${esc(t)}" data-f="${f}" ${extra}>…</span>`;
 const tkLink = t => `<a class="tk" href="#/chart/${encodeURIComponent(t)}">${esc(t)}</a>`;
-const pending = t => D.mode === 'live' && t !== 'CASH' && !D.universe.has(t);
+const pending = t => !OD.have(t);
+/* Loader card shown while a new ticker is fetched; re-runs `redo` when data lands */
+function loadPanel(el, tickers, redo) {
+  const route = location.hash;
+  el.innerHTML = `<div class="notice" id="odMsg">Looking up ${esc(tickers.join(', '))}…</div>`;
+  OD.ensure(tickers, txt => { const m = $('#odMsg'); if (m) m.textContent = txt; }).then(res => {
+    if (location.hash !== route) return;
+    const k = route + '|' + tickers.join(','); OD.tries = OD.tries || {};
+    if (res.ok && (OD.tries[k] = (OD.tries[k] || 0) + 1) <= 2) return redo();
+    if (res.ok) res = { ok: false, msg: `No data came back for ${tickers.join(', ')}. Check the symbol.` };
+    const m = $('#odMsg'); if (!m) return;
+    m.className = 'notice warn';
+    m.innerHTML = res.msg === 'nogh' ? `${esc(tickers.join(', '))} isn't in your data set yet. To load new tickers automatically, connect GitHub once in <a href="#/settings">Settings</a> (token with Contents: read &amp; write).${WS.settings.finnhub ? '' : ' Add your Finnhub key there too for instant names and live prices.'}` : esc(res.msg);
+  });
+}
 
 /* ---------- live quote updater ---------- */
 const QW = {
@@ -19,7 +33,8 @@ const QW = {
         else if (f === 'chg') { el.textContent = (q.chg > 0 ? '+' : '') + fmt.p(q.chg); el.className = cls(q.chg); }
         else if (f === 'pct') { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); }
         else if (f === 'both') { el.innerHTML = `<span class="${cls(q.chg)}">${q.chg > 0 ? '+' : ''}${fmt.p(q.chg)} (${fmt.pct(q.pct)})</span>`; }
-        else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = q.src + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''); }
+        else if (f === 'ext') { const e = q.ext; el.innerHTML = e ? `${e.kind === 'post' ? 'After hours' : 'Pre-market'} <b class="num">${fmt.p(e.p)}</b> <span class="${cls(e.chg)}">${e.chg > 0 ? '+' : ''}${fmt.p(e.chg)} (${fmt.pct(e.pct)})</span>` : ''; }
+        else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = (/close/.test(q.src) ? 'At close' : q.src) + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''); }
         else if (f === 'vs50' || f === 'vs200') { const st = STATS[t]; const m = st && st[f === 'vs50' ? 'sma50' : 'sma200']; const v = m ? q.p / m - 1 : null; el.textContent = fmt.pct(v, 1); el.className = cls(v); }
       });
     }
@@ -112,6 +127,8 @@ async function vWatch() {
   $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });
   $('#wlNote').textContent = (WS.settings.finnhub || D.mode === 'demo' ? 'Prices refresh every 20 seconds. ' : 'Prices are 15-min delayed — add a free Finnhub key in Settings for real-time. ') + 'Mutual funds show end-of-day NAV. RSI above 70 shows in red, below 30 in green.';
   QW.watch(wl.tickers);
+  const miss = wl.tickers.filter(pending);
+  if (miss.length) { $('#wlNote').insertAdjacentHTML('beforebegin', '<div id="wlLoad"></div>'); loadPanel($('#wlLoad'), miss, () => vWatch()); }
 }
 
 /* ---------- Chart ---------- */
@@ -120,10 +137,11 @@ const INDS = [['sma50', 'SMA 50', '#D4AF37'], ['sma200', 'SMA 200', '#7A5AA6'], 
 let CH = null;
 async function vChart(t) {
   t = (t || LS.get('dmwp:lastT', 'SPY')).toUpperCase(); LS.set('dmwp:lastT', t);
+  if (pending(t)) await OD.profile(t);
   const S = LS.get('dmwp:chart', { range: '1Y', type: 'candle', ind: { sma50: 1, sma200: 1, vol: 1, rsi: 1 }, cmp: '' });
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
   <div class="card" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -151,7 +169,7 @@ async function vChart(t) {
   if (m.sector) kv.push(['Sector', esc(m.sector)]);
   if (m.mcap) kv.push(['Market cap', '$' + fmt.big(m.mcap)]);
   if (m.pe) kv.push(['P/E (ttm)', fmt.x(m.pe, 1)]);
-  $('#kv').innerHTML = st ? kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') : `<p class="muted">${pending(t) ? `${esc(t)} isn't in the data set yet. Add it to a watchlist or model; with GitHub sync on, it loads after the next data run.` : 'No data.'}</p>`;
+  $('#kv').innerHTML = st ? kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') : `<p class="muted small">Stats appear once the history loads.</p>`;
 }
 async function drawMain(t, S) {
   const rk = RANGES.find(r => r[0] === S.range)[1];
@@ -174,7 +192,7 @@ async function drawMain(t, S) {
   let full;
   if (!intra) {
     const s = await prices(t);
-    if (!s) { $('#chart').innerHTML = `<p class="muted" style="padding:40px;text-align:center">No price data for ${esc(t)} yet.</p>`; return; }
+    if (!s) { const box = $('#chart'); box.classList.remove('chartbox'); loadPanel(box, [t], () => vChart(t)); return; }
     full = s;
     x = s.d; o = s.o; h = s.h; l = s.l; c = s.c; v = s.v;
   }
@@ -250,6 +268,8 @@ async function analyze(m) {
   const per = PERIODS.find(p => p[0] === LS.get('dmwp:mper', '1Y'))[1];
   const tab = LS.get('dmwp:mtab', 'Performance');
   out.innerHTML = '<p class="muted">Calculating…</p>';
+  const missM = [...m.holdings.map(h => h.t), ...parseBlend(m.benchmark).map(b => b.t)].filter(pending);
+  if (missM.length) return loadPanel(out, missM, () => analyze(m));
   if (tab === 'Look-through') return lookThrough(m, out);
   const r = await runModel(m, per);
   if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
@@ -363,10 +383,11 @@ async function vFunds(t) {
     return;
   }
   t = t.toUpperCase();
+  if (pending(t)) { await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
   const m = metaOf(t), st = await tickerStats(t);
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" onclick="window.print()">Print</button></div></div>
   <div class="card" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
   <div class="grid g2"><div class="card"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
@@ -449,7 +470,7 @@ function vSettings() {
   <div class="card"><h2>Live quotes</h2><p class="small">Free <b>Finnhub</b> key gives real-time US stock &amp; ETF quotes (60 per minute). Without it, quotes are 15-minute delayed from the data robot. Mutual funds always show end-of-day NAV.</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
     <p class="tiny muted">Get one at finnhub.io → Sign up → Dashboard. The key is stored only in this browser.</p></div>
-  <div class="card"><h2>Sync models &amp; watchlists (GitHub)</h2><p class="small">Saves your models and watchlists to <code>config/workspace.json</code> in your repo. Your phone and work computer then share them, and the data robot pulls prices for any new ticker. Use a fine-grained token limited to this one repo, with <i>Contents: read &amp; write</i>.</p>
+  <div class="card"><h2>GitHub connection</h2><p class="small">Turns on two things: <b>instant loading</b> of any ticker you type (the app asks your repo's data robot to fetch it, about a minute), and <b>syncing</b> your models and watchlists between your phone and work computer. Create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, limited to <i>only</i> the dmwp-research repo, with <i>Contents: read &amp; write</i>. It's stored only in this browser.</p>
     <div class="grid g2"><input class="in" id="gOwner" placeholder="GitHub username" value="${esc(g.owner)}"><input class="in" id="gRepo" placeholder="repo name" value="${esc(g.repo)}"></div>
     <div class="row" style="margin-top:8px"><input class="in" id="gTok" type="password" placeholder="Fine-grained token" value="${esc(g.token)}" style="flex:1"><label class="small"><input type="checkbox" id="gAuto" ${g.auto ? 'checked' : ''}> auto-save</label></div>
     <div class="row" style="margin-top:8px"><button class="btn pri" id="gSave">Save</button><button class="btn" id="gPull">Pull now</button><button class="btn" id="gPush">Push now</button></div></div>

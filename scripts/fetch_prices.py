@@ -51,7 +51,7 @@ def yf_batch(tickers):
                      group_by="ticker", threads=True, progress=False)
     for t in tickers:
         try:
-            sub = df[t] if len(tickers) > 1 else df
+            sub = df[t] if (hasattr(df.columns, 'levels') and t in df.columns.get_level_values(0)) else df
             sub = sub.dropna(subset=["Close"])
             if sub.empty:
                 continue

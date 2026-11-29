@@ -59,6 +59,11 @@ def universe():
     for wl in ws.get("watchlists", []):
         tickers += wl.get("tickers", [])
     tickers += ws.get("holdingsTrack", [])
+    # tickers loaded on demand from the app stay in the daily universe
+    for f in sorted((DATA / "ondemand").glob("*.json")):
+        st = load_json(f, {}) or {}
+        if st.get("ok"):
+            tickers.append(st.get("t"))
     out, seen = [], set()
     for t in tickers:
         if not t:

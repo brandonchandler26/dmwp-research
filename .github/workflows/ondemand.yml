@@ -1,0 +1,40 @@
+name: On-demand ticker load
+
+on:
+  repository_dispatch:
+    types: [fetch]
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Tickers to load (comma separated)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
+        run: python scripts/fetch_one.py "$TICKERS"
+      - name: Commit
+        run: |
+          git config user.name "dmwp-data-robot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "data: on-demand $TICKERS"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; sleep $((i*3)); done
+        env:
+          TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
