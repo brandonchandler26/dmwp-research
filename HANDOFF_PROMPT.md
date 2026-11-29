@@ -51,6 +51,13 @@ Data file formats (columnar on purpose, to keep files small):
 - No `alert/confirm/prompt`; use the `ask()/sure()/choose()` in-page dialogs.
 - Label hypothetical/back-tested numbers as such. Internal research tool, not client-facing.
 
+## Added after v1 (Nov 28)
+- On-demand ticker loading: app → repository_dispatch `fetch` → `ondemand.yml` → `scripts/fetch_one.py` → `data/ondemand/<T>.json`; app polls via GitHub contents API (`OD` in core.js).
+- CUSIP lookup: repository_dispatch `cusip` → `bonds.yml` → `scripts/fetch_cusip.py` (OpenFIGI + TreasuryDirect + FRED curve model price) → `data/bonds/<CUSIP>.json`; bond/CD calculator in views.js (`Bond` object: YTM, durations, convexity, accrued).
+- Model holdings support `proxy` (substitute history before inception). `alignSeries(tickers, proxies)` splices rescaled proxy prices; tested in tests/test_engine.js.
+- Stress tests (`SCENARIOS`, `stressTable`), factor coefficients + shocks (`ols`, `factorProfile`), multi-model shared calendar (`runSet`), Test-changes page (`vTest`).
+- Charts: white chart card, per-line color pickers, OHLC bars, weekly/monthly aggregation, log scale default, extended-hours quotes.
+
 ## Your tasks, in priority order
 1. **Make real data bulletproof.** Brandon will paste in Actions logs. Fix any adapter that fails (State Street XLSX header row, Invesco CSV URL, Vanguard JSON shape, iShares ajax URL). Add retry/back-off for yfinance 429 errors. Keep `top10` as the guaranteed fallback. Add adapters for **Schwab** (SCHG/SCHD/SCHV) and **Fidelity** (FVAL) ETF daily holdings if you can find stable download URLs; verify each against the issuer's site.
 2. **Mutual fund full holdings** from SEC EDGAR N-PORT (quarterly; the public filing lags ~60 days). Map ticker → series ID via `https://www.sec.gov/files/company_tickers_mf.json`. Send a User-Agent with contact info. Mark the snapshot `source:"N-PORT"`, with `asOf` = period date. Change detection then works quarter over quarter.

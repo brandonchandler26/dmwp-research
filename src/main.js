@@ -1,5 +1,5 @@
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
+const VIEWS = { bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = VIEWS[parts[0]] ? parts[0] : 'markets';
@@ -11,7 +11,7 @@ async function route() {
 }
 function setupSearch() {
   const inp = $('#gsearch'), dd = $('#gdd');
-  const pick = t => { inp.value = ''; dd.classList.add('hide'); const tp = typeOf(t); nav((tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t)); };
+  const pick = t => { inp.value = ''; dd.classList.add('hide'); if (looksCusip(t)) return nav('#/bonds/' + t); const tp = typeOf(t); nav((tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t)); };
   inp.oninput = () => {
     const q = inp.value.trim().toUpperCase(); if (!q) { dd.classList.add('hide'); return; }
     const pool = [...new Set([...D.universe, ...Object.keys(D.meta)])];

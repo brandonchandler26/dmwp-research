@@ -565,12 +565,32 @@ function periodStart(dates, p) {
   if (p === 'ytd') { const y = new Date().getFullYear(); const i = dates.findIndex(d => d >= `${y}-01-01`); return Math.max(0, i - 1); }
   return Math.max(0, n - 1 - p);
 }
-/* Aligns adjusted-close series on a common calendar, starting where every holding has a price. */
-async function alignSeries(tickers) {
-  const ser = {}; const missing = [];
-  for (const t of tickers) { if (t === 'CASH') continue; const s = await prices(t); if (s && s.ac.length) ser[t] = s; else missing.push(t); }
+/* Aligns adjusted-close series on a common calendar, starting where every holding has a price.
+   proxies: {TICKER: PROXY} — before a holding's first trading day its returns come from the proxy
+   (the proxy's price path is rescaled so the two series join on the holding's first day). */
+async function alignSeries(tickers, proxies = {}) {
+  const ser = {}; const missing = []; const spliced = [];
+  for (const t of tickers) {
+    if (t === 'CASH') continue;
+    const s = await prices(t);
+    if (!s || !s.ac.length) { missing.push(t); continue; }
+    const p = proxies[t] && proxies[t] !== t ? await prices(proxies[t]) : null;
+    if (p && p.d[0] < s.d[0]) {
+      // join point: proxy's last price on/before the holding's first date
+      let j = -1; for (let k = 0; k < p.d.length && p.d[k] <= s.d[0]; k++) j = k;
+      if (j >= 0) {
+        const f = s.ac[0] / p.ac[j];
+        const d = [], ac = [];
+        for (let k = 0; k < j; k++) { d.push(p.d[k]); ac.push(p.ac[k] * f); }
+        ser[t] = { d: d.concat(s.d), ac: ac.concat(s.ac) };
+        spliced.push({ t, proxy: proxies[t], from: p.d[0], until: s.d[0] });
+        continue;
+      }
+    }
+    ser[t] = s;
+  }
   const ts = Object.keys(ser);
-  if (!ts.length) return { dates: [], px: {}, missing, limiter: null };
+  if (!ts.length) return { dates: [], px: {}, missing, limiter: null, spliced };
   let start = '0000', limiter = null;
   ts.forEach(t => { if (ser[t].d[0] > start) { start = ser[t].d[0]; limiter = t; } });
   const set = new Set(); ts.forEach(t => ser[t].d.forEach(d => { if (d >= start) set.add(d); }));
@@ -582,8 +602,9 @@ async function alignSeries(tickers) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, limiter: ts.length > 1 ? limiter : null, start };
+  return { dates, px, missing, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
+const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
 /* Daily backtest with drifting weights; rebalance to targets at the close of each period end. */
 function backtest(targets, al, i0, i1, reb) {
@@ -653,7 +674,7 @@ async function runModel(model, period) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...hold.map(h => h.t), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all);
+  const al = await alignSeries(all, proxiesOf([model]));
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const tg = {}; hold.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w);
@@ -673,3 +694,89 @@ async function runModel(model, period) {
   });
   return { bt, bb, sp, sb, contrib, al, i0, i1, rf, rfSrc: src, bench, cal: calendarYears(bt), calB: calendarYears(bb) };
 }
+
+/* ---------- Stress tests & factor coefficients ---------- */
+const SCENARIOS = [
+  ['Dot-com bust', '2000-03-24', '2002-10-09'],
+  ['Global Financial Crisis', '2007-10-09', '2009-03-09'],
+  ['GFC rebound', '2009-03-09', '2010-04-23'],
+  ['2011 debt ceiling / Euro crisis', '2011-04-29', '2011-10-03'],
+  ['2015–16 oil & China slowdown', '2015-05-21', '2016-02-11'],
+  ['Q4 2018 Fed tightening', '2018-09-20', '2018-12-24'],
+  ['COVID crash', '2020-02-19', '2020-03-23'],
+  ['COVID rebound', '2020-03-23', '2020-08-18'],
+  ['2022 inflation & rate shock', '2022-01-03', '2022-10-12'],
+  ['2023 rate spike', '2023-07-31', '2023-10-27'],
+  ['2025 tariff shock', '2025-02-19', '2025-04-08'],
+];
+/* Most recent S&P 500 pullback: highest close in the past year, then the low after it */
+async function latestPullback() {
+  const s = await prices('SPY'); if (!s) return null;
+  const n = s.ac.length, i0 = Math.max(0, n - 252); let pk = i0;
+  for (let i = i0; i < n; i++) if (s.ac[i] > s.ac[pk]) pk = i;
+  let lo = pk; for (let i = pk; i < n; i++) if (s.ac[i] < s.ac[lo]) lo = i;
+  if (lo === pk || s.ac[lo] / s.ac[pk] - 1 > -0.03) return null;
+  return [`Latest pullback (S&P peak to low)`, s.d[pk], s.d[lo]];
+}
+/* Run each scenario window for a set of {name, targets, rebalance}; null when history doesn't reach back */
+async function stressTable(entries, al) {
+  const sc = [...SCENARIOS]; const lp = await latestPullback(); if (lp) sc.push(lp);
+  return sc.map(([name, a, b]) => {
+    if (!al.dates.length || al.dates[0] > a || al.dates[al.dates.length - 1] < b) return { name, a, b, res: entries.map(() => null) };
+    let i0 = 0; while (i0 + 1 < al.dates.length && al.dates[i0 + 1] <= a) i0++;
+    let i1 = i0; while (i1 + 1 < al.dates.length && al.dates[i1 + 1] <= b) i1++;
+    return { name, a, b, res: entries.map(e => { const bt = backtest(e.targets, al, i0, i1, e.rebalance || 'Q'); let pk = 1, dd = 0; bt.val.forEach(v => { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }); return { R: bt.val[bt.val.length - 1] - 1, dd }; }) };
+  });
+}
+/* least squares y = a + b1*x1 + ... ; returns {b:[...], r2} */
+function ols(y, X) {
+  const n = y.length, k = X.length + 1;
+  const rows = y.map((_, i) => [1, ...X.map(x => x[i])]);
+  const A = Array.from({ length: k }, () => new Array(k).fill(0)), v = new Array(k).fill(0);
+  rows.forEach((r, i) => { for (let p = 0; p < k; p++) { v[p] += r[p] * y[i]; for (let q = 0; q < k; q++) A[p][q] += r[p] * r[q]; } });
+  for (let p = 0; p < k; p++) { let m = p; for (let q = p + 1; q < k; q++) if (Math.abs(A[q][p]) > Math.abs(A[m][p])) m = q; [A[p], A[m]] = [A[m], A[p]]; [v[p], v[m]] = [v[m], v[p]]; for (let q = p + 1; q < k; q++) { const f = A[q][p] / A[p][p]; for (let z = p; z < k; z++) A[q][z] -= f * A[p][z]; v[q] -= f * v[p]; } }
+  const b = new Array(k).fill(0); for (let p = k - 1; p >= 0; p--) { let s = v[p]; for (let q = p + 1; q < k; q++) s -= A[p][q] * b[q]; b[p] = s / A[p][p]; }
+  const fit = rows.map(r => r.reduce((s, x, j) => s + x * b[j], 0)), my = mean(y);
+  const ssr = y.reduce((s, yi, i) => s + (yi - fit[i]) ** 2, 0), sst = y.reduce((s, yi) => s + (yi - my) ** 2, 0);
+  return { b: b.slice(1), a: b[0], r2: sst ? 1 - ssr / sst : 0 };
+}
+const FACTORS = [['SPY', 'U.S. stocks'], ['IEF', 'Interest rates (7–10Y Treasuries)'], ['HYG', 'Credit (high yield)'], ['EFA', 'International stocks'], ['GLD', 'Gold'], ['UUP', 'U.S. dollar']];
+/* Factor coefficients from the last ~3 years of daily returns, plus shock estimates */
+async function factorProfile(bt) {
+  const N = Math.min(756, bt.r.length); if (N < 120) return null;
+  const dates = bt.dates.slice(-N - 1), y = bt.r.slice(-N);
+  const fr = {};
+  for (const [f] of FACTORS) {
+    const s = await prices(f); if (!s) continue;
+    const mp = new Map(s.d.map((d, i) => [d, s.ac[i]]));
+    let last = null; const lv = dates.map(d => { if (mp.has(d)) last = mp.get(d); return last; });
+    if (lv[0] === null) continue;
+    fr[f] = lv.slice(1).map((v, i) => lv[i] ? v / lv[i] - 1 : 0);
+  }
+  const single = Object.keys(fr).map(f => { const o = ols(y, [fr[f]]); return { f, beta: o.b[0], corr: cov(y, fr[f]) / (sd(y) * sd(fr[f]) || 1), r2: o.r2 }; });
+  let two = null;
+  if (fr.SPY && fr.IEF) { const o = ols(y, [fr.SPY, fr.IEF]); two = { eq: o.b[0], rate: o.b[1], r2: o.r2, alphaAnn: o.a * 252 }; }
+  const IEF_DUR = 7.0;  // approx. duration of 7–10Y Treasuries: +1% yield ≈ −7% price
+  const shocks = two ? [
+    ['Stocks −10%', two.eq * -0.10], ['Stocks −20%', two.eq * -0.20], ['Stocks −30%', two.eq * -0.30],
+    ['Rates +1% (bonds fall)', two.rate * -IEF_DUR / 100], ['Rates −1% (bonds rally)', two.rate * IEF_DUR / 100],
+    ['2022-style: stocks −20% & rates +2%', two.eq * -0.20 + two.rate * -2 * IEF_DUR / 100],
+    ['Flight to safety: stocks −20% & rates −1%', two.eq * -0.20 + two.rate * IEF_DUR / 100],
+  ] : [];
+  return { single, two, shocks, from: dates[0], to: dates[dates.length - 1] };
+}
+/* Several models on one shared calendar (same start date, same proxies) */
+async function runSet(models, benchStr, period) {
+  const bench = parseBlend(benchStr || 'SPY');
+  const all = [...new Set([...models.flatMap(m => m.holdings.filter(h => h.t && h.w > 0).map(h => h.t)), ...bench.map(b => b.t)])];
+  const al = await alignSeries(all, proxiesOf(models));
+  if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
+  const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
+  const { rf, src } = await riskFree(al, i0, i1);
+  const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
+  const bb = backtest(bg, al, i0, i1, 'M');
+  const res = models.map(m => { const tg = {}; m.holdings.filter(h => h.t && h.w > 0).forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
+  return { al, i0, i1, rf, rfSrc: src, bb, sb: perfStats(bb, null, rf), calB: calendarYears(bb), res, bench };
+}
+const PROXY_HINT = [[/tech/i, 'XLK'], [/large growth/i, 'QQQ'], [/large value/i, 'IWD'], [/large blend/i, 'SPY'], [/mid/i, 'IJH'], [/small/i, 'IWM'], [/foreign large|developed|eafe/i, 'EFA'], [/emerging/i, 'EEM'], [/high yield/i, 'HYG'], [/long gov|long-term/i, 'TLT'], [/short/i, 'SHY'], [/bond|core/i, 'AGG'], [/health/i, 'XLV'], [/financ/i, 'XLF'], [/energy|natural res/i, 'XLE'], [/real estate/i, 'VNQ'], [/utilit/i, 'XLU'], [/communica/i, 'VOX'], [/consumer cyc|discret/i, 'XLY'], [/consumer def|staples/i, 'XLP'], [/semicond/i, 'SMH'], [/industr/i, 'XLI'], [/dividend/i, 'DVY']];
+function suggestProxy(t) { const m = metaOf(t); const txt = `${m.category || ''} ${m.name || nameOf(t)}`; for (const [re, p] of PROXY_HINT) if (re.test(txt) && p !== t) return p; return 'SPY'; }

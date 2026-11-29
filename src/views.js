@@ -167,8 +167,10 @@ async function vChart(t) {
       ${S.cmpList.length < 6 ? `<input class="in" id="cmpAdd" placeholder="+ Compare ticker" style="width:150px;text-transform:uppercase;padding:4px 8px;font-size:13px">` : ''}</div>
     <div id="chart"></div><div class="tiny muted" id="chNote" style="margin-top:6px"></div>
   </div>
-  <div class="card"><h2>Key stats</h2><div class="kv" id="kv"></div></div>`;
+  <div class="card"><h2>Key stats</h2><div class="kv" id="kv"></div></div>
+  ${tp === 'EQUITY' || (pending(t) && !/X$/.test(t)) ? '<div class="card" id="coCard"><h2>Company</h2><div id="co"></div></div>' : ''}`;
   CH = new Chart($('#chart'));
+  if ($('#co')) companyPanel(t, $('#co'));
   const redraw = async () => { S.cmp = S.cmpList.join(','); LS.set('dmwp:chart', S); await drawMain(t, S); };
   $$('#rng button').forEach(b => b.onclick = () => { S.range = b.textContent; $$('#rng button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   $$('#typ button').forEach(b => b.onclick = () => { S.type = b.dataset.v; $$('#typ button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
@@ -279,8 +281,63 @@ async function drawMain(t, S) {
 }
 
 /* ---------- Models ---------- */
+/* ---------- Holdings editor: Table (row by row, running subtotal) or Paste from Excel ---------- */
+function parsePasted(txt) {
+  const rows = [];
+  String(txt || '').split(/\r?\n/).forEach(line => {
+    const cells = line.split(/\t|,|;|\s{2,}|\s(?=[\d.]+%?\s*$)|\s(?=[\d.]+%?\s+[\^A-Za-z])/).map(c => c.trim()).filter(Boolean);
+    if (!cells.length) return;
+    const t = (cells.find(c => /^[\^A-Za-z][A-Za-z0-9.\-\/^]{0,11}$/.test(c)) || '').toUpperCase();
+    const wc = cells.find(c => /^-?[\d.]+\s*%?$/.test(c));
+    if (!t || wc === undefined || /^(TICKER|SYMBOL|WEIGHT|TOTAL)$/.test(t)) return;
+    const rest = cells.filter(c => c !== wc && c.toUpperCase() !== t);
+    const proxy = (rest.find(c => /^[\^A-Za-z][A-Za-z0-9.\-]{0,11}$/.test(c)) || '').toUpperCase();
+    rows.push({ t, w: parseFloat(wc), ...(proxy ? { proxy } : {}) });
+  });
+  const tot = rows.reduce((a, r) => a + r.w, 0);
+  if (rows.length && tot > 0.5 && rows.every(r => r.w <= 1)) rows.forEach(r => r.w = +(r.w * 100).toFixed(4));   // weights pasted as decimals (0.25 = 25%)
+  return rows;
+}
+function holdingsEditor(box, rows, onChange) {
+  let mode = LS.get('dmwp:edmode', 'table');
+  rows = rows.map(r => ({ ...r }));
+  const total = () => rows.reduce((a, r) => a + (+r.w || 0), 0);
+  const sumHtml = () => { const s = total(), left = 100 - s; return `Total <b class="num ${Math.abs(left) < 0.005 ? 'up' : 'down'}">${s.toFixed(2)}%</b>${Math.abs(left) < 0.005 ? ' ✓' : ` · <span class="${left > 0 ? '' : 'down'}">${left > 0 ? 'remaining' : 'over by'} <b class="num">${Math.abs(left).toFixed(2)}%</b></span>`}`; };
+  const emit = () => { const el = $('.edSum', box); if (el) el.innerHTML = sumHtml(); onChange && onChange(rows.filter(r => r.t)); };
+  const draw = () => {
+    box.innerHTML = `<div class="row between" style="margin-bottom:8px"><div class="seg edMode">${[['table', 'Enter one by one'], ['paste', 'Paste from Excel']].map(([k, l]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="small edSum">${sumHtml()}</span></div>
+    ${mode === 'table' ? `<div class="tbl-wrap"><table class="t edT"><tr><th class="l">Ticker</th><th>Weight %</th><th class="l">Proxy for early history <span class="tiny muted" title="Used only before this fund existed">(optional)</span></th><th></th></tr>
+      ${rows.map((r, i) => `<tr data-i="${i}"><td class="l"><input class="in edTk" value="${esc(r.t || '')}" placeholder="e.g. SCHG" style="width:100px;text-transform:uppercase"></td>
+        <td><input class="in edW num" type="number" inputmode="decimal" step="0.01" min="0" value="${r.w === '' || r.w === undefined ? '' : esc(r.w)}" style="width:90px;text-align:right"></td>
+        <td class="l"><input class="in edPx" value="${esc(r.proxy || '')}" placeholder="—" style="width:90px;text-transform:uppercase"></td>
+        <td><button class="btn sm edDel" title="Remove">✕</button></td></tr>`).join('')}</table></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm edAdd">+ Add row</button><button class="btn sm edNorm">Scale to 100%</button><span class="tiny muted">Tip: press Enter in a weight to add the next row.</span></div>`
+    : `<textarea class="in edPaste" rows="${Math.max(6, rows.length + 2)}" spellcheck="false" placeholder="Copy the two (or three) columns from Excel and paste here:&#10;SCHG	25%&#10;QQQ	25&#10;BAI	10	XLK   ← optional 3rd column = proxy">${esc(rows.map(r => [r.t, r.w, r.proxy || ''].join('\t').trim()).join('\n'))}</textarea>
+      <div class="tiny muted" style="margin-top:4px">Accepts tabs, commas or spaces; weights as 25, 25% or 0.25; a header row is ignored. Third column (optional) = proxy ticker.</div>`}`;
+    $$('.edMode button', box).forEach(b => b.onclick = () => { mode = b.dataset.m; LS.set('dmwp:edmode', mode); draw(); });
+    if (mode === 'table') {
+      $$('tr[data-i]', box).forEach(tr => {
+        const i = +tr.dataset.i;
+        $('.edTk', tr).oninput = e => { rows[i].t = e.target.value.toUpperCase().trim(); emit(); };
+        $('.edW', tr).oninput = e => { rows[i].w = e.target.value === '' ? '' : +e.target.value; emit(); };
+        $('.edW', tr).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (i === rows.length - 1) { rows.push({ t: '', w: '' }); draw(); } $$('.edTk', box)[i + 1].focus(); } };
+        $('.edPx', tr).oninput = e => { const v = e.target.value.toUpperCase().trim(); if (v) rows[i].proxy = v; else delete rows[i].proxy; emit(); };
+        $('.edDel', tr).onclick = () => { rows.splice(i, 1); draw(); emit(); };
+      });
+      $('.edAdd', box).onclick = () => { rows.push({ t: '', w: '' }); draw(); $$('.edTk', box).slice(-1)[0].focus(); };
+      $('.edNorm', box).onclick = () => { const s = total(); if (!s) return; rows.forEach(r => r.w = +((+r.w || 0) / s * 100).toFixed(2)); draw(); emit(); };
+    } else {
+      $('.edPaste', box).oninput = e => { rows = parsePasted(e.target.value); emit(); };
+    }
+  };
+  if (!rows.length) rows = [{ t: '', w: '' }];
+  draw();
+  return { get: () => rows.filter(r => r.t && +r.w > 0).map(r => ({ t: r.t, w: +r.w, ...(r.proxy ? { proxy: r.proxy } : {}) })) };
+}
+
 async function vModels(arg) {
   if (arg === 'compare') return vCompare();
+  if (arg && arg.startsWith('test/')) return vTest(arg.slice(5));
   let m = WS.models.find(x => x.id === arg) || WS.models.find(x => x.id === LS.get('dmwp:lastM')) || WS.models[0];
   if (m) LS.set('dmwp:lastM', m.id);
   main().innerHTML = `<div class="row between"><h1>Model portfolios</h1><div class="row noprint"><button class="btn sm" id="mNew">+ New model</button><a class="btn sm" href="#/models/compare">Compare models</a></div></div>
@@ -289,23 +346,18 @@ async function vModels(arg) {
   $$('.list-item[data-id]').forEach(li => li.onclick = () => nav('#/models/' + li.dataset.id));
   $('#mNew').onclick = () => { const x = { id: uid(), name: 'New model', benchmark: 'SPY', rebalance: 'Q', holdings: [], notes: '' }; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
   if (!m) return;
-  const text = m.holdings.map(h => `${h.t} ${h.w}`).join('\n');
-  $('#mBody').innerHTML = `<details class="card noprint" ${innerWidth > 900 || !m.holdings.length ? 'open' : ''}><summary class="row between" style="display:flex"><h2 style="margin:0">Edit model ▾</h2><span class="small" id="mSum"></span></summary><div style="margin-top:10px">
+  $('#mBody').innerHTML = `<details class="card noprint" ${innerWidth > 900 || !m.holdings.length ? 'open' : ''}><summary class="row between" style="display:flex"><h2 style="margin:0">Edit model ▾</h2><span class="small muted">${m.holdings.length} holdings</span></summary><div style="margin-top:10px">
     <div class="grid g2"><div><label class="small muted">Name</label><input class="in" id="mName" value="${esc(m.name)}" style="width:100%"></div>
     <div class="row" style="align-items:flex-end"><div style="flex:1"><label class="small muted">Benchmark (ticker or blend)</label><input class="in" id="mBench" value="${esc(m.benchmark)}" style="width:100%;text-transform:uppercase" placeholder="SPY 60, AGG 40"></div>
     <div><label class="small muted">Rebalance</label><br><select class="in" id="mReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never (drift)']].map(([k, l]) => `<option value="${k}" ${m.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
-    <label class="small muted" style="display:block;margin-top:10px">Holdings — one per line, <b>TICKER weight</b>. Paste straight from Excel works too. Use CASH for cash.</label>
-    <textarea class="in" id="mHold" rows="${Math.max(5, m.holdings.length + 1)}" spellcheck="false">${esc(text)}</textarea>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="mSave">Save &amp; analyze</button><button class="btn" id="mNorm">Scale to 100%</button><button class="btn" id="mDup">Duplicate</button><button class="btn" id="mPrint">Print one-pager</button><button class="btn danger" id="mDel">Delete</button></div>
+    <div id="mEd" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">Save &amp; analyze</button><a class="btn" href="#/models/test/${m.id}">Test changes…</a><button class="btn" id="mDup">Duplicate</button><button class="btn" id="mPrint">Print one-pager</button><button class="btn danger" id="mDel">Delete</button></div>
     <div class="tiny muted" id="mWarn" style="margin-top:6px"></div></div></details>
   <div class="card"><div class="row between"><h2 id="mTitle">${esc(m.name)} <span class="muted" style="text-transform:none;letter-spacing:0">vs ${esc(m.benchmark)}</span></h2><div class="seg" id="mPer">${PERIODS.map(([l]) => `<button class="${l === LS.get('dmwp:mper', '1Y') ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="seg noprint" id="mTab" style="margin:8px 0 12px">${['Performance', 'Contribution', 'Look-through', 'Correlation'].map(x => `<button class="${x === LS.get('dmwp:mtab', 'Performance') ? 'on' : ''}">${x}</button>`).join('')}</div>
+    <div class="row noprint" style="margin:8px 0 12px"><div class="seg" id="mTab">${['Performance', 'Contribution', 'Stress & factors', 'Look-through', 'Correlation'].map(x => `<button class="${x === LS.get('dmwp:mtab', 'Performance') ? 'on' : ''}">${x}</button>`).join('')}</div><a class="btn sm" href="#/models/test/${m.id}">⇄ Test changes</a></div>
     <div id="mOut"><p class="muted">Calculating…</p></div></div>`;
-  const parse = () => parseHoldingsText($('#mHold').value);
-  const showSum = () => { const h = parse(); const s = h.reduce((a, x) => a + x.w, 0); $('#mSum').innerHTML = `${h.length} holdings · total <b class="num ${Math.abs(s - 100) < 0.01 ? 'up' : 'down'}">${s.toFixed(2)}%</b>`; const unk = h.filter(x => pending(x.t)).map(x => x.t); $('#mWarn').textContent = unk.length ? `No data yet for ${unk.join(', ')} — they load after the next data run${GH.ok() ? '' : ' (turn on GitHub sync in Settings so the data robot sees them)'}.` : ''; };
-  $('#mHold').oninput = showSum; showSum();
-  $('#mSave').onclick = () => { m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = $('#mBench').value.toUpperCase().trim() || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = parse(); saveWS(); toast('Model saved'); vModels(m.id); };
-  $('#mNorm').onclick = () => { const h = parse(); const s = h.reduce((a, x) => a + x.w, 0); if (!s) return; $('#mHold').value = h.map(x => `${x.t} ${+(x.w / s * 100).toFixed(2)}`).join('\n'); showSum(); };
+  const ed = holdingsEditor($('#mEd'), m.holdings, rows => { const unk = rows.filter(x => pending(x.t)).map(x => x.t); $('#mWarn').textContent = unk.length ? `New tickers ${unk.join(', ')} will be loaded when you save.` : ''; });
+  $('#mSave').onclick = () => { m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = $('#mBench').value.toUpperCase().trim() || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = ed.get(); saveWS(); toast('Model saved'); vModels(m.id); };
   $('#mDup').onclick = () => { const x = JSON.parse(JSON.stringify(m)); x.id = uid(); x.name = m.name + ' (copy)'; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
   $('#mDel').onclick = async () => { if (await sure(`Delete model "${m.name}"?`)) { WS.models = WS.models.filter(x => x !== m); saveWS(); nav('#/models'); } };
   $('#mPrint').onclick = () => { try { window.print(); } catch (e) { toast('Printing is blocked in this viewer — open the GitHub Pages version'); } };
@@ -313,18 +365,54 @@ async function vModels(arg) {
   $$('#mTab button').forEach(b => b.onclick = () => { LS.set('dmwp:mtab', b.textContent); $$('#mTab button').forEach(x => x.classList.toggle('on', x === b)); analyze(m); });
   analyze(m);
 }
+/* notice about the start date, with one-tap proxy suggestion for the fund that limits history */
+function historyNotice(al, i0, models, onProxy) {
+  let html = '';
+  models.forEach(m => { const s = m.holdings.reduce((a, h) => a + (+h.w || 0), 0); if (Math.abs(s - 100) > 0.01) html += `<div class="notice warn">${esc(m.name || 'Model')} weights add to ${s.toFixed(2)}%, not 100% — they're scaled to 100% for the analysis.</div>`; });
+  if (al.spliced && al.spliced.length) html += `<div class="notice">Proxies in use: ${al.spliced.map(s => `<b>${esc(s.t)}</b> uses ${esc(s.proxy)} before ${esc(s.until)}`).join(' · ')}. Results before those dates are hypothetical.</div>`;
+  if (al.limiter && i0 === 0) {
+    const t = al.limiter, has = models.some(m => m.holdings.some(h => h.t === t && h.proxy));
+    if (!has) html += `<div class="notice">History starts <b>${esc(al.dates[0])}</b>, when <b>${esc(t)}</b> began trading. To test further back, substitute a proxy for ${esc(t)} before that date: <input class="in pxIn" value="${esc(suggestProxy(t))}" style="width:80px;text-transform:uppercase;padding:3px 6px"> <button class="btn sm pri pxGo" data-t="${esc(t)}">Use proxy</button></div>`;
+  }
+  return html;
+}
+function wireProxy(out, models, redo) {
+  const b = $('.pxGo', out); if (!b) return;
+  b.onclick = async () => {
+    const t = b.dataset.t, p = $('.pxIn', out).value.toUpperCase().trim(); if (!p) return;
+    models.forEach(m => m.holdings.forEach(h => { if (h.t === t) h.proxy = p; }));
+    saveWS(); if (pending(p)) await OD.ensure([p]); redo();
+  };
+}
+function stressHtml(st, names) {
+  const avail = st.filter(s => s.res.some(Boolean));
+  const miss = st.filter(s => !s.res.some(Boolean));
+  return `<div class="tbl-wrap"><table class="t"><tr><th class="l">Historical scenario</th><th class="l hide-sm">Dates</th>${names.map(n => `<th>${esc(n)}<br><span class="tiny muted">return / max DD</span></th>`).join('')}${names.length === 3 ? '<th>Δ</th>' : ''}</tr>
+    ${avail.map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small muted hide-sm">${esc(s.a)} → ${esc(s.b)}</td>${s.res.map(r => `<td>${r ? `<span class="${cls(r.R)}">${fmt.pct(r.R, 1)}</span> <span class="tiny muted">${fmt.pct(r.dd, 0)}</span>` : '<span class="muted">n/a</span>'}</td>`).join('')}${names.length === 3 && s.res[0] && s.res[1] ? `<td class="${cls(s.res[1].R - s.res[0].R)}">${fmt.pct(s.res[1].R - s.res[0].R, 1)}</td>` : names.length === 3 ? '<td></td>' : ''}</tr>`).join('')}</table></div>
+    ${miss.length ? `<p class="tiny muted">Not covered by this history: ${miss.map(s => esc(s.name)).join(', ')}. Add proxies for newer funds to reach these periods.</p>` : ''}`;
+}
+async function factorHtml(bt, label) {
+  const f = await factorProfile(bt); if (!f) return '<p class="muted small">Needs at least 6 months of history.</p>';
+  return `<div class="grid g2"><div><h3>Factor coefficients${label ? ' — ' + esc(label) : ''}</h3><p class="tiny muted">Daily returns ${esc(f.from)} → ${esc(f.to)}. Beta = % move in the model for a 1% move in the factor.</p>
+    <table class="t"><tr><th class="l">Factor</th><th>Beta</th><th>Correlation</th><th>R²</th></tr>${f.single.map(x => `<tr><td class="txt l">${esc(FACTORS.find(y => y[0] === x.f)[1])} <span class="tiny muted">${x.f}</span></td><td>${x.beta.toFixed(2)}</td><td><span class="heat" style="${heat(x.corr, 1)}">${x.corr.toFixed(2)}</span></td><td>${(x.r2 * 100).toFixed(0)}%</td></tr>`).join('')}</table>
+    ${f.two ? `<p class="small" style="margin-top:8px">Two-factor fit (stocks + rates) explains <b>${(f.two.r2 * 100).toFixed(0)}%</b> of daily moves: stock beta <b>${f.two.eq.toFixed(2)}</b>, rate beta <b>${f.two.rate.toFixed(2)}</b>.</p>` : ''}</div>
+    <div><h3>Hypothetical shocks</h3><p class="tiny muted">Estimated instant move from the two-factor fit. Rate shocks assume 7–10Y Treasuries move ≈7% per 1% change in yield.</p>
+    <table class="t">${f.shocks.map(([n, v]) => `<tr><td class="txt l">${esc(n)}</td><td class="${cls(v)}">${fmt.pct(v, 1)}</td></tr>`).join('')}</table></div></div>`;
+}
+
 async function analyze(m) {
   const out = $('#mOut'); if (!out) return;
   if (!m.holdings.length) { out.innerHTML = '<p class="muted">Add holdings above, then Save.</p>'; return; }
   const per = PERIODS.find(p => p[0] === LS.get('dmwp:mper', '1Y'))[1];
   const tab = LS.get('dmwp:mtab', 'Performance');
   out.innerHTML = '<p class="muted">Calculating…</p>';
-  const missM = [...m.holdings.map(h => h.t), ...parseBlend(m.benchmark).map(b => b.t)].filter(pending);
+  const missM = [...m.holdings.map(h => h.t), ...m.holdings.filter(h => h.proxy).map(h => h.proxy), ...parseBlend(m.benchmark).map(b => b.t)].filter(pending);
   if (missM.length) return loadPanel(out, missM, () => analyze(m));
   if (tab === 'Look-through') return lookThrough(m, out);
   const r = await runModel(m, per);
   if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
-  const limitNote = r.al.limiter && r.i0 === 0 ? `<div class="notice">History starts ${esc(r.al.dates[0])}, when <b>${esc(r.al.limiter)}</b> (the newest holding) began trading.</div>` : '';
+  const limitNote = historyNotice(r.al, r.i0, [m]);
+  setTimeout(() => wireProxy(out, [m], () => analyze(m)), 0);
   const miss = r.al.missing.length ? `<div class="notice warn">No price data for ${esc(r.al.missing.join(', '))} — left out of the calculation; remaining weights are scaled to 100%.</div>` : '';
   if (tab === 'Performance') {
     const sp = r.sp, sb = r.sb;
@@ -350,6 +438,10 @@ async function analyze(m) {
       <tr class="tot"><td class="txt">Model total</td><td>100%</td><td class="hide-sm"></td><td class="${cls(r.sp.R)}">${fmt.pct(r.sp.R)}</td><td class="${cls(sT)}">${fmt.pp(sT * 100)}</td><td class="${cls(sA)}">${fmt.pp(sA * 100)}</td></tr>
       <tr><td class="txt muted">Benchmark (${esc(m.benchmark)})</td><td></td><td class="hide-sm"></td><td class="muted">${fmt.pct(r.sb.R)}</td><td></td><td></td></tr></table></div>
       <div class="notice" style="margin-top:12px"><b>How to read this.</b> <i>Contribution</i> is each holding's share of the model's return, in percentage points; the column adds up exactly to the model's return. <i>vs benchmark</i> shows how much each holding added to or took away from the model's lead over ${esc(m.benchmark)}: each day, weight × (holding return − benchmark return). It adds up exactly to the excess return. A holding that rose, but by less than the benchmark, shows a negative number here. Daily figures are linked with the Carino method, using each day's drifted weights.</div>`;
+  } else if (tab === 'Stress & factors') {
+    const st = await stressTable([{ targets: Object.fromEntries(r.bt.T.map(t => [t, r.bt.tw[t]])), rebalance: m.rebalance }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al);
+    out.innerHTML = `${miss}${limitNote}<h3>Historical stress tests</h3>${stressHtml(st, ['Model', 'Benchmark'])}<div style="margin-top:16px">${await factorHtml(r.bt)}</div>
+    <p class="tiny muted">Stress tests replay each period with the model's current weights and rebalancing rule (period selector doesn't apply). Hypothetical; not indicative of future results.</p>`;
   } else if (tab === 'Correlation') {
     const T = r.bt.T.filter(t => t !== 'CASH'); const bT = r.bench.map(b => b.t).filter(t => !T.includes(t));
     const all = [...T, ...bT]; const ret = {};
@@ -413,7 +505,7 @@ async function vCompare() {
   if (!models.length) return;
   // common window: run all tickers together so every model starts on the same day
   const all = [...new Set(models.flatMap(m => m.holdings.map(h => h.t)))];
-  const al = await alignSeries(all); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, PERIODS.find(p => p[0] === per)[1]);
+  const al = await alignSeries(all, proxiesOf(models)); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, PERIODS.find(p => p[0] === per)[1]);
   const { rf } = await riskFree(al, i0, i1);
   const res = models.map(m => { const tg = {}; m.holdings.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, bt, s: perfStats(bt, null, rf) }; });
   const colors = ['#00205B', '#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6', '#5C8A2E'];
@@ -422,11 +514,201 @@ async function vCompare() {
   <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test.</p>`;
 }
 
+/* ---------- Test changes: current model vs an editable proposal, side by side ---------- */
+async function vTest(id) {
+  const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
+  const key = 'dmwp:prop:' + id;
+  let prop = LS.get(key, null) || { holdings: JSON.parse(JSON.stringify(m.holdings)), rebalance: m.rebalance || 'Q' };
+  const per = LS.get('dmwp:tper', '5Y');
+  main().innerHTML = `<div class="row between"><div><a class="small muted" href="#/models/${id}">← ${esc(m.name)}</a><h1 style="margin:4px 0">Test changes</h1></div></div>
+  <div class="grid g2">
+    <div class="card"><h2>Current — ${esc(m.name)}</h2><table class="t"><tr><th class="l">Ticker</th><th>Weight</th><th class="l">Proxy</th></tr>${m.holdings.map(h => `<tr><td>${tkLink(h.t)}<span class="nm">${esc(nameOf(h.t))}</span></td><td>${fmt.w(h.w)}</td><td class="txt l muted">${esc(h.proxy || '')}</td></tr>`).join('')}
+      <tr class="tot"><td class="txt">Total</td><td>${fmt.w(m.holdings.reduce((a, h) => a + h.w, 0))}</td><td></td></tr></table>
+      <p class="small muted" style="margin-top:8px">Rebalance: ${({ M: 'monthly', Q: 'quarterly', A: 'annually', N: 'never' })[m.rebalance || 'Q']}</p></div>
+    <div class="card"><div class="row between"><h2>Proposed</h2><button class="btn sm" id="tReset">Reset to current</button></div><div id="tEd"></div>
+      <div class="row" style="margin-top:8px"><label class="small muted">Rebalance <select class="in" id="tReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never']].map(([k, l]) => `<option value="${k}" ${prop.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
+  </div>
+  <div class="card"><div class="row between"><div class="row"><label class="small muted">Benchmark <input class="in" id="tBench" value="${esc(m.benchmark)}" style="width:140px;text-transform:uppercase"></label>
+    <div class="seg" id="tPer">${PERIODS.map(([l]) => `<button class="${l === per ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <button class="btn pri" id="tGo">Analyze &amp; compare</button></div><div id="tOut" style="margin-top:12px"><p class="muted small">Edit the proposed side, then tap Analyze &amp; compare.</p></div></div>`;
+  const ed = holdingsEditor($('#tEd'), prop.holdings, rows => { prop.holdings = rows; LS.set(key, prop); });
+  $('#tReb').onchange = e => { prop.rebalance = e.target.value; LS.set(key, prop); };
+  $('#tReset').onclick = () => { LS.set(key, null); vTest(id); };
+  $$('#tPer button').forEach(b => b.onclick = () => { LS.set('dmwp:tper', b.textContent); $$('#tPer button').forEach(x => x.classList.toggle('on', x === b)); go(); });
+  const go = async () => {
+    const out = $('#tOut'); prop.holdings = ed.get(); LS.set(key, prop);
+    const P = { name: 'Proposed', holdings: prop.holdings, rebalance: prop.rebalance };
+    const bench = $('#tBench').value.toUpperCase().trim() || 'SPY';
+    const need = [...m.holdings, ...P.holdings].flatMap(h => [h.t, h.proxy]).filter(Boolean).concat(parseBlend(bench).map(b => b.t)).filter(pending);
+    if (need.length) return loadPanel(out, [...new Set(need)], go);
+    out.innerHTML = '<p class="muted">Calculating…</p>';
+    const pr = PERIODS.find(p => p[0] === LS.get('dmwp:tper', '5Y'))[1];
+    const R = await runSet([m, P], bench, pr);
+    if (R.error) { out.innerHTML = `<p class="muted">${esc(R.error)}</p>`; return; }
+    const [c, p] = R.res;
+    const rows = [['Total return', 'R', 'pct'], ['Annualized return', 'ann', 'pct'], ['Volatility', 'vol', 'pct', 1], [`Sharpe (rf: ${R.rfSrc})`, 'sharpe', 'x'], ['Max drawdown', 'mdd', 'pct'], ['Beta vs benchmark', 'beta', 'x', 1], ['Upside capture', 'upCap', 'cap'], ['Downside capture', 'dnCap', 'cap', 1], ['Tracking error', 'te', 'pct', 1], ['Information ratio', 'ir', 'x']];
+    const f = (v, k) => k === 'pct' ? fmt.pct(v) : k === 'cap' ? (isNum(v) ? (v * 100).toFixed(0) + '%' : '—') : fmt.x(v);
+    const d = (a, b, k, inv) => { if (!isNum(a) || !isNum(b)) return ''; const x = b - a; const good = inv ? x < 0 : x > 0; return `<span class="${Math.abs(x) < 1e-9 ? '' : good ? 'up' : 'down'}">${k === 'pct' ? fmt.pct(x) : k === 'cap' ? (x > 0 ? '+' : '') + (x * 100).toFixed(0) + ' pts' : (x > 0 ? '+' : '') + x.toFixed(2)}</span>`; };
+    const st = await stressTable([{ targets: c.tg, rebalance: m.rebalance }, { targets: p.tg, rebalance: P.rebalance }, { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al);
+    const yrs = Object.keys(c.cal).sort().reverse().slice(0, 10);
+    const allT = [...new Set([...m.holdings.map(h => h.t), ...P.holdings.map(h => h.t)])];
+    const wOf = (hs, t) => hs.filter(h => h.t === t).reduce((a, h) => a + h.w, 0);
+    const trades = allT.map(t => ({ t, a: wOf(m.holdings, t), b: wOf(P.holdings, t) })).filter(x => Math.abs(x.b - x.a) > 1e-9).sort((x, y) => (y.b - y.a) - (x.b - x.a));
+    out.innerHTML = `${historyNotice(R.al, R.i0, [m, P])}
+      <div class="grid g2"><div><div id="tChart" style="height:340px"></div><div class="tiny muted">Growth of $10,000 · ${esc(c.bt.dates[0])} → ${esc(c.bt.dates[c.bt.dates.length - 1])} · log scale · same start date for both</div></div>
+      <div class="tbl-wrap"><table class="t"><tr><th class="l"></th><th>Current</th><th>Proposed</th><th>Change</th><th class="hide-sm">${esc(bench)}</th></tr>
+      ${rows.map(([l, k, ty, inv]) => `<tr><td class="txt l">${esc(l)}</td><td>${f(c.s[k], ty)}</td><td><b>${f(p.s[k], ty)}</b></td><td>${d(c.s[k], p.s[k], ty, inv)}</td><td class="muted hide-sm">${['beta', 'upCap', 'dnCap', 'te', 'ir'].includes(k) ? '' : f(R.sb[k], ty)}</td></tr>`).join('')}</table></div></div>
+      <h3 style="margin-top:16px">Changes</h3><div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th>Current</th><th>Proposed</th><th>Change</th></tr>${trades.length ? trades.map(x => `<tr><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td>${fmt.w(x.a)}</td><td>${fmt.w(x.b)}</td><td class="${cls(x.b - x.a)}">${fmt.pp(x.b - x.a)}</td></tr>`).join('') : '<tr><td class="txt" colspan="4">No weight changes yet.</td></tr>'}</table></div>
+      <h3 style="margin-top:16px">Stress tests</h3>${stressHtml(st, ['Current', 'Proposed', bench])}
+      <h3 style="margin-top:16px">Calendar-year returns</h3><div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}</th>`).join('')}</tr>
+        <tr><td class="txt">Current</td>${yrs.map(y => `<td class="${cls(c.cal[y])}">${fmt.pct(c.cal[y], 1)}</td>`).join('')}</tr>
+        <tr><td class="txt"><b>Proposed</b></td>${yrs.map(y => `<td class="${cls(p.cal[y])}">${fmt.pct(p.cal[y], 1)}</td>`).join('')}</tr>
+        <tr><td class="txt">Difference</td>${yrs.map(y => `<td class="${cls(p.cal[y] - c.cal[y])}">${fmt.pct(p.cal[y] - c.cal[y], 1)}</td>`).join('')}</tr></table></div>
+      <div style="margin-top:16px">${await factorHtml(p.bt, 'proposed')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="tSaveNew">Save proposed as new model</button><button class="btn" id="tReplace">Replace current model with proposed</button></div>
+      <p class="tiny muted">Hypothetical back-test with fund total returns, no fees or trading costs. Not indicative of future results.</p>`;
+    const ddOf = bt => { let pk = 1; return bt.val.map(v => { pk = Math.max(pk, v); return v / pk - 1; }); };
+    new Chart($('#tChart')).set({ log: true, x: c.bt.dates, series: [{ name: 'Current', y: c.bt.val.map(v => v * 1e4), type: 'line', color: '#8A93A3' }, { name: 'Proposed', y: p.bt.val.map(v => v * 1e4), type: 'line', color: '#00205B' }, { name: bench, y: R.bb.val.map(v => v * 1e4), type: 'line', color: '#D4A017' }], panes: [{ kind: 'dd', y: ddOf(p.bt), y2: ddOf(c.bt) }], yfmt: v => '$' + fmt.big(v) });
+    wireProxy(out, [m, P], go);
+    $('#tSaveNew').onclick = async () => { const n = await ask('Name for the new model', m.name + ' (proposed)'); if (!n) return; const x = { id: uid(), name: n, benchmark: bench, rebalance: P.rebalance, holdings: P.holdings, notes: '' }; WS.models.push(x); saveWS(); LS.set(key, null); toast('Saved as new model'); nav('#/models/' + x.id); };
+    $('#tReplace').onclick = async () => { if (!(await sure(`Replace "${m.name}" holdings with the proposed weights?`))) return; m.holdings = P.holdings; m.rebalance = P.rebalance; saveWS(); LS.set(key, null); toast('Model updated'); nav('#/models/' + id); };
+  };
+  $('#tGo').onclick = go;
+}
+
+/* ---------- Single stocks: company panel (Finnhub free endpoints, browser key) ---------- */
+async function fh(path, params) {
+  const key = WS.settings.finnhub; if (!key) return null;
+  const q = new URLSearchParams({ ...params, token: key });
+  try { const r = await fetch(`https://finnhub.io/api/v1/${path}?${q}`); return r.ok ? await r.json() : null; } catch (e) { return null; }
+}
+async function companyPanel(t, el) {
+  if (!WS.settings.finnhub) { el.innerHTML = `<p class="small muted">Add your free Finnhub key in <a href="#/settings">Settings</a> for company fundamentals, analyst ratings, earnings surprises and news.</p>`; return; }
+  el.innerHTML = '<p class="muted small">Loading company data…</p>';
+  const today = ymd(new Date()), from = ymd(new Date(Date.now() - 14 * 864e5));
+  const [prof, met, rec, earn, news] = await Promise.all([fh('stock/profile2', { symbol: t }), fh('stock/metric', { symbol: t, metric: 'all' }), fh('stock/recommendation', { symbol: t }), fh('stock/earnings', { symbol: t }), fh('company-news', { symbol: t, from, to: today })]);
+  const M = (met && met.metric) || {};
+  const pc = v => isNum(v) ? v.toFixed(1) + '%' : '—';
+  const kv = [['Industry', esc((prof && prof.finnhubIndustry) || metaOf(t).sector || '—')], ['Market cap', prof && prof.marketCapitalization ? '$' + fmt.big(prof.marketCapitalization * 1e6) : '—'], ['P/E (ttm)', fmt.x(M.peTTM ?? M.peBasicExclExtraTTM, 1)], ['Forward-ish P/E', fmt.x(M.peNormalizedAnnual, 1)], ['Price / book', fmt.x(M.pbAnnual ?? M.pbQuarterly, 1)], ['Price / sales', fmt.x(M.psTTM, 1)], ['Dividend yield', pc(M.dividendYieldIndicatedAnnual ?? M.currentDividendYieldTTM)], ['EPS (ttm)', fmt.x(M.epsTTM ?? M.epsBasicExclExtraItemsTTM)], ['Revenue growth (yoy)', pc(M.revenueGrowthTTMYoy)], ['EPS growth (yoy)', pc(M.epsGrowthTTMYoy)], ['Gross margin', pc(M.grossMarginTTM)], ['Net margin', pc(M.netProfitMarginTTM)], ['ROE', pc(M.roeTTM)], ['Debt / equity', fmt.x(M['totalDebt/totalEquityQuarterly'], 2)], ['Beta', fmt.x(M.beta, 2)], ['IPO', esc((prof && prof.ipo) || '—')]];
+  const r0 = Array.isArray(rec) && rec[0];
+  const recTot = r0 ? r0.strongBuy + r0.buy + r0.hold + r0.sell + r0.strongSell : 0;
+  const seg = (n, c) => recTot ? `<div style="width:${n / recTot * 100}%;background:${c}" title="${n}"></div>` : '';
+  el.innerHTML = `<div class="kv">${kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+    ${r0 ? `<h3 style="margin-top:14px">Analyst ratings <span class="tiny muted">${esc(r0.period)} · ${recTot} analysts</span></h3>
+      <div style="display:flex;height:14px;border-radius:4px;overflow:hidden">${seg(r0.strongBuy, '#166534')}${seg(r0.buy, '#22C55E')}${seg(r0.hold, '#CBD5E1')}${seg(r0.sell, '#F87171')}${seg(r0.strongSell, '#B91C1C')}</div>
+      <div class="tiny muted" style="margin-top:4px">Strong buy ${r0.strongBuy} · Buy ${r0.buy} · Hold ${r0.hold} · Sell ${r0.sell} · Strong sell ${r0.strongSell}</div>` : ''}
+    ${Array.isArray(earn) && earn.length ? `<h3 style="margin-top:14px">Earnings vs estimates</h3><div class="tbl-wrap"><table class="t"><tr><th class="l">Quarter</th><th>EPS actual</th><th>Estimate</th><th>Surprise</th></tr>${earn.slice(0, 4).map(e => `<tr><td class="txt l">${esc(e.period)}</td><td>${fmt.x(e.actual)}</td><td>${fmt.x(e.estimate)}</td><td class="${cls(e.surprisePercent)}">${isNum(e.surprisePercent) ? fmt.pp(e.surprisePercent, 1) + '%' : '—'}</td></tr>`).join('')}</table></div>` : ''}
+    ${Array.isArray(news) && news.length ? `<h3 style="margin-top:14px">Recent news</h3>${news.slice(0, 6).map(n => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="tiny muted">${esc(n.source)} · ${new Date(n.datetime * 1000).toLocaleDateString()}</div></div>`).join('')}` : ''}
+    <p class="tiny muted" style="margin-top:8px">Source: Finnhub (free tier).</p>`;
+}
+
+/* ---------- Bonds, Treasuries & CDs by CUSIP ---------- */
+function cusipOk(c) {
+  if (!/^[0-9A-Z*@#]{9}$/.test(c)) return false;
+  let s = 0;
+  for (let i = 0; i < 8; i++) { const ch = c[i]; let v = /\d/.test(ch) ? +ch : /[A-Z]/.test(ch) ? ch.charCodeAt(0) - 55 : { '*': 36, '@': 37, '#': 38 }[ch]; if (i % 2) v *= 2; s += Math.floor(v / 10) + v % 10; }
+  return (10 - s % 10) % 10 === +c[8];
+}
+const looksCusip = q => /^[0-9]{3}[0-9A-Z]{5}[0-9]$/.test(q) && cusipOk(q);
+/* Bond math. freq = coupons per year (0 = pays everything at maturity, like many CDs) */
+const Bond = {
+  addMonths(d, m) { const x = new Date(d); const day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + m); const dim = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(day, dim)); return x; },
+  schedule(settle, mat, freq) {
+    const step = 12 / freq; let next = new Date(mat), prev, n = 1;
+    while (true) { prev = this.addMonths(next, -step); if (prev <= settle) break; next = prev; n++; }
+    const w = (next - settle) / (next - prev);
+    return { n, w, prev, next };
+  },
+  dirty(cpn, y, settle, mat, freq) {
+    if (freq === 0) { const T = (mat - settle) / (365.25 * 864e5); return (100 + cpn * T) / Math.pow(1 + y, T); }
+    const { n, w } = this.schedule(settle, mat, freq), c = cpn / freq, r = y / freq; let p = 0;
+    for (let k = 0; k < n; k++) p += c / Math.pow(1 + r, k + w);
+    return p + 100 / Math.pow(1 + r, n - 1 + w);
+  },
+  accrued(cpn, settle, mat, freq) { if (freq === 0) return 0; const { w } = this.schedule(settle, mat, freq); return cpn / freq * (1 - w); },
+  ytm(cpn, clean, settle, mat, freq) {
+    const target = clean + this.accrued(cpn, settle, mat, freq); let lo = -0.2, hi = 1;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (this.dirty(cpn, mid, settle, mat, freq) > target) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  },
+  risk(cpn, y, settle, mat, freq) {
+    const h = 1e-4, P = this.dirty(cpn, y, settle, mat, freq), Pu = this.dirty(cpn, y + h, settle, mat, freq), Pd = this.dirty(cpn, y - h, settle, mat, freq);
+    const mod = (Pd - Pu) / (2 * h * P), conv = (Pu + Pd - 2 * P) / (P * h * h);
+    return { mod, mac: freq ? mod * (1 + y / freq) : mod * (1 + y), conv, dv01: (Pd - Pu) / 2 };
+  }
+};
+async function bondData(c) {
+  try { const j = await getJSON(`data/bonds/${c}.json`); if (j) return j; } catch (e) { }
+  if (GH.ok()) { try { return await GH.raw(`data/bonds/${c}.json`); } catch (e) { } }
+  return null;
+}
+async function vBonds(c) {
+  c = (c || '').toUpperCase().trim();
+  main().innerHTML = `<h1>Bonds, Treasuries &amp; CDs</h1>
+  <div class="card"><div class="row"><input class="in" id="bIn" placeholder="CUSIP, e.g. 912810TM0" value="${esc(c)}" style="flex:1;min-width:180px;text-transform:uppercase;font-family:var(--mono)"><button class="btn pri" id="bGo">Look up</button><button class="btn" id="bManual">Calculator only</button></div>
+  <p class="tiny muted" style="margin-top:6px">Looks up the security's terms (OpenFIGI, TreasuryDirect) and, for Treasuries, an estimated price from today's yield curve. Free sources don't publish corporate, muni or CD prices — enter the price from your trading screen and the calculator does the rest.</p></div>
+  <div id="bOut"></div>`;
+  const go = () => { const v = $('#bIn').value.toUpperCase().trim(); if (v) nav('#/bonds/' + encodeURIComponent(v)); };
+  $('#bGo').onclick = go; $('#bIn').onkeydown = e => e.key === 'Enter' && go();
+  $('#bManual').onclick = () => bondCalc($('#bOut'), {});
+  if (!c) return;
+  const out = $('#bOut');
+  if (!cusipOk(c)) { out.innerHTML = `<div class="notice warn">${esc(c)} isn't a valid CUSIP (9 characters, last one is a check digit).</div>`; return; }
+  let b = D.mode === 'demo' ? null : await bondData(c);
+  if (!b) {
+    if (D.mode === 'demo') { out.innerHTML = '<div class="notice">CUSIP lookups run on the live site.</div>'; return bondCalc(out, {}); }
+    if (!GH.ok()) { out.innerHTML = `<div class="notice warn">To look up new CUSIPs, connect GitHub once in <a href="#/settings">Settings</a>. You can still use the calculator below.</div>`; return bondCalc($('#bOut').appendChild(document.createElement('div')), {}); }
+    out.innerHTML = '<div class="notice" id="bMsg">Looking up CUSIP…</div>';
+    try {
+      const g = WS.settings.gh, t0 = Date.now();
+      const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ event_type: 'cusip', client_payload: { cusips: c } }) });
+      if (!r.ok) throw new Error('GitHub ' + r.status);
+      while (!b && Date.now() - t0 < 180000) { await new Promise(r => setTimeout(r, 5000)); if (location.hash !== '#/bonds/' + c) return; const m = $('#bMsg'); if (m) m.textContent = `Looking up ${c}… ${Math.round((Date.now() - t0) / 1000)}s (usually ~30s)`; try { b = await GH.raw(`data/bonds/${c}.json`); } catch (e) { } }
+    } catch (e) { out.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`; return; }
+    if (!b) { out.innerHTML = '<div class="notice warn">Still waiting — check the repo\'s Actions tab.</div>'; return; }
+  }
+  if (!b.ok) { out.innerHTML = `<div class="notice warn">${esc(b.msg || 'Not found.')} You can enter the terms yourself below.</div><div id="bCalc"></div>`; return bondCalc($('#bCalc'), {}); }
+  if (b.sector === 'Equity') { out.innerHTML = `<div class="notice">${esc(c)} is <b>${esc(b.name)}</b> (${esc(b.type)}). <a href="#/chart/${encodeURIComponent(b.ticker)}">Open ${esc(b.ticker)} →</a></div>`; return; }
+  const matured = b.yearsToMaturity !== undefined && b.yearsToMaturity <= 0;
+  out.innerHTML = `<div class="card"><h2>${esc(b.name || c)}</h2><div class="kv">${[['CUSIP', esc(c)], ['Description', esc(b.ticker || '—')], ['Type', esc([b.sector, b.type, b.term].filter(Boolean).join(' · '))], ['Coupon', isNum(b.coupon) ? b.coupon.toFixed(3) + '%' : '—'], ['Maturity', esc(b.maturity || '—') + (matured ? ' <span class="badge b-EXIT">matured</span>' : '')], ['Years to maturity', isNum(b.yearsToMaturity) && !matured ? b.yearsToMaturity.toFixed(2) : '—'], ['Issue date', esc(b.issueDate || '—')], ['Auction yield', b.auctionYield ? esc(b.auctionYield) + '%' : '—'], ['Treasury yield at this maturity', isNum(b.curveYield) ? b.curveYield.toFixed(2) + '% <span class="tiny muted">' + esc(b.curveDate) + '</span>' : '—'], ['Est. price (Treasury curve)', isNum(b.modelPrice) ? b.modelPrice.toFixed(3) : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+    <p class="tiny muted" style="margin-top:8px">Sources: OpenFIGI${b.treasury ? ', TreasuryDirect' : ''}, FRED. ${b.treasury ? 'Estimated price discounts the bond at the interpolated Treasury yield; actual quotes differ slightly.' : 'For a corporate or muni, the yield above is the Treasury benchmark — spread = your YTM minus it.'} Looked up ${esc((b.at || '').slice(0, 10))}.</p></div><div id="bCalc"></div>`;
+  if (!matured) bondCalc($('#bCalc'), { coupon: b.coupon, maturity: b.maturity, price: b.modelPrice, curve: b.curveYield, freq: /CD|certificate/i.test(b.name || '') ? 0 : 2 });
+}
+function bondCalc(el, o) {
+  const st = LS.get('dmwp:bcalc', {});
+  const v = { coupon: o.coupon ?? st.coupon ?? 4, maturity: o.maturity || st.maturity || ymd(new Date(Date.now() + 5 * 365.25 * 864e5)), price: o.price ?? st.price ?? 100, freq: o.freq ?? st.freq ?? 2, face: st.face ?? 100000 };
+  el.innerHTML = `<div class="card"><h2>Bond / CD calculator</h2><div class="grid g3">
+    <label class="small muted">Coupon %<br><input class="in num" id="cCpn" type="number" step="0.001" value="${v.coupon}" style="width:100%"></label>
+    <label class="small muted">Maturity<br><input class="in" id="cMat" type="date" value="${esc(v.maturity)}" style="width:100%"></label>
+    <label class="small muted">Payments<br><select class="in" id="cFreq" style="width:100%">${[[2, 'Semiannual (most bonds)'], [12, 'Monthly (many CDs)'], [4, 'Quarterly'], [1, 'Annual'], [0, 'At maturity']].map(([k, l]) => `<option value="${k}" ${+v.freq === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="small muted">Clean price (per $100)<br><input class="in num" id="cPx" type="number" step="0.001" value="${v.price}" style="width:100%"></label>
+    <label class="small muted">…or yield to maturity %<br><input class="in num" id="cY" type="number" step="0.001" placeholder="solve price" style="width:100%"></label>
+    <label class="small muted">Face amount $<br><input class="in num" id="cFace" type="number" step="1000" value="${v.face}" style="width:100%"></label></div>
+    <div class="kv" id="cOut" style="margin-top:14px"></div>
+    <p class="tiny muted">Settles today. Yield is the standard street yield (compounded at the payment frequency). Duration/convexity from a 1bp bump. Accrued interest uses actual days.</p></div>`;
+  const calc = src => {
+    const cpn = +$('#cCpn').value || 0, mat = new Date($('#cMat').value + 'T00:00:00Z'), freq = +$('#cFreq').value, face = +$('#cFace').value || 0;
+    const settle = new Date(ymd(new Date()) + 'T00:00:00Z');
+    if (!(mat > settle)) { $('#cOut').innerHTML = '<div>Maturity must be in the future.</div>'; return; }
+    let px = +$('#cPx').value, y;
+    if (src === 'y' && $('#cY').value !== '') { y = +$('#cY').value / 100; px = Bond.dirty(cpn, y, settle, mat, freq) - Bond.accrued(cpn, settle, mat, freq); $('#cPx').value = px.toFixed(3); }
+    else { y = Bond.ytm(cpn, px, settle, mat, freq); $('#cY').value = ''; }
+    const ai = Bond.accrued(cpn, settle, mat, freq), rk = Bond.risk(cpn, y, settle, mat, freq), yrs = (mat - settle) / (365.25 * 864e5);
+    LS.set('dmwp:bcalc', { coupon: cpn, maturity: $('#cMat').value, price: px, freq, face });
+    const k = [['Yield to maturity', (y * 100).toFixed(3) + '%'], ['Current yield', px ? (cpn / px * 100).toFixed(3) + '%' : '—'], ['Years to maturity', yrs.toFixed(2)], ['Accrued interest', (ai).toFixed(4) + ' / 100'], ['Dirty price', (px + ai).toFixed(4)], ['Cost for face', '$' + (face * (px + ai) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })], ['Annual income', '$' + (face * cpn / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })], ['Modified duration', rk.mod.toFixed(2)], ['Macaulay duration', rk.mac.toFixed(2) + ' yrs'], ['Convexity', rk.conv.toFixed(1)], ['Price move per +1% yield', fmt.pct(-rk.mod * 0.01 + 0.5 * rk.conv * 0.0001, 2)], ['DV01 per $100k face', '$' + (rk.dv01 * 1000).toFixed(2)]];
+    if (isNum(o.curve)) k.splice(2, 0, ['Spread vs Treasury curve', ((y * 100 - o.curve) * 100).toFixed(0) + ' bp']);
+    $('#cOut').innerHTML = k.map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('');
+  };
+  ['#cCpn', '#cMat', '#cFreq', '#cPx', '#cFace'].forEach(s => $(s).oninput = () => calc('p'));
+  $('#cY').oninput = () => calc('y');
+  calc('p');
+}
+
 /* ---------- Funds ---------- */
 async function vFunds(t) {
   const tracked = trackedFunds();
   if (!t) {
-    main().innerHTML = `<h1>Funds — ETFs &amp; mutual funds</h1><div class="card"><div class="row"><input class="in" id="fIn" placeholder="Fund ticker (e.g. SCHD, FAGCX)" style="flex:1;text-transform:uppercase"><button class="btn pri" id="fGo">Open</button></div></div>
+    main().innerHTML = `<div class="row between"><h1>Funds — ETFs &amp; mutual funds</h1><a class="btn sm" href="#/bonds">Bond / CD lookup by CUSIP →</a></div><div class="card"><div class="row"><input class="in" id="fIn" placeholder="Fund ticker (e.g. SCHD, FAGCX)" style="flex:1;text-transform:uppercase"><button class="btn pri" id="fGo">Open</button></div></div>
     <div class="card"><h2>Funds with daily holdings tracking</h2><div class="tiles">${tracked.map(f => `<div class="tile" data-t="${f}"><b>${esc(f)}</b><div class="tiny muted">${esc(nameOf(f).slice(0, 34))}</div><div class="small" style="margin-top:4px">${D.hindex[f] ? `${D.hindex[f].complete ? 'Full holdings' : 'Top 10'} · ${esc(D.hindex[f].asOf || '')}` : 'Queued'}</div></div>`).join('')}</div></div>`;
     const go = () => { const v = $('#fIn').value.trim().toUpperCase(); if (v) nav('#/funds/' + encodeURIComponent(v)); };
     $('#fGo').onclick = go; $('#fIn').onkeydown = e => e.key === 'Enter' && go();

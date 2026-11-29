@@ -21,6 +21,12 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     ok(Math.abs(sumA-(r.sp.R-r.sb.R))<1e-9,`${label}: active contributions sum to excess (${(sumA*100).toFixed(4)} vs ${((r.sp.R-r.sb.R)*100).toFixed(4)})`);
     if(label==='Max') ok(r.al.limiter==='WINN','common start set by latest-inception holding: '+r.al.limiter);
   }
+  // Proxy splice: WINN starts late; with QQQ as its proxy the model reaches back to the other holdings' start
+  { const m={holdings:[{t:'SPY',w:50},{t:'WINN',w:50,proxy:'QQQ'}],benchmark:'SPY',rebalance:'Q'};
+    const r=await runModel(m,'max'); const al2=await ctx.API.alignSeries(['SPY','WINN']);
+    ok(r.al.dates[0] < al2.dates[0] && r.al.spliced.length===1, `proxy extends history: ${r.al.dates[0]} vs ${al2.dates[0]} without proxy`);
+    const w=await ctx.API.alignSeries(['WINN'],{WINN:'QQQ'}); const wq=await ctx.API.alignSeries(['WINN']);
+    const k=w.dates.indexOf(wq.dates[0]); ok(Math.abs(w.px.WINN[k]-wq.px.WINN[0])<1e-9, 'spliced series joins exactly at inception'); }
   // Buy-and-hold check: no rebalance => value = sum w_i * growth_i
   const al=await ctx.API.alignSeries(['SPY','AGG']); const i1=al.dates.length-1,i0=i1-500;
   const bt=ctx.API.backtest({SPY:60,AGG:40},al,i0,i1,'N');
