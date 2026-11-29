@@ -1,144 +1,172 @@
 {
  "prices": {
-  "at": "2026-11-29T00:05:58Z",
-  "ok": 48,
-  "missing": [
-   "FNDF"
-  ]
+  "at": "2026-11-29T00:07:59Z",
+  "ok": 49,
+  "missing": []
  },
  "holdings": {
-  "at": "2026-11-29T00:06:04Z",
+  "at": "2026-11-29T00:08:05Z",
   "log": [
    {
     "t": "SPY",
     "ok": true,
     "src": "ssga",
     "n": 505,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "XLK",
     "ok": true,
     "src": "ssga",
     "n": 79,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "XLF",
     "ok": true,
     "src": "ssga",
     "n": 80,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "XLV",
     "ok": true,
     "src": "ssga",
     "n": 64,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "QQQ",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": [
+     "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
+     "invesco_api: 406 Client Error: Not Acceptable for url: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/"
+    ]
    },
    {
     "t": "RSP",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": [
+     "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
+     "invesco_api: 406 Client Error: Not Acceptable for url: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/RSP/holdings/"
+    ]
    },
    {
     "t": "VOO",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": [
+     "vanguard: 404 Client Error: Not Found for url: https://investor.vanguard.com/investment-products/etfs/profile/api/VOO/portfolio-ho"
+    ]
    },
    {
     "t": "VTI",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": [
+     "vanguard: 404 Client Error: Not Found for url: https://investor.vanguard.com/investment-products/etfs/profile/api/VTI/portfolio-ho"
+    ]
    },
    {
     "t": "IEMG",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": [
+     "ishares: could not find a header row with name/ticker + weight"
+    ]
    },
    {
     "t": "DYNF",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "ILCG",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "SCHG",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "SCHV",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "SCHD",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "DGRO",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "FVAL",
     "ok": true,
     "src": "top10",
     "n": 9,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "WINN",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    },
    {
     "t": "FAGCX",
     "ok": true,
     "src": "top10",
     "n": 10,
-    "events": 0
+    "events": 0,
+    "err": []
    }
   ]
  },
  "macro": {
-  "at": "2026-11-29T00:06:07Z",
+  "at": "2026-11-29T00:08:11Z",
   "ok": 11
  }
 }
