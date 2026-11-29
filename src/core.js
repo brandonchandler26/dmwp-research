@@ -417,6 +417,64 @@ async function yields() {
   else { try { D.yields = await getJSON('data/macro/yields.json'); } catch (e) { D.yields = false; } }
   return D.yields;
 }
+/* ---------- Treasury futures -> implied yield ----------
+   A futures price move converts to a yield move through its duration. The ratio (bp of yield per 1% of futures price)
+   is calibrated by regression of daily changes over the last ~120 sessions where both series exist (ZN, ZB);
+   otherwise a typical cheapest-to-deliver duration is used. Fed funds futures (ZQ) price as 100 − the implied rate. */
+const RATE_FUT = { 'ZT=F': { ten: '2Y', D: 1.9, lab: '2-yr yield' }, 'ZTUSD': 'ZT=F', 'ZF=F': { ten: '5Y', D: 4.1, lab: '5-yr yield' }, 'ZFUSD': 'ZF=F',
+  'ZN=F': { ten: '10Y', D: 6.5, lab: '10-yr yield' }, 'ZNUSD': 'ZN=F', 'ZB=F': { ten: '30Y', D: 11.5, lab: '30-yr yield' }, 'ZBUSD': 'ZB=F',
+  'ZQ=F': { fed: true, lab: 'implied fed funds rate' }, 'ZQUSD': 'ZQ=F' };
+const FY = { yc: null, beta: {}, ready: false };
+function rateFutKey(sym) { const r = RATE_FUT[sym]; return typeof r === 'string' ? r : r ? sym : null; }
+async function futYieldPrep() {
+  if (FY.ready) return FY;
+  FY.yc = await yields().catch(() => null) || null;
+  for (const k of ['ZT=F', 'ZF=F', 'ZN=F', 'ZB=F']) {
+    const R = RATE_FUT[k]; FY.beta[k] = { b: -100 / R.D, src: 'duration' };
+    try {
+      const s = await prices(k).catch(() => null);
+      if (!s || !FY.yc || !FY.yc.s[R.ten]) continue;
+      const yi = Object.fromEntries(FY.yc.d.map((d, i) => [d, FY.yc.s[R.ten][i]]));
+      const pts = []; let prev = null;
+      for (let i = 0; i < s.d.length; i++) { const y = yi[s.d[i]]; if (!isNum(y) || !s.c[i]) { prev = null; continue; } if (prev) pts.push([(s.c[i] / prev.c - 1) * 100, (y - prev.y) * 100]); prev = { c: s.c[i], y }; }
+      const P = pts.slice(-120); if (P.length < 40) continue;
+      const mx = P.reduce((a, p) => a + p[0], 0) / P.length, my = P.reduce((a, p) => a + p[1], 0) / P.length;
+      const cov = P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0), vr = P.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+      const b = vr ? cov / vr : null;
+      if (isNum(b) && b < -2 && b > -60) FY.beta[k] = { b, src: 'calibrated', n: P.length };
+    } catch (e) { }
+  }
+  FY.ready = true; return FY;
+}
+/* sync once futYieldPrep() has run: {lab, y (%), bp (today's implied move), asOf, method} or null */
+/* CME session a futures timestamp belongs to: trading after 6 pm ET counts toward the next weekday */
+function futSession(ts) {
+  if (!isNum(ts)) return null;
+  const et = new Date(new Date(ts * 1000).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  if (et.getHours() >= 18) et.setDate(et.getDate() + 1);
+  while (et.getDay() === 0 || et.getDay() === 6) et.setDate(et.getDate() + 1);
+  return `${et.getFullYear()}-${String(et.getMonth() + 1).padStart(2, '0')}-${String(et.getDate()).padStart(2, '0')}`;   // local getters: no UTC shift
+}
+function futYield(sym, p, pc, ts) {
+  const k = rateFutKey(sym); if (!k || !isNum(p)) return null;
+  const R = RATE_FUT[k];
+  if (R.fed) return { lab: R.lab, y: 100 - p, bp: isNum(pc) ? -(p - pc) * 100 : null, method: '100 − price' };
+  const yc = FY.yc; if (!yc || !yc.s[R.ten]) return null;
+  const ys = yc.s[R.ten], n = ys.length; let i = n - 1; while (i > 0 && !isNum(ys[i])) i--;
+  const be = FY.beta[k] || { b: -100 / R.D, src: 'duration' };
+  const sess = futSession(ts);
+  // quote from a session the Treasury close already covers -> show the actual close and its real daily change
+  if (sess && sess <= yc.d[i]) { let j = i - 1; while (j > 0 && !isNum(ys[j])) j--; return { lab: R.lab, y: ys[i], base: ys[i], asOf: yc.d[i], bp: j >= 0 ? (ys[i] - ys[j]) * 100 : null, closed: true }; }
+  const bp = isNum(pc) && pc ? be.b * (p / pc - 1) * 100 : null;
+  return { lab: R.lab, y: ys[i] + (bp || 0) / 100, base: ys[i], asOf: yc.d[i], bp, method: be.src === 'calibrated' ? `calibrated on ${be.n} days: ${Math.abs(be.b).toFixed(1)} bp per 1% price` : `duration ≈ ${R.D}` };
+}
+function futYieldHTML(r, short = false) {
+  if (!r) return '';
+  const bp = isNum(r.bp) ? `<span class="${cls(r.bp)}">${r.bp > 0 ? '+' : ''}${r.bp.toFixed(1)} bp</span>` : '';
+  if (r.closed) return short ? `<span class="tiny"><b>${r.y.toFixed(2)}%</b> ${bp}</span>` : `<b>${r.y.toFixed(2)}%</b> ${esc(r.lab)} ${bp ? `· ${bp} on the day` : ''} <span class="muted tiny">(Treasury close ${esc(r.asOf)})</span>`;
+  return short ? `<span class="tiny">≈ <b>${r.y.toFixed(2)}%</b> ${bp}</span>` : `≈ <b>${r.y.toFixed(2)}%</b> ${esc(r.lab)} ${bp ? `· ${bp} today` : ''} <span class="muted tiny">(implied from futures; close ${r.base.toFixed(2)}% on ${esc(r.asOf)})</span>`;
+}
+
 function trackedFunds() {
   const set = new Set([...Object.keys(D.hindex || {}), ...WS.holdingsTrack]);
   return [...set];

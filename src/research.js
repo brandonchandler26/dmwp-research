@@ -288,6 +288,7 @@ async function pulseSection() {   // renders into #puBody (Markets page); expect
     const robot = await dataFile('data/market/pulse.json');
     if (!robot) { $('#puBody').innerHTML = '<div class="notice">The market pulse appears after the data robot\'s next 15-minute run with your FMP key.</div>'; return; }
     const P = live && FMPX.on() ? await pulseLive(robot) : robot;
+    await futYieldPrep();
     const SX = await dataFile('data/market/sectors.json') || {};
     PU_RET = await dataFile('data/market/returns.json');
     if (!$('#puBody')) return;
@@ -346,7 +347,8 @@ let PU_RET = null;     // data/market/returns.json -> starting closes per period
 const PU_COLS = [['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y*'], ['y5', '5Y*'], ['y10', '10Y*']];
 function qTable(rows, d = 2, link = false) {
   const mode = LS.get('dmwp:pumode', 'ret'), B = (PU_RET && PU_RET.base) || {};
-  const nameCell = x => `${link && /^\^(GSPC|DJI|IXIC|NDX|RUT|VIX)$/.test(x.symbol) ? tkLink(x.symbol) : `<b>${esc(x.symbol)}</b>`} <span class="muted small">${esc(String(x.name || '').slice(0, 30))}</span>`;
+  const nameCell = x => { const pcv = isNum(x.previousClose) ? x.previousClose : isNum(x.change) ? x.price - x.change : null, fy = rateFutKey(x.symbol) ? futYield(x.symbol, x.price, pcv, x.timestamp) : null;
+    return `${link && /^\^(GSPC|DJI|IXIC|NDX|RUT|VIX)$/.test(x.symbol) ? tkLink(x.symbol) : `<b>${esc(x.symbol)}</b>`} <span class="muted small">${esc(String(x.name || '').slice(0, 30))}</span>${fy ? `<div>${futYieldHTML(fy, true)} <span class="tiny muted">${esc(fy.lab)}</span></div>` : ''}`; };
   const pc1 = x => isNum(x.changePercentage) ? x.changePercentage : (isNum(x.change) && x.price - x.change ? x.change / (x.price - x.change) * 100 : null);
   if (mode === 'ret') {
     return tbl(['*Name', 'Last', '1D', ...PU_COLS.map(c => c[1])], (rows || []).map(x => {

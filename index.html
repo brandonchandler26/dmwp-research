@@ -721,6 +721,64 @@ async function yields() {
   else { try { D.yields = await getJSON('data/macro/yields.json'); } catch (e) { D.yields = false; } }
   return D.yields;
 }
+/* ---------- Treasury futures -> implied yield ----------
+   A futures price move converts to a yield move through its duration. The ratio (bp of yield per 1% of futures price)
+   is calibrated by regression of daily changes over the last ~120 sessions where both series exist (ZN, ZB);
+   otherwise a typical cheapest-to-deliver duration is used. Fed funds futures (ZQ) price as 100 − the implied rate. */
+const RATE_FUT = { 'ZT=F': { ten: '2Y', D: 1.9, lab: '2-yr yield' }, 'ZTUSD': 'ZT=F', 'ZF=F': { ten: '5Y', D: 4.1, lab: '5-yr yield' }, 'ZFUSD': 'ZF=F',
+  'ZN=F': { ten: '10Y', D: 6.5, lab: '10-yr yield' }, 'ZNUSD': 'ZN=F', 'ZB=F': { ten: '30Y', D: 11.5, lab: '30-yr yield' }, 'ZBUSD': 'ZB=F',
+  'ZQ=F': { fed: true, lab: 'implied fed funds rate' }, 'ZQUSD': 'ZQ=F' };
+const FY = { yc: null, beta: {}, ready: false };
+function rateFutKey(sym) { const r = RATE_FUT[sym]; return typeof r === 'string' ? r : r ? sym : null; }
+async function futYieldPrep() {
+  if (FY.ready) return FY;
+  FY.yc = await yields().catch(() => null) || null;
+  for (const k of ['ZT=F', 'ZF=F', 'ZN=F', 'ZB=F']) {
+    const R = RATE_FUT[k]; FY.beta[k] = { b: -100 / R.D, src: 'duration' };
+    try {
+      const s = await prices(k).catch(() => null);
+      if (!s || !FY.yc || !FY.yc.s[R.ten]) continue;
+      const yi = Object.fromEntries(FY.yc.d.map((d, i) => [d, FY.yc.s[R.ten][i]]));
+      const pts = []; let prev = null;
+      for (let i = 0; i < s.d.length; i++) { const y = yi[s.d[i]]; if (!isNum(y) || !s.c[i]) { prev = null; continue; } if (prev) pts.push([(s.c[i] / prev.c - 1) * 100, (y - prev.y) * 100]); prev = { c: s.c[i], y }; }
+      const P = pts.slice(-120); if (P.length < 40) continue;
+      const mx = P.reduce((a, p) => a + p[0], 0) / P.length, my = P.reduce((a, p) => a + p[1], 0) / P.length;
+      const cov = P.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0), vr = P.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+      const b = vr ? cov / vr : null;
+      if (isNum(b) && b < -2 && b > -60) FY.beta[k] = { b, src: 'calibrated', n: P.length };
+    } catch (e) { }
+  }
+  FY.ready = true; return FY;
+}
+/* sync once futYieldPrep() has run: {lab, y (%), bp (today's implied move), asOf, method} or null */
+/* CME session a futures timestamp belongs to: trading after 6 pm ET counts toward the next weekday */
+function futSession(ts) {
+  if (!isNum(ts)) return null;
+  const et = new Date(new Date(ts * 1000).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  if (et.getHours() >= 18) et.setDate(et.getDate() + 1);
+  while (et.getDay() === 0 || et.getDay() === 6) et.setDate(et.getDate() + 1);
+  return `${et.getFullYear()}-${String(et.getMonth() + 1).padStart(2, '0')}-${String(et.getDate()).padStart(2, '0')}`;   // local getters: no UTC shift
+}
+function futYield(sym, p, pc, ts) {
+  const k = rateFutKey(sym); if (!k || !isNum(p)) return null;
+  const R = RATE_FUT[k];
+  if (R.fed) return { lab: R.lab, y: 100 - p, bp: isNum(pc) ? -(p - pc) * 100 : null, method: '100 − price' };
+  const yc = FY.yc; if (!yc || !yc.s[R.ten]) return null;
+  const ys = yc.s[R.ten], n = ys.length; let i = n - 1; while (i > 0 && !isNum(ys[i])) i--;
+  const be = FY.beta[k] || { b: -100 / R.D, src: 'duration' };
+  const sess = futSession(ts);
+  // quote from a session the Treasury close already covers -> show the actual close and its real daily change
+  if (sess && sess <= yc.d[i]) { let j = i - 1; while (j > 0 && !isNum(ys[j])) j--; return { lab: R.lab, y: ys[i], base: ys[i], asOf: yc.d[i], bp: j >= 0 ? (ys[i] - ys[j]) * 100 : null, closed: true }; }
+  const bp = isNum(pc) && pc ? be.b * (p / pc - 1) * 100 : null;
+  return { lab: R.lab, y: ys[i] + (bp || 0) / 100, base: ys[i], asOf: yc.d[i], bp, method: be.src === 'calibrated' ? `calibrated on ${be.n} days: ${Math.abs(be.b).toFixed(1)} bp per 1% price` : `duration ≈ ${R.D}` };
+}
+function futYieldHTML(r, short = false) {
+  if (!r) return '';
+  const bp = isNum(r.bp) ? `<span class="${cls(r.bp)}">${r.bp > 0 ? '+' : ''}${r.bp.toFixed(1)} bp</span>` : '';
+  if (r.closed) return short ? `<span class="tiny"><b>${r.y.toFixed(2)}%</b> ${bp}</span>` : `<b>${r.y.toFixed(2)}%</b> ${esc(r.lab)} ${bp ? `· ${bp} on the day` : ''} <span class="muted tiny">(Treasury close ${esc(r.asOf)})</span>`;
+  return short ? `<span class="tiny">≈ <b>${r.y.toFixed(2)}%</b> ${bp}</span>` : `≈ <b>${r.y.toFixed(2)}%</b> ${esc(r.lab)} ${bp ? `· ${bp} today` : ''} <span class="muted tiny">(implied from futures; close ${r.base.toFixed(2)}% on ${esc(r.asOf)})</span>`;
+}
+
 function trackedFunds() {
   const set = new Set([...Object.keys(D.hindex || {}), ...WS.holdingsTrack]);
   return [...set];
@@ -1946,7 +2004,7 @@ async function vChart(t) {
   const cmpCol = (ct, i) => S.cmpColors[ct] || CMP_DEF[i % CMP_DEF.length];
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div>${rateFutKey(t) ? '<div class="small" id="futYld"></div>' : ''}<div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint">${tp !== 'INDEX' && tp !== 'FUTURE' && !t.startsWith('@') ? `<a class="btn sm" href="#/company/${encodeURIComponent(t)}">◎ Research</a>` : ''}${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button><button class="btn sm" id="addAl" title="Create an alert">🔔 Alert</button><a class="btn sm" href="#/history/${encodeURIComponent(t)}" onclick="LS.set('dmwp:htab','Price history')">⌛ Prices</a></div></div>
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -1986,6 +2044,8 @@ async function vChart(t) {
   $('#addAl').onclick = () => alertQuick(t);
   $('#addWl').onclick = async () => { const k = await choose(`Add ${t} to which watchlist?`, WS.watchlists.map(w => w.name)); const w = k === null ? null : WS.watchlists[+k]; if (w && !w.tickers.includes(t)) { w.tickers.push(t); saveWS(); toast(`Added to ${w.name}`); } };
   QW.watch([t]);
+  if (rateFutKey(t)) { const fy = async () => { const el = $('#futYld'); if (!el) return false; await futYieldPrep(); const q = await Q.get(t).catch(() => null); if (q && $('#futYld')) $('#futYld').innerHTML = futYieldHTML(futYield(t, q.p, q.pc, q.ts)); return true; };
+    fy(); const tk = setInterval(async () => { if (!(await fy())) clearInterval(tk); }, 20000); }
   await redraw();
   const st = await tickerStats(t);
   const kv = [];
@@ -2851,7 +2911,7 @@ async function vOvernight() {
   { const tick = setInterval(() => { if (!$('#ovFut')) return clearInterval(tick); if (!document.hidden && FMPX.on()) futures(); }, 20000); }
   $$('#ovScope button').forEach(b => b.onclick = () => { LS.set('dmwp:ovscope', b.dataset.k); $$('#ovScope button').forEach(x => x.classList.toggle('on', x === b)); movers(); });
   const futures = async () => {
-    let o = null;
+    let o = null; await futYieldPrep();
     if (D.mode === 'demo') o = { at: new Date().toISOString(), fut: ['ES=F', 'NQ=F', 'YM=F', 'RTY=F', 'ZN=F', 'CL=F', 'GC=F', 'BTC=F'].map((t, i) => ({ t, name: t, grp: '', p: 100 + i, pc: 99.5 + i, ts: Date.now() / 1000 - 600, spark: Array.from({ length: 40 }, (_, k) => 100 + i + Math.sin(k / 5 + i)) })) };
     else { try { o = await getJSON('data/overnight.json'); } catch (e) { } }
     if (!o) { put('#ovFut', '<p class="muted small">The futures board fills in on the first run after futures open (Sunday 5pm Central).</p>'); return; }
@@ -2867,7 +2927,7 @@ async function vOvernight() {
     put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');
     put('#ovAt', 'Futures updated ' + new Date(o.at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
     const F = Object.fromEntries(o.fut.map(f => [f.t, f]));
-    put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div><div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
+    put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div>${rateFutKey(f.t) ? `<div>${futYieldHTML(futYield(f.t, f.p, f.pc, f.ts), true)}</div>` : ''}<div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
     const imp = []; for (const [fu, et] of IMPLIED) { const f = F[fu]; if (!f || !f.pStock) continue; const s = await prices(et); if (!s) continue; const ch = f.p / f.pStock - 1, last = s.c[s.c.length - 1]; imp.push(`<span class="chip on" style="cursor:default">${et} implied open <b class="num ${cls(ch)}" style="margin-left:4px">${fmt.p(last * (1 + ch))}</b> <span class="${cls(ch)}">${fmt.pct(ch)}</span></span>`); }
     put('#ovImp', imp.join('') + (imp.length ? `<span class="tiny muted">≈ last close × futures move since the stock close${o.stockClose ? ' (' + new Date(o.stockClose * 1000).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''}</span>` : ''));
   };
@@ -4461,6 +4521,7 @@ async function pulseSection() {   // renders into #puBody (Markets page); expect
     const robot = await dataFile('data/market/pulse.json');
     if (!robot) { $('#puBody').innerHTML = '<div class="notice">The market pulse appears after the data robot\'s next 15-minute run with your FMP key.</div>'; return; }
     const P = live && FMPX.on() ? await pulseLive(robot) : robot;
+    await futYieldPrep();
     const SX = await dataFile('data/market/sectors.json') || {};
     PU_RET = await dataFile('data/market/returns.json');
     if (!$('#puBody')) return;
@@ -4519,7 +4580,8 @@ let PU_RET = null;     // data/market/returns.json -> starting closes per period
 const PU_COLS = [['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y*'], ['y5', '5Y*'], ['y10', '10Y*']];
 function qTable(rows, d = 2, link = false) {
   const mode = LS.get('dmwp:pumode', 'ret'), B = (PU_RET && PU_RET.base) || {};
-  const nameCell = x => `${link && /^\^(GSPC|DJI|IXIC|NDX|RUT|VIX)$/.test(x.symbol) ? tkLink(x.symbol) : `<b>${esc(x.symbol)}</b>`} <span class="muted small">${esc(String(x.name || '').slice(0, 30))}</span>`;
+  const nameCell = x => { const pcv = isNum(x.previousClose) ? x.previousClose : isNum(x.change) ? x.price - x.change : null, fy = rateFutKey(x.symbol) ? futYield(x.symbol, x.price, pcv, x.timestamp) : null;
+    return `${link && /^\^(GSPC|DJI|IXIC|NDX|RUT|VIX)$/.test(x.symbol) ? tkLink(x.symbol) : `<b>${esc(x.symbol)}</b>`} <span class="muted small">${esc(String(x.name || '').slice(0, 30))}</span>${fy ? `<div>${futYieldHTML(fy, true)} <span class="tiny muted">${esc(fy.lab)}</span></div>` : ''}`; };
   const pc1 = x => isNum(x.changePercentage) ? x.changePercentage : (isNum(x.change) && x.price - x.change ? x.change / (x.price - x.change) * 100 : null);
   if (mode === 'ret') {
     return tbl(['*Name', 'Last', '1D', ...PU_COLS.map(c => c[1])], (rows || []).map(x => {
