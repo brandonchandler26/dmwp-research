@@ -1,0 +1,13 @@
+{
+ "cusip": "037833100",
+ "at": "2026-11-29T01:29:35Z",
+ "ok": true,
+ "valid": true,
+ "name": "APPLE INC",
+ "ticker": "AAPL",
+ "sector": "Equity",
+ "type": "Common Stock",
+ "type2": "Common Stock",
+ "figi": "BBG000B9XRY4",
+ "exch": "US"
+}

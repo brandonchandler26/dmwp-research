@@ -1,0 +1,22 @@
+{
+ "cusip": "91282CJL6",
+ "at": "2026-11-29T01:29:34Z",
+ "ok": true,
+ "valid": true,
+ "name": "US TREASURY N/B",
+ "ticker": "T 4.875 11/30/25",
+ "sector": "Govt",
+ "type": "Note",
+ "type2": "Note",
+ "figi": "BBG01K9J9VY8",
+ "exch": "FRANKFURT",
+ "coupon": 4.875,
+ "maturity": "2025-11-30",
+ "issuer": "U.S. Treasury",
+ "term": "2-Year",
+ "issueDate": "2023-11-30",
+ "auctionYield": "4.887",
+ "auctionPrice": null,
+ "treasury": true,
+ "yearsToMaturity": -0.997
+}

@@ -1,0 +1,16 @@
+{
+ "cusip": "594918BR4",
+ "at": "2026-11-29T01:29:34Z",
+ "ok": true,
+ "valid": true,
+ "name": "MICROSOFT CORP",
+ "ticker": "MSFT 2.4 08/08/26",
+ "sector": "Corp",
+ "type": "GLOBAL",
+ "type2": "Corp",
+ "figi": "BBG00DJ1B6J2",
+ "exch": "TRACE",
+ "coupon": 2.4,
+ "maturity": "2026-08-08",
+ "yearsToMaturity": -0.309
+}
