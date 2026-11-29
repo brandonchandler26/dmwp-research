@@ -367,7 +367,11 @@ async function vEconomy() {
   if (!E) { $('#ecBody').innerHTML = '<div class="notice">Economic data appears after the next daily robot run with your FMP key.</div>'; return; }
   const S = { ...(E.series || {}) };
   // derived: CPI year over year
-  if (S.CPI && S.CPI.d.length > 13) { const d = S.CPI.d, v = S.CPI.v; const yy = d.map((x, i) => { const j = d.indexOf(String(+x.slice(0, 4) - 1) + x.slice(4)); return j >= 0 ? (v[i] / v[j] - 1) * 100 : null; }); const k = yy.findIndex(isNum); if (k >= 0) S.CPIyoy = { d: d.slice(k), v: yy.slice(k), label: 'CPI, year over year', unit: '%', grp: 'Inflation' }; }
+  if (S.CPI && S.CPI.d.length > 13) {   // year-over-year; a missing month a year back (e.g. Oct 2025, no release during the shutdown) is interpolated from its neighbours
+    const d = S.CPI.d, v = S.CPI.v, t = d.map(x => Date.parse(x));
+    const at = ms => { let j = t.findIndex(x => x >= ms); if (j < 0) return null; if (t[j] === ms) return v[j]; if (j === 0 || ms - t[j - 1] > 75 * 864e5 || t[j] - ms > 75 * 864e5) return null; const f = (ms - t[j - 1]) / (t[j] - t[j - 1]); return v[j - 1] * Math.pow(v[j] / v[j - 1], f); };
+    const pts = d.map((x, i) => { const b = at(Date.parse(String(+x.slice(0, 4) - 1) + x.slice(4))); return isNum(b) ? [x, +((v[i] / b - 1) * 100).toFixed(3)] : null; }).filter(Boolean);
+    if (pts.length) S.CPIyoy = { d: pts.map(p => p[0]), v: pts.map(p => p[1]), label: 'CPI, year over year', unit: '%', grp: 'Inflation' }; }
   const order = ['Growth', 'Jobs', 'Inflation', 'Rates', 'Consumer', 'Housing', 'Risk'];
   const fv = (v, u) => !isNum(v) ? '—' : u === '%' ? v.toFixed(2) + '%' : u === '$bn' ? '$' + fmt.big(v * 1e9) : u === '$m' ? '$' + fmt.big(v * 1e6) : u === 'thousands' ? fmt.big(v * 1e3) : u === '$' ? '$' + Math.round(v).toLocaleString() : Math.abs(v) >= 1e4 ? fmt.big(v) : v.toFixed(1);
   const card = (k, s) => { const n = s.v.length, last = s.v[n - 1], prev = s.v[n - 2]; const ch = s.unit === '%' ? last - prev : prev ? last / prev - 1 : null;
