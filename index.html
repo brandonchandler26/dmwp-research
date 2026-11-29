@@ -243,6 +243,7 @@ table.mret td.hm{text-align:right}table.mret td.na{background:#E5E7EB;color:#9CA
     <a href="#/funds" data-v="funds"><span class="ic">▤</span>Funds</a>
     <a href="#/changes" data-v="changes"><span class="ic">⇅</span>Holdings changes</a>
     <a href="#/bonds" data-v="bonds"><span class="ic">◇</span>Bonds &amp; CDs</a>
+    <a href="#/alerts" data-v="alerts"><span class="ic">🔔</span>Alerts</a>
     <a href="#/settings" data-v="settings"><span class="ic">⚙</span>Settings</a>
     <div class="tiny muted" style="padding:16px 12px;line-height:1.5">Defining Moments Wealth Planners<br><i>Walking with you through life's defining moments</i><br><br>Internal research tool. Not for client distribution.</div>
   </nav>
@@ -329,7 +330,7 @@ const WSX = {
   sig(x) { const { u, ...rest } = x; return JSON.stringify(rest); },
   stamp() {
     const now = Date.now(), cur = {};
-    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
+    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
     if (WSX.last) for (const id of Object.keys(WSX.last)) if (!(id in cur)) WS.tomb[id] = now;
     WSX.last = cur;
   },
@@ -342,12 +343,12 @@ const WSX = {
       const order = [...a, ...b].map(x => x.id).filter((id, i, arr) => arr.indexOf(id) === i);
       return order.map(id => m.get(id)).filter(x => !(tomb[x.id] > (x.u || 0)));
     };
-    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews]);
-    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []);
+    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts]);
+    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []);
     WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
     const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
     WS.tomb = tomb; WSX.last = null; WSX.stamp();
-    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews]);
+    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts]);
   },
   // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
   snap(label, force) {
@@ -357,7 +358,7 @@ const WSX = {
     while (h.length > 40 || (h.length > 5 && !LS.set('dmwp:wshist', h))) h.shift();
     LS.set('dmwp:wshist', h);
   },
-  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
+  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
 };
 const saveWS = (sync = true) => {
   WSX.stamp(); WS.dirty = sync ? Date.now() : WS.dirty;
@@ -413,7 +414,7 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: 'fetch', client_payload: { tickers: tickers.join(',') } }) });
     if (!r.ok) throw new Error(`GitHub ${r.status} — token needs Contents: read & write`);
   },
-  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], tomb: WS.tomb }; },
+  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], tomb: WS.tomb }; },
   decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
   // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
@@ -1574,6 +1575,7 @@ async function vMarkets() {
     <div class="card"><div class="row between"><h2>Sector performance</h2><div class="seg" id="secSeg">${[['d1', '1D'], ['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y']].map(([k, l]) => `<button data-k="${k}" class="${k === per ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="secBars"></div></div>
     <div class="card"><h2>Treasury yield curve</h2><div id="yc"></div></div>
   </div>
+  <div class="card"><div class="row between"><h2>Index returns</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
   <div class="card"><h2>Asset class scoreboard</h2><div class="tbl-wrap"><table class="t" id="acTbl"></table></div></div>`;
   $$('#tiles .tile').forEach(el => el.onclick = () => nav('#/chart/' + encodeURIComponent(el.dataset.t)));
   for (const el of $$('#tiles .tile')) { const st = await tickerStats(el.dataset.t); if (st) $('.spk', el).innerHTML = sparkSVG(st.spark, 130, 28); }
@@ -1597,6 +1599,7 @@ async function vMarkets() {
   }
   $('#acTbl').innerHTML = html;
   QW.watch(ASSETS.map(a => a[0]));   // live price / change in the scoreboard
+  indexReturns($('#idxTbl'));
   const y = await yields(); $('#yc').innerHTML = y ? yieldCurveSVG(y) : '<p class="muted small">Yield data loads after the first daily data run.</p>';
   const st = await tickerStats('SPY');
   $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
@@ -1641,7 +1644,7 @@ async function vChart(t) {
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
-    <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
+    <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button><button class="btn sm" id="addAl" title="Create an alert">🔔 Alert</button></div></div>
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row"><div class="seg" id="typ">${[['candle', 'Candle'], ['ohlc', 'Bars'], ['line', 'Line'], ['area', 'Area']].map(([x, lb]) => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${lb}</button>`).join('')}</div>
@@ -1677,6 +1680,7 @@ async function vChart(t) {
   $$('#cmpRow [data-rm]').forEach(x => x.onclick = e => { e.stopPropagation(); S.cmpList = S.cmpList.filter(c => c !== x.dataset.rm); redraw().then(() => vChart(t)); });
   if ($('#cmpAdd')) $('#cmpAdd').onkeydown = e => { if (e.key !== 'Enter') return; const add = $('#cmpAdd').value.toUpperCase().split(/[\s,;]+/).filter(c => c && c !== t && !S.cmpList.includes(c)); S.cmpList = [...S.cmpList, ...add].slice(0, 6); redraw().then(() => vChart(t)); };
   if ($('#cmpAdd')) $('#cmpAdd').onchange = () => $('#cmpAdd').onkeydown({ key: 'Enter' });
+  $('#addAl').onclick = () => alertQuick(t);
   $('#addWl').onclick = async () => { const k = await choose(`Add ${t} to which watchlist?`, WS.watchlists.map(w => w.name)); const w = k === null ? null : WS.watchlists[+k]; if (w && !w.tickers.includes(t)) { w.tickers.push(t); saveWS(); toast(`Added to ${w.name}`); } };
   QW.watch([t]);
   await redraw();
@@ -1873,6 +1877,7 @@ async function vModels(arg) {
     <div class="card" style="margin-top:10px;background:var(--panel2)"><label class="small"><input type="checkbox" id="mVerOn"> Record this change as a new allocation effective <input class="in" type="date" id="mVerDate" value="${ymd(new Date())}" style="padding:3px 6px"></label>
       <div class="tiny muted">Keeps the earlier weights in the back-test before that date (like Koyfin's historical allocations).</div>
       ${m.versions && m.versions.length ? `<table class="t small" style="margin-top:8px"><tr><th class="l">Effective</th><th class="l">Allocation</th><th></th></tr>${m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1).map(x => `<tr><td class="txt l">${esc(x.from < '1901' ? 'Start' : x.from)}</td><td class="txt l small" style="white-space:normal">${esc(x.holdings.map(h => h.t + ' ' + h.w).join(', '))}</td><td>${x.from < '1901' ? '' : `<button class="btn sm verDel" data-f="${esc(x.from)}">✕</button>`}</td></tr>`).join('')}</table>` : ''}</div>
+    <div style="margin-top:10px"><label class="small muted">Change note <span class="tiny">(optional — saved in the model's change log)</span><br><input class="in" id="mChgNote" style="width:100%" placeholder="e.g. Trimmed QQQ, added SMH per Q4 committee"></label></div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">Save &amp; analyze</button><a class="btn" href="#/models/test/${m.id}">Test changes…</a><button class="btn" id="mDup">Duplicate</button><a class="btn" href="#/report/${m.id}">Client-style report</a><button class="btn danger" id="mDel">Delete</button></div>
     <div class="tiny muted" id="mWarn" style="margin-top:6px"></div></div></details>
   <div class="card"><div class="row between"><h2 id="mTitle">${esc(m.name)} <span class="muted" style="text-transform:none;letter-spacing:0">vs ${esc(m.benchmark)}</span></h2></div>
@@ -1882,6 +1887,7 @@ async function vModels(arg) {
     <div id="mOut"><p class="muted">Calculating…</p></div></div>`;
   const ed = holdingsEditor($('#mEd'), m.holdings, rows => { const unk = rows.filter(x => pending(x.t)).map(x => x.t); $('#mWarn').textContent = unk.length ? `New tickers ${unk.join(', ')} will be loaded when you save.` : ''; });
   $('#mSave').onclick = () => {
+    const before = JSON.parse(JSON.stringify({ ...m, log: undefined }));
     const nh = ed.get();
     if (nh.some(h => h.t.startsWith('@') && modelByRef(h.t) === m)) return toast("A model can't hold itself");
     const badRef = nh.find(h => h.t.startsWith('@') && !modelByRef(h.t)); if (badRef) return toast(`No model named ${badRef.t.slice(1)}`);
@@ -1892,6 +1898,7 @@ async function vModels(arg) {
     } else if (m.versions && m.versions.length) { const last = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0]; last.holdings = nh; }
     const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = nh;
     m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value;
+    logModelChange(m, before, $('#mChgNote').value.trim());
     saveWS(); toast('Model saved'); vModels(m.id);
   };
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
@@ -2567,9 +2574,12 @@ async function vFunds(t) {
   const tracked = trackedFunds();
   if (!t) {
     main().innerHTML = `<div class="row between"><h1>Funds — ETFs &amp; mutual funds</h1><a class="btn sm" href="#/bonds">Bond / CD lookup by CUSIP →</a></div><div class="card"><div class="row"><input class="in" id="fIn" placeholder="Fund ticker (e.g. SCHD, FAGCX)" style="flex:1;text-transform:uppercase"><button class="btn pri" id="fGo">Open</button></div></div>
+    <div class="card"><h2>Which funds hold a stock?</h2><div class="row"><input class="in" id="whIn" placeholder="Stock ticker, e.g. NVDA" style="flex:1;text-transform:uppercase"><button class="btn" id="whGo">Look up</button></div><div id="whOut" style="margin-top:8px"></div></div>
     <div class="card"><h2>Funds with daily holdings tracking</h2><div class="tiles">${tracked.map(f => `<div class="tile" data-t="${f}"><b>${esc(f)}</b><div class="tiny muted">${esc(nameOf(f).slice(0, 34))}</div><div class="small" style="margin-top:4px">${D.hindex[f] ? `${D.hindex[f].complete ? 'Full holdings' : 'Top 10'} · ${esc(D.hindex[f].asOf || '')}` : 'Queued'}</div></div>`).join('')}</div></div>`;
     const go = () => { const v = $('#fIn').value.trim().toUpperCase(); if (v) nav('#/funds/' + encodeURIComponent(v)); };
     $('#fGo').onclick = go; $('#fIn').onkeydown = e => e.key === 'Enter' && go();
+    const wh = () => { const v = $('#whIn').value.trim().toUpperCase(); if (v) whoHolds($('#whOut'), v); };
+    $('#whGo').onclick = wh; $('#whIn').onkeydown = e => e.key === 'Enter' && wh();
     $$('.tile[data-t]').forEach(el => el.onclick = () => nav('#/funds/' + el.dataset.t));
     return;
   }
@@ -2579,10 +2589,11 @@ async function vFunds(t) {
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
-    <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" onclick="window.print()">Print</button></div></div>
+    <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" id="fAlert" title="Get an alert when this fund buys or sells">🔔 Holdings alert</button><button class="btn sm" onclick="window.print()">Print</button></div></div>
   <div class="card" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
   <div class="grid g2"><div class="card"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
   <div class="card"><h2>Sector mix</h2><div id="fSec"></div></div></div>
+  <div class="card"><h2>Concentration &amp; countries</h2><div id="fDeep"><p class="muted small">Loading…</p></div></div>
   <div class="card"><div class="row between"><h2 id="fHTitle">Holdings</h2><div class="row"><input class="in" id="fFilter" placeholder="Filter" style="width:140px;padding:4px 8px"><input class="in" id="fOv" placeholder="Overlap vs…" style="width:120px;padding:4px 8px;text-transform:uppercase"></div></div><div id="fOvOut"></div><div class="tbl-wrap" style="max-height:520px;overflow:auto" id="fH"></div></div>
   <div class="card"><h2>Holdings changes</h2><div id="fChg"></div></div>`;
   QW.watch([t]);
@@ -2590,6 +2601,8 @@ async function vFunds(t) {
   const s = await prices(t);
   if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(-1260), series: [{ name: t, y: s.ac.slice(-1260), type: 'area' }], yfmt: v => v.toFixed(0) });
   const fh = await holdingsOf(t);
+  fundDeep(t, fh);
+  $('#fAlert').onclick = () => { if ((WS.alerts || []).some(a => a.type === 'holdings' && a.t === t)) return toast('Already alerting on ' + t); addAlert({ type: 'holdings', t, v: 0.25 }); if (!isTracked) { WS.holdingsTrack.push(t); saveWS(); } };
   // sector
   let secs = {};
   if (m.sectors && Object.keys(m.sectors).length) Object.entries(m.sectors).forEach(([k, v]) => secs[normSector(k)] = (secs[normSector(k)] || 0) + v);
@@ -2601,9 +2614,10 @@ async function vFunds(t) {
     const q = ($('#fFilter').value || '').toLowerCase();
     const rows = fh.holdings.filter(x => !q || (x.tk + ' ' + x.nm + ' ' + (x.sec || '')).toLowerCase().includes(q));
     $('#fHTitle').innerHTML = `Holdings <span class="muted" style="text-transform:none;letter-spacing:0">${fh.n} positions · as of ${esc(fh.asOf)} · ${esc(fh.source)}${fh.complete ? '' : ' · top holdings only'}</span>`;
-    $('#fH').innerHTML = `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th><th class="hide-sm">Shares</th><th class="l hide-sm">Sector</th></tr>${rows.slice(0, 500).map((x, i) => `<tr><td class="muted">${i + 1}</td><td class="txt l">${x.tk ? tkLink(x.tk) : ''} <span class="muted small">${esc(x.nm)}</span></td><td>${fmt.w(x.w)}</td><td class="hide-sm">${x.sh ? fmt.big(x.sh) : ''}</td><td class="txt l small muted hide-sm">${esc(x.sec || '')}</td></tr>`).join('')}</table>`;
+    $('#fH').innerHTML = `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th><th class="hide-sm">Shares</th><th class="l hide-sm">Sector</th></tr>${rows.slice(0, 500).map((x, i) => `<tr class="click hrow" data-tk="${esc(x.tk || '')}" data-nm="${esc(x.nm || '')}" title="Tap for weight history and other funds that hold it"><td class="muted">${i + 1}</td><td class="txt l">${x.tk ? tkLink(x.tk) : ''} <span class="muted small">${esc(x.nm)}</span></td><td>${fmt.w(x.w)}</td><td class="hide-sm">${x.sh ? fmt.big(x.sh) : ''}</td><td class="txt l small muted hide-sm">${esc(x.sec || '')}</td></tr>`).join('')}</table>`;
   };
-  drawH(); $('#fFilter').oninput = drawH;
+  const wireH = () => $$('#fH tr.hrow').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; holdingHistory(t, tr.dataset.tk, tr.dataset.nm); });
+  drawH(); wireH(); $('#fFilter').oninput = () => { drawH(); wireH(); };
   $('#fOv').onchange = async () => {
     const b = $('#fOv').value.trim().toUpperCase(); if (!b || !fh) return; const hb = await holdingsOf(b);
     if (!hb) { $('#fOvOut').innerHTML = `<p class="small muted">No holdings data for ${esc(b)}.</p>`; return; }
@@ -2656,7 +2670,7 @@ async function vChanges() {
 function vSettings() {
   const g = WS.settings.gh;
   const st = D.status || {};
-  main().innerHTML = `<h1>Settings &amp; data</h1>
+  main().innerHTML = `<h1>Settings &amp; data</h1><div id="dsCard"></div>
   <div class="grid g2"><div>
   <div class="card"><h2>Live quotes</h2><p class="small">Free <b>Finnhub</b> key gives real-time US stock &amp; ETF quotes (60 per minute). Without it, quotes are 15-minute delayed from the data robot. Mutual funds always show end-of-day NAV.</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
@@ -2693,6 +2707,7 @@ function vSettings() {
   $('#gSave').onclick = async () => { Object.assign(g, { owner: $('#gOwner').value.trim().toLowerCase(), repo: $('#gRepo').value.trim().toLowerCase(), token: $('#gTok').value.trim(), auto: $('#gAuto').checked }); saveWS(false);
     try { const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}`, { headers: { Authorization: `Bearer ${g.token}` } }); const j = await r.json(); toast(r.ok && j.permissions && j.permissions.push ? 'Connected to GitHub ✓' : r.ok ? 'Connected, but the token can\'t write — give it Contents: Read and write' : 'GitHub said ' + r.status + ' — check username, repo and token'); } catch (e) { toast('Could not reach GitHub'); } };
   $('#gPull').onclick = async () => { await GH.pull(); };
+  dataSourcesCard().then(h => { const el = $('#dsCard'); if (el) el.innerHTML = h; });
   const safe = () => { const el = $('#sSafe'); if (!el) return; const last = g.lastSync ? new Date(g.lastSync).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
     el.innerHTML = !GH.ok() ? '<span class="down">⚠ Not connected to GitHub — models and lists exist only on this device.</span> Connect above so they are backed up.' : GH.lastErr ? `<span class="down">⚠ Last upload failed (${esc(GH.lastErr)}).</span> Your changes are safe on this device and will retry automatically.` : WS.dirty ? '<span class="tag">Changes waiting to upload…</span>' : `<span class="up">✓ Backed up to GitHub</span>${last ? ' · last sync ' + esc(last) : ''}`;
     el.innerHTML += WSX.persisted === false ? '<br><span class="tiny muted">Tip: on iPhone, Share → Add to Home Screen so Safari never clears this app\'s storage.</span>' : ''; };
@@ -3129,7 +3144,7 @@ function wlColumns(wl, view) {
 
 /* ===== Model portfolio tabs, Koyfin layout =====
    Summary · Exposure · Performance Chart · Returns Analysis · Historical Returns · Risk · Analysis · Holdings Matrix · Scatter Plot */
-const MTABS2 = ['Summary', 'Exposure', 'Performance Chart', 'Returns Analysis', 'Historical Returns', 'Risk', 'Analysis', 'Holdings Matrix', 'Scatter Plot'];
+const MTABS2 = ['Summary', 'Exposure', 'Performance Chart', 'Returns Analysis', 'Historical Returns', 'Risk', 'Analysis', 'Holdings Matrix', 'Scatter Plot', 'Notes & Log'];
 const RANGE_TABS = new Set(['Performance Chart', 'Returns Analysis', 'Risk', 'Analysis', 'Scatter Plot']);
 function mTabNow() {
   let t = LS.get('dmwp:mtab', 'Summary');
@@ -3172,7 +3187,8 @@ async function analyze(m) {
     else if (tab === 'Returns Analysis') await tabReturns(m, out);
     else if (tab === 'Historical Returns') await tabHistory(m, out);
     else if (tab === 'Risk') { const s = subSeg('dmwp:msub:risk', ['Quantitative Metrics', 'Drawdown Chart'], 'Quantitative Metrics'); if (s.cur === 'Drawdown Chart') await tabDrawdown(m, out, s.html); else { await analyzeLegacy(m, 'Risk'); out.insertAdjacentHTML('afterbegin', s.html); } }
-    else if (tab === 'Analysis') { const s = subSeg('dmwp:msub:an', ['Stress tests & factors', 'Correlation'], 'Stress tests & factors'); await analyzeLegacy(m, s.cur === 'Correlation' ? 'Correlation' : 'Stress & factors'); out.insertAdjacentHTML('afterbegin', s.html); }
+    else if (tab === 'Analysis') { const s = subSeg('dmwp:msub:an', ['Stress tests & factors', 'Correlation', 'Fund Overlap'], 'Stress tests & factors'); if (s.cur === 'Fund Overlap') await overlapTab(m, out, s.html); else { await analyzeLegacy(m, s.cur === 'Correlation' ? 'Correlation' : 'Stress & factors'); out.insertAdjacentHTML('afterbegin', s.html); } }
+    else if (tab === 'Notes & Log') await logTab(m, out);
     else if (tab === 'Holdings Matrix') await analyzeLegacy(m, 'Holdings');
     else if (tab === 'Scatter Plot') await tabScatter(m, out);
   } catch (e) { console.error(e); out.innerHTML = `<div class="notice warn">Couldn't build this tab: ${esc(e.message)}</div>`; }
@@ -3242,11 +3258,13 @@ async function tabSummary(m, out) {
 }
 
 /* ---------- Exposure ---------- */
-const XSUBS = [['Asset Allocation', 'asset'], ['Equity Sectors', 'sector'], ['Styles', 'style'], ['Region', 'region'], ['Credit Quality', 'credit'], ['Fixed Income Style', 'fi']];
+const XSUBS = [['Asset Allocation', 'asset'], ['Equity Sectors', 'sector'], ['Styles', 'style'], ['Region', 'region'], ['Country', 'country'], ['Credit Quality', 'credit'], ['Fixed Income Style', 'fi']];
 const ALBL = { Stocks: 'Equity', Bonds: 'Fixed Income' };
 async function perHolding(m) {
   const tot = m.holdings.reduce((a, h) => a + (+h.w || 0), 0) || 1, H = [];
-  for (const h of m.holdings) { if (!(+h.w > 0)) continue; const e = await exposures([{ t: h.t, w: 1 }]); e.fi = await fiStyle([{ t: h.t, w: 1 }]); e.style = Object.fromEntries(Object.entries(e.style).map(([k, v]) => [k.replace(/ (Blend|Core)$/, ' Blend'), v])); H.push({ t: h.t, w: h.w / tot, e }); }
+  for (const h of m.holdings) { if (!(+h.w > 0)) continue; const e = await exposures([{ t: h.t, w: 1 }]); e.fi = await fiStyle([{ t: h.t, w: 1 }]);
+    if (h.t.startsWith('@')) { const sub = modelByRef(h.t); const C = {}; if (sub) { const st = sub.holdings.reduce((a, x) => a + (+x.w || 0), 0) || 1; for (const x of sub.holdings) { const c = await countryOf(x.t); Object.entries(c.m).forEach(([k, v]) => C[k] = (C[k] || 0) + v * (+x.w || 0) / st); } } e.country = C; e.countrySrc = 'sleeve'; }
+    else { const c = await countryOf(h.t); e.country = c.m; e.countrySrc = c.src; } e.style = Object.fromEntries(Object.entries(e.style).map(([k, v]) => [k.replace(/ (Blend|Core)$/, ' Blend'), v])); H.push({ t: h.t, w: h.w / tot, e }); }
   return H;
 }
 async function tabExposure(m, out) {
@@ -3275,7 +3293,7 @@ async function tabExposure(m, out) {
       <select class="in sm" id="xSort">${['Weight', 'Over / Under', 'Name'].map(x => `<option ${x === sortBy ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       <div class="tbl-wrap"><table class="t xb" id="xTbl"><tr><th class="l">${esc(s.cur)}</th><th class="l" style="width:46%"></th>${vb ? '<th class="l" style="width:26%">Over / Under Weight</th>' : ''}</tr>
       ${keys.map(k => { const a = A[k] || 0, b = B[k] || 0, d = a - b; return `<tr class="click ${sel === k ? 'selrow' : ''}" data-cat="${esc(k)}"><td class="txt l">${esc(lbl(k))}</td><td class="l"><div class="xbar"><i style="width:${a / mx * 100}%;background:${cA}"></i><span>${(a * 100).toFixed(1)}%</span></div>${vb ? `<div class="xbar b"><i style="width:${b / mx * 100}%"></i><span>${(b * 100).toFixed(1)}%</span></div>` : ''}</td>${vb ? `<td class="l"><div class="ou"><div class="ou0"></div>${Math.abs(d) >= 5e-5 ? `<i class="${d >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(d) / md * 46}%"></i><span class="${cls(d)}" style="${d >= 0 ? 'left' : 'right'}:${50 + Math.abs(d) / md * 46}%">${d > 0 ? '+' : ''}${(d * 100).toFixed(1)}%</span>` : ''}</div></td>` : ''}</tr>`; }).join('')}</table></div>
-      <div class="tiny muted">Look-through of target weights (model sleeves expanded). ${key === 'region' ? 'Regions are estimated from fund category.' : key === 'sector' ? 'Sector mix from each fund\'s reported breakdown or holdings file.' : ''} Tap a row to see the holdings behind it.</div>`, csvBtn('xTbl'));
+      <div class="tiny muted">Look-through of target weights (model sleeves expanded). ${key === 'country' ? (() => { const cov = H.filter(h => ['FMP', 'stock', 'cash'].includes(h.e.countrySrc)).reduce((a, h) => a + h.w, 0); return `Country weights from FMP cover ${(cov * 100).toFixed(0)}% of the model${cov < .999 ? '; the rest is estimated from fund category and marked (est.) — connect the FMP key in Settings for exact countries' : ''}.`; })() : ''} ${key === 'region' ? 'Regions are estimated from fund category.' : key === 'sector' ? 'Sector mix from each fund\'s reported breakdown or holdings file.' : ''} Tap a row to see the holdings behind it.</div>`, csvBtn('xTbl'));
     if (sel !== 'All' && !keys.includes(sel)) sel = 'All';
   }
   const cats = key === 'style' ? STY_R.flatMap(r => STY_C.map(c => r + ' ' + c)) : key === 'fi' ? FI_R.flatMap(r => FI_C.map(c => r + ' ' + c)) : Object.keys(A).filter(k => A[k] > 5e-5).sort((a, b) => A[b] - A[a]);
@@ -3440,8 +3458,204 @@ async function tabScatter(m, out) {
   $('#scY').onchange = e => { LS.set('dmwp:scy', e.target.value); analyze(m); };
 }
 
+/* ===== Alerts · Index returns · Fund overlap · Country exposure · Change log · Fund deep-dive · Data sources ===== */
+
+/* ---------- shared loaders ---------- */
+const XC = {};
+async function cachedJSON(path) { if (path in XC) return XC[path]; try { XC[path] = await getJSON(path); } catch (e) { XC[path] = null; } return XC[path]; }
+const fundProfile = t => cachedJSON(`data/funds/${safeT(t)}.json`);
+const keysStatus = () => cachedJSON('data/status/keys.json');
+const isFund = t => ['ETF', 'MUTUALFUND'].includes(typeOf(t));
+
+/* ======================= INDEX RETURNS (Markets) ======================= */
+const INDEXES = [['^GSPC', 'S&P 500', 'Price'], ['^SP500TR', 'S&P 500 Total Return', 'Total return'], ['^DJI', 'Dow Jones Industrial Average', 'Price'], ['^IXIC', 'Nasdaq Composite', 'Price'], ['^NDX', 'Nasdaq-100', 'Price'], ['^RUT', 'Russell 2000', 'Price'], ['^SP400', 'S&P MidCap 400', 'Price'], ['^SP600', 'S&P SmallCap 600', 'Price'], ['^VIX', 'CBOE Volatility Index', 'Level']];
+const INDEX_PROXIES = [['ACWI', 'MSCI ACWI (global stocks)'], ['EFA', 'MSCI EAFE (intl developed)'], ['EEM', 'MSCI Emerging Markets'], ['AGG', 'Bloomberg US Aggregate Bond'], ['TLT', 'ICE US Treasury 20+ Year'], ['HYG', 'iBoxx USD High Yield'], ['GLD', 'Gold']];
+async function indexReturns(el) {
+  const K = [['d1', 'Day'], ['wtd', 'WTD'], ['mtd', 'MTD'], ['qtd', 'QTD'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y ann.'], ['y5', '5Y ann.'], ['y10', '10Y ann.']];
+  const row = async (t, label, basis, proxy) => {
+    const o = await wlCalc(t, null).catch(() => null);
+    if (!o) return `<tr><td class="txt l"><b>${esc(label)}</b> <span class="tiny muted">${esc(t.replace('^', ''))}</span></td><td colspan="${K.length + 3}" class="txt l muted small">Loads after the next daily data run</td></tr>`;
+    const q = await Q.get(t).catch(() => null), L = wlLive(o, q), tr = basis !== 'Price', y0 = L.asOf.slice(0, 4) + '-01-01', m0 = +L.asOf.slice(5, 7);
+    const V = { d1: q && isNum(q.pct) ? q.pct : o.s.c[o.n - 1] / o.s.c[o.n - 2] - 1, wtd: L.ret(wd.monday(L.asOf), tr), mtd: L.ret(L.asOf.slice(0, 8) + '01', tr), qtd: L.ret(`${L.asOf.slice(0, 4)}-${String(m0 - (m0 - 1) % 3).padStart(2, '0')}-01`, tr), ytd: L.ret(y0, tr), y1: L.retBack(0, 1, tr), y3: L.ann(3, tr), y5: L.ann(5, tr), y10: L.ann(10, tr) };
+    const chg = q && isNum(q.chg) ? q.chg : o.s.c[o.n - 1] - o.s.c[o.n - 2];
+    return `<tr class="click" data-t="${esc(t)}"><td class="txt l"><b>${esc(label)}</b> <span class="tiny muted">${esc(t.replace('^', ''))}</span></td><td class="num"><b>${L.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></td><td class="${cls(chg)}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}</td>${K.map(([k]) => `<td><span class="heat" style="${t === '^VIX' ? '' : heat(V[k], k === 'd1' ? .02 : k === 'wtd' ? .03 : /y/.test(k) && k !== 'ytd' ? .15 : .08)}">${fmt.pct(V[k], 2)}</span></td>`).join('')}<td class="txt l tiny muted">${esc(proxy ? 'ETF total return' : basis)}</td></tr>`;
+  };
+  const hdr = `<tr><th class="l">Index</th><th>Level</th><th>Chg</th>${K.map(k => `<th>${k[1]}</th>`).join('')}<th class="l">Basis</th></tr>`;
+  let body = ''; for (const [t, n, b] of INDEXES) body += await row(t, n, b);
+  let prox = ''; for (const [t, n] of INDEX_PROXIES) prox += await row(t, n, 'Total return', true);
+  el.innerHTML = `<div class="tbl-wrap"><table class="t">${hdr}${body}<tr><td colspan="${K.length + 4}" class="txt l tiny muted" style="padding-top:10px"><b>Where the official index isn't free, its biggest ETF stands in</b> (shown as the ETF's total return, which includes its small expense ratio):</td></tr>${prox}</table></div>
+    <div class="tiny muted">Index levels are price return unless marked: the S&P 500 Total Return index reinvests dividends, so compare it with the S&P 500 line to see the dividend effect. Licensed MSCI / Bloomberg index levels need a paid index feed (for example Massive's Indices plan).</div>`;
+  $$('tr[data-t]', el).forEach(tr => tr.onclick = () => nav('#/chart/' + encodeURIComponent(tr.dataset.t)));
+  QW.watch([...INDEXES.map(x => x[0]), ...INDEX_PROXIES.map(x => x[0])]);
+}
+
+/* ======================= ALERTS ======================= */
+const ALERT_TYPES = {
+  price: { l: 'Price crosses a level', needsV: 'Price', ops: [['above', 'Rises above'], ['below', 'Falls below']] },
+  move: { l: 'Big daily move', needsV: '% move (either way)', ops: [] },
+  ma: { l: 'Crosses moving average', needsV: null, ops: [['cross', 'Crosses either way'], ['above', 'Closes above'], ['below', 'Closes below']], ma: true },
+  rsi: { l: 'RSI (14) zone', needsV: 'RSI level', ops: [['above', 'Goes above (overbought)'], ['below', 'Goes below (oversold)']] },
+  offhigh: { l: 'Drop from 52-week high', needsV: '% below high', ops: [] },
+  holdings: { l: 'Fund holdings change', needsV: 'Min weight change (pct pts)', ops: [], fund: true },
+};
+const alertText = r => { const A = ALERT_TYPES[r.type] || {}; const op = (A.ops || []).find(o => o[0] === r.op);
+  return r.type === 'price' ? `${op ? op[1] : ''} ${fmt.p(+r.v)}` : r.type === 'move' ? `Moves ±${r.v}% or more in a day` : r.type === 'ma' ? `${op ? op[1] : 'Crosses'} ${r.ma || 200}-day average` : r.type === 'rsi' ? `RSI ${r.op === 'below' ? 'below' : 'above'} ${r.v}` : r.type === 'offhigh' ? `${r.v}% or more below 52-week high` : `NEW / EXIT positions, or weight changes ≥ ${r.v || 0.25} pts`; };
+function addAlert(rule) { WS.alerts = WS.alerts || []; WS.alerts.push({ id: 'a' + uid(), on: true, ...rule }); saveWS(); toast(GH.ok() ? 'Alert saved — the data robot checks it on every run' : 'Alert saved. Connect GitHub in Settings so the robot can check it.'); }
+async function alertQuick(t) {
+  const opts = [['Price rises above…', 'price', 'above'], ['Price falls below…', 'price', 'below'], ['Closes above/below its 200-day', 'ma', 'cross', 200], ['Closes above/below its 50-day', 'ma', 'cross', 50], ['Moves ±3% or more in a day', 'move', null, null, 3], ['RSI goes above 70', 'rsi', 'above', null, 70], ['RSI goes below 30', 'rsi', 'below', null, 30], ['Falls 10% below its 52-week high', 'offhigh', null, null, 10], ...(isFund(t) ? [['Fund buys or sells (holdings change)', 'holdings', null, null, 0.25]] : [])];
+  const k = await choose(`Alert me when ${t}…`, opts.map(o => o[0])); if (k === null) return;
+  const [, type, op, ma, v0] = opts[+k]; let v = v0;
+  if (type === 'price') { const q = await Q.get(t).catch(() => null); const a = await ask(`${op === 'above' ? 'Rises above' : 'Falls below'} what price?`, q && isNum(q.p) ? (op === 'above' ? q.p * 1.05 : q.p * .95).toFixed(2) : ''); if (!a) return; v = +String(a).replace(/[$,]/g, ''); if (!isNum(v)) return toast('Enter a number'); }
+  addAlert({ type, t, op: op || undefined, ma: ma || undefined, v });
+}
+async function vAlerts() {
+  WS.alerts = WS.alerts || [];
+  const keys = await keysStatus(), log = await cachedJSON('data/alerts/log.json');
+  const typeSel = LS.get('dmwp:alType', 'price');
+  const A = ALERT_TYPES[typeSel];
+  main().innerHTML = `<div class="row between"><h1>Alerts</h1><span class="small muted">${WS.alerts.filter(a => a.on).length} active</span></div>
+  ${GH.ok() ? '' : '<div class="notice warn">Alerts run on your GitHub data robot. Connect GitHub in Settings so your rules sync there.</div>'}
+  <div class="card"><h2>New alert</h2><div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+    <label class="small muted">Type<br><select class="in" id="alType">${Object.entries(ALERT_TYPES).map(([k, x]) => `<option value="${k}" ${k === typeSel ? 'selected' : ''}>${x.l}</option>`).join('')}</select></label>
+    <label class="small muted">${A.fund ? 'Fund ticker (or MODELS = every fund in your models)' : 'Ticker'}<br><input class="in" id="alT" style="width:${A.fund ? 230 : 110}px;text-transform:uppercase" placeholder="${A.fund ? 'MODELS' : 'SPY'}"></label>
+    ${A.ops.length ? `<label class="small muted">Condition<br><select class="in" id="alOp">${A.ops.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>` : ''}
+    ${A.ma ? `<label class="small muted">Average<br><select class="in" id="alMa"><option>200</option><option>50</option></select></label>` : ''}
+    ${A.needsV ? `<label class="small muted">${A.needsV}<br><input class="in num" id="alV" type="number" step="any" style="width:110px" value="${typeSel === 'move' ? 3 : typeSel === 'rsi' ? 70 : typeSel === 'offhigh' ? 10 : typeSel === 'holdings' ? 0.25 : ''}"></label>` : ''}
+    <label class="small muted" style="flex:1;min-width:160px">Note (optional)<br><input class="in" id="alNote" style="width:100%" placeholder="e.g. rebalance trigger"></label>
+    <button class="btn pri" id="alAdd">Add alert</button></div>
+    <div class="row small" style="margin-top:10px;gap:8px"><span class="muted">Quick sets:</span><button class="btn sm" id="alQ1">200-day crosses for a watchlist…</button><button class="btn sm" id="alQ2">Holdings changes in all model funds</button><button class="btn sm" id="alQ3">±3% days for a watchlist…</button></div></div>
+  <div class="card"><h2>Your alerts</h2>${WS.alerts.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">On</th><th class="l">Ticker</th><th class="l">Alert when</th><th class="l">Note</th><th></th></tr>${WS.alerts.map((r, i) => `<tr><td class="l"><input type="checkbox" data-on="${i}" ${r.on !== false ? 'checked' : ''}></td><td class="l">${r.t === 'MODELS' ? '<b>All model funds</b>' : tkLink(r.t)}</td><td class="txt l">${esc(alertText(r))}</td><td class="txt l small muted">${esc(r.note || '')}</td><td><button class="btn sm ghost" data-del="${i}">✕</button></td></tr>`).join('')}</table></div>` : '<p class="muted small">No alerts yet. Add one above, or tap 🔔 on any chart or fund page.</p>'}
+    <p class="tiny muted">Checked every 15 minutes during market hours (price and big-move alerts) and after each daily run (moving averages, RSI, 52-week high, holdings changes). Each alert fires once when the condition starts, not on every run.</p></div>
+  <div class="card"><h2>Where alerts go</h2><div class="tbl-wrap"><table class="t"><tr><th class="l">Channel</th><th class="l">Status</th><th class="l">Setup</th></tr>
+    <tr><td class="txt l"><b>Email via GitHub</b></td><td class="txt l up">✓ Always on</td><td class="txt l small">Each alert opens (and closes) an issue in your repo, so GitHub emails you. Check github.com → Settings → Notifications → "Issues" is on for email, and that you're watching the repo.</td></tr>
+    <tr><td class="txt l"><b>Phone push (ntfy)</b></td><td class="txt l ${keys && keys.ntfy ? 'up' : 'muted'}">${keys && keys.ntfy ? '✓ Set up' : 'Not set'}</td><td class="txt l small">Free. Install the <b>ntfy</b> app, subscribe to a hard-to-guess topic name (e.g. dmwp-alerts-8k2q), then add that name as repo secret <code>NTFY_TOPIC</code>.</td></tr>
+    <tr><td class="txt l"><b>Direct email (SMTP)</b></td><td class="txt l ${keys && keys.smtp ? 'up' : 'muted'}">${keys && keys.smtp ? '✓ Set up' : 'Not set'}</td><td class="txt l small">Optional. Secrets <code>SMTP_HOST</code>, <code>SMTP_PORT</code> (587), <code>SMTP_USER</code>, <code>SMTP_PASS</code> (an app password), <code>ALERT_EMAIL</code>.</td></tr></table></div></div>
+  <div class="card"><h2>Recent alerts</h2>${log && log.items && log.items.length ? `<div class="tbl-wrap" style="max-height:420px"><table class="t"><tr><th class="l">When</th><th class="l">Alert</th><th class="l">Sent via</th></tr>${log.items.slice(0, 100).map(x => `<tr><td class="txt l small muted">${esc(new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="txt l small" style="white-space:normal">${esc(x.msg)}</td><td class="txt l tiny muted">${esc((x.via || []).join(', '))}</td></tr>`).join('')}</table></div>` : '<p class="muted small">Nothing has triggered yet.</p>'}</div>`;
+  $('#alType').onchange = e => { LS.set('dmwp:alType', e.target.value); vAlerts(); };
+  $('#alAdd').onclick = () => {
+    const t = ($('#alT').value || (A.fund ? 'MODELS' : '')).trim().toUpperCase(); if (!t) return toast('Enter a ticker');
+    const v = $('#alV') ? +$('#alV').value : undefined; if (A.needsV && !isNum(v)) return toast('Enter a value');
+    addAlert({ type: typeSel, t, op: $('#alOp') ? $('#alOp').value : undefined, ma: $('#alMa') ? +$('#alMa').value : undefined, v, note: $('#alNote').value.trim() || undefined }); vAlerts();
+  };
+  const pickList = async () => { const k = await choose('Which watchlist?', WS.watchlists.map(w => `${w.name} (${w.tickers.length})`)); return k === null ? null : WS.watchlists[+k]; };
+  $('#alQ1').onclick = async () => { const w = await pickList(); if (!w) return; w.tickers.forEach(t => { if (!WS.alerts.some(a => a.type === 'ma' && a.t === t && a.ma === 200)) WS.alerts.push({ id: 'a' + uid(), on: true, type: 'ma', t, op: 'cross', ma: 200, note: w.name }); }); saveWS(); toast(`Added 200-day alerts for ${w.tickers.length} tickers`); vAlerts(); };
+  $('#alQ3').onclick = async () => { const w = await pickList(); if (!w) return; w.tickers.forEach(t => { if (!WS.alerts.some(a => a.type === 'move' && a.t === t)) WS.alerts.push({ id: 'a' + uid(), on: true, type: 'move', t, v: 3, note: w.name }); }); saveWS(); toast('Added ±3% alerts'); vAlerts(); };
+  $('#alQ2').onclick = () => { if (!WS.alerts.some(a => a.type === 'holdings' && a.t === 'MODELS')) addAlert({ type: 'holdings', t: 'MODELS', v: 0.25 }); vAlerts(); };
+  $$('[data-on]').forEach(cb => cb.onchange = () => { WS.alerts[+cb.dataset.on].on = cb.checked; saveWS(); });
+  $$('[data-del]').forEach(b => b.onclick = () => { WS.alerts.splice(+b.dataset.del, 1); saveWS(); vAlerts(); });
+}
+
+/* ======================= DATA SOURCES (Settings) ======================= */
+async function dataSourcesCard() {
+  const k = await keysStatus() || {};
+  const row = (name, on, what, how) => `<tr><td class="txt l"><b>${name}</b></td><td class="txt l ${on ? 'up' : 'muted'}">${on ? '✓ Connected' : 'Not set'}</td><td class="txt l small" style="white-space:normal">${what}</td><td class="txt l small" style="white-space:normal">${how}</td></tr>`;
+  return `<div class="card"><h2>Data sources &amp; keys</h2><p class="tiny muted">Keys live in GitHub → your repo → Settings → Secrets and variables → Actions. The robot reports which are set (never the values)${k.at ? ' · checked ' + esc(new Date(k.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ' after its next daily run'}.</p>
+  <div class="tbl-wrap"><table class="t"><tr><th class="l">Source</th><th class="l">Status</th><th class="l">What it adds</th><th class="l">How to connect</th></tr>
+  ${row('Tiingo', k.tiingo, `Clean end-of-day prices${k.tiingo ? ` · up to ${k.tiingoMax || 40} tickers per run` : ''}. On the Power plan, set it to cover everything.`, 'Secret <code>TIINGO_API_KEY</code>. After upgrading to Power: add a repo <b>variable</b> <code>TIINGO_MAX_PER_RUN</code> = <code>2000</code>.')}
+  ${row('Finnhub', k.finnhub, 'Real-time quotes, company profiles, analyst ratings, news.', 'Secret <code>FINNHUB_API_KEY</code> (and the same key in this page\'s Finnhub box for live in-browser quotes).')}
+  ${row('Financial Modeling Prep (FMP)', k.fmp, 'Full holdings for funds the issuers don\'t publish (Schwab, Fidelity, iShares without a URL, mutual funds), plus country and sector weights → the Country exposure tab and fund pages.', 'Secret <code>FMP_API_KEY</code>. Needs a plan that includes ETF &amp; fund holdings. Used automatically on the next morning run.')}
+  ${row('ntfy phone push', k.ntfy, 'Alerts as push notifications on your phone.', 'Secret <code>NTFY_TOPIC</code> — see Alerts.')}
+  ${row('SMTP email', k.smtp, 'Alerts emailed directly.', 'Secrets <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code>, <code>ALERT_EMAIL</code>.')}
+  ${row('Yahoo Finance', true, 'Fallback prices, fund facts (category, expense ratio, yield), top-10 holdings, indexes, futures.', 'Built in — no key.')}</table></div></div>`;
+}
+
+/* ======================= FUND OVERLAP (Models → Analysis) ======================= */
+async function overlapTab(m, out, subHtml) {
+  const tot = m.holdings.reduce((a, h) => a + (+h.w || 0), 0) || 1;
+  const funds = [];
+  for (const h of m.holdings) { if (!(+h.w > 0) || h.t === 'CASH' || h.t.startsWith('@')) continue; const fh = await holdingsOf(h.t); if (fh && fh.holdings && fh.holdings.length) funds.push({ t: h.t, w: h.w / tot, fh, map: Object.fromEntries(fh.holdings.filter(x => x.tk || x.k).map(x => [(x.tk || x.k).toUpperCase(), x.w])) }); }
+  const no = m.holdings.filter(h => h.t !== 'CASH' && !h.t.startsWith('@') && !funds.some(f => f.t === h.t) && isFund(h.t)).map(h => h.t);
+  if (funds.length < 2) { out.innerHTML = subHtml + '<p class="muted">Needs at least two funds with holdings data.</p>'; return; }
+  const ov = (a, b) => Object.entries(a.map).reduce((s, [k, w]) => s + (b.map[k] ? Math.min(w, b.map[k]) : 0), 0);
+  const M = funds.map(a => funds.map(b => a === b ? null : ov(a, b)));
+  const pairs = []; funds.forEach((a, i) => funds.forEach((b, j) => { if (j > i) pairs.push({ a: a.t, b: b.t, v: M[i][j] }); }));
+  pairs.sort((x, y) => y.v - x.v);
+  // stocks held by several funds, with model look-through weight
+  const S = {};
+  funds.forEach(f => Object.entries(f.map).forEach(([k, w]) => { if (/^(CASH|USD|XTSLA|MSFUT|-)/.test(k)) return; const s = S[k] = S[k] || { k, n: 0, lw: 0, via: [] }; s.n++; s.lw += f.w * w; s.via.push(`${f.t} ${w.toFixed(1)}`); }));
+  const shared = Object.values(S).filter(s => s.n >= 2).sort((a, b) => b.lw - a.lw).slice(0, 30);
+  const covered = funds.filter(f => f.fh.complete).length;
+  out.innerHTML = `${subHtml}<div class="kgrid"><div>${panel('Overlap matrix', `<div class="tbl-wrap"><table class="t" id="ovM"><tr><th class="l"></th>${funds.map(f => `<th title="${esc(nameOf(f.t))}">${esc(f.t)}${f.fh.complete ? '' : '*'}</th>`).join('')}</tr>
+      ${funds.map((a, i) => `<tr><td>${tkLink(a.t)}${a.fh.complete ? '' : '<span class="tiny muted">*</span>'}</td>${M[i].map(v => v === null ? '<td class="muted">—</td>' : `<td><span class="heat" style="background:rgba(220,38,38,${Math.min(.75, v / 100 * 1.1).toFixed(2)})${v > 55 ? ';color:#fff' : ''}">${v.toFixed(0)}%</span></td>`).join('')}</tr>`).join('')}</table></div>
+      <div class="tiny muted">Overlap = the share of two funds' portfolios that's in the same stocks (sum of the smaller weight of each common holding). Above ~50% = largely redundant. * = top-10 holdings only, so overlap is a floor${no.length ? `. No holdings data yet: ${esc(no.join(', '))}` : ''}.</div>`, csvBtn('ovM'))}
+    ${panel('Most redundant pairs', `<table class="t">${pairs.slice(0, 8).map(p => `<tr><td class="txt l">${tkLink(p.a)} &amp; ${tkLink(p.b)}</td><td><b class="${p.v >= 50 ? 'down' : ''}">${p.v.toFixed(1)}%</b></td><td class="txt l tiny muted">${p.v >= 50 ? 'Largely the same stocks' : p.v >= 30 ? 'Meaningful overlap' : 'Mostly different'}</td></tr>`).join('')}</table>`)}</div>
+    <div>${panel('Stocks you own through several funds', `<div class="tbl-wrap" style="max-height:520px"><table class="t" id="ovS"><tr><th class="l">Stock</th><th>Funds</th><th>Model weight (look-through)</th><th class="l">Held via (fund weight %)</th></tr>${shared.map(s => `<tr><td>${tkLink(s.k)}</td><td>${s.n}</td><td><b>${(s.lw).toFixed(2)}%</b></td><td class="txt l tiny" style="white-space:normal">${esc(s.via.join(' · '))}</td></tr>`).join('')}</table></div>`, csvBtn('ovS'))}</div></div>
+    <p class="tiny muted">Based on ${covered} of ${funds.length} funds with full holdings files. Add the FMP key to fill in funds that only publish their top 10.</p>`;
+}
+
+/* ======================= COUNTRY EXPOSURE (Models → Exposure) ======================= */
+async function countryOf(t) {
+  if (t === 'CASH') return { m: { Cash: 1 }, src: 'cash' };
+  if (typeOf(t) === 'EQUITY') return { m: { [metaOf(t).country || 'United States']: 1 }, src: 'stock' };
+  const p = await fundProfile(t);
+  if (p && p.country) { const tot = Object.values(p.country).reduce((a, b) => a + b, 0) || 100; return { m: Object.fromEntries(Object.entries(p.country).map(([k, v]) => [k, v / tot])), src: 'FMP' }; }
+  const R = regionOf(t); return { m: Object.fromEntries(Object.entries(R).map(([k, v]) => [k === 'United States' ? 'United States' : k + ' (est.)', v])), src: 'estimate' };
+}
+
+/* ======================= CHANGE LOG (Models) ======================= */
+function modelDiff(a, b) {
+  const ch = [], A = Object.fromEntries((a.holdings || []).map(h => [h.t, +h.w])), B = Object.fromEntries((b.holdings || []).map(h => [h.t, +h.w]));
+  Object.keys(B).forEach(t => { if (!(t in A)) ch.push(`Added ${t} ${B[t]}%`); else if (Math.abs(A[t] - B[t]) > 1e-9) ch.push(`${t} ${A[t]}% → ${B[t]}%`); });
+  Object.keys(A).forEach(t => { if (!(t in B)) ch.push(`Removed ${t} (was ${A[t]}%)`); });
+  [['benchmark', 'Benchmark'], ['rebalance', 'Rebalancing'], ['fee', 'Advisory fee'], ['feeFreq', 'Fee collection'], ['name', 'Name']].forEach(([k, l]) => { if ((a[k] ?? '') !== (b[k] ?? '') && !(k === 'fee' && +a[k] === +b[k])) ch.push(`${l}: ${a[k] ?? '—'} → ${b[k] ?? '—'}`); });
+  return ch;
+}
+function logModelChange(m, before, note) {
+  const changes = modelDiff(before, m); if (!changes.length && !note) return;
+  m.log = m.log || []; m.log.unshift({ at: new Date().toISOString(), note: note || '', changes, holdings: JSON.parse(JSON.stringify(m.holdings)) }); m.log = m.log.slice(0, 300);
+}
+async function logTab(m, out) {
+  const L = m.log || [];
+  out.innerHTML = `<div class="kgrid"><div>${panel('Notes', `<textarea class="in" id="mNotes" style="width:100%;min-height:220px;font:13px var(--sans)" placeholder="Investment thesis, who uses this model, review dates…">${esc(m.notes || '')}</textarea><div class="row" style="margin-top:6px"><button class="btn sm pri" id="mNotesSave">Save notes</button><span class="tiny muted">Synced with your models.</span></div>`)}</div>
+    <div>${panel('Change log', L.length ? `<div class="tbl-wrap" style="max-height:560px"><table class="t" id="mLogT"><tr><th class="l">Date</th><th class="l">Changes</th><th class="l">Note</th><th></th></tr>${L.map((x, i) => `<tr><td class="txt l small">${esc(new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="txt l small" style="white-space:normal">${x.changes.map(esc).join('<br>') || '<span class="muted">—</span>'}</td><td class="txt l small" style="white-space:normal">${esc(x.note)}</td><td>${x.holdings && i > 0 ? `<button class="btn sm ghost" data-restore="${i}" title="Load these weights into the editor">↺</button>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="muted small">Every save of this model is recorded here with what changed and your note (add one in Edit portfolio → "Change note"). Earlier saves weren\'t tracked.</p>', L.length ? csvBtn('mLogT') : '')}</div></div>`;
+  $('#mNotesSave').onclick = () => { m.notes = $('#mNotes').value; saveWS(); toast('Notes saved'); };
+  $$('[data-restore]', out).forEach(b => b.onclick = async () => { const x = L[+b.dataset.restore]; if (!(await sure(`Restore the allocation from ${new Date(x.at).toLocaleDateString()}? (Logged as a new change.)`))) return; const before = JSON.parse(JSON.stringify(m)); m.holdings = JSON.parse(JSON.stringify(x.holdings)); logModelChange(m, before, `Restored allocation from ${new Date(x.at).toLocaleDateString()}`); saveWS(); vModels(m.id); });
+}
+
+/* ======================= FUND DEEP-DIVE (Funds page) ======================= */
+async function fundDeep(t, fh) {
+  const el = $('#fDeep'); if (!el) return;
+  const prof = await fundProfile(t);
+  let html = '';
+  if (fh && fh.holdings.length) {
+    const w = fh.holdings.map(x => x.w / 100).filter(x => x > 0), top10 = fh.holdings.slice(0, 10).reduce((a, x) => a + x.w, 0);
+    const hhi = w.reduce((a, x) => a + x * x, 0), eff = hhi ? 1 / hhi : null;
+    html += `<div class="kv">${[['Positions', fh.n], ['Top 10 weight', top10.toFixed(1) + '%'], ['Largest position', `${esc(fh.holdings[0].tk || fh.holdings[0].nm)} ${fh.holdings[0].w.toFixed(2)}%`], ['Effective # of holdings', isNum(eff) && fh.complete ? eff.toFixed(0) : '—'], ['Holdings source', esc(fh.source) + (fh.complete ? '' : ' (top only)')], ['As of', esc(fh.asOf)]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+      <div class="tiny muted">Effective # of holdings = how many equal-weight positions would give the same concentration (1 ÷ sum of squared weights).</div>`;
+  }
+  if (prof && prof.country) {
+    const c = Object.entries(prof.country).sort((a, b) => b[1] - a[1]); const mx = c[0][1];
+    html += `<h3 style="margin-top:14px">Country weights <span class="tiny muted">FMP · ${esc(prof.asOf)}</span></h3>${c.slice(0, 15).map(([k, v]) => `<div class="bar-row" style="grid-template-columns:150px 1fr 56px"><span class="small">${esc(k)}</span><div class="bar-track"><div class="bar-fill" style="left:0;width:${v / mx * 100}%;background:var(--c1)"></div></div><span class="num" style="text-align:right">${v.toFixed(1)}%</span></div>`).join('')}`;
+  } else if (isFund(t)) html += `<p class="tiny muted" style="margin-top:10px">Country weights appear here once the FMP key is connected (Settings → Data sources).</p>`;
+  el.innerHTML = html || '<p class="muted small">No holdings data yet.</p>';
+}
+/* a holding's weight in this fund over time, + which other funds hold it */
+async function holdingHistory(fund, tk, nm) {
+  const o = document.createElement('div'); o.className = 'modal'; o.innerHTML = `<div class="mbox wide"><div class="row between"><h3 style="margin:0">${esc(tk || nm)} in ${esc(fund)}</h3><button class="btn sm" data-x>✕</button></div><div id="hhOut"><p class="muted">Loading…</p></div></div>`;
+  document.body.appendChild(o); o.onclick = e => { if (e.target === o || e.target.dataset.x !== undefined) o.remove(); };
+  const idx = await cachedJSON(`data/holdings/${safeT(fund)}/hist_index.json`); const dates = (idx && idx.dates || []).slice(-60);
+  const snaps = await Promise.all(dates.map(d => cachedJSON(`data/holdings/${safeT(fund)}/hist/${d}.json`)));
+  const key = (tk || nm || '').toUpperCase();
+  const pts = dates.map((d, i) => { const h = snaps[i] && snaps[i].holdings.find(x => (x.tk || x.k || '').toUpperCase() === key || (!tk && x.nm === nm)); return { d, w: h ? h.w : 0, sh: h ? h.sh : null }; });
+  const by = await cachedJSON('data/holdings/by_stock.json'); const others = by && by.map && tk ? (by.map[tk.toUpperCase()] || []) : [];
+  const box = o.querySelector('#hhOut');
+  box.innerHTML = `${pts.length > 1 ? `<div id="hhChart" style="height:220px"></div>` : '<p class="small muted">Weight history builds up one snapshot per day (we keep 90 days). Check back after a few more morning runs.</p>'}
+    <div class="tbl-wrap" style="max-height:220px;margin-top:8px"><table class="t"><tr><th class="l">Date</th><th>Weight</th><th>Shares</th></tr>${pts.slice().reverse().map(p => `<tr><td class="txt l">${esc(p.d)}</td><td>${p.w.toFixed(3)}%</td><td>${p.sh ? fmt.big(p.sh) : '—'}</td></tr>`).join('')}</table></div>
+    ${others.length ? `<h3 style="margin-top:12px">Other tracked funds holding ${esc(tk)}</h3><div class="row" style="flex-wrap:wrap;gap:6px">${others.map(([f, w]) => `<a class="chip" href="#/funds/${encodeURIComponent(f)}">${esc(f)} <b>${w.toFixed(2)}%</b></a>`).join('')}</div>` : ''}`;
+  if (pts.length > 1) new Chart(box.querySelector('#hhChart')).set({ bg: '#FFFFFF', x: pts.map(p => p.d), series: [{ name: 'Weight %', y: pts.map(p => p.w), type: 'area' }], yfmt: v => v.toFixed(2) + '%' });
+}
+/* Funds landing: which tracked funds hold a stock */
+async function whoHolds(el, tk) {
+  const by = await cachedJSON('data/holdings/by_stock.json');
+  if (!by) { el.innerHTML = '<p class="small muted">The cross-fund index builds on the next morning holdings run.</p>'; return; }
+  const rows = by.map[tk.toUpperCase()] || [];
+  el.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Fund</th><th class="l">Name</th><th>Weight of ${esc(tk)}</th></tr>${rows.map(([f, w]) => `<tr class="click" data-f="${esc(f)}"><td>${tkLink(f)}</td><td class="txt l small">${esc((nameOf(f) || '').slice(0, 40))}</td><td><b>${w.toFixed(2)}%</b></td></tr>`).join('')}</table></div><div class="tiny muted">Across ${by.funds} tracked funds (as of ${esc(by.at)}). Funds with only top-10 data are included only if the stock is in their top 10.</div>`
+    : `<p class="small muted">None of the ${by.funds} tracked funds hold ${esc(tk)}${''}.</p>`;
+  $$('tr[data-f]', el).forEach(tr => tr.onclick = () => nav('#/funds/' + encodeURIComponent(tr.dataset.f)));
+}
+
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
+const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts };
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = VIEWS[parts[0]] ? parts[0] : 'markets';

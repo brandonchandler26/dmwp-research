@@ -37,10 +37,33 @@ jobs:
           TIINGO_MAX_PER_RUN: ${{ vars.TIINGO_MAX_PER_RUN || '40' }}
         run: python scripts/fetch_prices.py ${{ inputs.full_meta && '--full-meta' || '' }}
       - name: ETF holdings + change detection
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_holdings.py
         continue-on-error: true
       - name: Treasury yields (FRED)
         run: python scripts/fetch_macro.py
+        continue-on-error: true
+      - name: Which keys are set (no values recorded)
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          TIINGO_MAX_PER_RUN: ${{ vars.TIINGO_MAX_PER_RUN || '40' }}
+        run: python scripts/key_status.py
+        continue-on-error: true
+      - name: Alerts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: python scripts/alerts.py daily
         continue-on-error: true
       - name: Commit data
         run: |

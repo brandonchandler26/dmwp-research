@@ -48,6 +48,18 @@ jobs:
       - name: Futures board
         if: steps.gate.outputs.fut == '1'
         run: python scripts/fetch_overnight.py
+      - name: Price / big-move alerts
+        if: steps.gate.outputs.stock == '1'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: python scripts/alerts.py intraday
       - name: Commit
         run: |
           bash scripts/commit_push.sh "data: intraday/overnight $(date -u +%FT%H%M)" data

@@ -1,6 +1,6 @@
 /* ===== Model portfolio tabs, Koyfin layout =====
    Summary · Exposure · Performance Chart · Returns Analysis · Historical Returns · Risk · Analysis · Holdings Matrix · Scatter Plot */
-const MTABS2 = ['Summary', 'Exposure', 'Performance Chart', 'Returns Analysis', 'Historical Returns', 'Risk', 'Analysis', 'Holdings Matrix', 'Scatter Plot'];
+const MTABS2 = ['Summary', 'Exposure', 'Performance Chart', 'Returns Analysis', 'Historical Returns', 'Risk', 'Analysis', 'Holdings Matrix', 'Scatter Plot', 'Notes & Log'];
 const RANGE_TABS = new Set(['Performance Chart', 'Returns Analysis', 'Risk', 'Analysis', 'Scatter Plot']);
 function mTabNow() {
   let t = LS.get('dmwp:mtab', 'Summary');
@@ -43,7 +43,8 @@ async function analyze(m) {
     else if (tab === 'Returns Analysis') await tabReturns(m, out);
     else if (tab === 'Historical Returns') await tabHistory(m, out);
     else if (tab === 'Risk') { const s = subSeg('dmwp:msub:risk', ['Quantitative Metrics', 'Drawdown Chart'], 'Quantitative Metrics'); if (s.cur === 'Drawdown Chart') await tabDrawdown(m, out, s.html); else { await analyzeLegacy(m, 'Risk'); out.insertAdjacentHTML('afterbegin', s.html); } }
-    else if (tab === 'Analysis') { const s = subSeg('dmwp:msub:an', ['Stress tests & factors', 'Correlation'], 'Stress tests & factors'); await analyzeLegacy(m, s.cur === 'Correlation' ? 'Correlation' : 'Stress & factors'); out.insertAdjacentHTML('afterbegin', s.html); }
+    else if (tab === 'Analysis') { const s = subSeg('dmwp:msub:an', ['Stress tests & factors', 'Correlation', 'Fund Overlap'], 'Stress tests & factors'); if (s.cur === 'Fund Overlap') await overlapTab(m, out, s.html); else { await analyzeLegacy(m, s.cur === 'Correlation' ? 'Correlation' : 'Stress & factors'); out.insertAdjacentHTML('afterbegin', s.html); } }
+    else if (tab === 'Notes & Log') await logTab(m, out);
     else if (tab === 'Holdings Matrix') await analyzeLegacy(m, 'Holdings');
     else if (tab === 'Scatter Plot') await tabScatter(m, out);
   } catch (e) { console.error(e); out.innerHTML = `<div class="notice warn">Couldn't build this tab: ${esc(e.message)}</div>`; }
@@ -113,11 +114,13 @@ async function tabSummary(m, out) {
 }
 
 /* ---------- Exposure ---------- */
-const XSUBS = [['Asset Allocation', 'asset'], ['Equity Sectors', 'sector'], ['Styles', 'style'], ['Region', 'region'], ['Credit Quality', 'credit'], ['Fixed Income Style', 'fi']];
+const XSUBS = [['Asset Allocation', 'asset'], ['Equity Sectors', 'sector'], ['Styles', 'style'], ['Region', 'region'], ['Country', 'country'], ['Credit Quality', 'credit'], ['Fixed Income Style', 'fi']];
 const ALBL = { Stocks: 'Equity', Bonds: 'Fixed Income' };
 async function perHolding(m) {
   const tot = m.holdings.reduce((a, h) => a + (+h.w || 0), 0) || 1, H = [];
-  for (const h of m.holdings) { if (!(+h.w > 0)) continue; const e = await exposures([{ t: h.t, w: 1 }]); e.fi = await fiStyle([{ t: h.t, w: 1 }]); e.style = Object.fromEntries(Object.entries(e.style).map(([k, v]) => [k.replace(/ (Blend|Core)$/, ' Blend'), v])); H.push({ t: h.t, w: h.w / tot, e }); }
+  for (const h of m.holdings) { if (!(+h.w > 0)) continue; const e = await exposures([{ t: h.t, w: 1 }]); e.fi = await fiStyle([{ t: h.t, w: 1 }]);
+    if (h.t.startsWith('@')) { const sub = modelByRef(h.t); const C = {}; if (sub) { const st = sub.holdings.reduce((a, x) => a + (+x.w || 0), 0) || 1; for (const x of sub.holdings) { const c = await countryOf(x.t); Object.entries(c.m).forEach(([k, v]) => C[k] = (C[k] || 0) + v * (+x.w || 0) / st); } } e.country = C; e.countrySrc = 'sleeve'; }
+    else { const c = await countryOf(h.t); e.country = c.m; e.countrySrc = c.src; } e.style = Object.fromEntries(Object.entries(e.style).map(([k, v]) => [k.replace(/ (Blend|Core)$/, ' Blend'), v])); H.push({ t: h.t, w: h.w / tot, e }); }
   return H;
 }
 async function tabExposure(m, out) {
@@ -146,7 +149,7 @@ async function tabExposure(m, out) {
       <select class="in sm" id="xSort">${['Weight', 'Over / Under', 'Name'].map(x => `<option ${x === sortBy ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       <div class="tbl-wrap"><table class="t xb" id="xTbl"><tr><th class="l">${esc(s.cur)}</th><th class="l" style="width:46%"></th>${vb ? '<th class="l" style="width:26%">Over / Under Weight</th>' : ''}</tr>
       ${keys.map(k => { const a = A[k] || 0, b = B[k] || 0, d = a - b; return `<tr class="click ${sel === k ? 'selrow' : ''}" data-cat="${esc(k)}"><td class="txt l">${esc(lbl(k))}</td><td class="l"><div class="xbar"><i style="width:${a / mx * 100}%;background:${cA}"></i><span>${(a * 100).toFixed(1)}%</span></div>${vb ? `<div class="xbar b"><i style="width:${b / mx * 100}%"></i><span>${(b * 100).toFixed(1)}%</span></div>` : ''}</td>${vb ? `<td class="l"><div class="ou"><div class="ou0"></div>${Math.abs(d) >= 5e-5 ? `<i class="${d >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(d) / md * 46}%"></i><span class="${cls(d)}" style="${d >= 0 ? 'left' : 'right'}:${50 + Math.abs(d) / md * 46}%">${d > 0 ? '+' : ''}${(d * 100).toFixed(1)}%</span>` : ''}</div></td>` : ''}</tr>`; }).join('')}</table></div>
-      <div class="tiny muted">Look-through of target weights (model sleeves expanded). ${key === 'region' ? 'Regions are estimated from fund category.' : key === 'sector' ? 'Sector mix from each fund\'s reported breakdown or holdings file.' : ''} Tap a row to see the holdings behind it.</div>`, csvBtn('xTbl'));
+      <div class="tiny muted">Look-through of target weights (model sleeves expanded). ${key === 'country' ? (() => { const cov = H.filter(h => ['FMP', 'stock', 'cash'].includes(h.e.countrySrc)).reduce((a, h) => a + h.w, 0); return `Country weights from FMP cover ${(cov * 100).toFixed(0)}% of the model${cov < .999 ? '; the rest is estimated from fund category and marked (est.) — connect the FMP key in Settings for exact countries' : ''}.`; })() : ''} ${key === 'region' ? 'Regions are estimated from fund category.' : key === 'sector' ? 'Sector mix from each fund\'s reported breakdown or holdings file.' : ''} Tap a row to see the holdings behind it.</div>`, csvBtn('xTbl'));
     if (sel !== 'All' && !keys.includes(sel)) sel = 'All';
   }
   const cats = key === 'style' ? STY_R.flatMap(r => STY_C.map(c => r + ' ' + c)) : key === 'fi' ? FI_R.flatMap(r => FI_C.map(c => r + ' ' + c)) : Object.keys(A).filter(k => A[k] > 5e-5).sort((a, b) => A[b] - A[a]);

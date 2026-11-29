@@ -6,8 +6,12 @@ Adapters (config/universe.json -> holdings):
   vanguard  Vanguard JSON API (VOO, VTI, ...)          [verify on first run]
   ishares   iShares product page + CSV ajax endpoint   [needs product URL]
   url       Any CSV/XLSX download link you paste in
+  fmp       Financial Modeling Prep full holdings (ETFs + mutual funds)   [needs FMP_API_KEY secret]
   top10     Yahoo top-10 holdings (works for every ETF and mutual fund)
-  auto      Try by fund family, then fall back to top10
+  auto      Try by fund family, then FMP (if a key is set), then top10
+
+Every ETF / mutual fund held in a model (config/workspace.json) is tracked automatically.
+With FMP_API_KEY set, each fund also gets data/funds/<T>.json: country + sector weights.
 
 Outputs per fund:
   data/holdings/<T>/latest.json           normalized snapshot
@@ -18,6 +22,7 @@ And across funds:
   data/holdings_changes.json              last 30 days of events, all funds
 """
 import io
+import os
 import re
 import sys
 import datetime as dt
@@ -197,21 +202,129 @@ def a_top10(t, cfg):
              "sh": None, "id": "", "sec": ""} for i, r in th.iterrows()], False
 
 
-ADAPTERS = {"ssga": a_ssga, "invesco": a_invesco, "invesco_api": a_invesco_api, "vanguard": a_vanguard, "ishares": a_ishares,
+FMP_KEY = os.environ.get("FMP_API_KEY", "").strip()
+
+
+def fmp(path, **params):
+    """GET a Financial Modeling Prep 'stable' endpoint; returns parsed JSON ([] / {} on empty)."""
+    if not FMP_KEY:
+        raise RuntimeError("no FMP_API_KEY")
+    params["apikey"] = FMP_KEY
+    r = requests.get(f"https://financialmodelingprep.com/stable/{path}", params=params, timeout=60)
+    if r.status_code in (401, 403):
+        raise RuntimeError(f"FMP {r.status_code}: plan does not include {path}")
+    r.raise_for_status()
+    js = r.json()
+    if isinstance(js, dict) and js.get("Error Message"):
+        raise RuntimeError("FMP: " + str(js["Error Message"])[:120])
+    return js
+
+
+def _pct(v):
+    """FMP sends weights as 12.3, '12.3%', or 0.123 depending on endpoint."""
+    if v is None:
+        return None
+    if isinstance(v, str):
+        v = v.replace("%", "").replace(",", "").strip()
+        if not v:
+            return None
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+def fmp_rows_to_holdings(rows):
+    out = []
+    for r in rows or []:
+        w = _pct(r.get("weightPercentage", r.get("weight", r.get("pctVal"))))
+        if w is None:
+            continue
+        out.append({"tk": str(r.get("asset") or r.get("symbol") or "").upper().strip(),
+                    "nm": str(r.get("name") or r.get("securityName") or ""),
+                    "w": w, "sh": r.get("sharesNumber") or r.get("balance") or r.get("shares"),
+                    "id": str(r.get("securityCusip") or r.get("cusip") or r.get("isin") or ""),
+                    "sec": "", "mv": r.get("marketValue")})
+    # some endpoints give fractions (0.05 = 5%)
+    tot = sum(h["w"] for h in out)
+    if out and tot < 2:
+        for h in out:
+            h["w"] *= 100
+    return out
+
+
+def a_fmp(t, cfg):
+    rows = fmp("etf/holdings", symbol=t)
+    hs = fmp_rows_to_holdings(rows)
+    if not hs:
+        # mutual funds: latest quarterly portfolio disclosure (N-PORT)
+        dates = fmp("funds/disclosure-dates", symbol=t) or []
+        if dates:
+            d = sorted(dates, key=lambda x: (int(x.get("year", 0)), int(x.get("quarter", 0))))[-1]
+            hs = fmp_rows_to_holdings(fmp("funds/disclosure", symbol=t, year=d.get("year"), quarter=d.get("quarter")))
+    if not hs:
+        raise ValueError("FMP returned no holdings")
+    tot = sum(h["w"] for h in hs)
+    return hs, 80 <= tot <= 120
+
+
+def fmp_profile(t):
+    """Country + sector weights for one fund -> data/funds/<T>.json (needs FMP_API_KEY)."""
+    out = {"t": t, "asOf": dt.date.today().isoformat(), "source": "FMP"}
+    for key, path, field in (("country", "etf/country-weightings", "country"), ("sector", "etf/sector-weightings", "sector")):
+        try:
+            rows = fmp(path, symbol=t) or []
+            m = {}
+            for r in rows:
+                v = _pct(r.get("weightPercentage", r.get("weight")))
+                if v is not None and r.get(field):
+                    m[str(r[field])] = round(v, 4)
+            if m:
+                tot = sum(m.values())
+                if tot and tot < 2:
+                    m = {k: v * 100 for k, v in m.items()}
+                out[key] = m
+        except Exception as e:  # noqa
+            out.setdefault("err", []).append(f"{key}: {str(e)[:100]}")
+    if out.get("country") or out.get("sector"):
+        save_json(DATA / "funds" / f"{safe_name(t)}.json", out)
+        return True
+    return False
+
+
+ADAPTERS = {"fmp": a_fmp, "ssga": a_ssga, "invesco": a_invesco, "invesco_api": a_invesco_api, "vanguard": a_vanguard, "ishares": a_ishares,
             "url": a_url, "top10": a_top10}
 
 FAMILY_GUESS = [("state street", "ssga"), ("spdr", "ssga"), ("invesco", "invesco"), ("vanguard", "vanguard")]
 
 
 def pick_adapters(t, cfg, meta):
+    """Issuer file first (official), then FMP if a key is set, then Yahoo top 10."""
     a = cfg.get("adapter", "auto")
+    tail = (["fmp"] if FMP_KEY else []) + ["top10"]
     if a == "invesco":
-        return ["invesco", "invesco_api", "top10"]
+        return ["invesco", "invesco_api"] + tail
     if a != "auto":
-        return [a] + (["top10"] if a != "top10" else [])
+        return [a] + [x for x in tail if x != a]
     fam = _norm((meta.get(t) or {}).get("family"))
     chain = [ad for key, ad in FAMILY_GUESS if key in fam]
-    return chain[:1] + ["top10"]
+    return chain[:1] + tail
+
+
+def model_funds(ws, meta):
+    """Every ETF / mutual fund held in any model (current and past allocations)."""
+    out = set()
+    for m in ws.get("models", []) or []:
+        hs = list(m.get("holdings") or [])
+        for v in m.get("versions") or []:
+            hs += v.get("holdings") or []
+        for h in hs:
+            t = str(h.get("t") or "").upper()
+            if not t or t.startswith("@") or t == "CASH":
+                continue
+            if (meta.get(t) or {}).get("type") in ("ETF", "MUTUALFUND"):
+                out.add(t)
+    return sorted(out)
 
 
 def key_of(h):
@@ -223,9 +336,9 @@ def main():
     ws = load_json(CONFIG / "workspace.json", {}) or {}
     th = cfg_all.get("change_thresholds", {})
     funds = {k: v for k, v in cfg_all.get("holdings", {}).items() if not k.startswith("_")}
-    for t in ws.get("holdingsTrack", []):
-        funds.setdefault(t.upper(), {"adapter": "auto"})
     meta = load_json(DATA / "meta.json", {}) or {}
+    for t in ws.get("holdingsTrack", []) + model_funds(ws, meta):
+        funds.setdefault(t.upper(), {"adapter": "auto"})
     today = dt.date.today().isoformat()
     index = load_json(DATA / "holdings" / "index.json", {}) or {}
     only = [a.upper() for a in sys.argv[1:] if not a.startswith("-")]
@@ -286,6 +399,7 @@ def main():
         save_json(folder / "hist" / f"{today}.json", snap)
         for old in sorted((folder / "hist").glob("*.json"))[:-90]:
             old.unlink()
+        save_json(folder / "hist_index.json", {"dates": sorted(p.stem for p in (folder / "hist").glob("*.json"))})
         ch = load_json(folder / "changes.json", {"etf": t, "days": []})
         ch["days"] = [d for d in ch["days"] if d["d"] != today]
         if prev:
@@ -298,6 +412,28 @@ def main():
         print(f"{t}: {used} n={len(holdings)} complete={complete} events={len(events)} flow={flow} {('ERR ' + ' | '.join(err)) if err else ''}")
 
     save_json(DATA / "holdings" / "index.json", index)
+    # reverse lookup: which tracked funds hold each stock, and how much
+    by = {}
+    for t in index:
+        snap = load_json(DATA / "holdings" / safe_name(t) / "latest.json", {}) or {}
+        for h in snap.get("holdings", []):
+            k = (h.get("tk") or "").upper()
+            if k and h.get("w", 0) > 0 and len(k) <= 12:
+                by.setdefault(k, []).append([t, round(h["w"], 4)])
+    for k in by:
+        by[k].sort(key=lambda x: -x[1])
+    save_json(DATA / "holdings" / "by_stock.json", {"at": today, "funds": len(index), "map": by})
+    # country / sector weights from FMP (when a key is set)
+    if FMP_KEY:
+        got = 0
+        for t in funds:
+            if only and t not in only:
+                continue
+            try:
+                got += bool(fmp_profile(t))
+            except Exception as e:  # noqa
+                print(f"{t}: FMP profile failed: {e}")
+        print(f"FMP country/sector profiles: {got}/{len(funds)}")
     # Aggregate feed (last 30 days)
     cutoff = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     feed = []
