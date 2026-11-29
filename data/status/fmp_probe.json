@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T16:01:39Z",
+ "at": "2026-11-29T16:05:09Z",
  "keySet": true,
  "results": [
   {
@@ -49,7 +49,7 @@
      "timestamp": 1795802401
     }
    ],
-   "ms": 23,
+   "ms": 212,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 23,
+   "ms": 167,
    "ok": true
   },
   {
@@ -149,7 +149,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 18,
+   "ms": 220,
    "ok": true
   },
   {
@@ -218,7 +218,7 @@
      "timestamp": 1795802400
     }
    ],
-   "ms": 20,
+   "ms": 163,
    "ok": true
   },
   {
@@ -248,7 +248,7 @@
      "timestamp": 1795816802000
     }
    ],
-   "ms": 21,
+   "ms": 133,
    "ok": true
   },
   {
@@ -272,7 +272,7 @@
      "timestamp": 1795816799000
     }
    ],
-   "ms": 99,
+   "ms": 147,
    "ok": true
   },
   {
@@ -322,7 +322,7 @@
      "vwap": 133.0675
     }
    ],
-   "ms": 17,
+   "ms": 151,
    "ok": true
   },
   {
@@ -363,7 +363,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 17,
+   "ms": 167,
    "ok": true
   },
   {
@@ -404,7 +404,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 16,
+   "ms": 201,
    "ok": true
   },
   {
@@ -453,7 +453,7 @@
      "vwap": 249.94
     }
    ],
-   "ms": 16,
+   "ms": 268,
    "ok": true
   },
   {
@@ -502,7 +502,7 @@
      "vwap": 7103.1325
     }
    ],
-   "ms": 17,
+   "ms": 127,
    "ok": true
   },
   {
@@ -530,7 +530,7 @@
      "volume": 1076185
     }
    ],
-   "ms": 37,
+   "ms": 219,
    "ok": true
   },
   {
@@ -566,7 +566,7 @@
      "volume": 160297
     }
    ],
-   "ms": 35,
+   "ms": 187,
    "ok": true
   },
   {
@@ -654,7 +654,7 @@
      "isFund": false
     }
    ],
-   "ms": 22,
+   "ms": 135,
    "ok": true
   },
   {
@@ -742,7 +742,7 @@
      "isFund": false
     }
    ],
-   "ms": 19,
+   "ms": 151,
    "ok": true
   },
   {
@@ -830,7 +830,7 @@
      "isFund": true
     }
    ],
-   "ms": 20,
+   "ms": 197,
    "ok": true
   },
   {
@@ -929,7 +929,7 @@
      ]
     }
    ],
-   "ms": 23,
+   "ms": 170,
    "ok": true
   },
   {
@@ -974,7 +974,7 @@
      "updatedAt": "2026-11-28 17:49:39"
     }
    ],
-   "ms": 23,
+   "ms": 139,
    "ok": true
   },
   {
@@ -1019,7 +1019,7 @@
      "updatedAt": "2026-11-28 15:46:10"
     }
    ],
-   "ms": 29,
+   "ms": 195,
    "ok": true
   },
   {
@@ -1046,7 +1046,7 @@
      "weightPercentage": 12.87
     }
    ],
-   "ms": 97,
+   "ms": 160,
    "ok": true
   },
   {
@@ -1070,7 +1070,7 @@
      "weightPercentage": "14.83%"
     }
    ],
-   "ms": 21,
+   "ms": 133,
    "ok": true
   },
   {
@@ -1103,7 +1103,7 @@
      "marketValue": 14077922.14
     }
    ],
-   "ms": 55,
+   "ms": 216,
    "ok": true
   },
   {
@@ -1130,7 +1130,7 @@
      "quarter": 2
     }
    ],
-   "ms": 21,
+   "ms": 190,
    "ok": true
   },
   {
@@ -1169,7 +1169,7 @@
      "weightPercent": 6.177843
     }
    ],
-   "ms": 76,
+   "ms": 211,
    "ok": true
   },
   {
@@ -1214,7 +1214,7 @@
      "frequency": "Quarterly"
     }
    ],
-   "ms": 23,
+   "ms": 156,
    "ok": true
   },
   {
@@ -1247,7 +1247,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 20,
+   "ms": 138,
    "ok": true
   },
   {
@@ -1290,7 +1290,7 @@
      "frequency": "Monthly"
     }
    ],
-   "ms": 72,
+   "ms": 291,
    "ok": true
   },
   {
@@ -1327,7 +1327,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 69,
+   "ms": 257,
    "ok": true
   },
   {
@@ -1366,7 +1366,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 23,
+   "ms": 227,
    "ok": true
   },
   {
@@ -1502,7 +1502,7 @@
      "weightedAverageShsOutDil": 15004697000
     }
    ],
-   "ms": 26,
+   "ms": 133,
    "ok": true
   },
   {
@@ -1642,7 +1642,7 @@
      "dividendPerShareTTM": 1.07
     }
    ],
-   "ms": 21,
+   "ms": 183,
    "ok": true
   },
   {
@@ -1744,7 +1744,7 @@
      "netCurrentAssetValueTTM": -118598000000
     }
    ],
-   "ms": 45,
+   "ms": 170,
    "ok": true
   },
   {
@@ -1830,7 +1830,7 @@
      "numAnalystsEps": 7
     }
    ],
-   "ms": 33,
+   "ms": 145,
    "ok": true
   },
   {
@@ -1856,7 +1856,7 @@
      "targetMedian": 352.5
     }
    ],
-   "ms": 19,
+   "ms": 161,
    "ok": true
   },
   {
@@ -1886,14 +1886,14 @@
      "consensus": "Buy"
     }
    ],
-   "ms": 22,
+   "ms": 190,
    "ok": true
   },
   {
    "endpoint": "economic-calendar",
    "params": {},
    "status": 200,
-   "rows": 6934,
+   "rows": 6947,
    "fields": [
     "actual",
     "change",
@@ -1909,25 +1909,25 @@
    ],
    "sample": [
     {
-     "date": "2026-11-29 23:50:00",
-     "country": "JP",
-     "event": "Industrial Production Forecast 2m Ahead MoM (Dec)",
-     "currency": "JPY",
-     "previous": 0.8,
-     "estimate": null,
+     "date": "2026-11-30 04:00:00",
+     "country": "TH",
+     "event": "Industrial Production YoY (Oct)",
+     "currency": "THB",
+     "previous": 2.05,
+     "estimate": 2.15,
      "actual": null,
      "change": null,
      "impact": "Low",
-     "changePercentage": null,
+     "changePercentage": 0,
      "unit": "%"
     },
     {
-     "date": "2026-11-29 23:50:00",
+     "date": "2026-11-30 03:35:00",
      "country": "JP",
-     "event": "Industrial Production YoY (Oct)",
+     "event": "2-Year JGB Auction",
      "currency": "JPY",
-     "previous": 1.7,
-     "estimate": 4,
+     "previous": 1.905,
+     "estimate": null,
      "actual": null,
      "change": null,
      "impact": "Low",
@@ -1935,7 +1935,7 @@
      "unit": "%"
     }
    ],
-   "ms": 99,
+   "ms": 356,
    "ok": true
   },
   {
@@ -1990,7 +1990,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 23,
+   "ms": 159,
    "ok": true
   },
   {
@@ -2033,7 +2033,7 @@
      "url": "https://247wallst.com/investing/2026/11/28/apple-just-closed-at-a-record-high-the-700-shares-a-66-year-old-bought-10-years-ago-are-now-worth-1-million-and-pay-him-252-a-month-selling-it-all-at-once-would-cost-183000-in-federal-tax/"
     }
    ],
-   "ms": 20,
+   "ms": 157,
    "ok": true
   },
   {
@@ -2073,7 +2073,7 @@
      "founded": "2007-12-31"
     }
    ],
-   "ms": 28,
+   "ms": 192,
    "ok": true
   },
   {
@@ -2140,7 +2140,7 @@
      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm"
     }
    ],
-   "ms": 22,
+   "ms": 178,
    "ok": true
   },
   {
@@ -2170,7 +2170,7 @@
      "averageChange": -0.607804
     }
    ],
-   "ms": 18,
+   "ms": 229,
    "ok": true
   },
   {
@@ -2198,7 +2198,7 @@
      "isMarketOpen": false
     }
    ],
-   "ms": 20,
+   "ms": 189,
    "ok": true
   },
   {
@@ -2224,7 +2224,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 25,
+   "ms": 336,
    "ok": true
   },
   {
@@ -2254,8 +2254,16 @@
      "marketCap": 5210374988000
     }
    ],
-   "ms": 19,
+   "ms": 192,
    "ok": true
   }
- ]
+ ],
+ "cors": {
+  "status": 200,
+  "allowOrigin": "*"
+ },
+ "corsPreflight": {
+  "status": 401,
+  "allowOrigin": "*"
+ }
 }
