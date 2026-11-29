@@ -30,4 +30,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/health_check.py
       - name: Save verdict
-        run: bash scripts/commit_push.sh "data: health check" data/status
+        run: |
+          bash scripts/commit_push.sh "data: health check" data/status

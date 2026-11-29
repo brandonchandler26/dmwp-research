@@ -30,7 +30,8 @@ jobs:
       - name: Commit
         env:
           CUSIPS: ${{ github.event.client_payload.cusips || inputs.cusips }}
-        run: bash scripts/commit_push.sh "data: cusip $CUSIPS" data/bonds
+        run: |
+          bash scripts/commit_push.sh "data: cusip $CUSIPS" data/bonds
       - name: Alert on failure
         if: failure()
         env:

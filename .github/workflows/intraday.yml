@@ -49,7 +49,8 @@ jobs:
         if: steps.gate.outputs.fut == '1'
         run: python scripts/fetch_overnight.py
       - name: Commit
-        run: bash scripts/commit_push.sh "data: intraday/overnight $(date -u +%FT%H%M)" data
+        run: |
+          bash scripts/commit_push.sh "data: intraday/overnight $(date -u +%FT%H%M)" data
       - name: Alert on failure
         if: failure()
         env:

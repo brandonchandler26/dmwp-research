@@ -30,7 +30,8 @@ jobs:
           TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
         run: python scripts/fetch_one.py "$TICKERS"
       - name: Commit
-        run: bash scripts/commit_push.sh "data: on-demand $TICKERS" data
+        run: |
+          bash scripts/commit_push.sh "data: on-demand $TICKERS" data
         env:
           TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
       - name: Alert on failure
