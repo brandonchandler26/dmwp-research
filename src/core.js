@@ -5,7 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const isNum = v => typeof v === 'number' && isFinite(v);
 const fmt = {
@@ -61,8 +61,55 @@ let WS = LS.get('dmwp:ws', null) || JSON.parse(JSON.stringify(DEFAULT_WS));
 WS.settings = Object.assign({}, DEFAULT_WS.settings, WS.settings || {});
 WS.settings.gh = Object.assign({}, DEFAULT_WS.settings.gh, WS.settings.gh || {});
 WS.holdingsTrack = WS.holdingsTrack || [];
-const saveWS = (sync = true) => { LS.set('dmwp:ws', WS); if (sync) GH.autoPush(); };
+WS.tomb = WS.tomb || {};
+/* ---------- Workspace safety: change stamps, tombstones, version history ----------
+   Every model/watchlist carries u = last-edit time; deleted ids leave a tombstone, so two devices can be
+   merged without losing either side's work (newest edit wins per item; nothing is silently dropped). */
+const WSX = {
+  last: null,   // id -> JSON at last save (to detect which items changed)
+  sig(x) { const { u, ...rest } = x; return JSON.stringify(rest); },
+  stamp() {
+    const now = Date.now(), cur = {};
+    for (const x of [...WS.models, ...WS.watchlists]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
+    if (WSX.last) for (const id of Object.keys(WSX.last)) if (!(id in cur)) WS.tomb[id] = now;
+    WSX.last = cur;
+  },
+  merge(remote) {
+    // first sync from an older-format copy: GitHub's version wins unless this device has unsent edits
+    if (!(remote.v >= 2) && !WS.dirty) for (const x of [...(remote.models || []), ...(remote.watchlists || [])]) x.u = Date.now();
+    const tomb = { ...(remote.tomb || {}) }; for (const [k, v] of Object.entries(WS.tomb)) tomb[k] = Math.max(v, tomb[k] || 0);
+    const pick = (a = [], b = []) => {
+      const m = new Map(); for (const x of [...a, ...b]) { const y = m.get(x.id); if (!y || (x.u || 0) > (y.u || 0)) m.set(x.id, x); }
+      const order = [...a, ...b].map(x => x.id).filter((id, i, arr) => arr.indexOf(id) === i);
+      return order.map(id => m.get(id)).filter(x => !(tomb[x.id] > (x.u || 0)));
+    };
+    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack]);
+    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists);
+    WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
+    const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
+    WS.tomb = tomb; WSX.last = null; WSX.stamp();
+    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack]);
+  },
+  // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
+  snap(label, force) {
+    const h = LS.get('dmwp:wshist', []), last = h[h.length - 1], now = Date.now();
+    if (!force && last && now - last.at < 5 * 60e3) { last.at = now; last.data = GH.payload(); }
+    else h.push({ at: now, label: label || 'Auto-save', data: GH.payload() });
+    while (h.length > 40 || (h.length > 5 && !LS.set('dmwp:wshist', h))) h.shift();
+    LS.set('dmwp:wshist', h);
+  },
+  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
+};
+const saveWS = (sync = true) => {
+  WSX.stamp(); WS.dirty = sync ? Date.now() : WS.dirty;
+  if (!LS.set('dmwp:ws', WS)) toast('⚠ Couldn\'t save on this device (storage full or blocked) — use Settings → Back up to file');
+  WSX.snap();
+  if (sync) GH.autoPush();
+};
 const uid = () => Math.random().toString(36).slice(2, 9);
+WSX.stamp();
+// ask the browser not to evict this site's storage (Safari/Chrome honor this for home-screen apps)
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok => { WSX.persisted = ok; }); } catch (e) { }
 
 function parseBlend(s) {
   const out = [];
@@ -107,34 +154,53 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: 'fetch', client_payload: { tickers: tickers.join(',') } }) });
     if (!r.ok) throw new Error(`GitHub ${r.status} — token needs Contents: read & write`);
   },
-  payload() { return { v: 1, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack }; },
+  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, tomb: WS.tomb }; },
+  decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
+  // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
     if (!GH.ok()) return false;
     try {
       const f = await GH.req('config/workspace.json');
       if (!f) { if (!silent) toast('No workspace on GitHub yet — push first'); return false; }
-      const js = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, '')))));
-      GH.sha = f.sha;
-      if (js.models) WS.models = js.models;
-      if (js.watchlists) WS.watchlists = js.watchlists;
-      if (js.holdingsTrack) WS.holdingsTrack = js.holdingsTrack;
-      saveWS(false);
-      if (!silent) toast('Pulled models & watchlists from GitHub');
+      const js = GH.decode(f); GH.sha = f.sha;
+      WSX.snap('Before sync from GitHub', true);
+      const changed = WSX.merge(js);
+      LS.set('dmwp:ws', WS);
+      WS.settings.gh.lastSync = Date.now();
+      // local had edits GitHub didn't → send the merged copy back up
+      if (WS.dirty && changed) GH.push(true); else if (!changed) WS.dirty = 0;
+      LS.set('dmwp:ws', WS);
+      if (!silent) toast('Synced models & watchlists with GitHub');
       return true;
-    } catch (e) { if (!silent) toast('GitHub pull failed: ' + e.message); return false; }
+    } catch (e) { if (!silent) toast('GitHub sync failed: ' + e.message); GH.lastErr = e.message; return false; }
   },
+  // push = fetch latest, merge, then write with the exact version we merged against (retries on a race)
   async push(silent) {
     if (!GH.ok()) return;
-    try {
-      const cur = await GH.req('config/workspace.json');
-      const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(GH.payload(), null, 1)))) };
-      if (cur) body.sha = cur.sha;
-      await GH.req('config/workspace.json', { method: 'PUT', body: JSON.stringify(body) });
-      if (!silent) toast('Saved to GitHub — new tickers load after the next data run');
-    } catch (e) { toast('GitHub save failed: ' + e.message); }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const cur = await GH.req('config/workspace.json');
+        if (cur && cur.sha !== GH.sha) { WSX.merge(GH.decode(cur)); LS.set('dmwp:ws', WS); }
+        const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(GH.payload(), null, 1)))) };
+        if (cur) body.sha = cur.sha;
+        const r = await GH.req('config/workspace.json', { method: 'PUT', body: JSON.stringify(body) });
+        GH.sha = r && r.content && r.content.sha; WS.dirty = 0; WS.settings.gh.lastSync = Date.now(); LS.set('dmwp:ws', WS); GH.lastErr = null; syncDot();
+        if (!silent) toast('Saved to GitHub');
+        return true;
+      } catch (e) {
+        if (/409|422/.test(e.message) && attempt < 2) continue;   // someone else saved in between — re-merge and retry
+        GH.lastErr = e.message; syncDot();
+        toast('⚠ Not backed up to GitHub yet (' + e.message + ') — saved on this device; will retry');
+        setTimeout(() => GH.autoPush(), 60e3);
+        return false;
+      }
+    }
   },
 };
-GH.autoPush = debounce(() => { if (GH.ok() && WS.settings.gh.auto) GH.push(true); }, 4000);
+// little status dot on the gear: green = backed up, amber = waiting to upload, red = last upload failed
+function syncDot() { const g = document.getElementById('gearDot'); if (!g) return; g.className = 'syncdot ' + (!GH.ok() ? 'off' : GH.lastErr ? 'bad' : WS.dirty ? 'wait' : 'ok'); g.title = !GH.ok() ? 'Not connected to GitHub — data lives only on this device' : GH.lastErr ? 'Last GitHub save failed: ' + GH.lastErr : WS.dirty ? 'Changes waiting to upload' : 'Backed up to GitHub'; }
+if (typeof window !== 'undefined') window.addEventListener('online', () => { if (WS.dirty) GH.autoPush(); });
+GH.autoPush = debounce(() => { syncDot(); if (GH.ok() && WS.settings.gh.auto) GH.push(true); }, 4000);
 
 /* ---------- Data layer ---------- */
 const D = { mode: null, meta: {}, universe: new Set(), cache: {}, intra: {}, quotes: {}, qboard: null, hold: {}, chg: {}, feed: null, status: {}, yields: null, hindex: {} };
@@ -145,7 +211,7 @@ async function initData() {
     const u = await getJSON('data/universe.json');
     D.mode = 'live';
     (u.tickers || []).forEach(t => D.universe.add(t));
-    const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), getJSON('data/status.json').catch(() => ({})), getJSON('data/holdings/index.json').catch(() => ({}))]);
+    const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), Promise.all(['prices', 'intraday', 'holdings', 'macro', 'health'].map(k => getJSON('data/status/' + k + '.json').then(v => [k, v]).catch(() => null))).then(async parts => { const st = await getJSON('data/status.json').catch(() => ({})); for (const p of parts) if (p) st[p[0]] = p[1]; return st; }), getJSON('data/holdings/index.json').catch(() => ({}))]);
     D.meta = meta; D.status = status; D.hindex = hidx;
   } catch (e) {
     D.mode = 'demo';

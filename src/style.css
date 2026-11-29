@@ -148,3 +148,8 @@ details summary{cursor:pointer;font-weight:600}
 .report .rsec{margin-top:18px;break-inside:avoid}
 .report h2{font-size:14px;letter-spacing:.06em}
 @media print{.report{border:0;margin:0}.report .rsec{break-inside:avoid}.rhead{-webkit-print-color-adjust:exact;print-color-adjust:exact}.report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.iconbtn{position:relative}
+.syncdot{position:absolute;right:2px;top:4px;width:8px;height:8px;border-radius:50%;display:none}
+.syncdot.ok{display:block;background:#2e9d5b}.syncdot.wait{display:block;background:#d9a400}.syncdot.bad,.syncdot.off{display:block;background:#d0453a}
+#modeBadge.warn{background:#d9a400;color:#1b1b1b}

@@ -265,6 +265,17 @@ def main():
 
         folder = DATA / "holdings" / safe_name(t)
         prev = load_json(folder / "latest.json")
+        # sanity gate: a half-loaded or garbled file must not replace good holdings (and fake a wave of sells)
+        wsum = sum(h["w"] for h in holdings)
+        bad = None
+        if complete and not (80 <= wsum <= 120):
+            bad = f"weights sum to {wsum:.1f}%"
+        elif prev and prev.get("complete") and complete and len(holdings) < 0.6 * prev.get("n", 0):
+            bad = f"only {len(holdings)} holdings vs {prev.get('n')} last time"
+        if bad:
+            print(f"{t}: REJECTED snapshot ({bad}); kept {prev.get('asOf') if prev else 'nothing'}")
+            log.append({"t": t, "ok": False, "err": err + [f"rejected: {bad}; kept previous holdings"]})
+            continue
         if prev and prev.get("asOf") == today:
             # re-run on same day: diff against the previous day's snapshot instead
             hist = sorted((folder / "hist").glob("*.json"))

@@ -82,3 +82,18 @@ Tests: `python tests/test_diff.py` and `node tests/test_engine.js`.
 | Custodian/statement import, households | Models only (by design, no tax lots) |
 | Daily holdings for every ETF and mutual fund | Full daily files for issuers with downloads; top 10 for the rest. Mutual funds publish full holdings only monthly or quarterly anywhere |
 | Works on day one | Needs the 15-minute setup and occasional adapter fixes |
+
+## Data safety & reliability
+
+**Market data (the robot)**
+- Writes are atomic (temp file → rename), so a crashed run never leaves a half-written file.
+- `guard_series` never lets a download replace better data: bad/garbled downloads are rejected, older downloads are ignored, and truncated downloads are spliced onto the saved history. Holdings snapshots that are half-loaded (weights not ~100%, or <60% of last count) are rejected too.
+- A ticker that fails one day keeps its saved file and stays in the universe.
+- Each job writes its own status file (`data/status/<job>.json`); jobs run in separate queues so a busy one can't cancel another; pushes retry 8× with back-off (`scripts/commit_push.sh`).
+- **Watchdog** (`health.yml`, hourly): checks every dataset is present, valid and fresh; re-runs the job that fell behind; opens a "Data health alert" issue (GitHub emails/pushes you) and closes it when clear. Any failed run opens "Robot run failed".
+- Git history is a full, dated backup of every data file.
+
+**Models & watchlists**
+- Stored on the device, in `config/workspace.json` on GitHub (every save is a commit), and in a rolling 40-version history in Settings → Data safety.
+- Sync *merges* item by item (newest edit wins per model/list; deletions carry tombstones), so edits on phone and work computer never overwrite each other. Unsent changes retry automatically and on reconnect.
+- The gear shows a dot: green = backed up, amber = waiting, red = failed / not connected. The header badge turns amber "Check data" when the watchdog finds a problem.

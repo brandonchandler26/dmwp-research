@@ -13,7 +13,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series
 
 START = "2000-01-01"
 TIINGO = os.environ.get("TIINGO_API_KEY", "").strip()
@@ -170,8 +170,19 @@ def main():
             print(f"  retry fail {t}: {e}")
         time.sleep(1)
     missing = [t for t in tickers if t not in got]
-    for t, s in got.items():
-        save_json(DATA / "prices" / f"{safe_name(t)}.json", {"t": t, **s})
+    guarded = []
+    for t in list(got):
+        f = DATA / "prices" / f"{safe_name(t)}.json"
+        old = load_json(f, None)
+        keep, note = guard_series(got[t], old, t)
+        if note:
+            print(f"  guard {t}: {note}")
+            guarded.append(f"{t}: {note}")
+        if keep is None:
+            got.pop(t); missing.append(t); continue
+        got[t] = keep
+        if keep is not old:
+            save_json(f, {"t": t, **{k: v for k, v in keep.items() if k != "t"}})
 
     # Metadata: refresh fully on Mondays or when missing; otherwise keep
     meta = load_json(DATA / "meta.json", {}) or {}
@@ -189,8 +200,11 @@ def main():
             meta[t]["last"] = got[t]["d"][-1]
             meta[t]["src"] = got[t]["src"]
     save_json(DATA / "meta.json", meta)
-    save_json(DATA / "universe.json", {"tickers": sorted(got.keys()), "missing": missing})
-    update_status("prices", {"ok": len(got), "missing": missing})
+    # a ticker that failed today keeps its saved file and stays in the universe (flagged stale by the health check)
+    prev = set((load_json(DATA / "universe.json", {}) or {}).get("tickers", []))
+    kept = {t for t in prev if (DATA / "prices" / f"{safe_name(t)}.json").exists()}
+    save_json(DATA / "universe.json", {"tickers": sorted(set(got) | kept), "missing": missing})
+    update_status("prices", {"ok": len(got), "missing": missing, "guarded": guarded})
     print(f"Saved {len(got)}; missing {missing}")
 
 

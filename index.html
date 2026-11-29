@@ -160,6 +160,11 @@ details summary{cursor:pointer;font-weight:600}
 .report h2{font-size:14px;letter-spacing:.06em}
 @media print{.report{border:0;margin:0}.report .rsec{break-inside:avoid}.rhead{-webkit-print-color-adjust:exact;print-color-adjust:exact}.report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
+.iconbtn{position:relative}
+.syncdot{position:absolute;right:2px;top:4px;width:8px;height:8px;border-radius:50%;display:none}
+.syncdot.ok{display:block;background:#2e9d5b}.syncdot.wait{display:block;background:#d9a400}.syncdot.bad,.syncdot.off{display:block;background:#d0453a}
+#modeBadge.warn{background:#d9a400;color:#1b1b1b}
+
 </style>
 </head>
 <body>
@@ -167,7 +172,7 @@ details summary{cursor:pointer;font-weight:600}
   <a class="brand" href="#/markets" style="text-decoration:none;color:#fff"><b class="bfull">Defining Moments</b><b class="bshort">DMWP</b><span class="bsub">Research</span></a>
   <span class="modebadge" id="modeBadge">…</span>
   <div class="search"><input id="gsearch" placeholder="Ticker, fund, company or CUSIP…" autocomplete="off" autocapitalize="characters"><div class="dd hide" id="gdd"></div></div>
-  <a class="iconbtn" href="#/settings" title="Settings">⚙</a>
+  <a class="iconbtn" href="#/settings" title="Settings">⚙<i id="gearDot" class="syncdot"></i></a>
 </header>
 <div class="shell">
   <nav class="side">
@@ -200,7 +205,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 const isNum = v => typeof v === 'number' && isFinite(v);
 const fmt = {
@@ -256,8 +261,55 @@ let WS = LS.get('dmwp:ws', null) || JSON.parse(JSON.stringify(DEFAULT_WS));
 WS.settings = Object.assign({}, DEFAULT_WS.settings, WS.settings || {});
 WS.settings.gh = Object.assign({}, DEFAULT_WS.settings.gh, WS.settings.gh || {});
 WS.holdingsTrack = WS.holdingsTrack || [];
-const saveWS = (sync = true) => { LS.set('dmwp:ws', WS); if (sync) GH.autoPush(); };
+WS.tomb = WS.tomb || {};
+/* ---------- Workspace safety: change stamps, tombstones, version history ----------
+   Every model/watchlist carries u = last-edit time; deleted ids leave a tombstone, so two devices can be
+   merged without losing either side's work (newest edit wins per item; nothing is silently dropped). */
+const WSX = {
+  last: null,   // id -> JSON at last save (to detect which items changed)
+  sig(x) { const { u, ...rest } = x; return JSON.stringify(rest); },
+  stamp() {
+    const now = Date.now(), cur = {};
+    for (const x of [...WS.models, ...WS.watchlists]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
+    if (WSX.last) for (const id of Object.keys(WSX.last)) if (!(id in cur)) WS.tomb[id] = now;
+    WSX.last = cur;
+  },
+  merge(remote) {
+    // first sync from an older-format copy: GitHub's version wins unless this device has unsent edits
+    if (!(remote.v >= 2) && !WS.dirty) for (const x of [...(remote.models || []), ...(remote.watchlists || [])]) x.u = Date.now();
+    const tomb = { ...(remote.tomb || {}) }; for (const [k, v] of Object.entries(WS.tomb)) tomb[k] = Math.max(v, tomb[k] || 0);
+    const pick = (a = [], b = []) => {
+      const m = new Map(); for (const x of [...a, ...b]) { const y = m.get(x.id); if (!y || (x.u || 0) > (y.u || 0)) m.set(x.id, x); }
+      const order = [...a, ...b].map(x => x.id).filter((id, i, arr) => arr.indexOf(id) === i);
+      return order.map(id => m.get(id)).filter(x => !(tomb[x.id] > (x.u || 0)));
+    };
+    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack]);
+    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists);
+    WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
+    const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
+    WS.tomb = tomb; WSX.last = null; WSX.stamp();
+    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack]);
+  },
+  // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
+  snap(label, force) {
+    const h = LS.get('dmwp:wshist', []), last = h[h.length - 1], now = Date.now();
+    if (!force && last && now - last.at < 5 * 60e3) { last.at = now; last.data = GH.payload(); }
+    else h.push({ at: now, label: label || 'Auto-save', data: GH.payload() });
+    while (h.length > 40 || (h.length > 5 && !LS.set('dmwp:wshist', h))) h.shift();
+    LS.set('dmwp:wshist', h);
+  },
+  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
+};
+const saveWS = (sync = true) => {
+  WSX.stamp(); WS.dirty = sync ? Date.now() : WS.dirty;
+  if (!LS.set('dmwp:ws', WS)) toast('⚠ Couldn\'t save on this device (storage full or blocked) — use Settings → Back up to file');
+  WSX.snap();
+  if (sync) GH.autoPush();
+};
 const uid = () => Math.random().toString(36).slice(2, 9);
+WSX.stamp();
+// ask the browser not to evict this site's storage (Safari/Chrome honor this for home-screen apps)
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok => { WSX.persisted = ok; }); } catch (e) { }
 
 function parseBlend(s) {
   const out = [];
@@ -302,34 +354,53 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: 'fetch', client_payload: { tickers: tickers.join(',') } }) });
     if (!r.ok) throw new Error(`GitHub ${r.status} — token needs Contents: read & write`);
   },
-  payload() { return { v: 1, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack }; },
+  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, tomb: WS.tomb }; },
+  decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
+  // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
     if (!GH.ok()) return false;
     try {
       const f = await GH.req('config/workspace.json');
       if (!f) { if (!silent) toast('No workspace on GitHub yet — push first'); return false; }
-      const js = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, '')))));
-      GH.sha = f.sha;
-      if (js.models) WS.models = js.models;
-      if (js.watchlists) WS.watchlists = js.watchlists;
-      if (js.holdingsTrack) WS.holdingsTrack = js.holdingsTrack;
-      saveWS(false);
-      if (!silent) toast('Pulled models & watchlists from GitHub');
+      const js = GH.decode(f); GH.sha = f.sha;
+      WSX.snap('Before sync from GitHub', true);
+      const changed = WSX.merge(js);
+      LS.set('dmwp:ws', WS);
+      WS.settings.gh.lastSync = Date.now();
+      // local had edits GitHub didn't → send the merged copy back up
+      if (WS.dirty && changed) GH.push(true); else if (!changed) WS.dirty = 0;
+      LS.set('dmwp:ws', WS);
+      if (!silent) toast('Synced models & watchlists with GitHub');
       return true;
-    } catch (e) { if (!silent) toast('GitHub pull failed: ' + e.message); return false; }
+    } catch (e) { if (!silent) toast('GitHub sync failed: ' + e.message); GH.lastErr = e.message; return false; }
   },
+  // push = fetch latest, merge, then write with the exact version we merged against (retries on a race)
   async push(silent) {
     if (!GH.ok()) return;
-    try {
-      const cur = await GH.req('config/workspace.json');
-      const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(GH.payload(), null, 1)))) };
-      if (cur) body.sha = cur.sha;
-      await GH.req('config/workspace.json', { method: 'PUT', body: JSON.stringify(body) });
-      if (!silent) toast('Saved to GitHub — new tickers load after the next data run');
-    } catch (e) { toast('GitHub save failed: ' + e.message); }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const cur = await GH.req('config/workspace.json');
+        if (cur && cur.sha !== GH.sha) { WSX.merge(GH.decode(cur)); LS.set('dmwp:ws', WS); }
+        const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(GH.payload(), null, 1)))) };
+        if (cur) body.sha = cur.sha;
+        const r = await GH.req('config/workspace.json', { method: 'PUT', body: JSON.stringify(body) });
+        GH.sha = r && r.content && r.content.sha; WS.dirty = 0; WS.settings.gh.lastSync = Date.now(); LS.set('dmwp:ws', WS); GH.lastErr = null; syncDot();
+        if (!silent) toast('Saved to GitHub');
+        return true;
+      } catch (e) {
+        if (/409|422/.test(e.message) && attempt < 2) continue;   // someone else saved in between — re-merge and retry
+        GH.lastErr = e.message; syncDot();
+        toast('⚠ Not backed up to GitHub yet (' + e.message + ') — saved on this device; will retry');
+        setTimeout(() => GH.autoPush(), 60e3);
+        return false;
+      }
+    }
   },
 };
-GH.autoPush = debounce(() => { if (GH.ok() && WS.settings.gh.auto) GH.push(true); }, 4000);
+// little status dot on the gear: green = backed up, amber = waiting to upload, red = last upload failed
+function syncDot() { const g = document.getElementById('gearDot'); if (!g) return; g.className = 'syncdot ' + (!GH.ok() ? 'off' : GH.lastErr ? 'bad' : WS.dirty ? 'wait' : 'ok'); g.title = !GH.ok() ? 'Not connected to GitHub — data lives only on this device' : GH.lastErr ? 'Last GitHub save failed: ' + GH.lastErr : WS.dirty ? 'Changes waiting to upload' : 'Backed up to GitHub'; }
+if (typeof window !== 'undefined') window.addEventListener('online', () => { if (WS.dirty) GH.autoPush(); });
+GH.autoPush = debounce(() => { syncDot(); if (GH.ok() && WS.settings.gh.auto) GH.push(true); }, 4000);
 
 /* ---------- Data layer ---------- */
 const D = { mode: null, meta: {}, universe: new Set(), cache: {}, intra: {}, quotes: {}, qboard: null, hold: {}, chg: {}, feed: null, status: {}, yields: null, hindex: {} };
@@ -340,7 +411,7 @@ async function initData() {
     const u = await getJSON('data/universe.json');
     D.mode = 'live';
     (u.tickers || []).forEach(t => D.universe.add(t));
-    const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), getJSON('data/status.json').catch(() => ({})), getJSON('data/holdings/index.json').catch(() => ({}))]);
+    const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), Promise.all(['prices', 'intraday', 'holdings', 'macro', 'health'].map(k => getJSON('data/status/' + k + '.json').then(v => [k, v]).catch(() => null))).then(async parts => { const st = await getJSON('data/status.json').catch(() => ({})); for (const p of parts) if (p) st[p[0]] = p[1]; return st; }), getJSON('data/holdings/index.json').catch(() => ({}))]);
     D.meta = meta; D.status = status; D.hindex = hidx;
   } catch (e) {
     D.mode = 'demo';
@@ -2397,12 +2468,19 @@ function vSettings() {
   <div class="card"><h2>GitHub connection</h2><p class="small">Turns on two things: <b>instant loading</b> of any ticker you type (the app asks your repo's data robot to fetch it, about a minute), and <b>syncing</b> your models and watchlists between your phone and work computer. Create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, limited to <i>only</i> the dmwp-research repo, with <i>Contents: read &amp; write</i>. It's stored only in this browser.</p>
     <div class="grid g2"><input class="in" id="gOwner" placeholder="GitHub username" value="${esc(g.owner)}" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="in" id="gRepo" placeholder="repo name" value="${esc(g.repo)}" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <div class="row" style="margin-top:8px"><input class="in" id="gTok" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" value="${esc(g.token)}" style="flex:1"><label class="small"><input type="checkbox" id="gAuto" ${g.auto ? 'checked' : ''}> auto-save</label></div>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="gSave">Save</button><button class="btn" id="gPull">Pull now</button><button class="btn" id="gPush">Push now</button></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="gSave">Save</button><button class="btn" id="gPull">Sync now</button></div></div>
+  <div class="card"><h2>Data safety</h2>
+    <p class="small" id="sSafe"></p>
+    <p class="tiny muted">Your models and watchlists live in three places: this device, your GitHub repo (every save is a permanent, dated version in its history), and the rolling version list below. Syncing merges the two devices item by item, so an edit on one never wipes out an edit on the other.</p>
+    <details><summary class="small">Version history on this device (${(LS.get('dmwp:wshist', [])).length})</summary><table class="t small">${LS.get('dmwp:wshist', []).slice().reverse().map((h, i, arr) => `<tr><td class="txt l">${esc(new Date(h.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="txt l muted">${esc(h.label)}</td><td class="txt l">${h.data.models.length} models · ${h.data.watchlists.length} lists</td><td><button class="btn sm" data-restore="${arr.length - 1 - i}">Restore</button></td></tr>`).join('')}</table></details>
+    ${GH.ok() ? `<p class="tiny muted">Older versions: <a href="https://github.com/${esc(g.owner)}/${esc(g.repo)}/commits/${esc(g.branch || 'main')}/config/workspace.json" target="_blank" rel="noopener">every saved copy on GitHub →</a></p>` : ''}</div>
   <div class="card"><h2>Appearance &amp; backup</h2><div class="row"><div class="seg" id="sTheme">${[['light', 'Light (brand)'], ['dark', 'Terminal (dark)']].map(([k, l]) => `<button data-k="${k}" class="${WS.settings.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="sExp">Export models &amp; lists</button><label class="btn">Import<input type="file" id="sImp" accept=".json" hidden></label><button class="btn danger" id="sReset">Reset to samples</button></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="sExp">Back up to file</button><label class="btn">Restore from file<input type="file" id="sImp" accept=".json" hidden></label><button class="btn danger" id="sReset">Reset to samples</button></div></div>
   </div><div>
   <div class="card"><h2>Data status</h2><table class="t small"><tr><td class="txt">Mode</td><td class="txt l"><b>${D.mode === 'demo' ? 'Demo (synthetic data)' : 'Live (GitHub data robot)'}</b></td></tr>
     ${['prices', 'intraday', 'holdings', 'macro'].map(k => `<tr><td class="txt">${k}</td><td class="txt l">${st[k] ? esc(new Date(st[k].at).toLocaleString()) + (st[k].missing && st[k].missing.length ? ` · missing: ${esc(st[k].missing.join(', '))}` : '') : '—'}</td></tr>`).join('')}
+    ${st.health ? `<tr><td class="txt">Health check</td><td class="txt l ${st.health.ok ? 'up' : 'down'}">${st.health.ok ? '✓ all checks passed' : '⚠ ' + esc(st.health.problems.slice(0, 4).join(' · '))} <span class="muted">(${esc(new Date(st.health.at).toLocaleString())})</span></td></tr>` : ''}
+    ${st.prices && st.prices.guarded && st.prices.guarded.length ? `<tr><td class="txt">Protected</td><td class="txt l">${esc(st.prices.guarded.length)} bad downloads rejected, prior data kept</td></tr>` : ''}
     <tr><td class="txt">Tickers loaded</td><td class="txt l">${D.universe.size}</td></tr><tr><td class="txt">Funds with holdings</td><td class="txt l">${Object.keys(D.hindex || {}).length}</td></tr></table>
     ${st.holdings && st.holdings.log ? `<details style="margin-top:8px"><summary class="small">Holdings run log</summary><table class="t small">${st.holdings.log.map(x => `<tr><td>${esc(x.t)}</td><td class="txt l ${x.ok ? 'up' : 'down'}">${x.ok ? `${esc(x.src)} · ${x.n} holdings · ${x.events} changes` : esc((x.err || []).join(' | '))}</td></tr>`).join('')}</table></details>` : ''}</div>
   <div class="card"><h2>Where the data comes from</h2><table class="t small">
@@ -2418,11 +2496,15 @@ function vSettings() {
   $('#gSave').onclick = async () => { Object.assign(g, { owner: $('#gOwner').value.trim().toLowerCase(), repo: $('#gRepo').value.trim().toLowerCase(), token: $('#gTok').value.trim(), auto: $('#gAuto').checked }); saveWS(false);
     try { const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}`, { headers: { Authorization: `Bearer ${g.token}` } }); const j = await r.json(); toast(r.ok && j.permissions && j.permissions.push ? 'Connected to GitHub ✓' : r.ok ? 'Connected, but the token can\'t write — give it Contents: Read and write' : 'GitHub said ' + r.status + ' — check username, repo and token'); } catch (e) { toast('Could not reach GitHub'); } };
   $('#gPull').onclick = async () => { await GH.pull(); };
-  $('#gPush').onclick = async () => { await GH.push(); };
+  const safe = () => { const el = $('#sSafe'); if (!el) return; const last = g.lastSync ? new Date(g.lastSync).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
+    el.innerHTML = !GH.ok() ? '<span class="down">⚠ Not connected to GitHub — models and lists exist only on this device.</span> Connect above so they are backed up.' : GH.lastErr ? `<span class="down">⚠ Last upload failed (${esc(GH.lastErr)}).</span> Your changes are safe on this device and will retry automatically.` : WS.dirty ? '<span class="tag">Changes waiting to upload…</span>' : `<span class="up">✓ Backed up to GitHub</span>${last ? ' · last sync ' + esc(last) : ''}`;
+    el.innerHTML += WSX.persisted === false ? '<br><span class="tiny muted">Tip: on iPhone, Share → Add to Home Screen so Safari never clears this app\'s storage.</span>' : ''; };
+  safe();
+  $$('[data-restore]').forEach(b => b.onclick = async () => { const h = LS.get('dmwp:wshist', [])[+b.dataset.restore]; if (h && await sure(`Restore the version from ${new Date(h.at).toLocaleString()}? Your current version is saved to the history first.`)) { WSX.restore(h.data); toast('Restored'); vSettings(); } });
   $$('#sTheme button').forEach(b => b.onclick = () => { WS.settings.theme = b.dataset.k; saveWS(false); applyTheme(); vSettings(); });
   $('#sExp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(GH.payload(), null, 1)], { type: 'application/json' })); a.download = 'dmwp-research-workspace.json'; a.click(); };
-  $('#sImp').onchange = async e => { try { const js = JSON.parse(await e.target.files[0].text()); if (js.models) WS.models = js.models; if (js.watchlists) WS.watchlists = js.watchlists; if (js.holdingsTrack) WS.holdingsTrack = js.holdingsTrack; saveWS(); toast('Imported'); } catch (err) { toast('Could not read that file'); } };
-  $('#sReset').onclick = async () => { if (await sure('Replace your models and watchlists with the samples?')) { const s = WS.settings; WS = JSON.parse(JSON.stringify(DEFAULT_WS)); WS.settings = s; saveWS(); toast('Reset'); } };
+  $('#sImp').onchange = async e => { try { const js = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(js.models) || !Array.isArray(js.watchlists)) throw 0; WSX.restore(js); toast('Imported — previous version kept in history'); vSettings(); } catch (err) { toast('Could not read that file'); } };
+  $('#sReset').onclick = async () => { if (await sure('Replace your models and watchlists with the samples?')) { WSX.restore(JSON.parse(JSON.stringify(DEFAULT_WS))); toast('Reset — previous version kept in history'); vSettings(); } };
 }
 function applyTheme() { document.documentElement.dataset.theme = WS.settings.theme === 'dark' ? 'dark' : 'light'; }
 
@@ -2463,11 +2545,15 @@ function setupSearch() {
   setupSearch();
   await initData();
   if (GH.ok()) await GH.pull(true);
+  syncDot();
+  // re-sync when the app comes back to the foreground (picks up edits made on the other device)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && GH.ok()) GH.pull(true).then(() => { syncDot(); }); });
   if (D.mode === 'live' && GH.ok()) {
     // tickers loaded on demand after the last Pages deploy
     try { const r = await fetch(`https://api.github.com/repos/${WS.settings.gh.owner}/${WS.settings.gh.repo}/contents/data/ondemand?ref=${WS.settings.gh.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${WS.settings.gh.token}` } }); if (r.ok) (await r.json()).forEach(f => { const t = f.name.replace(/\.json$/, '').replace(/^_/, '^'); if (!D.universe.has(t)) OD.known[t] = true; }); } catch (e) { }
   }
   const b = $('#modeBadge'); b.textContent = D.mode === 'demo' ? 'Demo data' : (WS.settings.finnhub ? 'Live' : 'Delayed'); b.classList.toggle('live', D.mode === 'live');
+  { const h = (D.status || {}).health; if (h && !h.ok) { b.textContent = 'Check data'; b.classList.remove('live'); b.classList.add('warn'); b.style.cursor = 'pointer'; b.title = h.problems.join('\n'); b.onclick = () => nav('#/settings'); } }
   window.addEventListener('hashchange', route);
   route();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) QW.tick(); });

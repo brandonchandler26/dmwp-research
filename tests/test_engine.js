@@ -1,8 +1,8 @@
 // Node check of the browser engine: node tests/test_engine.js
 const fs=require('fs'),vm=require('vm');
-const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:undefined,document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
+const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})(),document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -51,4 +51,24 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
   const d=diffHoldings({complete:true,holdings:[{k:'A',w:5,sh:100},{k:'B',w:5,sh:100},{k:'C',w:5,sh:100},{k:'D',w:5,sh:100}]},{complete:true,holdings:[{k:'A',w:5,sh:103},{k:'B',w:5.2,sh:103},{k:'C',w:5,sh:110},{k:'E',w:1,sh:5}]});
   const ty=Object.fromEntries(d.ev.map(x=>[x.k,x.type]));
   ok(Math.abs(d.flow-3)<1e-9&&ty.C==='ADD'&&ty.B==='DRIFT'&&ty.E==='NEW'&&ty.D==='EXIT'&&!ty.A,'JS diff matches Python rules '+JSON.stringify(ty));
+
+  // ---- workspace merge: two devices never lose each other's work ----
+  {
+    const {WSX,GH,saveWS,getWS}=ctx.API; const WS=getWS(); const clone=o=>JSON.parse(JSON.stringify(o));
+    WS.dirty=0; saveWS(false);
+    const base=clone(GH.payload());
+    // device B (remote) edits m1 and adds a new model; device A (local) edits m2 and deletes w3
+    const remote=clone(base); remote.v=2; remote.models[0].name='Growth EDITED ON B'; remote.models[0].u=Date.now()+5000;
+    remote.models.push({id:'zB',name:'New on B',holdings:[{t:'SPY',w:100}],u:Date.now()+5000});
+    await new Promise(r=>setTimeout(r,5));
+    WS.models[1].name='Value EDITED ON A'; WS.watchlists=WS.watchlists.filter(w=>w.id!=='w3'); saveWS(false);
+    WSX.merge(remote);
+    const names=WS.models.map(m=>m.name);
+    ok(names.includes('Growth EDITED ON B'),'merge keeps remote edit');
+    ok(names.includes('Value EDITED ON A'),'merge keeps local edit');
+    ok(names.includes('New on B'),'merge keeps model created on other device');
+    ok(!WS.watchlists.some(w=>w.id==='w3'),'deletion on one device is honored (tombstone)');
+    // merging the same thing twice changes nothing
+    ok(WSX.merge(clone(remote))===false,'merge is idempotent');
+  }
 })();

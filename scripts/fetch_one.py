@@ -9,7 +9,7 @@ The daily run picks up every data/ondemand/*.json ticker from then on.
 import sys
 import re
 
-from common import DATA, save_json, safe_name, now_iso
+from common import DATA, save_json, safe_name, now_iso, load_json, guard_series
 from fetch_prices import from_tiingo, yf_batch, meta_for, TIINGO
 
 
@@ -43,7 +43,18 @@ def main(raw):
             save_json(DATA / "ondemand" / f"{safe_name(t)}.json", status)
             print(status["msg"])
             continue
-        save_json(DATA / "prices" / f"{safe_name(t)}.json", {"t": t, **s})
+        pf = DATA / "prices" / f"{safe_name(t)}.json"
+        old = load_json(pf, None)
+        keep, note = guard_series(s, old, t)
+        if note:
+            print(f"guard {t}: {note}")
+        if keep is None:
+            status["msg"] = f"Price data for {t} failed validation ({note})."
+            save_json(DATA / "ondemand" / f"{safe_name(t)}.json", status)
+            continue
+        s = keep
+        if keep is not old:
+            save_json(pf, {"t": t, **{k: v for k, v in s.items() if k != "t"}})
         try:
             m = meta_for(t)
         except Exception as e:  # noqa

@@ -14,11 +14,12 @@ on:
     paths: ["config/**"]       # re-run when you add tickers/models
 
 concurrency:
-  group: data-robot
+  group: robot-daily
   cancel-in-progress: false
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   run:
@@ -42,10 +43,9 @@ jobs:
         run: python scripts/fetch_macro.py
         continue-on-error: true
       - name: Commit data
-        run: |
-          git config user.name "dmwp-data-robot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet && exit 0
-          git commit -m "data: daily $(date -u +%F)"
-          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
+        run: bash scripts/commit_push.sh "data: daily $(date -u +%F)" data
+      - name: Alert on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/alert_failure.py

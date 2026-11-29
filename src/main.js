@@ -35,11 +35,15 @@ function setupSearch() {
   setupSearch();
   await initData();
   if (GH.ok()) await GH.pull(true);
+  syncDot();
+  // re-sync when the app comes back to the foreground (picks up edits made on the other device)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && GH.ok()) GH.pull(true).then(() => { syncDot(); }); });
   if (D.mode === 'live' && GH.ok()) {
     // tickers loaded on demand after the last Pages deploy
     try { const r = await fetch(`https://api.github.com/repos/${WS.settings.gh.owner}/${WS.settings.gh.repo}/contents/data/ondemand?ref=${WS.settings.gh.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${WS.settings.gh.token}` } }); if (r.ok) (await r.json()).forEach(f => { const t = f.name.replace(/\.json$/, '').replace(/^_/, '^'); if (!D.universe.has(t)) OD.known[t] = true; }); } catch (e) { }
   }
   const b = $('#modeBadge'); b.textContent = D.mode === 'demo' ? 'Demo data' : (WS.settings.finnhub ? 'Live' : 'Delayed'); b.classList.toggle('live', D.mode === 'live');
+  { const h = (D.status || {}).health; if (h && !h.ok) { b.textContent = 'Check data'; b.classList.remove('live'); b.classList.add('warn'); b.style.cursor = 'pointer'; b.title = h.problems.join('\n'); b.onclick = () => nav('#/settings'); } }
   window.addEventListener('hashchange', route);
   route();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) QW.tick(); });
