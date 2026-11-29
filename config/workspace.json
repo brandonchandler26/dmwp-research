@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-29T17:15:56.906Z",
+ "savedAt": "2026-11-29T17:28:46.152Z",
  "models": [
   {
    "id": "m1",
@@ -233,7 +233,29 @@
  "holdingsTrack": [
   "DFEM"
  ],
- "wlViews": [],
+ "wlViews": [
+  {
+   "id": "v_over",
+   "name": "Overview",
+   "cols": [
+    "last",
+    "chg",
+    "d1",
+    "wtd",
+    "mtd",
+    "qtd",
+    "ytd",
+    "y1",
+    "y3",
+    "er",
+    "yld",
+    "vs200",
+    "spark3m"
+   ],
+   "heat": false,
+   "u": 1795973321846
+  }
+ ],
  "alerts": [
   {
    "id": "aqfoeqt2",
