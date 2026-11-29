@@ -14,13 +14,38 @@ class Chart {
     this.el = el; el.classList.add('chartbox');
     el.innerHTML = '<div class="tip"></div><div class="cv"><canvas></canvas><canvas></canvas></div>';
     [this.cb, this.co] = el.querySelectorAll('canvas'); this.tip = el.querySelector('.tip'); this.cv = el.querySelector('.cv');
-    const move = e => { const r = this.co.getBoundingClientRect(); this.cross(e.clientX - r.left, e.clientY - r.top); };
-    this.co.addEventListener('pointermove', move);
-    this.co.addEventListener('pointerdown', move);
-    this.co.addEventListener('pointerleave', () => this.cross(null));
+    /* Measure a move between two dates (like Apple Stocks):
+       mouse: click and drag, release to keep the result · touch: press and hold ~⅓s, then slide · or two fingers.
+       The result stays on screen until the next tap/click. */
+    const co = this.co; co.style.touchAction = 'pan-y';
+    const pos = e => { const r = co.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const idxAt = x => { const L = this.L; return L ? Math.max(0, Math.min(L.n - 1, Math.floor((x - L.padL) / L.step))) : 0; };
+    const pts = new Map(); let down = null, mode = null, lp = null;
+    const two = () => { const [p1, p2] = [...pts.values()]; this.M = { a: idxAt(p1.x), b: idxAt(p2.x) }; this.cross(null); };
+    co.addEventListener('pointerdown', e => {
+      const p = pos(e); pts.set(e.pointerId, p);
+      if (pts.size === 2) { clearTimeout(lp); mode = 'measure'; two(); return; }
+      this.M = null; down = { ...p, touch: e.pointerType !== 'mouse' }; mode = null;
+      if (e.pointerType === 'mouse') co.setPointerCapture(e.pointerId);
+      this.cross(p.x, p.y);
+      if (down.touch) lp = setTimeout(() => { mode = 'measure'; this.M = { a: idxAt(down.x), b: idxAt(down.x) }; try { navigator.vibrate && navigator.vibrate(8); } catch (x) { } this.cross(null); }, 320);
+    });
+    co.addEventListener('pointermove', e => {
+      const p = pos(e); if (pts.has(e.pointerId)) pts.set(e.pointerId, p);
+      if (pts.size === 2 && mode === 'measure') { two(); return; }
+      if (mode === 'measure' && this.M) { e.preventDefault(); this.M.b = idxAt(p.x); this.cross(null); return; }
+      if (down && !down.touch && e.buttons === 1 && Math.abs(p.x - down.x) > 4) { mode = 'measure'; this.M = { a: idxAt(down.x), b: idxAt(p.x) }; this.cross(null); return; }
+      if (down && down.touch && Math.hypot(p.x - down.x, p.y - down.y) > 8) clearTimeout(lp);   // a scrub, not a hold
+      if (this.M && this.M.done) return;   // keep the finished measurement on screen
+      this.cross(p.x, p.y);
+    });
+    const end = e => { pts.delete(e.pointerId); clearTimeout(lp); if (this.M && mode === 'measure') { this.M.done = true; if (this.M.a === this.M.b) this.M = null; this.cross(null); } if (!pts.size) { mode = null; down = null; } };
+    co.addEventListener('pointerup', end); co.addEventListener('pointercancel', end);
+    co.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !this.M) this.cross(null); });
+    co.addEventListener('contextmenu', e => e.preventDefault());
     this.ro = new ResizeObserver(() => this.cfg && this.draw()); this.ro.observe(this.cv);
   }
-  set(cfg) { this.cfg = cfg; this.draw(); }
+  set(cfg) { this.cfg = cfg; this.M = null; this.draw(); }
   draw() {
     const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const cfg = this.cfg, el = this.el, dpr = window.devicePixelRatio || 1;
@@ -162,6 +187,7 @@ class Chart {
       g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(lab, Math.min(L.W - L.padR - tw / 2, Math.max(tw / 2, x)), L.H - L.axisH / 2); g.textAlign = 'left';
       L.S.forEach((s, si) => { const v = s.y[i]; if (v === null || v === undefined) return; g.fillStyle = s.color || cssv('--c' + (si + 1)); g.beginPath(); g.arc(x, L.Y(v), 3.5, 0, 7); g.fill(); });
     }
+    if (this.M) return this.measure(g);
     // tooltip / legend
     const parts = [];
     const lbl = xLabel(cfg.x[i], cfg, L.n, true);
@@ -178,7 +204,36 @@ class Chart {
       if (p.kind === 'macd' && p.macd[i] !== null) parts.push(`MACD ${p.macd[i].toFixed(2)} / ${p.signal[i] !== null ? p.signal[i].toFixed(2) : '—'}`);
       if (p.kind === 'dd' && p.y[i] !== null) parts.push(`DD ${(p.y[i] * 100).toFixed(1)}%`);
     });
-    this.tip.innerHTML = parts.join(' &nbsp; ');
+    this.tip.innerHTML = parts.join(' &nbsp; '); this.tip.classList.remove('meas');
+  }
+  measure(g) {
+    const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
+    const L = this.L, cfg = this.cfg; let a = Math.min(this.M.a, this.M.b), b = Math.max(this.M.a, this.M.b);
+    const xa = L.X(a), xb = L.X(b), top = L.padT, bot = L.H - L.axisH;
+    const raw = (s, k) => (k === 'tr' ? s.mt : s.mp) || s.y || s.c;
+    const m0 = raw(cfg.series[0], 'p'), up = m0 && m0[b] >= m0[a];
+    const tone = up ? (cfg.colors && cfg.colors.up) || cssv('--up') : (cfg.colors && cfg.colors.down) || cssv('--down');
+    g.fillStyle = hexA(tone, .10); g.fillRect(xa, top, xb - xa, bot - top);
+    g.strokeStyle = tone; g.lineWidth = 1.2; [xa, xb].forEach(x => { g.beginPath(); g.moveTo(x, top); g.lineTo(x, bot); g.stroke(); });
+    L.S.forEach((s, si) => [a, b].forEach(i => { const v = s.y[i]; if (v === null || v === undefined) return; g.fillStyle = s.color || cssv('--c' + (si + 1)); g.beginPath(); g.arc(L.X(i), L.Y(v), 4, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); }));
+    // date tags on the axis
+    g.font = '11px ' + cssv('--mono'); g.textBaseline = 'middle'; g.textAlign = 'center';
+    [[a, xa], [b, xb]].forEach(([i, x]) => { const lab = xLabel(cfg.x[i], cfg, L.n, true).replace('Week of ', ''); const tw = g.measureText(lab).width + 10; const cx = Math.min(L.W - L.padR - tw / 2, Math.max(tw / 2, x)); g.fillStyle = tone; g.fillRect(cx - tw / 2, bot + 1, tw, L.axisH - 2); g.fillStyle = '#fff'; g.fillText(lab, cx, bot + L.axisH / 2); });
+    g.textAlign = 'left';
+    const pctS = v => (v > 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
+    const d0 = xLabel(cfg.x[a], cfg, L.n, true).replace('Week of ', ''), d1 = xLabel(cfg.x[b], cfg, L.n, true).replace('Week of ', '');
+    const days = cfg.intraday ? null : Math.round((Date.parse(cfg.x[b]) - Date.parse(cfg.x[a])) / 864e5);
+    const rows = cfg.series.map((s, si) => {
+      const c = s.color || cssv('--c' + (si + 1)); const p = raw(s, 'p'), t = s.mt;
+      if (!p || p[a] === null || p[b] === null || p[a] === undefined || p[b] === undefined) return '';
+      const pr = p[b] / p[a] - 1, tr = t && t[a] && t[b] ? t[b] / t[a] - 1 : null;
+      const yrs = days ? days / 365.25 : 0;
+      const ann = yrs > 1.05 ? ` <span class="muted">(${pctS(Math.pow(1 + (tr ?? pr), 1 / yrs) - 1)}/yr)</span>` : '';
+      const dollars = si === 0 && s.mp ? `<b class="${pr >= 0 ? 'up' : 'down'}">${pr >= 0 ? '+' : ''}${fmt.p(p[b] - p[a])}</b> ` : '';
+      return `<span style="color:${c}">●</span> ${esc(s.name)} ${dollars}<b class="${pr >= 0 ? 'up' : 'down'}">${pctS(pr)}</b> <span class="muted">${s.mpLabel || 'price'}</span>${tr !== null && Math.abs(tr - pr) > 5e-5 ? ` · <b class="${tr >= 0 ? 'up' : 'down'}">${pctS(tr)}</b> <span class="muted">total return</span>` : ''}${ann}`;
+    }).filter(Boolean);
+    this.tip.innerHTML = `<b>${esc(d0)} → ${esc(d1)}</b>${days ? ` <span class="muted">(${days} days)</span>` : ''} &nbsp; ${rows.join(' &nbsp;&nbsp; ')} <span class="muted tiny">· tap chart to clear</span>`;
+    this.tip.classList.add('meas');
   }
 }
 function line(g, a, X, Y, color, w = 1.4, dash) {

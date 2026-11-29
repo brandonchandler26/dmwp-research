@@ -181,3 +181,6 @@ table.wl tr.tot2 td{font-weight:600;color:var(--muted)}
 .cpo{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;border-bottom:1px solid var(--line);font-size:13px}
 .btn.ghost{background:transparent;border-color:transparent}
 @media(max-width:720px){table.wl td .nm{max-width:104px;font-size:11px}table.wl td.stick{max-width:118px}}
+
+.chartbox canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chartbox .tip.meas{background:var(--panel2);border-radius:6px;padding:4px 8px;font-family:var(--sans)}

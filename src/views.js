@@ -118,12 +118,13 @@ async function vChart(t) {
   const cmpCol = (ct, i) => S.cmpColors[ct] || CMP_DEF[i % CMP_DEF.length];
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row"><div class="seg" id="typ">${[['candle', 'Candle'], ['ohlc', 'Bars'], ['line', 'Line'], ['area', 'Area']].map(([x, lb]) => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${lb}</button>`).join('')}</div>
-      <div class="seg" id="scl">${[['log', 'Log'], ['lin', 'Linear']].map(([k, l]) => `<button data-v="${k}" class="${S.scale === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
+      <div class="seg" id="scl">${[['log', 'Log'], ['lin', 'Linear']].map(([k, l]) => `<button data-v="${k}" class="${S.scale === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg" id="bas" title="Price = what the ticker trades at (like Apple/Yahoo charts). Total return = price with dividends reinvested.">${[['pr', 'Price'], ['tr', 'Total return']].map(([k, l]) => `<button data-v="${k}" class="${(S.basis || 'pr') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
     <div class="row" style="margin-bottom:8px" id="inds">
       <span class="chip on" style="cursor:default">${swatch('main', col('main'), 'Price line color')}${esc(t.replace('^', ''))}</span>
       <span class="chip on" style="cursor:default">${swatch('up', col('up'), 'Up-day color')}${swatch('down', col('down'), 'Down-day color')}Up / down</span>
@@ -141,6 +142,7 @@ async function vChart(t) {
   $$('#rng button').forEach(b => b.onclick = () => { S.range = b.textContent; $$('#rng button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   $$('#typ button').forEach(b => b.onclick = () => { S.type = b.dataset.v; $$('#typ button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   $$('#scl button').forEach(b => b.onclick = () => { S.scale = b.dataset.v; $$('#scl button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
+  $$('#bas button').forEach(b => b.onclick = () => { S.basis = b.dataset.v; $$('#bas button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   $$('#inds .chip[data-k]').forEach(c => c.onclick = e => { if (e.target.closest('.swatch')) return; S.ind[c.dataset.k] = !S.ind[c.dataset.k]; c.classList.toggle('on'); redraw(); });
   $$('.chartcard input[type=color]').forEach(inp => {
     inp.onclick = e => e.stopPropagation();
@@ -158,7 +160,14 @@ async function vChart(t) {
   await redraw();
   const st = await tickerStats(t);
   const kv = [];
-  if (st) kv.push(['52-wk range', `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)}`], ['From 52-wk high', fmt.pct(st.last / st.hi52 - 1, 1)], ['YTD', fmt.pct(st.ytd)], ['1Y', fmt.pct(st.y1)], ['3Y ann.', fmt.pct(st.y3)], ['5Y ann.', fmt.pct(st.y5)], ['10Y ann.', fmt.pct(st.y10)], ['vs SMA 50', fmt.pct(st.sma50 ? st.last / st.sma50 - 1 : null, 1)], ['vs SMA 200', fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)], ['RSI 14', fmt.x(st.rsi, 1)], ['Avg vol (3M)', fmt.big(st.avgVol)], ['History from', st.first]);
+  const wc = await wlCalc(t, null).catch(() => null);
+  if (wc) {
+    const q = await Q.get(t).catch(() => null), Lv = wlLive(wc, q), y0 = Lv.asOf.slice(0, 4) + '-01-01';
+    const both = (a, b) => `<span class="${cls(a)}">${fmt.pct(a)}</span> <span class="muted">/</span> <span class="${cls(b)}" style="font-weight:500">${fmt.pct(b)}</span>`;
+    kv.push(['YTD <span class="muted tiny">total / price</span>', both(Lv.ret(y0, true), Lv.ret(y0, false))], ['1Y <span class="muted tiny">total / price</span>', both(Lv.retBack(0, 1, true), Lv.retBack(0, 1, false))], ['3Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(3, true), Lv.ann(3, false))], ['5Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(5, true), Lv.ann(5, false))], ['10Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(10, true), Lv.ann(10, false))], ['TTM dist. yield', isNum(wc.ttmYld) ? (wc.ttmYld * 100).toFixed(2) + '%' : '—']);
+    const yb = $('#ytdBoth'); if (yb) yb.innerHTML = `YTD <b class="${cls(Lv.ret(y0, true))}">${fmt.pct(Lv.ret(y0, true))}</b> total return · <b class="${cls(Lv.ret(y0, false))}">${fmt.pct(Lv.ret(y0, false))}</b> price <span class="muted tiny">(from Dec 31 close ${fmt.p(wc.s.c[wd.before(wc.s.d, y0)])})</span>`;
+  }
+  if (st) kv.push(['52-wk range', `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)}`], ['From 52-wk high', fmt.pct(st.last / st.hi52 - 1, 1)], ['vs SMA 50', fmt.pct(st.sma50 ? st.last / st.sma50 - 1 : null, 1)], ['vs SMA 200', fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)], ['RSI 14', fmt.x(st.rsi, 1)], ['Avg vol (3M)', fmt.big(st.avgVol)], ['History from', st.first]);
   if (m.erPct != null) kv.push(['Expense ratio', fmt.w(m.erPct)]);
   if (m.aum) kv.push(['Assets', '$' + fmt.big(m.aum)]);
   if (m.category) kv.push(['Category', esc(m.category)]);
@@ -206,6 +215,8 @@ async function drawMain(t, S) {
     if (!s) { const box = $('#chart'); box.classList.remove('chartbox'); loadPanel(box, [t], () => vChart(t)); return; }
     full = s;
     x = s.d; o = s.o; h = s.h; l = s.l; c = s.c; v = s.v;
+    // Total-return basis: scale every bar by its dividend-adjustment factor (ac/c), the way "adjusted" charts do
+    if (S.basis === 'tr') { const f = s.c.map((cc, i) => s.ac[i] / cc); o = o.map((z, i) => z * f[i]); h = h.map((z, i) => z * f[i]); l = l.map((z, i) => z * f[i]); c = s.ac; }
   }
   const n = x.length;
   const i0 = intra ? intraStart : (typeof rk === 'string' && rk[0] === 'i') ? Math.max(0, n - 21) : rk === 'max' ? 0 : rk === 'ytd' ? Math.max(0, x.findIndex(d => d >= `${new Date().getFullYear()}-01-01`) - 1) : Math.max(0, n - 1 - rk);
@@ -221,7 +232,7 @@ async function drawMain(t, S) {
   const pick = a => idx.map(i => a[i]);   // sample a full-length daily series at the shown bars
   const useLog = S.scale !== 'lin';
   const cfg = { x: X, intraday: intra, days, pct, agg, log: useLog, bg: '#FFFFFF', colors: { up: C.up, down: C.down },
-    series: [{ name: t.replace('^', ''), o: O, h: Hh, l: Lw, c: Cc, y: Cc, type: pct ? 'line' : S.type, color: C.main }], overlays: [], bands: [], panes: [] };
+    series: [{ name: t.replace('^', ''), o: O, h: Hh, l: Lw, c: Cc, y: Cc, type: pct ? 'line' : S.type, color: C.main, mp: intra ? Cc : pick(full.c), mt: intra ? null : pick(full.ac) }], overlays: [], bands: [], panes: [] };
   if (S.ind.sma50) cfg.overlays.push({ name: 'SMA 50', y: pick(Ind.sma(c, 50)), color: C.sma50 });
   if (S.ind.sma200) cfg.overlays.push({ name: 'SMA 200', y: pick(Ind.sma(c, 200)), color: C.sma200 });
   if (S.ind.ema20) cfg.overlays.push({ name: 'EMA 20', y: pick(Ind.ema(c, 20)), color: C.ema20 });
@@ -234,14 +245,18 @@ async function drawMain(t, S) {
     for (const [k, ct] of cmp.entries()) {
       let y;
       if (intra) { const s2 = await intraday(ct); if (!s2) continue; const mp = new Map(s2.ts.map((ts, i) => [ts, s2.c[i]])); let last = null; y = cfg.x.map(ts => { if (mp.has(ts)) last = mp.get(ts); return last; }); }
-      else { const s2 = await prices(ct); if (!s2) { note += `No data for ${ct} yet. `; OD.ensure([ct]).then(r => r.ok && location.hash.startsWith('#/chart') && drawMain(t, S)); continue; } const mp = new Map(s2.d.map((d, i) => [d, s2.ac[i]])); let last = null; y = cfg.x.map(d => { if (mp.has(d)) last = mp.get(d); return last; }); }
-      cfg.series.push({ name: ct.replace('^', ''), y, type: 'line', color: S.cmpColors[ct] || CMP_DEF[k % CMP_DEF.length] });
+      let yp = null, yt = null;
+      if (!intra) { const s2 = await prices(ct); if (!s2) { note += `No data for ${ct} yet. `; OD.ensure([ct]).then(r => r.ok && location.hash.startsWith('#/chart') && drawMain(t, S)); continue; }
+        const al = arr => { const mp = new Map(s2.d.map((d, i) => [d, arr[i]])); let last = null; return cfg.x.map(d => { if (mp.has(d)) last = mp.get(d); return last; }); };
+        yp = al(s2.c); yt = al(s2.ac); y = S.basis === 'tr' ? yt : yp; }
+      cfg.series.push({ name: ct.replace('^', ''), y, type: 'line', color: S.cmpColors[ct] || CMP_DEF[k % CMP_DEF.length], mp: yp || y, mt: yt });
     }
-    // main series on adjusted close for a fair total-return comparison
-    if (!intra) cfg.series[0].y = full.ac.slice(i0);
-    note += 'Compare mode: % change from the first visible day' + (intra ? '.' : ', total return (dividends included).');
+    if (!intra) cfg.series[0].y = (S.basis === 'tr' ? full.ac : full.c).slice(i0);
+    note += 'Compare mode: % change from the first visible day' + (intra ? '.' : S.basis === 'tr' ? ', total return (dividends reinvested).' : ', price only (switch to Total return to include dividends).');
   }
+  if (!intra && !pct) note += S.basis === 'tr' ? ' Total-return basis: past prices are adjusted down for dividends paid since.' : ' Price basis (dividends not included).';
   if (useLog) note += ' Log scale.';
+  note += ' Tip: click-and-drag (or press, hold and slide on a phone) to measure the change between two dates.';
   CH.set(cfg);
   $('#chNote').textContent = note.trim();
 }
@@ -1037,7 +1052,7 @@ async function vFunds(t) {
   const m = metaOf(t), st = await tickerStats(t);
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
-    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
+    <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" onclick="window.print()">Print</button></div></div>
   <div class="card" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
   <div class="grid g2"><div class="card"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
