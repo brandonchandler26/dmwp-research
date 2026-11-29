@@ -1,0 +1,221 @@
+{
+ "v": 1,
+ "savedAt": "2026-11-29T02:32:26.208Z",
+ "models": [
+  {
+   "id": "m1",
+   "name": "Growth Sleeve (sample)",
+   "benchmark": "QQQ",
+   "rebalance": "Q",
+   "holdings": [
+    {
+     "t": "SCHG",
+     "w": 25
+    },
+    {
+     "t": "QQQ",
+     "w": 25
+    },
+    {
+     "t": "ILCG",
+     "w": 25
+    },
+    {
+     "t": "FAGCX",
+     "w": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "m2",
+   "name": "Value Sleeve (sample)",
+   "benchmark": "SPY",
+   "rebalance": "Q",
+   "holdings": [
+    {
+     "t": "SCHV",
+     "w": 25
+    },
+    {
+     "t": "DGRO",
+     "w": 25
+    },
+    {
+     "t": "FVAL",
+     "w": 25
+    },
+    {
+     "t": "SCHD",
+     "w": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "m3",
+   "name": "Balanced 60/40 (sample)",
+   "benchmark": "SPY 60, AGG 40",
+   "rebalance": "Q",
+   "holdings": [
+    {
+     "t": "VOO",
+     "w": 30
+    },
+    {
+     "t": "SCHG",
+     "w": 10
+    },
+    {
+     "t": "SCHD",
+     "w": 10
+    },
+    {
+     "t": "VEA",
+     "w": 7
+    },
+    {
+     "t": "IEMG",
+     "w": 3
+    },
+    {
+     "t": "BND",
+     "w": 25
+    },
+    {
+     "t": "BIV",
+     "w": 10
+    },
+    {
+     "t": "CASH",
+     "w": 5
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "s5kxwzq",
+   "name": "100 equity test",
+   "benchmark": "SPY",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FVAL",
+     "w": 12,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 12
+    },
+    {
+     "t": "SCHG",
+     "w": 12
+    },
+    {
+     "t": "QQQ",
+     "w": 12
+    },
+    {
+     "t": "WINN",
+     "w": 5,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "DYNF",
+     "w": 5,
+     "proxy": "SPY"
+    },
+    {
+     "t": "VOE",
+     "w": 6
+    },
+    {
+     "t": "IMCG",
+     "w": 6
+    },
+    {
+     "t": "FESM",
+     "w": 8,
+     "proxy": "IWM"
+    },
+    {
+     "t": "SMH",
+     "w": 3
+    },
+    {
+     "t": "BAI",
+     "w": 3,
+     "proxy": "XLK"
+    },
+    {
+     "t": "FNDF",
+     "w": 10,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 6,
+     "proxy": "EEM"
+    }
+   ],
+   "notes": ""
+  }
+ ],
+ "watchlists": [
+  {
+   "id": "w1",
+   "name": "Core Sleeves",
+   "tickers": [
+    "SCHG",
+    "QQQ",
+    "ILCG",
+    "WINN",
+    "FAGCX",
+    "SCHV",
+    "DGRO",
+    "FVAL",
+    "SCHD",
+    "DYNF",
+    "VOO"
+   ]
+  },
+  {
+   "id": "w2",
+   "name": "Sectors",
+   "tickers": [
+    "XLK",
+    "XLC",
+    "XLY",
+    "XLF",
+    "XLV",
+    "XLI",
+    "XLP",
+    "XLE",
+    "XLB",
+    "XLU",
+    "XLRE"
+   ]
+  },
+  {
+   "id": "w3",
+   "name": "Macro",
+   "tickers": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "EFA",
+    "EEM",
+    "AGG",
+    "TLT",
+    "HYG",
+    "GLD",
+    "USO",
+    "UUP",
+    "^VIX",
+    "^TNX"
+   ]
+  }
+ ],
+ "holdingsTrack": []
+}
