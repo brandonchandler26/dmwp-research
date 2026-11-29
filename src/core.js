@@ -383,6 +383,10 @@ async function holdingsOf(t) {
   if (D.mode === 'demo') h = Demo.holdings(t);
   else {
     try { h = await getJSON(`data/holdings/${safeT(t)}/latest.json`); } catch (e) { h = null; }
+    if (!h && typeof FMPX !== 'undefined' && FMPX.on()) {   // a fund the robot doesn't track: full holdings live from FMP
+      const rows = await FMPX.get('etf/holdings', { symbol: t }, 3600e3);
+      if (Array.isArray(rows) && rows.length) h = { etf: t, asOf: (rows[0].updatedAt || '').slice(0, 10), source: 'FMP (live)', complete: true, n: rows.length, holdings: rows.map(r => ({ tk: r.asset || '', k: r.asset || r.name, nm: r.name || r.asset, w: +r.weightPercentage || 0, sh: r.sharesNumber, mv: r.marketValue, id: r.securityCusip })).sort((a, b) => b.w - a.w) };
+    }
     if (!h) { const m = metaOf(t); if (m.top && m.top.length) h = { etf: t, asOf: m.last, source: 'top10 (Yahoo)', complete: false, n: m.top.length, holdings: m.top.map(x => ({ ...x, k: x.tk })) }; }
   }
   return (D.hold[t] = h);

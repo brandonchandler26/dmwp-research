@@ -177,7 +177,7 @@ const WCOLS = [
   { id: 'upcap', g: 'Risk', l: 'Up capture', k: 'pctn', desc: 'Share of the benchmark\'s up-months gain captured, 3 years (monthly)', get: x => x.o.upCap },
   { id: 'dncap', g: 'Risk', l: 'Down capture', k: 'pctn', desc: 'Share of the benchmark\'s down-months loss captured, 3 years (lower is better)', get: x => x.o.dnCap },
   { id: 'updays', g: 'Risk', l: 'Up days 1Y', k: 'pctn', desc: 'Share of trading days with a gain, last year', get: x => x.o.upDays },
-  { id: 'betaY', g: 'Risk', l: 'Beta (Yahoo)', k: 'x', desc: 'Beta as published by Yahoo (3Y monthly vs S&P 500)', get: x => x.m.beta3y ?? x.m.beta },
+  { id: 'betaY', g: 'Risk', l: 'Beta (3Y)', k: 'x', desc: '3-year beta vs SPY from 36 monthly total returns (FMP prices); blank if under 3 years of history', get: x => x.m.beta3y ?? x.m.beta },
   // Technicals
   { id: 'vs20', g: 'Technicals', l: 'vs 20D', k: 'pct', c: 1, desc: 'Price vs 20-day moving average', get: x => x.o.sma20 ? x.L.price / x.o.sma20 - 1 : null },
   { id: 'vs50', g: 'Technicals', l: 'vs 50D', k: 'pct', c: 1, desc: 'Price vs 50-day moving average', get: x => x.o.sma50 ? x.L.price / x.o.sma50 - 1 : null },

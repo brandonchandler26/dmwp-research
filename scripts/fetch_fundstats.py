@@ -67,7 +67,7 @@ def valuation(hold, ratios, metrics):
         if m:
             acc["roe"] += w * (num(m.get("returnOnEquityTTM")) or 0)
             mc = num(m.get("marketCap"))
-            if mc:
+            if mc and mc < 8e12:              # larger than any company on earth = a foreign-currency or bad value; skip it
                 acc["mc"] += w * mc; acc["mcw"] += w; caps.append((mc, w))
     if acc["w"] < 0.5:       # under half the fund matched (bond fund, foreign listings): don't publish numbers
         return None
@@ -93,13 +93,17 @@ def nport(t):
         rows = fmp.get("funds/disclosure", symbol=t, year=y, quarter=q) or []
         if not rows:
             continue
-        mix, iss, tot = {}, {}, 0
+        mix, iss, tot, eq, cty = {}, {}, 0, {}, {}
         for r in rows:
             p = num(r.get("pctVal")) or 0
             if r.get("isCashCollateral") == "Y":
                 continue
             k = ASSET.get(r.get("assetCat") or "", "otherPosition")
             mix[k] = mix.get(k, 0) + p; tot += p
+            if r.get("invCountry") and k in ("stockPosition", "preferredPosition", "bondPosition"):
+                cty[r["invCountry"]] = cty.get(r["invCountry"], 0) + p
+            if k == "stockPosition" and r.get("symbol"):
+                eq[r["symbol"]] = eq.get(r["symbol"], 0) + p
             if k == "bondPosition":
                 ik = ISSUER.get(r.get("issuerCat") or "", "Other")
                 iss[ik] = iss.get(ik, 0) + p
@@ -111,7 +115,9 @@ def nport(t):
         mix = {k: round(v / s * 100, 2) for k, v in mix.items() if abs(v) > 0.005}
         bt = sum(iss.values())
         return {"assets": mix, "assetsSrc": "SEC N-PORT via FMP", "assetsAsOf": d,
-                "fiIssuers": {k: round(v / bt * 100, 2) for k, v in sorted(iss.items(), key=lambda x: -x[1])} if bt > 0 else None}
+                "fiIssuers": {k: round(v / bt * 100, 2) for k, v in sorted(iss.items(), key=lambda x: -x[1])} if bt > 0 and mix.get("bondPosition", 0) >= 1 else None,
+                "_eq": [{"tk": k, "w": v} for k, v in eq.items()],
+                "countriesNP": {k: round(v / sum(cty.values()) * 100, 2) for k, v in sorted(cty.items(), key=lambda x: -x[1]) if v > 0} if cty else None}
     return None
 
 
@@ -129,7 +135,7 @@ def beta3y(t, spy_m):
         return None
     m = monthly(s)
     ks = [k for k in sorted(m) if k in spy_m][-37:-1]     # 36 full months (drop the current partial month)
-    if len(ks) < 30:
+    if len(ks) < 30 or sum(1 for k in ks if m[k] != 0) < 30:   # too young (or flat pre-inception padding) for a 3-year beta
         return None
     x, y = [spy_m[k] for k in ks], [m[k] for k in ks]
     mx, my = sum(x) / len(x), sum(y) / len(y)
@@ -159,20 +165,29 @@ def main():
         print(f"bulk ratios: {len(ratios)} companies, {time.time() - t0:.0f}s")
     except Exception as e:  # noqa
         print("bulk ratios fail", e)
-    nv = 0
-    for t in funds:
-        h = load_json(DATA / "holdings" / safe_name(t) / "latest.json", None)
-        if not h or not h.get("holdings") or not ratios:
-            continue
-        v = valuation(h["holdings"], ratios, metrics)
-        if v:
-            meta.setdefault(t, {}).update(v); nv += 1
-    print(f"valuation stats for {nv}/{len(funds)} funds")
-    np_ = 0
+    np_, nport_eq = 0, {}
     for t, r in fmp.pmap(nport, funds, workers=4).items():
         if r:
-            meta.setdefault(t, {}).update({k: v for k, v in r.items() if v is not None}); np_ += 1
+            nport_eq[t] = r.pop("_eq", [])
+            m = meta.setdefault(t, {})
+            m.update({k: v for k, v in r.items() if v is not None})
+            if r.get("fiIssuers") is None:
+                m.pop("fiIssuers", None)
+            np_ += 1
     print(f"N-PORT asset mix for {np_}/{len(funds)} funds")
+    nv = 0
+    for t in funds:
+        m = meta.setdefault(t, {})
+        for k in ("pe", "pb", "ps", "pcf", "wMcap", "medMcap", "roe", "netMargin", "hDivYield", "statsCov", "statsSrc"):
+            m.pop(k, None)          # only FMP-computed valuation for funds (Yahoo's ETF "trailingPE" isn't a holdings P/E)
+        if not ratios:
+            continue
+        h = load_json(DATA / "holdings" / safe_name(t) / "latest.json", None)
+        hold = (h or {}).get("holdings") or nport_eq.get(t) or []
+        v = valuation(hold, ratios, metrics) if hold else None
+        if v:
+            m.update(v); nv += 1
+    print(f"valuation stats for {nv}/{len(funds)} funds")
     spy = load_json(DATA / "prices" / "SPY.json", None)
     nb = 0
     if spy:
@@ -181,7 +196,9 @@ def main():
             if t.startswith("^") or "=" in t:
                 continue
             b = beta3y(t, spy_m)
-            if b is not None:
+            if b is None:
+                meta.get(t, {}).pop("beta3y", None); meta.get(t, {}).pop("betaSrc", None)
+            else:
                 meta.setdefault(t, {}).update({"beta3y": b, "betaSrc": "36 monthly total returns vs SPY (FMP prices)"}); nb += 1
     print(f"3Y beta for {nb} tickers")
     for t in [t for t in tickers if (meta.get(t) or {}).get("type") == "EQUITY"]:

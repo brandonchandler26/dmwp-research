@@ -24,7 +24,7 @@ def test_nport_mix(monkeypatch):
         return [{"assetCat": "DBT", "issuerCat": "UST", "pctVal": 45}, {"assetCat": "DBT", "issuerCat": "CORP", "pctVal": 25},
                 {"assetCat": "ABS-MBS", "issuerCat": "USGSE", "pctVal": 25}, {"assetCat": "STIV", "issuerCat": "RF", "pctVal": 3}, {"assetCat": "STIV", "pctVal": 9, "isCashCollateral": "Y"}]
     monkeypatch.setattr(fs.fmp, "get", fake)
-    r = fs.nport("AGG")
+    r = fs.nport("AGG"); r.pop("_eq")
     assert r["assets"]["bondPosition"] == 95.0 and r["assets"]["cashPosition"] == 5.0   # 3 money-market + 2 residual cash; collateral ignored
     assert r["fiIssuers"]["U.S. Treasury"] == round(45 / 95 * 100, 2)
 

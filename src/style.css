@@ -234,3 +234,5 @@ tr.dodnote td{padding-top:0;padding-bottom:12px;color:var(--muted);border-top:no
 .imZone{border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel2)}
 .imZone.drag{border-color:var(--accent);background:var(--panel)}
 .imZone label.btn{cursor:pointer}
+
+table.fcT td:first-child,table.fcT th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:120px;max-width:150px;white-space:normal}
