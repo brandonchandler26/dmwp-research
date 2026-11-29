@@ -52,7 +52,7 @@ async function vMarkets() {
   <div class="tiles" id="tiles">${MKT_TILES.map(t => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(t.replace('^', ''))}</b><span class="tiny muted">${esc((nameOf(t) || '').slice(0, 22))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk"></div></div>`).join('')}</div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><div class="row between"><h2>Sector performance</h2><div class="seg" id="secSeg">${[['d1', '1D'], ['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y']].map(([k, l]) => `<button data-k="${k}" class="${k === per ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="secBars"></div></div>
-    <div class="card"><h2>Treasury yield curve</h2><div id="yc"></div></div>
+    <div class="card chartcard"><h2>Treasury yield curve</h2><div id="yc"></div></div>
   </div>
   <div class="card"><div class="row between"><h2>Index returns</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
   <div class="card"><h2>Asset class scoreboard</h2><div class="tbl-wrap"><table class="t" id="acTbl"></table></div></div>`;

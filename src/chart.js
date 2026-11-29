@@ -11,7 +11,7 @@ cfg = {
 function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 class Chart {
   constructor(el) {
-    this.el = el; el.classList.add('chartbox');
+    this.el = el; el.classList.add('chartbox', 'chartcard');   // every chart draws on the white chart card, in either theme
     el.innerHTML = '<div class="tip"></div><div class="cv"><canvas></canvas><canvas></canvas></div>';
     [this.cb, this.co] = el.querySelectorAll('canvas'); this.tip = el.querySelector('.tip'); this.cv = el.querySelector('.cv');
     /* Measure a move between two dates (like Apple Stocks):
@@ -77,7 +77,7 @@ class Chart {
       if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
     }
   }
-  set(cfg) { this.cfg = cfg; this.M = null; this.draw(); }
+  set(cfg) { this.cfg = Object.assign({ bg: '#FFFFFF' }, cfg); this.M = null; this.draw(); }
   draw() {
     const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const cfg = this.cfg, el = this.el, dpr = window.devicePixelRatio || 1;

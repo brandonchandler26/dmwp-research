@@ -211,9 +211,54 @@ def smart():
     print("smart:", {k: len(v) for k, v in out.items() if isinstance(v, list)})
 
 
+def _shift(d, months=0, days=0):
+    import calendar
+    if days:
+        return d - dt.timedelta(days=days)
+    m = d.year * 12 + d.month - 1 - months
+    y, mo = divmod(m, 12)
+    return dt.date(y, mo + 1, min(d.day, calendar.monthrange(y, mo + 1)[1]))
+
+
+def base_closes(rows):
+    """rows oldest-first [(date, close)] -> {last, asOf, w1, m1, m3, m6, ytd, y1, y3, y5, y10}: the close each period starts from
+    (same calendar rules as the app: the close on or before the same date one week / month / year earlier; YTD = last close of the prior year)."""
+    if not rows:
+        return None
+    ds = [r[0] for r in rows]
+    import bisect
+    def on_or_before(day):
+        i = bisect.bisect_right(ds, day.isoformat()) - 1
+        return rows[i][1] if i >= 0 else None
+    last_d = dt.date.fromisoformat(ds[-1])
+    out = {"last": rows[-1][1], "asOf": ds[-1]}
+    for k, (mo, dy) in {"w1": (0, 7), "m1": (1, 0), "m3": (3, 0), "m6": (6, 0), "y1": (12, 0), "y3": (36, 0), "y5": (60, 0), "y10": (120, 0)}.items():
+        day = _shift(last_d, mo, dy)
+        if ds[0] <= day.isoformat():
+            out[k] = on_or_before(day)
+    ytd = dt.date(last_d.year - 1, 12, 31)
+    if ds[0] <= ytd.isoformat():
+        out["ytd"] = on_or_before(ytd)
+    return out
+
+
+def returns():
+    """Starting closes for 1W…10Y returns of everything on the Market pulse page (world indexes, commodities, FX, crypto)."""
+    pulse = load_json(DATA / "market" / "pulse.json", {}) or {}
+    syms = sorted({x["symbol"] for k in ("indexes", "commodities", "fx", "crypto") for x in (pulse.get(k) or []) if x.get("symbol")} | {s for s, _ in INDEXES} | set(FX) | set(CRYPTO))
+    start = (dt.date.today() - dt.timedelta(days=366 * 10 + 20)).isoformat()
+    def one(sym):
+        rows = fmp.get("historical-price-eod/light", symbol=sym, **{"from": start}) or []
+        rows = sorted([(r["date"][:10], r["price"]) for r in rows if r.get("date") and r.get("price")])
+        return base_closes(rows)
+    got = {k: v for k, v in fmp.pmap(one, syms).items() if v}
+    save_json(DATA / "market" / "returns.json", {"at": now_iso(), "src": "FMP", "base": got})
+    print(f"returns: {len(got)}/{len(syms)} symbols")
+
+
 def daily():
     done = {}
-    for name, fn in (("sectors", sectors), ("econ", econ), ("indexes", indexes), ("screener", screener), ("smart", smart)):
+    for name, fn in (("returns", returns), ("sectors", sectors), ("econ", econ), ("indexes", indexes), ("screener", screener), ("smart", smart)):
         try:
             fn(); done[name] = True
         except Exception as e:  # noqa

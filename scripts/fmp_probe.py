@@ -59,7 +59,16 @@ PROBES = [
     ("senate-latest", {"limit": 2}), ("house-latest", {"limit": 2}), ("senate-trades", {"symbol": "NVDA"}), ("house-trades", {"symbol": "NVDA"}),
     ("eod-bulk", {"date": "2026-11-27"}), ("commodities-list", {}), ("cryptocurrency-list", {}), ("forex-list", {}), ("index-list", {}),
     ("stock-list", {}), ("etf-list", {}), ("profile-cusip", {"cusip": "037833100"}), ("search-name", {"query": "vanguard total"}),
-    ("mutual-fund-holdings", {"symbol": "VFIAX"}), ("funds/disclosure", {"symbol": "VFIAX", "year": 2026, "quarter": 2}),
+    ("mutual-fund-holdings", {"symbol": "VFIAX"}),
+    # round 3: 13F manager-level data (Berkshire Hathaway CIK 0001067983)
+    ("institutional-ownership/extract", {"cik": "0001067983", "year": 2026, "quarter": 3}),
+    ("institutional-ownership/dates", {"cik": "0001067983"}),
+    ("institutional-ownership/holder-performance-summary", {"cik": "0001067983"}),
+    ("institutional-ownership/holder-industry-breakdown", {"cik": "0001067983", "year": 2026, "quarter": 3}),
+    ("institutional-ownership/industry-summary", {"year": 2026, "quarter": 3}),
+    ("institutional-ownership/search", {"name": "berkshire"}), ("institutional-ownership/holders-search", {"name": "berkshire"}),
+    ("cik-search", {"name": "berkshire"}), ("search-cik", {"cik": "0001067983"}),
+    ("historical-price-eod/light", {"symbol": "^N225", "from": "2016-01-01"}), ("funds/disclosure", {"symbol": "VFIAX", "year": 2026, "quarter": 2}),
 ]
 
 
