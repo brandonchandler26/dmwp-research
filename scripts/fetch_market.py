@@ -179,7 +179,8 @@ def screener():
     cols = ["t", "nm", "mcap", "sector", "industry", "beta", "px", "div", "avgVol", "ex", "type", "country"]
     rows, seen = [], set()
     for typ, params in (("S", {"isEtf": "false", "isFund": "false", "marketCapMoreThan": 300_000_000}),
-                        ("E", {"isEtf": "true"}), ("F", {"isFund": "true"})):
+                        ("E", {"isEtf": "true"}), ("E", {"isEtf": "true", "exchange": "CBOE"}), ("E", {"isEtf": "true", "exchange": "BATS"}),
+                        ("F", {"isFund": "true"})):
         try:
             got = fmp.get("company-screener", isActivelyTrading="true", limit=10000, **params) or []
         except Exception as e:  # noqa
@@ -187,7 +188,7 @@ def screener():
         n = 0
         for r in got:
             t = r.get("symbol")
-            if not t or t in seen or (r.get("exchangeShortName") not in US_EX and typ != "F"):
+            if not t or t in seen or r.get("exchangeShortName") not in US_EX:
                 continue
             seen.add(t); n += 1
             rows.append([t, r.get("companyName"), r.get("marketCap"), r.get("sector"), r.get("industry"), r.get("beta"), r.get("price"),
