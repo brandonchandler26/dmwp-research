@@ -86,10 +86,12 @@
       "url": "https://www.ishares.com/us/products/244050/ishares-core-msci-emerging-markets-etf"
     },
     "DYNF": {
-      "adapter": "auto"
+      "adapter": "ishares",
+      "url": "https://www.ishares.com/us/products/307283/"
     },
     "ILCG": {
-      "adapter": "auto"
+      "adapter": "ishares",
+      "url": "https://www.ishares.com/us/products/239580/"
     },
     "SCHG": {
       "adapter": "auto"
@@ -101,7 +103,8 @@
       "adapter": "auto"
     },
     "DGRO": {
-      "adapter": "auto"
+      "adapter": "ishares",
+      "url": "https://www.ishares.com/us/products/264623/"
     },
     "FVAL": {
       "adapter": "auto"
@@ -117,5 +120,5 @@
     "weight_pct_pts": 0.1,
     "share_change_pct": 1.0
   },
-  "_rev": 3
+  "_rev": 4
 }
