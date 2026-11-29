@@ -346,6 +346,12 @@ const Q = {
       }
       if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };
     }
+    // Outside the regular session, show the exchange's OFFICIAL close (the daily bar: what the issuer and the chart show),
+    // not the last trade — for thinly traded funds the last print can differ from the official close by several cents.
+    if (q && s && s.d.length > 1 && D.mode === 'live' && !marketOpen() && ['EQUITY', 'ETF', 'MUTUALFUND', 'INDEX'].includes(typeOf(t))) {
+      const qd = q.ts ? new Date(q.ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null;
+      if (!qd || s.d[s.d.length - 1] >= qd) q = { ...q, p: lastC, pc: prevC, last: q.p, src: 'official close', ts: Date.parse(s.d[s.d.length - 1] + 'T21:00:00Z') / 1000 };
+    }
     if (q && D.mode === 'live') {
       let e = null;
       if (FMPX.on() && ['EQUITY', 'ETF'].includes(typeOf(t))) e = await FMPX.ext(t);

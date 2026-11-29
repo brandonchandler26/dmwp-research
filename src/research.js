@@ -242,7 +242,7 @@ function fundResearch(t, R, body) {
   const secs = (R.sectors || []).map(x => [esc(x.sector), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const ctry = (R.countries || []).map(x => [esc(x.country), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate)],
-    ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', fmt.p(q.price)], ['Avg volume', fmt.big(i.avgVolume ?? q.volume)], ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
+    ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', qspan(t, 'p')], ['Premium / discount', `<span data-prem>${'—'}</span>`], ['Avg daily volume', (() => { const v = i.avgVolume ?? q.avgVolume ?? q.volume, px = q.price ?? i.nav; if (!isNum(v)) return '—'; const dv = isNum(px) ? v * px : null; return `${v >= 1000 ? fmt.big(v) : Math.round(v).toLocaleString()} shares${isNum(dv) ? ` <span class="tiny muted">≈ ${usdB(dv)}/day</span>` : ''}${isNum(dv) && dv < 1e6 ? '<div class="tiny down" style="font-family:var(--sans)">Thinly traded — use limit orders</div>' : ''}`; })()], ['52-wk range (price)', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
   { const M = metaOf(t), A = M.assets || {};
     if (isNum(M.pe)) kv.push(['P/E (holdings)', fmt.x(M.pe, 1)], ['P/B', fmt.x(M.pb, 2)], ['P/S', fmt.x(M.ps, 2)], ['Wtd mkt cap', usdB(M.wMcap)], ['Median mkt cap', usdB(M.medMcap)], ['ROE', frac(M.roe)], ['Stats coverage', fmt.w(M.statsCov, 0)]);
     if (Object.keys(A).length) kv.push(['Stocks / bonds / cash', `${fmt.w(A.stockPosition || 0, 1)} / ${fmt.w(A.bondPosition || 0, 1)} / ${fmt.w(A.cashPosition || 0, 1)}`]);
@@ -256,6 +256,7 @@ function fundResearch(t, R, body) {
   <div class="card"><h2>News</h2>${(R.news || []).map(n => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="tiny muted">${esc(n.publisher || '')} · ${esc(String(n.publishedDate || '').slice(0, 16))}</div></div>`).join('') || '<p class="muted small">No recent news.</p>'}</div>
   <p class="small"><a href="#/funds/${encodeURIComponent(t)}">Full holdings, overlap and change history on the fund page →</a></p>${srcLine(R)}`;
   coPriceChart(t, $('#coPx'));
+  Q.get(t).then(qq => { const el = $('[data-prem]'); if (el && qq && isNum(qq.p) && isNum(i.nav) && i.nav) { const v = qq.p / i.nav - 1; el.innerHTML = `<span class="${cls(v)}">${fmt.pct(v, 2)}</span>`; } });
 }
 const fmp_pct = v => typeof v === 'string' ? parseFloat(v.replace('%', '')) : v;
 /* compact company card on the chart page */
@@ -448,7 +449,7 @@ async function vCalendar() {
 }
 
 /* ======================= SCREENER ======================= */
-const SCR_COLS = [['t', 'Ticker'], ['nm', 'Name'], ['sector', 'Sector'], ['industry', 'Industry'], ['mcap', 'Mkt cap'], ['px', 'Price'], ['yld', 'Div yield'], ['beta', 'Beta'], ['avgVol', 'Avg volume']];
+const SCR_COLS = [['t', 'Ticker'], ['nm', 'Name'], ['sector', 'Sector'], ['industry', 'Industry'], ['mcap', 'Mkt cap'], ['px', 'Price'], ['yld', 'Div yield'], ['beta', 'Beta'], ['avgVol', 'Avg volume (sh)']];
 async function vScreener() {
   main().innerHTML = `<h1>Screener</h1><div id="scBody"><p class="muted small">Loading…</p></div>`;
   const [S, IX] = await Promise.all([dataFile('data/market/screener.json'), dataFile('data/market/indexes.json')]);

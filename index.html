@@ -649,6 +649,12 @@ const Q = {
       }
       if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };
     }
+    // Outside the regular session, show the exchange's OFFICIAL close (the daily bar: what the issuer and the chart show),
+    // not the last trade — for thinly traded funds the last print can differ from the official close by several cents.
+    if (q && s && s.d.length > 1 && D.mode === 'live' && !marketOpen() && ['EQUITY', 'ETF', 'MUTUALFUND', 'INDEX'].includes(typeOf(t))) {
+      const qd = q.ts ? new Date(q.ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null;
+      if (!qd || s.d[s.d.length - 1] >= qd) q = { ...q, p: lastC, pc: prevC, last: q.p, src: 'official close', ts: Date.parse(s.d[s.d.length - 1] + 'T21:00:00Z') / 1000 };
+    }
     if (q && D.mode === 'live') {
       let e = null;
       if (FMPX.on() && ['EQUITY', 'ETF'].includes(typeOf(t))) e = await FMPX.ext(t);
@@ -1987,7 +1993,7 @@ async function vChart(t) {
     kv.push(['YTD <span class="muted tiny">total / price</span>', both(Lv.ret(y0, true), Lv.ret(y0, false))], ['1Y <span class="muted tiny">total / price</span>', both(Lv.retBack(0, 1, true), Lv.retBack(0, 1, false))], ['3Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(3, true), Lv.ann(3, false))], ['5Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(5, true), Lv.ann(5, false))], ['10Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(10, true), Lv.ann(10, false))], ['TTM dist. yield', isNum(wc.ttmYld) ? (wc.ttmYld * 100).toFixed(2) + '%' : '—']);
     const yb = $('#ytdBoth'); if (yb) yb.innerHTML = `YTD <b class="${cls(Lv.ret(y0, true))}">${fmt.pct(Lv.ret(y0, true))}</b> total return · <b class="${cls(Lv.ret(y0, false))}">${fmt.pct(Lv.ret(y0, false))}</b> price <span class="muted tiny">(from Dec 31 close ${fmt.p(wc.s.c[wd.before(wc.s.d, y0)])})</span>`;
   }
-  if (st) kv.push(['52-wk range', `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)}`], ['From 52-wk high', fmt.pct(st.last / st.hi52 - 1, 1)], ['vs SMA 50', fmt.pct(st.sma50 ? st.last / st.sma50 - 1 : null, 1)], ['vs SMA 200', fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)], ['RSI 14', fmt.x(st.rsi, 1)], ['Avg vol (3M)', fmt.big(st.avgVol)], ['History from', st.first]);
+  if (st) kv.push(['52-wk range', `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)}`], ['From 52-wk high', fmt.pct(st.last / st.hi52 - 1, 1)], ['vs SMA 50', fmt.pct(st.sma50 ? st.last / st.sma50 - 1 : null, 1)], ['vs SMA 200', fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)], ['RSI 14', fmt.x(st.rsi, 1)], ['Avg vol (3M)', `${fmt.big(st.avgVol)} sh <span class="tiny muted">≈ $${fmt.big(st.avgVol * st.last)}/day</span>`], ['History from', st.first]);
   if (m.erPct != null) kv.push(['Expense ratio', fmt.w(m.erPct)]);
   if (m.aum) kv.push(['Assets', '$' + fmt.big(m.aum)]);
   if (m.category) kv.push(['Category', esc(m.category)]);
@@ -3191,7 +3197,8 @@ const WCOLS = [
   { id: 'ext', g: 'Price & trading', l: 'Pre/Post', k: 'pct', c: 1, desc: 'Pre-market or after-hours move vs the regular-session price', get: x => x.q && x.q.ext ? x.q.ext.pct : null },
   { id: 'asof', g: 'Price & trading', l: 'As of', k: 'date', desc: 'Date of the latest price', get: x => x.L.asOf },
   { id: 'vol', g: 'Price & trading', l: 'Volume', k: 'big', desc: 'Last session volume', get: x => x.o.vol },
-  { id: 'avgvol', g: 'Price & trading', l: 'Avg vol 3M', k: 'big', desc: 'Average daily volume, last 3 months', get: x => x.o.avgVol3m },
+  { id: 'avgvol', g: 'Price & trading', l: 'Avg vol 3M (sh)', k: 'big', desc: 'Average daily volume in shares, last 3 months', get: x => x.o.avgVol3m },
+  { id: 'avgdvol', g: 'Price & trading', l: 'Avg $ vol 3M', k: 'big$', desc: 'Average daily dollar volume (shares × price), last 3 months — under $1M means thinly traded', get: x => isNum(x.o.avgVol3m) && isNum(x.L.price) ? x.o.avgVol3m * x.L.price : null },
   { id: 'relvol', g: 'Price & trading', l: 'Rel vol', k: 'x', desc: 'Last session volume ÷ 3-month average (above 1.5 = unusual activity)', get: x => x.o.vol && x.o.avgVol3m ? x.o.vol / x.o.avgVol3m : null },
   { id: 'dollarvol', g: 'Price & trading', l: '$ Vol 20D', k: 'big', desc: 'Average daily dollar volume, 20 days (liquidity)', get: x => x.o.dollarVol },
   { id: 'hi52', g: 'Price & trading', l: '52W high', k: 'p', desc: '52-week high', get: x => x.o.hi52 },
@@ -4398,7 +4405,7 @@ function fundResearch(t, R, body) {
   const secs = (R.sectors || []).map(x => [esc(x.sector), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const ctry = (R.countries || []).map(x => [esc(x.country), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate)],
-    ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', fmt.p(q.price)], ['Avg volume', fmt.big(i.avgVolume ?? q.volume)], ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
+    ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', qspan(t, 'p')], ['Premium / discount', `<span data-prem>${'—'}</span>`], ['Avg daily volume', (() => { const v = i.avgVolume ?? q.avgVolume ?? q.volume, px = q.price ?? i.nav; if (!isNum(v)) return '—'; const dv = isNum(px) ? v * px : null; return `${v >= 1000 ? fmt.big(v) : Math.round(v).toLocaleString()} shares${isNum(dv) ? ` <span class="tiny muted">≈ ${usdB(dv)}/day</span>` : ''}${isNum(dv) && dv < 1e6 ? '<div class="tiny down" style="font-family:var(--sans)">Thinly traded — use limit orders</div>' : ''}`; })()], ['52-wk range (price)', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
   { const M = metaOf(t), A = M.assets || {};
     if (isNum(M.pe)) kv.push(['P/E (holdings)', fmt.x(M.pe, 1)], ['P/B', fmt.x(M.pb, 2)], ['P/S', fmt.x(M.ps, 2)], ['Wtd mkt cap', usdB(M.wMcap)], ['Median mkt cap', usdB(M.medMcap)], ['ROE', frac(M.roe)], ['Stats coverage', fmt.w(M.statsCov, 0)]);
     if (Object.keys(A).length) kv.push(['Stocks / bonds / cash', `${fmt.w(A.stockPosition || 0, 1)} / ${fmt.w(A.bondPosition || 0, 1)} / ${fmt.w(A.cashPosition || 0, 1)}`]);
@@ -4412,6 +4419,7 @@ function fundResearch(t, R, body) {
   <div class="card"><h2>News</h2>${(R.news || []).map(n => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="tiny muted">${esc(n.publisher || '')} · ${esc(String(n.publishedDate || '').slice(0, 16))}</div></div>`).join('') || '<p class="muted small">No recent news.</p>'}</div>
   <p class="small"><a href="#/funds/${encodeURIComponent(t)}">Full holdings, overlap and change history on the fund page →</a></p>${srcLine(R)}`;
   coPriceChart(t, $('#coPx'));
+  Q.get(t).then(qq => { const el = $('[data-prem]'); if (el && qq && isNum(qq.p) && isNum(i.nav) && i.nav) { const v = qq.p / i.nav - 1; el.innerHTML = `<span class="${cls(v)}">${fmt.pct(v, 2)}</span>`; } });
 }
 const fmp_pct = v => typeof v === 'string' ? parseFloat(v.replace('%', '')) : v;
 /* compact company card on the chart page */
@@ -4604,7 +4612,7 @@ async function vCalendar() {
 }
 
 /* ======================= SCREENER ======================= */
-const SCR_COLS = [['t', 'Ticker'], ['nm', 'Name'], ['sector', 'Sector'], ['industry', 'Industry'], ['mcap', 'Mkt cap'], ['px', 'Price'], ['yld', 'Div yield'], ['beta', 'Beta'], ['avgVol', 'Avg volume']];
+const SCR_COLS = [['t', 'Ticker'], ['nm', 'Name'], ['sector', 'Sector'], ['industry', 'Industry'], ['mcap', 'Mkt cap'], ['px', 'Price'], ['yld', 'Div yield'], ['beta', 'Beta'], ['avgVol', 'Avg volume (sh)']];
 async function vScreener() {
   main().innerHTML = `<h1>Screener</h1><div id="scBody"><p class="muted small">Loading…</p></div>`;
   const [S, IX] = await Promise.all([dataFile('data/market/screener.json'), dataFile('data/market/indexes.json')]);
@@ -5207,7 +5215,7 @@ async function vFundCompare(arg) {
     row('Stocks', F.map(M => M.assets ? M.assets.stockPosition ?? 0 : null), v => isNum(v) ? v.toFixed(1) + '%' : '—'), row('Bonds', F.map(M => M.assets ? M.assets.bondPosition ?? 0 : null), v => isNum(v) ? v.toFixed(1) + '%' : '—'),
     row('Cash', F.map(M => M.assets ? M.assets.cashPosition ?? 0 : null), v => isNum(v) ? v.toFixed(1) + '%' : '—'), row('3Y beta (robot)', F.map(M => M.beta3y ?? null), v => fmt.x(v, 2))])}</div>
   <div class="card"><h2>Trading</h2>${tbl2([
-    row('Avg daily volume (3M)', ST.map((s, k) => s && s.avgVol && typeOf(list[k]) !== 'MUTUALFUND' ? s.avgVol : null), v => isNum(v) ? fmt.big(v) : '—', 1), row('Avg daily $ volume (3M)', ST.map((s, k) => s && s.avgVol && typeOf(list[k]) !== 'MUTUALFUND' ? s.avgVol * s.last : null), v => isNum(v) ? usdB(v) : '—', 1),
+    row('Avg daily volume (3M, shares)', ST.map((s, k) => s && s.avgVol && typeOf(list[k]) !== 'MUTUALFUND' ? s.avgVol : null), v => isNum(v) ? (v >= 1000 ? fmt.big(v) : Math.round(v).toLocaleString()) + ' sh' : '—', 1), row('Avg daily $ volume (3M)', ST.map((s, k) => s && s.avgVol && typeOf(list[k]) !== 'MUTUALFUND' ? s.avgVol * s.last : null), v => isNum(v) ? usdB(v) + (v < 1e6 ? ' <span class="tiny down">thin</span>' : '') : '—', 1),
     row('52-week range', ST.map(s => s ? `${fmt.p(s.lo52)} – ${fmt.p(s.hi52)}` : null), txt), row('From 52-week high', ST.map(s => s ? s.last / s.hi52 - 1 : null), v => pc(v, 1)), row('History from', ST.map(s => s ? s.first : null), txt)])}
     <p class="tiny muted">Mutual funds trade once a day at NAV, so volume doesn't apply to them.</p></div>
   <div class="card"><h2>Holdings overlap <span class="tiny muted">sum of the smaller weight in each shared holding</span></h2><div id="fcOv"></div></div>
