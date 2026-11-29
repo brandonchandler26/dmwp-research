@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#00205B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DMWP Research">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>DMWP Research</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -223,6 +227,9 @@ table.ra tr.tot td{background:var(--panel2)}
 tr.att .caret{display:inline-block;transition:transform .15s;color:var(--muted)}tr.att.open .caret{transform:rotate(90deg)}tr.attsub td{background:var(--panel2);font-size:12px}
 table.mret td.hm{text-align:right}table.mret td.na{background:#E5E7EB;color:#9CA3AF}
 .pcbox{border-radius:10px;padding:10px;border:1px solid #E2E5EA}
+
+/* home-screen app: keep the header clear of the iPhone status bar / notch */
+header.top{padding-top:max(10px, env(safe-area-inset-top))}
 
 </style>
 </head>

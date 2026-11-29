@@ -212,3 +212,6 @@ table.ra tr.tot td{background:var(--panel2)}
 tr.att .caret{display:inline-block;transition:transform .15s;color:var(--muted)}tr.att.open .caret{transform:rotate(90deg)}tr.attsub td{background:var(--panel2);font-size:12px}
 table.mret td.hm{text-align:right}table.mret td.na{background:#E5E7EB;color:#9CA3AF}
 .pcbox{border-radius:10px;padding:10px;border:1px solid #E2E5EA}
+
+/* home-screen app: keep the header clear of the iPhone status bar / notch */
+header.top{padding-top:max(10px, env(safe-area-inset-top))}
