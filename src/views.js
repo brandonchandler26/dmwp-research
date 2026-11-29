@@ -64,7 +64,7 @@ async function vMarkets() {
     const rows = []; for (const [t, n] of SECTORS) { const st = await tickerStats(t); rows.push([t, n, st ? st[k] : null]); }
     rows.sort((a, b) => (b[2] ?? -9) - (a[2] ?? -9));
     const m = Math.max(...rows.map(r => Math.abs(r[2] || 0)), 0.001);
-    $('#secBars').innerHTML = rows.map(([t, n, v]) => `<div class="bar-row"><span><a class="tk" href="#/chart/${t}">${t}</a> <span class="muted tiny">${n}</span></span><div class="bar-track"><div class="mid"></div><div class="bar-fill" style="${v >= 0 ? 'left:50%' : `right:50%`};width:${Math.abs(v || 0) / m * 50}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></div></div><span class="num ${cls(v)}" style="text-align:right">${fmt.pct(v, 1)}</span></div>`).join('');
+    if ($('#secBars')) $('#secBars').innerHTML = rows.map(([t, n, v]) => `<div class="bar-row"><span><a class="tk" href="#/chart/${t}">${t}</a> <span class="muted tiny">${n}</span></span><div class="bar-track"><div class="mid"></div><div class="bar-fill" style="${v >= 0 ? 'left:50%' : `right:50%`};width:${Math.abs(v || 0) / m * 50}%;background:${v >= 0 ? 'var(--up)' : 'var(--down)'}"></div></div><span class="num ${cls(v)}" style="text-align:right">${fmt.pct(v, 1)}</span></div>`).join('');
     $$('#secSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   };
   $$('#secSeg button').forEach(b => b.onclick = () => drawSec(b.dataset.k));
@@ -76,12 +76,12 @@ async function vMarkets() {
     const st = await tickerStats(t); if (!st) continue;
     html += `<tr class="click" onclick="nav('#/chart/${t}')"><td>${tkLink(t)} <span class="muted small">${n}</span></td><td class="num"><b>${qspan(t, 'p')}</b></td><td class="num">${qspan(t, 'chg')}</td><td class="num">${qspan(t, 'pct')}</td>${cols.map(([k]) => `<td><span class="heat" style="${heat(st[k], k === 'w1' ? .03 : k === 'm1' ? .06 : .2)}">${fmt.pct(st[k], 1)}</span></td>`).join('')}<td class="hide-sm ${cls(st.last / st.sma200 - 1)}">${fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)}</td></tr>`;
   }
-  $('#acTbl').innerHTML = html;
+  if ($('#acTbl')) $('#acTbl').innerHTML = html;
   QW.watch(ASSETS.map(a => a[0]));   // live price / change in the scoreboard
   indexReturns($('#idxTbl'));
-  const y = await yields(); $('#yc').innerHTML = y ? yieldCurveSVG(y) : '<p class="muted small">Yield data loads after the first daily data run.</p>';
+  const y = await yields(); if ($('#yc')) $('#yc').innerHTML = y ? yieldCurveSVG(y) : '<p class="muted small">Yield data loads after the first daily data run.</p>';
   const st = await tickerStats('SPY');
-  $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
+  if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
 }
 function yieldCurveSVG(y) {
   const n = y.d.length, idx = [[n - 1, 'Today', 'var(--c1)', ''], [Math.max(0, n - 22), '1M ago', 'var(--c2)', '4 3'], [Math.max(0, n - 253), '1Y ago', 'var(--muted)', '2 3']];
@@ -352,7 +352,7 @@ async function vModels(arg) {
   if (!m) return;
   $('#mBody').innerHTML = `<details class="card noprint" ${!m.holdings.length ? 'open' : ''}><summary class="row between" style="display:flex"><h2 style="margin:0">✎ Edit portfolio ▾</h2><span class="small muted">${m.holdings.length} holdings</span></summary><div style="margin-top:10px">
     <div class="grid g2"><div><label class="small muted">Name</label><input class="in" id="mName" value="${esc(m.name)}" style="width:100%"></div>
-    <div class="row" style="align-items:flex-end"><div style="flex:1"><label class="small muted">Benchmark (ticker or blend)</label><input class="in" id="mBench" list="mdlList2" value="${esc(m.benchmark)}" style="width:100%" placeholder="SPY 60, AGG 40 · or @Model"><datalist id="mdlList2">${WS.models.filter(x => x !== m).map(x => `<option value="@${esc(x.name)}">`).join('')}</datalist></div>
+    <div class="row" style="align-items:flex-end"><div style="flex:1"><label class="small muted">Benchmark (ticker or blend)</label><div class="row" style="flex-wrap:nowrap"><input class="in" id="mBench" list="mdlList2" value="${esc(m.benchmark)}" style="width:100%" placeholder="SPY 60, AGG 40 · or @Model"><select class="in" id="mBenchPick" title="Use another model as the benchmark" style="max-width:150px"><option value="">or a model…</option>${WS.models.filter(x => x !== m).map(x => `<option value="@${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select></div><datalist id="mdlList2">${WS.models.filter(x => x !== m).map(x => `<option value="@${esc(x.name)}">`).join('')}</datalist></div>
     <div><label class="small muted">Rebalance</label><br><select class="in" id="mReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never (drift)']].map(([k, l]) => `<option value="${k}" ${m.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
     <div class="row" style="margin-top:10px;gap:14px"><label class="small muted">Initial value $<br><input class="in num" id="mInit" type="number" step="1000" min="0" value="${esc(m.initial || 10000)}" style="width:130px"></label>
       <label class="small muted">Advisory fee % / yr<br><input class="in num" id="mFee" type="number" step="0.05" min="0" value="${esc(m.fee || 0)}" style="width:110px"></label>
@@ -366,7 +366,7 @@ async function vModels(arg) {
     <div style="margin-top:10px"><label class="small muted">Change note <span class="tiny">(optional — saved in the model's change log)</span><br><input class="in" id="mChgNote" style="width:100%" placeholder="e.g. Trimmed QQQ, added SMH per Q4 committee"></label></div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">Save &amp; analyze</button><a class="btn" href="#/models/test/${m.id}">Test changes…</a><button class="btn" id="mDup">Duplicate</button><a class="btn" href="#/report/${m.id}">Client-style report</a><button class="btn danger" id="mDel">Delete</button></div>
     <div class="tiny muted" id="mWarn" style="margin-top:6px"></div></div></details>
-  <div class="card"><div class="row between"><h2 id="mTitle">${esc(m.name)} <span class="muted" style="text-transform:none;letter-spacing:0">vs ${esc(m.benchmark)}</span></h2></div>
+  <div class="card"><div class="row between"><h2 id="mTitle">${esc(m.name)} <span class="muted" style="text-transform:none;letter-spacing:0">vs ${esc(m.benchmark)}</span></h2><div class="row noprint"><button class="btn sm" id="mBenchModel" title="Benchmark this model against another of your models">⇄ Use another model as benchmark</button>${String(m.benchmark || '').startsWith('@') ? '<button class="btn sm" id="mBenchReset" title="Go back to a ticker / blend benchmark">Reset benchmark</button>' : ''}</div></div>
     <div class="row noprint ktabs-row"><div class="ktabs" id="mTab">${MTABS2.map(x => `<button class="${x === mTabNow() ? 'on' : ''}">${x}</button>`).join('')}</div><div class="row"><a class="btn sm" href="#/models/test/${m.id}">⇄ Test changes</a><a class="btn sm" href="#/report/${m.id}">📄 Create report</a></div></div>
     <div class="row noprint" id="mPerWrap" style="margin:8px 0;gap:8px;flex-wrap:wrap"><div class="seg sm" id="mPer">${[...PERIODS.map(p => p[0]), 'Custom'].map(l => `<button class="${l === LS.get('dmwp:mper', '1Y') ? 'on' : ''}">${l}</button>`).join('')}</div>
       <span id="mCustom" style="display:${LS.get('dmwp:mper', '1Y') === 'Custom' ? 'inline-flex' : 'none'};gap:6px;align-items:center"><input class="in sm" type="date" id="mFrom" value="${esc(LS.get('dmwp:mrange', {}).from || '')}"> → <input class="in sm" type="date" id="mTo" value="${esc(LS.get('dmwp:mrange', {}).to || '')}"><button class="btn sm pri" id="mGo">Apply</button></span></div>
@@ -393,12 +393,21 @@ async function vModels(arg) {
       if (!m.versions || !m.versions.length) m.versions = [{ from: '1900-01-01', holdings: JSON.parse(JSON.stringify(m.holdings)) }];
       m.versions = m.versions.filter(x => x.from !== d); m.versions.push({ from: d, holdings: nh });
     } else if (m.versions && m.versions.length) { const last = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0]; last.holdings = nh; }
-    const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = nh;
+    const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; if (ed.composite && m.benchmark !== before.benchmark) m.compBench = false; m.rebalance = $('#mReb').value; m.holdings = nh;
     m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value; m.feeAccrue = $('#mFeeAcc').checked;
     logModelChange(m, before, $('#mChgNote').value.trim());
     saveWS(); toast('Model saved'); vModels(m.id);
   };
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
+  const setBench = (b, note) => { const before = JSON.parse(JSON.stringify({ ...m, log: undefined })); m.benchmark = b; if (isComp(m)) m.compBench = false; logModelChange(m, before, note); saveWS(); toast('Benchmark: ' + b); vModels(m.id); };
+  $('#mBenchModel').onclick = async () => {
+    const others = WS.models.filter(x => x.id !== m.id && !(String(x.benchmark || '') === '@' + m.name));
+    if (!others.length) return toast('Create another model first');
+    const k = await dlg(`<h3>Benchmark ${esc(m.name)} against…</h3><select class="in" style="width:100%">${others.map((x, i) => `<option value="${i}" ${m.benchmark === '@' + x.name ? 'selected' : ''}>${isComp(x) ? '◧ ' : ''}${esc(x.name)}</option>`).join('')}</select><p class="tiny muted" style="margin-top:6px">The other model's full back-test (its holdings, rebalancing and fee) becomes the benchmark line, and every tab compares against it.</p>`, [{ l: 'Cancel', v: null }, { l: 'Use this model', pri: 1 }]);
+    if (k === null || k === undefined) return; const x = others[+k]; if (x) setBench('@' + x.name, 'Benchmark set to model ' + x.name);
+  };
+  if ($('#mBenchReset')) $('#mBenchReset').onclick = async () => { const v = await ask('Benchmark ticker or blend (e.g. SPY, or ACWI 60, AGG 40)', isComp(m) ? compositeBench(m.comp) : 'SPY'); if (v && v.trim()) { if (isComp(m) && v.trim().toUpperCase() === compositeBench(m.comp).toUpperCase()) { const before = JSON.parse(JSON.stringify({ ...m, log: undefined })); m.compBench = true; logModelChange(m, before, 'Benchmark follows the sleeves again'); saveWS(); vModels(m.id); } else setBench(v.trim().toUpperCase(), 'Benchmark reset'); } };
+  if ($('#mBenchPick')) $('#mBenchPick').onchange = e => { if (e.target.value) { $('#mBench').value = e.target.value; toast('Save to apply the new benchmark'); } };
   $('#mDup').onclick = () => { const x = JSON.parse(JSON.stringify(m)); x.id = uid(); x.name = m.name + ' (copy)'; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
   $('#mDel').onclick = async () => { if (usedBy(m).length) return dlg(`<p style="margin:0">"${esc(m.name)}" is a sleeve in ${usedBy(m).map(x => '<b>' + esc(x.name) + '</b>').join(', ')}. Remove it from those composites (or convert them to regular models) before deleting it.</p>`, [{ l: 'OK', pri: 1 }]); if (await sure(`Delete model "${m.name}"?`)) { WS.models = WS.models.filter(x => x !== m); saveWS(); nav('#/models'); } };
   $$('#mPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); $$('#mPer button').forEach(x => x.classList.toggle('on', x === b)); $('#mCustom').style.display = b.textContent === 'Custom' ? 'inline-flex' : 'none'; if (b.textContent !== 'Custom' || (LS.get('dmwp:mrange', {}).from)) analyze(m); });
@@ -413,6 +422,7 @@ function historyNotice(al, i0, models, onProxy) {
   if (al.spliced && al.spliced.length) html += `<div class="notice">Proxies in use: ${al.spliced.map(s => `<b>${esc(s.t)}</b> uses ${esc(s.proxy)} before ${esc(s.until)}`).join(' · ')}. Results before those dates are hypothetical.</div>`;
   if (al.limiter && i0 === 0) {
     const t = al.limiter, has = models.some(m => m.holdings.some(h => h.t === t && h.proxy));
+    if (String(t).startsWith('@')) { const sub = modelByRef(t); html += `<div class="notice">History starts <b>${esc(al.dates[0])}</b>, where the back-test of <b>${esc(sub ? sub.name : t.slice(1))}</b> begins (its youngest holding's start date). Add proxies inside that model to reach further back.</div>`; return html; }
     if (!has) html += `<div class="notice">History starts <b>${esc(al.dates[0])}</b>, when <b>${esc(t)}</b> began trading. To test further back, substitute a proxy for ${esc(t)} before that date: <input class="in pxIn" value="${esc(suggestProxy(t))}" style="width:80px;text-transform:uppercase;padding:3px 6px"> <button class="btn sm pri pxGo" data-t="${esc(t)}">Use proxy</button></div>`;
   }
   return html;
@@ -1009,11 +1019,12 @@ const put = (sel, h) => { const el = $(sel); if (el) el.innerHTML = h; return !!
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
 async function vOvernight() {
   main().innerHTML = `<div class="row between"><h1>Overnight &amp; 24/7</h1><div class="row"><a class="btn sm" href="#/markets">← Markets</a><span class="tiny muted" id="ovAt"></span></div></div>
-  <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted">CME via Yahoo · ~10 min delayed · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
+  <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted" id="ovFutSrc">FMP continuous contracts · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
   <div class="card"><div class="row between"><h2>Pre-market &amp; after-hours movers</h2><div class="seg" id="ovScope">${[['mine', 'My lists & models'], ['all', 'Everything tracked']].map(([k, l]) => `<button data-k="${k}" class="${LS.get('dmwp:ovscope', 'mine') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="ovMov"></div></div>
   <div class="card"><div class="row between"><h2>24/7 stocks &amp; commodities — Hyperliquid</h2><span class="tiny muted">HIP-3 perpetuals · <span class="ovSrc">live</span></span></div><div id="ovHip"><p class="muted small">Loading…</p></div>
     <p class="tiny muted">Crypto-exchange perpetual contracts that track stocks, indexes and commodities around the clock — a read on weekend/overnight sentiment, not an official price. "vs last close" compares to the U.S. close or CME future.</p></div>
   <div class="card"><div class="row between"><h2>Crypto — Hyperliquid</h2><span class="tiny muted"><span class="ovSrc">live</span> · funding annualized</span></div><div id="ovCry"><p class="muted small">Loading…</p></div></div>`;
+  { const tick = setInterval(() => { if (!$('#ovFut')) return clearInterval(tick); if (!document.hidden && FMPX.on()) futures(); }, 20000); }
   $$('#ovScope button').forEach(b => b.onclick = () => { LS.set('dmwp:ovscope', b.dataset.k); $$('#ovScope button').forEach(x => x.classList.toggle('on', x === b)); movers(); });
   const futures = async () => {
     let o = null;
@@ -1021,6 +1032,15 @@ async function vOvernight() {
     else { try { o = await getJSON('data/overnight.json'); } catch (e) { } }
     if (!o) { put('#ovFut', '<p class="muted small">The futures board fills in on the first run after futures open (Sunday 5pm Central).</p>'); return; }
     if (!$('#ovFut')) return;
+    // live: overlay real-time FMP quotes on the robot's board (sparklines and implied opens keep the robot's bars)
+    let live = 0;
+    if (FMPX.on()) {
+      const syms = o.fut.filter(f => f.fmp).map(f => f.fmp);
+      const rows = syms.length ? await FMPX.get('batch-quote', { symbols: syms.join(',') }, 15e3) : null;
+      const by = Object.fromEntries((rows || []).filter(r => r && r.symbol && isNum(r.price)).map(r => [r.symbol, r]));
+      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r) return f; live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
+    }
+    put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');
     put('#ovAt', 'Futures updated ' + new Date(o.at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
     const F = Object.fromEntries(o.fut.map(f => [f.t, f]));
     put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div><div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
