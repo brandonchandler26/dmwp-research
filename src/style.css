@@ -236,3 +236,12 @@ tr.dodnote td{padding-top:0;padding-bottom:12px;color:var(--muted);border-top:no
 .imZone label.btn{cursor:pointer}
 
 table.fcT td:first-child,table.fcT th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:120px;max-width:150px;white-space:normal}
+
+.tkbar{display:flex;justify-content:flex-end;gap:4px;margin:2px 0 4px}
+.tkb{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer}
+.tkb:hover{color:var(--ink);border-color:var(--accent)}
+table.t th.tksort{cursor:pointer;user-select:none}
+table.t th.tksort:hover{color:var(--ink)}
+table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-dir);color:var(--accent)}
+.chartcard .tkb{color:#5B6474;border-color:#E2E5EA}
+@media print{.tkbar{display:none}}

@@ -12,6 +12,7 @@
 Usage: fetch_market.py fast | daily
 """
 import datetime as dt
+import json
 import sys
 
 import fmp
@@ -204,10 +205,20 @@ def smart():
                         ("house", "house-latest", ["symbol", "transactionDate", "disclosureDate", "firstName", "lastName", "office", "district", "owner", "type", "amount", "assetType", "assetDescription", "link"]),
                         ("insiders", "insider-trading/latest", ["symbol", "transactionDate", "filingDate", "reportingName", "typeOfOwner", "transactionType", "acquisitionOrDisposition", "securitiesTransacted", "price", "securitiesOwned", "url"]),
                         ("filings13f", "institutional-ownership/latest", ["cik", "name", "date", "filingDate", "formType", "link"])):
-        try:
-            out[k] = [pick(r, keys) for r in (fmp.get(ep, page=0, limit=200) or [])]
-        except Exception as e:  # noqa
-            print(ep, "fail", e)
+        rows, seen = [], set()
+        for page in range(8):                      # up to ~1,000 of the latest rows per feed
+            try:
+                got = fmp.get(ep, page=page, limit=250) or []
+            except Exception as e:  # noqa
+                print(ep, "fail", e); break
+            new = [r for r in got if json.dumps(r, sort_keys=True) not in seen]
+            if not new:
+                break
+            for r in new:
+                seen.add(json.dumps(r, sort_keys=True)); rows.append(pick(r, keys))
+            if len(rows) >= 1000 or len(got) < 100:
+                break
+        out[k] = rows[:1000]
     save_json(DATA / "market" / "smart.json", out)
     print("smart:", {k: len(v) for k, v in out.items() if isinstance(v, list)})
 

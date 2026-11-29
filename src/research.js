@@ -409,6 +409,8 @@ async function vEconomy() {
 }
 function econCal(ev) {
   if (!ev.length) return '<p class="muted small">No releases on file.</p>';
+  const etTime = e => esc(new Date(String(e.date).replace(' ', 'T') + 'Z').toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }));
+  if (LS.get('dmwp:calflat', false)) return tbl(['Date', 'Time (ET)', '*Release', '*Impact', 'Prior', 'Forecast', 'Actual'], ev.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map(e => tr([dshort(e.date), etTime(e), L(esc(e.event)), L(`<span class="${e.impact === 'High' ? 'down' : 'muted'}">${esc(e.impact)}</span>`), fmt.x(e.previous), fmt.x(e.estimate), e.actual != null ? `<b>${fmt.x(e.actual)}</b>` : '—'])));
   const by = {}; ev.forEach(e => (by[String(e.date).slice(0, 10)] = by[String(e.date).slice(0, 10)] || []).push(e));
   return Object.keys(by).sort().map(d => `<h3 style="margin:10px 0 4px">${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</h3>${tbl(['Time (ET)', '*Release', '*Impact', 'Prior', 'Forecast', 'Actual'], by[d].map(e => tr([esc(new Date(String(e.date).replace(' ', 'T') + 'Z').toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })), L(esc(e.event)), L(`<span class="${e.impact === 'High' ? 'down' : 'muted'}">${esc(e.impact)}</span>`), fmt.x(e.previous), fmt.x(e.estimate), e.actual != null ? `<b>${fmt.x(e.actual)}</b>` : '—'])))}`).join('');
 }
@@ -420,9 +422,15 @@ async function vCalendar() {
   if (!$('#caBody')) return;
   if (!C) { $('#caBody').innerHTML = '<div class="notice">Calendars appear after the next daily robot run with your FMP key.</div>'; return; }
   const tab = LS.get('dmwp:caltab', 'earn');
-  $('#caBody').innerHTML = `<div class="row between" style="margin-bottom:10px">${segHTML('caTab', [['earn', 'Earnings'], ['div', 'Dividends'], ['eco', 'Economic'], ['ipo', 'IPOs'], ['spl', 'Splits']], tab)}<span class="tiny muted">Updated ${esc(new Date(C.at).toLocaleString())}</span></div><div id="caOut"></div>`;
+  $('#caBody').innerHTML = `<div class="row between" style="margin-bottom:10px"><div class="row">${segHTML('caTab', [['earn', 'Earnings'], ['div', 'Dividends'], ['eco', 'Economic'], ['ipo', 'IPOs'], ['spl', 'Splits']], tab)}${segHTML('caFlat', [['0', 'By day'], ['1', 'One table']], LS.get('dmwp:calflat', false) ? '1' : '0')}</div><span class="tiny muted">Updated ${esc(new Date(C.at).toLocaleString())}</span></div><div id="caOut"></div>`;
   const cut = ymd(new Date(Date.now() - 3 * 864e5));
-  const byDate = (rows, key, render, head) => { const by = {}; rows.filter(r => String(r[key]).slice(0, 10) >= cut).forEach(r => (by[String(r[key]).slice(0, 10)] = by[String(r[key]).slice(0, 10)] || []).push(r)); const ks = Object.keys(by).sort(); return ks.length ? ks.map(d => `<h3 style="margin:12px 0 4px">${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${d === ymd(new Date()) ? ' <span class="tiny up">today</span>' : ''}</h3>${tbl(head, by[d].map(render))}`).join('') : '<p class="muted small">Nothing scheduled.</p>'; };
+  const byDate = (rows, key, render, head) => {
+    rows = rows.filter(r => String(r[key]).slice(0, 10) >= cut);
+    if (LS.get('dmwp:calflat', false)) {   // one sortable / exportable table with a date column
+      const srt = rows.slice().sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+      return srt.length ? tbl(['Date', ...head], srt.map(r => render(r).replace('<tr><td class="txt l">', `<tr><td class="txt l">${dshort(r[key])}</td><td class="txt l">`))) : '<p class="muted small">Nothing scheduled.</p>';
+    }
+    const by = {}; rows.forEach(r => (by[String(r[key]).slice(0, 10)] = by[String(r[key]).slice(0, 10)] || []).push(r)); const ks = Object.keys(by).sort(); return ks.length ? ks.map(d => `<h3 style="margin:12px 0 4px">${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${d === ymd(new Date()) ? ' <span class="tiny up">today</span>' : ''}</h3>${tbl(head, by[d].map(render))}`).join('') : '<p class="muted small">Nothing scheduled.</p>'; };
   const show = k => {
     LS.set('dmwp:caltab', k); const out = $('#caOut');
     if (k === 'earn') {
@@ -436,7 +444,7 @@ async function vCalendar() {
     else if (k === 'ipo') out.innerHTML = `<div class="card">${byDate(C.ipos || [], 'date', r => tr([`<b>${esc(r.symbol)}</b> <span class="muted small">${esc(r.company || '')}</span>`, L(esc(r.exchange || '')), L(esc(r.actions || '')), fmt.big(r.shares), L(esc(r.priceRange || '—')), usdB(r.marketCap)]), ['Company', '*Exchange', '*Status', 'Shares', '*Price range', 'Mkt cap'])}</div>`;
     else out.innerHTML = `<div class="card">${byDate((C.splits || []).slice().sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0)), 'date', r => tr([coLink(r.symbol) + (r.mine ? ' <span class="tiny up">yours</span>' : ''), `${r.numerator} : ${r.denominator}`, L(r.numerator > r.denominator ? 'Forward split' : 'Reverse split')]), ['Ticker', 'Ratio', '*Kind'])}</div>`;
   };
-  wireSeg('caTab', show); show(tab);
+  wireSeg('caTab', show); wireSeg('caFlat', k => { LS.set('dmwp:calflat', k === '1'); show(LS.get('dmwp:caltab', 'earn')); }); show(tab);
 }
 
 /* ======================= SCREENER ======================= */
