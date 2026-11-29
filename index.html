@@ -1901,7 +1901,7 @@ function yieldCurveSVG(y) {
   idx.reverse().forEach(([i, lab, c, dash]) => { const pts = y.tenors.map((t, k) => isNum(y.s[t][i]) ? `${X(k)},${Y(y.s[t][i])}` : null).filter(Boolean).join(' '); g += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${lab === 'Today' ? 2.2 : 1.5}" stroke-dasharray="${dash}"/>`; });
   const leg = idx.reverse().map(([i, lab, c]) => `<span class="chip" style="cursor:default"><span class="sw" style="background:${c}"></span>${lab} <span class="muted">${esc(y.d[i])}</span></span>`).join(' ');
   const t10 = y.s['10Y'] && y.s['10Y'][n - 1], t2 = y.s['2Y'] && y.s['2Y'][n - 1], t3m = y.s['3M'] && y.s['3M'][n - 1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><div class="row small">${leg}</div><div class="small muted" style="margin-top:6px">10Y–2Y spread <b class="num">${isNum(t10) && isNum(t2) ? ((t10 - t2) * 100).toFixed(0) + ' bp' : '—'}</b> · 10Y–3M <b class="num">${isNum(t10) && isNum(t3m) ? ((t10 - t3m) * 100).toFixed(0) + ' bp' : '—'}</b> · Source: ${D.mode === 'demo' ? 'demo' : 'FRED (end of day)'}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><div class="row small">${leg}</div><div class="small muted" style="margin-top:6px">10Y–2Y spread <b class="num">${isNum(t10) && isNum(t2) ? ((t10 - t2) * 100).toFixed(0) + ' bp' : '—'}</b> · 10Y–3M <b class="num">${isNum(t10) && isNum(t3m) ? ((t10 - t3m) * 100).toFixed(0) + ' bp' : '—'}</b> · Source: ${D.mode === 'demo' ? 'demo' : esc(y.src || 'FRED') + ' (end of day)'}</div>`;
 }
 
 /* ---------- Watchlists ---------- */
