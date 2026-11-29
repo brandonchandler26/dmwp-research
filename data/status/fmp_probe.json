@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T17:40:21Z",
+ "at": "2026-11-29T18:49:02Z",
  "keySet": true,
  "results": [
   {
@@ -49,7 +49,7 @@
      "timestamp": 1795802401
     }
    ],
-   "ms": 439,
+   "ms": 308,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 267,
+   "ms": 292,
    "ok": true
   },
   {
@@ -149,7 +149,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 287,
+   "ms": 263,
    "ok": true
   },
   {
@@ -218,7 +218,7 @@
      "timestamp": 1795802400
     }
    ],
-   "ms": 260,
+   "ms": 282,
    "ok": true
   },
   {
@@ -248,7 +248,7 @@
      "timestamp": 1795816802000
     }
    ],
-   "ms": 230,
+   "ms": 279,
    "ok": true
   },
   {
@@ -272,7 +272,7 @@
      "timestamp": 1795816799000
     }
    ],
-   "ms": 268,
+   "ms": 318,
    "ok": true
   },
   {
@@ -322,7 +322,7 @@
      "vwap": 133.0675
     }
    ],
-   "ms": 258,
+   "ms": 234,
    "ok": true
   },
   {
@@ -363,7 +363,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 246,
+   "ms": 266,
    "ok": true
   },
   {
@@ -404,7 +404,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 229,
+   "ms": 258,
    "ok": true
   },
   {
@@ -453,7 +453,7 @@
      "vwap": 249.94
     }
    ],
-   "ms": 268,
+   "ms": 238,
    "ok": true
   },
   {
@@ -502,7 +502,7 @@
      "vwap": 7103.1325
     }
    ],
-   "ms": 259,
+   "ms": 268,
    "ok": true
   },
   {
@@ -530,7 +530,7 @@
      "volume": 1076185
     }
    ],
-   "ms": 347,
+   "ms": 360,
    "ok": true
   },
   {
@@ -566,7 +566,7 @@
      "volume": 160297
     }
    ],
-   "ms": 290,
+   "ms": 353,
    "ok": true
   },
   {
@@ -654,7 +654,7 @@
      "isFund": false
     }
    ],
-   "ms": 269,
+   "ms": 233,
    "ok": true
   },
   {
@@ -742,7 +742,7 @@
      "isFund": false
     }
    ],
-   "ms": 261,
+   "ms": 274,
    "ok": true
   },
   {
@@ -830,7 +830,7 @@
      "isFund": true
     }
    ],
-   "ms": 284,
+   "ms": 248,
    "ok": true
   },
   {
@@ -929,7 +929,7 @@
      ]
     }
    ],
-   "ms": 232,
+   "ms": 261,
    "ok": true
   },
   {
@@ -974,7 +974,7 @@
      "updatedAt": "2026-11-28 17:49:39"
     }
    ],
-   "ms": 246,
+   "ms": 242,
    "ok": true
   },
   {
@@ -1019,7 +1019,7 @@
      "updatedAt": "2026-11-29 16:34:42"
     }
    ],
-   "ms": 379,
+   "ms": 372,
    "ok": true
   },
   {
@@ -1046,7 +1046,7 @@
      "weightPercentage": 12.87
     }
    ],
-   "ms": 274,
+   "ms": 278,
    "ok": true
   },
   {
@@ -1070,7 +1070,7 @@
      "weightPercentage": "14.83%"
     }
    ],
-   "ms": 297,
+   "ms": 237,
    "ok": true
   },
   {
@@ -1103,7 +1103,7 @@
      "marketValue": 14077922.14
     }
    ],
-   "ms": 1435,
+   "ms": 377,
    "ok": true
   },
   {
@@ -1130,7 +1130,7 @@
      "quarter": 2
     }
    ],
-   "ms": 285,
+   "ms": 271,
    "ok": true
   },
   {
@@ -1169,7 +1169,7 @@
      "weightPercent": 6.177843
     }
    ],
-   "ms": 414,
+   "ms": 362,
    "ok": true
   },
   {
@@ -1214,7 +1214,7 @@
      "frequency": "Quarterly"
     }
    ],
-   "ms": 281,
+   "ms": 272,
    "ok": true
   },
   {
@@ -1247,7 +1247,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 242,
+   "ms": 265,
    "ok": true
   },
   {
@@ -1268,6 +1268,17 @@
    ],
    "sample": [
     {
+     "symbol": "603187.SS",
+     "date": "2026-11-30",
+     "recordDate": "2026-11-27",
+     "paymentDate": "2026-11-30",
+     "declarationDate": "",
+     "adjDividend": 0.2,
+     "dividend": 0.2,
+     "yield": 4.314477,
+     "frequency": "Semi-Annual"
+    },
+    {
      "symbol": "FCNCB",
      "date": "2026-11-30",
      "recordDate": "2026-11-30",
@@ -1277,20 +1288,9 @@
      "dividend": 2.25,
      "yield": 0.508929,
      "frequency": "Quarterly"
-    },
-    {
-     "symbol": "ACVT",
-     "date": "2026-11-27",
-     "recordDate": "2026-11-27",
-     "paymentDate": "2026-11-30",
-     "declarationDate": "",
-     "adjDividend": 0.03,
-     "dividend": 0.03,
-     "yield": 1.558411,
-     "frequency": "Monthly"
     }
    ],
-   "ms": 479,
+   "ms": 524,
    "ok": true
   },
   {
@@ -1327,7 +1327,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 429,
+   "ms": 437,
    "ok": true
   },
   {
@@ -1366,7 +1366,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 233,
+   "ms": 268,
    "ok": true
   },
   {
@@ -1502,7 +1502,7 @@
      "weightedAverageShsOutDil": 15004697000
     }
    ],
-   "ms": 230,
+   "ms": 275,
    "ok": true
   },
   {
@@ -1642,7 +1642,7 @@
      "dividendPerShareTTM": 1.07
     }
    ],
-   "ms": 274,
+   "ms": 248,
    "ok": true
   },
   {
@@ -1744,7 +1744,7 @@
      "netCurrentAssetValueTTM": -118598000000
     }
    ],
-   "ms": 267,
+   "ms": 287,
    "ok": true
   },
   {
@@ -1830,7 +1830,7 @@
      "numAnalystsEps": 7
     }
    ],
-   "ms": 231,
+   "ms": 260,
    "ok": true
   },
   {
@@ -1856,7 +1856,7 @@
      "targetMedian": 352.5
     }
    ],
-   "ms": 227,
+   "ms": 240,
    "ok": true
   },
   {
@@ -1886,7 +1886,7 @@
      "consensus": "Buy"
     }
    ],
-   "ms": 259,
+   "ms": 232,
    "ok": true
   },
   {
@@ -1911,31 +1911,31 @@
     {
      "date": "2026-11-29 23:50:00",
      "country": "JP",
-     "event": "Retail Sales MoM (Oct)",
+     "event": "Industrial Production Forecast 2m Ahead MoM (Dec)",
      "currency": "JPY",
-     "previous": -0.7,
-     "estimate": 0.5,
+     "previous": 0.8,
+     "estimate": null,
      "actual": null,
      "change": null,
      "impact": "Low",
-     "changePercentage": 0,
+     "changePercentage": null,
      "unit": "%"
     },
     {
      "date": "2026-11-29 23:50:00",
      "country": "JP",
-     "event": "Retail Sales YoY (Oct)",
+     "event": "Industrial Production Forecast 1m Ahead MoM (Nov)",
      "currency": "JPY",
-     "previous": 2.3,
-     "estimate": 2.7,
+     "previous": 5.1,
+     "estimate": null,
      "actual": null,
      "change": null,
-     "impact": "Medium",
-     "changePercentage": 0,
+     "impact": "Low",
+     "changePercentage": null,
      "unit": "%"
     }
    ],
-   "ms": 493,
+   "ms": 485,
    "ok": true
   },
   {
@@ -1990,7 +1990,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 264,
+   "ms": 273,
    "ok": true
   },
   {
@@ -2033,7 +2033,7 @@
      "url": "https://247wallst.com/investing/2026/11/28/apple-just-closed-at-a-record-high-the-700-shares-a-66-year-old-bought-10-years-ago-are-now-worth-1-million-and-pay-him-252-a-month-selling-it-all-at-once-would-cost-183000-in-federal-tax/"
     }
    ],
-   "ms": 258,
+   "ms": 282,
    "ok": true
   },
   {
@@ -2073,7 +2073,7 @@
      "founded": "2007-12-31"
     }
    ],
-   "ms": 337,
+   "ms": 302,
    "ok": true
   },
   {
@@ -2140,7 +2140,7 @@
      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm"
     }
    ],
-   "ms": 260,
+   "ms": 293,
    "ok": true
   },
   {
@@ -2170,7 +2170,7 @@
      "averageChange": -0.607804
     }
    ],
-   "ms": 233,
+   "ms": 282,
    "ok": true
   },
   {
@@ -2198,7 +2198,7 @@
      "isMarketOpen": false
     }
    ],
-   "ms": 232,
+   "ms": 231,
    "ok": true
   },
   {
@@ -2224,7 +2224,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 232,
+   "ms": 270,
    "ok": true
   },
   {
@@ -2254,7 +2254,7 @@
      "marketCap": 5210374988000
     }
    ],
-   "ms": 265,
+   "ms": 246,
    "ok": true
   },
   {
@@ -2344,7 +2344,7 @@
      "putCallRatioChange": 3.06
     }
    ],
-   "ms": 276,
+   "ms": 244,
    "ok": true
   },
   {
@@ -2482,7 +2482,7 @@
      "isCountedForPerformance": true
     }
    ],
-   "ms": 343,
+   "ms": 450,
    "ok": true
   },
   {
@@ -2524,7 +2524,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/ironoak13f-2026q2.xml"
     }
    ],
-   "ms": 270,
+   "ms": 248,
    "ok": true
   },
   {
@@ -2663,7 +2663,7 @@
      "netDebt": 43806000000
     }
    ],
-   "ms": 262,
+   "ms": 233,
    "ok": true
   },
   {
@@ -2774,7 +2774,7 @@
      "interestPaid": 0
     }
    ],
-   "ms": 270,
+   "ms": 268,
    "ok": true
   },
   {
@@ -2879,7 +2879,7 @@
      "threeYBottomLineNetIncomeGrowthPerShare": 0.463289
     }
    ],
-   "ms": 230,
+   "ms": 271,
    "ok": true
   },
   {
@@ -2917,7 +2917,7 @@
      "revenue": 478834000000
     }
    ],
-   "ms": 230,
+   "ms": 262,
    "ok": true
   },
   {
@@ -2936,12 +2936,12 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "date": "2026-11-28",
+     "date": "2026-11-29",
      "dcf": 159.332392,
      "Stock Price": 358.54
     }
    ],
-   "ms": 231,
+   "ms": 277,
    "ok": true
   },
   {
@@ -3037,7 +3037,7 @@
      "weightedAverageShsOutDil": 14630318000
     }
    ],
-   "ms": 230,
+   "ms": 254,
    "ok": true
   },
   {
@@ -3064,7 +3064,7 @@
      "date": "2026-07-30"
     }
    ],
-   "ms": 237,
+   "ms": 266,
    "ok": true
   },
   {
@@ -3092,7 +3092,7 @@
      "content": "Suhasini Chandramouli: Good afternoon, welcome to the Apple Q3 fiscal year 2026 earnings conference call. My name is Suhasini Chandramouli, Director of Investor Relations. Today's call is being recorded. Speaking first today is Apple CEO Tim Cook, followed by CFO Kevan Parekh. Also joining us on tod"
     }
    ],
-   "ms": 340,
+   "ms": 342,
    "ok": true
   },
   {
@@ -3126,7 +3126,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 233,
+   "ms": 242,
    "ok": true
   },
   {
@@ -3160,7 +3160,7 @@
      "exchange": "AMEX"
     }
    ],
-   "ms": 235,
+   "ms": 247,
    "ok": true
   },
   {
@@ -3194,7 +3194,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 464,
+   "ms": 282,
    "ok": true
   },
   {
@@ -3225,7 +3225,7 @@
      "averageChange": 3.077095
     }
    ],
-   "ms": 233,
+   "ms": 278,
    "ok": true
   },
   {
@@ -3255,7 +3255,7 @@
      "averageChange": 1.74032
     }
    ],
-   "ms": 273,
+   "ms": 240,
    "ok": true
   },
   {
@@ -3285,7 +3285,7 @@
      "pe": 17.323824
     }
    ],
-   "ms": 229,
+   "ms": 272,
    "ok": true
   },
   {
@@ -3352,7 +3352,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 367,
+   "ms": 370,
    "ok": true
   },
   {
@@ -3419,7 +3419,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 295,
+   "ms": 317,
    "ok": true
   },
   {
@@ -3455,7 +3455,7 @@
      "volume": 1423096
     }
    ],
-   "ms": 368,
+   "ms": 353,
    "ok": true
   },
   {
@@ -3491,7 +3491,7 @@
      "volume": 5107627
     }
    ],
-   "ms": 241,
+   "ms": 288,
    "ok": true
   },
   {
@@ -3539,7 +3539,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 256,
+   "ms": 263,
    "ok": false
   },
   {
@@ -3575,7 +3575,7 @@
      "volume": 7820
     }
    ],
-   "ms": 373,
+   "ms": 346,
    "ok": true
   },
   {
@@ -3587,7 +3587,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 268,
+   "ms": 242,
    "ok": false
   },
   {
@@ -3614,7 +3614,7 @@
      "value": 336.298
     }
    ],
-   "ms": 276,
+   "ms": 248,
    "ok": true
   },
   {
@@ -3641,7 +3641,7 @@
      "value": 4.2
     }
    ],
-   "ms": 231,
+   "ms": 265,
    "ok": true
   },
   {
@@ -3668,7 +3668,7 @@
      "value": 3.75
     }
    ],
-   "ms": 261,
+   "ms": 248,
    "ok": true
   },
   {
@@ -3695,7 +3695,7 @@
      "value": 2.12
     }
    ],
-   "ms": 261,
+   "ms": 232,
    "ok": true
   },
   {
@@ -3723,7 +3723,7 @@
      "totalEquityRiskPremium": 15.89
     }
    ],
-   "ms": 235,
+   "ms": 246,
    "ok": true
   },
   {
@@ -3781,7 +3781,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 266,
+   "ms": 237,
    "ok": true
   },
   {
@@ -3821,7 +3821,7 @@
      "founded": "1967-11-10"
     }
    ],
-   "ms": 263,
+   "ms": 274,
    "ok": true
   },
   {
@@ -3861,7 +3861,7 @@
      "founded": "1993-04-05"
     }
    ],
-   "ms": 288,
+   "ms": 236,
    "ok": true
   },
   {
@@ -3904,7 +3904,7 @@
      "addedTicker": "TWLO"
     }
    ],
-   "ms": 530,
+   "ms": 361,
    "ok": true
   },
   {
@@ -3952,7 +3952,7 @@
      }
     }
    ],
-   "ms": 263,
+   "ms": 259,
    "ok": true
   },
   {
@@ -4000,7 +4000,7 @@
      }
     }
    ],
-   "ms": 231,
+   "ms": 273,
    "ok": true
   },
   {
@@ -4042,7 +4042,7 @@
      "active": true
     }
    ],
-   "ms": 251,
+   "ms": 254,
    "ok": true
   },
   {
@@ -4105,7 +4105,7 @@
      "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
     }
    ],
-   "ms": 298,
+   "ms": 246,
    "ok": true
   },
   {
@@ -4147,7 +4147,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/xslF345X06/form4.xml"
     }
    ],
-   "ms": 261,
+   "ms": 233,
    "ok": true
   },
   {
@@ -4190,7 +4190,7 @@
      "url": "https://www.globenewswire.com/news-release/2026/11/19/3406471/0/en/captiva-verde-brings-its-clean-water-mission-for-communities-and-the-military-to-a-national-audience-with-red-apple-media.html"
     }
    ],
-   "ms": 231,
+   "ms": 267,
    "ok": true
   },
   {
@@ -4242,7 +4242,7 @@
      "analystCompany": "UBS"
     }
    ],
-   "ms": 264,
+   "ms": 241,
    "ok": true
   },
   {
@@ -4279,7 +4279,7 @@
      "action": "maintain"
     }
    ],
-   "ms": 285,
+   "ms": 257,
    "ok": true
   },
   {
@@ -4331,7 +4331,7 @@
      "priceWhenPosted": 338.32
     }
    ],
-   "ms": 231,
+   "ms": 279,
    "ok": true
   },
   {
@@ -4367,7 +4367,7 @@
      "publishers": "[\"StreetInsider\",\"Benzinga\",\"Pulse 2.0\",\"MarketWatch\",\"Investing\",\"Barrons\",\"Investor's Business Daily\"]"
     }
    ],
-   "ms": 232,
+   "ms": 240,
    "ok": true
   },
   {
@@ -4413,7 +4413,7 @@
      "marketCap": null
     }
    ],
-   "ms": 240,
+   "ms": 279,
    "ok": true
   },
   {
@@ -4444,7 +4444,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 308,
+   "ms": 276,
    "ok": true
   },
   {
@@ -4472,7 +4472,7 @@
      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
     }
    ],
-   "ms": 312,
+   "ms": 273,
    "ok": true
   },
   {
@@ -4502,7 +4502,7 @@
      "mktCap": 23500520312800
     }
    ],
-   "ms": 235,
+   "ms": 270,
    "ok": true
   },
   {
@@ -4530,7 +4530,7 @@
      "volume": 17632
     }
    ],
-   "ms": 270,
+   "ms": 258,
    "ok": true
   },
   {
@@ -4558,7 +4558,7 @@
      "volume": 7
     }
    ],
-   "ms": 369,
+   "ms": 332,
    "ok": true
   },
   {
@@ -4575,9 +4575,9 @@
    "sample": [
     {
      "symbol": "ATMUSD",
-     "price": 0.79121,
-     "change": 0.001469,
-     "volume": 641271
+     "price": 0.79152,
+     "change": 0.001776,
+     "volume": 676463
     },
     {
      "symbol": "HIFIUSD",
@@ -4586,7 +4586,7 @@
      "volume": 1018
     }
    ],
-   "ms": 503,
+   "ms": 497,
    "ok": true
   },
   {
@@ -4614,7 +4614,7 @@
      "volume": 0
     }
    ],
-   "ms": 239,
+   "ms": 236,
    "ok": true
   },
   {
@@ -4664,7 +4664,7 @@
      "timestamp": 1795808701
     }
    ],
-   "ms": 232,
+   "ms": 264,
    "ok": true
   },
   {
@@ -4714,7 +4714,7 @@
      "timestamp": 1795808701
     }
    ],
-   "ms": 229,
+   "ms": 246,
    "ok": true
   },
   {
@@ -4747,24 +4747,24 @@
     {
      "symbol": "BTCUSD",
      "name": "Bitcoin USD",
-     "price": 59892.79,
-     "changePercentage": 0.96142,
-     "change": 570.337,
-     "volume": 6010687715,
+     "price": 60588.01,
+     "changePercentage": 2.13335,
+     "change": 1265.557,
+     "volume": 6657526778,
      "dayLow": 58273.098,
-     "dayHigh": 60111.16699,
+     "dayHigh": 60906.59,
      "yearHigh": 116410.06,
      "yearLow": 55149.566,
-     "marketCap": 1204898952532,
+     "marketCap": 1218885107623,
      "priceAvg50": 73777.85,
      "priceAvg200": 71705.15,
      "exchange": "CRYPTO",
      "open": 59322.453,
      "previousClose": 59322.453,
-     "timestamp": 1795974050
+     "timestamp": 1795978169
     }
    ],
-   "ms": 231,
+   "ms": 273,
    "ok": true
   },
   {
@@ -4814,7 +4814,7 @@
      "timestamp": 1795910400
     }
    ],
-   "ms": 227,
+   "ms": 229,
    "ok": true
   },
   {
@@ -4864,7 +4864,7 @@
      "timestamp": 1795814100
     }
    ],
-   "ms": 230,
+   "ms": 272,
    "ok": true
   },
   {
@@ -4913,7 +4913,7 @@
      "vwap": 84.085
     }
    ],
-   "ms": 226,
+   "ms": 257,
    "ok": true
   },
   {
@@ -4941,13 +4941,13 @@
      "symbol": "BTCUSD",
      "date": "2026-11-29",
      "open": 59322.453,
-     "high": 60111.16699,
+     "high": 60906.59,
      "low": 58273.098,
-     "close": 59880.9,
-     "volume": 6010255414,
-     "change": 558.45,
-     "changePercent": 0.941375,
-     "vwap": 59421.72
+     "close": 60640.88,
+     "volume": 6597729960,
+     "change": 1318.43,
+     "changePercent": 2.22248,
+     "vwap": 59940.19
     },
     {
      "symbol": "BTCUSD",
@@ -4962,7 +4962,7 @@
      "vwap": 59566.325
     }
    ],
-   "ms": 225,
+   "ms": 235,
    "ok": true
   },
   {
@@ -5011,7 +5011,7 @@
      "vwap": 103.68
     }
    ],
-   "ms": 268,
+   "ms": 269,
    "ok": true
   },
   {
@@ -5060,7 +5060,7 @@
      "vwap": 4.8375
     }
    ],
-   "ms": 618,
+   "ms": 264,
    "ok": true
   },
   {
@@ -5123,7 +5123,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 232,
+   "ms": 271,
    "ok": true
   },
   {
@@ -5189,7 +5189,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 272,
+   "ms": 271,
    "ok": true
   },
   {
@@ -5255,7 +5255,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 233,
+   "ms": 243,
    "ok": true
   },
   {
@@ -5321,7 +5321,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 238,
+   "ms": 278,
    "ok": true
   },
   {
@@ -5345,7 +5345,7 @@
     "\"BZUSD\",\"2026-11-27\",90.57,89.77,93.14,90.84,90.84,40569",
     "\"HGUSD\",\"2026-11-27\",5.4805,5.4285,5.7605,5.516,5.516,90491"
    ],
-   "ms": 957,
+   "ms": 859,
    "ok": true
   },
   {
@@ -5362,21 +5362,21 @@
    ],
    "sample": [
     {
-     "symbol": "ALIUSD",
-     "name": "Aluminum Futures",
-     "exchange": "COMEX",
-     "tradeMonth": "Feb",
+     "symbol": "ZQUSD",
+     "name": "30 Day Fed Fund Futures",
+     "exchange": "CBOT",
+     "tradeMonth": "Jan",
      "currency": "USD"
     },
     {
-     "symbol": "KCUSX",
-     "name": "Coffee",
-     "exchange": "ICE",
-     "tradeMonth": "Mar",
-     "currency": "USX"
+     "symbol": "CLUSD",
+     "name": "Crude Oil",
+     "exchange": "NYMEX",
+     "tradeMonth": "Jan",
+     "currency": "USD"
     }
    ],
-   "ms": 261,
+   "ms": 281,
    "ok": true
   },
   {
@@ -5410,7 +5410,7 @@
      "totalSupply": 166983852.253883
     }
    ],
-   "ms": 396,
+   "ms": 404,
    "ok": true
   },
   {
@@ -5441,7 +5441,7 @@
      "toName": "South African Rand"
     }
    ],
-   "ms": 294,
+   "ms": 302,
    "ok": true
   },
   {
@@ -5469,7 +5469,7 @@
      "currency": "TWD"
     }
    ],
-   "ms": 232,
+   "ms": 249,
    "ok": true
   },
   {
@@ -5491,7 +5491,7 @@
      "companyName": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
     }
    ],
-   "ms": 764,
+   "ms": 845,
    "ok": true
   },
   {
@@ -5513,7 +5513,7 @@
      "name": "Invesco BulletShares 2022 Corporate Bond ETF"
     }
    ],
-   "ms": 556,
+   "ms": 599,
    "ok": true
   },
   {
@@ -5525,7 +5525,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 263,
+   "ms": 286,
    "ok": false
   },
   {
@@ -5558,7 +5558,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 264,
+   "ms": 274,
    "ok": true
   },
   {
@@ -5570,7 +5570,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 268,
+   "ms": 267,
    "ok": false
   },
   {
@@ -5632,7 +5632,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml"
     }
    ],
-   "ms": 261,
+   "ms": 282,
    "ok": true
   },
   {
@@ -5659,7 +5659,7 @@
      "quarter": 2
     }
    ],
-   "ms": 231,
+   "ms": 250,
    "ok": true
   },
   {
@@ -5776,7 +5776,7 @@
      "performanceSinceInceptionRelativeToSP500Percentage": -151.8108
     }
    ],
-   "ms": 236,
+   "ms": 260,
    "ok": true
   },
   {
@@ -5832,7 +5832,7 @@
      "changeInPerformance": -5995536231
     }
    ],
-   "ms": 306,
+   "ms": 590,
    "ok": true
   },
   {
@@ -5860,7 +5860,7 @@
      "date": "2026-09-30"
     }
    ],
-   "ms": 239,
+   "ms": 473,
    "ok": true
   },
   {
@@ -5872,7 +5872,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 233,
+   "ms": 265,
    "ok": false
   },
   {
@@ -5884,7 +5884,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 228,
+   "ms": 272,
    "ok": false
   },
   {
@@ -5896,7 +5896,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 266,
+   "ms": 243,
    "ok": false
   },
   {
@@ -5932,7 +5932,7 @@
      "currency": "USD"
     }
    ],
-   "ms": 260,
+   "ms": 241,
    "ok": true
   },
   {
@@ -5963,7 +5963,611 @@
      "volume": 165100000
     }
    ],
-   "ms": 437,
+   "ms": 334,
+   "ok": true
+  },
+  {
+   "endpoint": "funds/disclosure",
+   "params": {
+    "symbol": "SCHG",
+    "year": 2026,
+    "quarter": 2
+   },
+   "status": 200,
+   "rows": 196,
+   "fields": [
+    "acceptedDate",
+    "assetCat",
+    "balance",
+    "cik",
+    "cur_cd",
+    "cusip",
+    "date",
+    "fairValLevel",
+    "invCountry",
+    "isCashCollateral",
+    "isLoanByFund",
+    "isNonCashCollateral",
+    "isRestrictedSec",
+    "isin",
+    "issuerCat",
+    "lei",
+    "name",
+    "payoffProfile",
+    "pctVal",
+    "symbol",
+    "title",
+    "units",
+    "valUsd"
+   ],
+   "sample": [
+    {
+     "cik": "0001454889",
+     "date": "2026-05-31",
+     "acceptedDate": "2026-07-24 11:17:09",
+     "symbol": "MSTR",
+     "name": "Strategy Inc",
+     "lei": "549300WQTWEJUEHXQX21",
+     "title": "Strategy Inc",
+     "cusip": "594972408",
+     "isin": "US5949724083",
+     "balance": 669740,
+     "units": "NS",
+     "cur_cd": "USD",
+     "valUsd": 106548936.6,
+     "pctVal": 0.174497,
+     "payoffProfile": "Long",
+     "assetCat": "EC",
+     "issuerCat": "CORP",
+     "invCountry": "US",
+     "isRestrictedSec": "N",
+     "fairValLevel": "1",
+     "isCashCollateral": "N",
+     "isNonCashCollateral": "N",
+     "isLoanByFund": "N"
+    },
+    {
+     "cik": "0001454889",
+     "date": "2026-05-31",
+     "acceptedDate": "2026-07-24 11:17:09",
+     "symbol": "VRTX",
+     "name": "Vertex Pharmaceuticals Inc",
+     "lei": "54930015RAQRRZ5ZGJ91",
+     "title": "Vertex Pharmaceuticals Inc",
+     "cusip": "92532F100",
+     "isin": "US92532F1003",
+     "balance": 541983,
+     "units": "NS",
+     "cur_cd": "USD",
+     "valUsd": 242559071.82,
+     "pctVal": 0.397243,
+     "payoffProfile": "Long",
+     "assetCat": "EC",
+     "issuerCat": "CORP",
+     "invCountry": "US",
+     "isRestrictedSec": "N",
+     "fairValLevel": "1",
+     "isCashCollateral": "N",
+     "isNonCashCollateral": "N",
+     "isLoanByFund": "N"
+    }
+   ],
+   "ms": 345,
+   "ok": true
+  },
+  {
+   "endpoint": "funds/disclosure",
+   "params": {
+    "symbol": "AGG",
+    "year": 2026,
+    "quarter": 2
+   },
+   "status": 200,
+   "rows": 13269,
+   "fields": [
+    "acceptedDate",
+    "assetCat",
+    "balance",
+    "cik",
+    "cur_cd",
+    "cusip",
+    "date",
+    "fairValLevel",
+    "invCountry",
+    "isCashCollateral",
+    "isLoanByFund",
+    "isNonCashCollateral",
+    "isRestrictedSec",
+    "isin",
+    "issuerCat",
+    "lei",
+    "name",
+    "payoffProfile",
+    "pctVal",
+    "symbol",
+    "title",
+    "units",
+    "valUsd"
+   ],
+   "sample": [
+    {
+     "cik": "0001100663",
+     "date": "2026-05-31",
+     "acceptedDate": "2026-07-24 13:22:57",
+     "symbol": null,
+     "name": "3650R Commercial Mortgage Trust",
+     "lei": "N/A",
+     "title": "3650R 2021-PF1 Commercial Mortgage Trust",
+     "cusip": "88575JAW8",
+     "isin": "US88575JAW80",
+     "balance": 1000000,
+     "units": "PA",
+     "cur_cd": "USD",
+     "valUsd": 1015742.83,
+     "pctVal": 0.000731,
+     "payoffProfile": "Long",
+     "assetCat": "ABS-MBS",
+     "issuerCat": "CORP",
+     "invCountry": "US",
+     "isRestrictedSec": "N",
+     "fairValLevel": "2",
+     "isCashCollateral": "N",
+     "isNonCashCollateral": "N",
+     "isLoanByFund": "N"
+    },
+    {
+     "cik": "0001100663",
+     "date": "2026-05-31",
+     "acceptedDate": "2026-07-24 13:22:57",
+     "symbol": null,
+     "name": "3M COMPANY",
+     "lei": "LUZQVYP4VS22CLWDAR65",
+     "title": "3M Co",
+     "cusip": "88579EAC9",
+     "isin": "US88579EAC93",
+     "balance": 2802000,
+     "units": "PA",
+     "cur_cd": "USD",
+     "valUsd": 2919740.32,
+     "pctVal": 0.0021,
+     "payoffProfile": "Long",
+     "assetCat": "DBT",
+     "issuerCat": "CORP",
+     "invCountry": "US",
+     "isRestrictedSec": "N",
+     "fairValLevel": "2",
+     "isCashCollateral": "N",
+     "isNonCashCollateral": "N",
+     "isLoanByFund": "N"
+    }
+   ],
+   "ms": 1145,
+   "ok": true
+  },
+  {
+   "endpoint": "funds/disclosure-dates",
+   "params": {
+    "symbol": "AGG"
+   },
+   "status": 200,
+   "rows": 28,
+   "fields": [
+    "date",
+    "quarter",
+    "year"
+   ],
+   "sample": [
+    {
+     "date": "2026-08-31",
+     "year": 2026,
+     "quarter": 3
+    },
+    {
+     "date": "2026-05-31",
+     "year": 2026,
+     "quarter": 2
+    }
+   ],
+   "ms": 273,
+   "ok": true
+  },
+  {
+   "endpoint": "ratios-ttm-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 71544,
+   "fields": [
+    "\"symbol\"",
+    "\"grossProfitMarginTTM\"",
+    "\"ebitMarginTTM\"",
+    "\"ebitdaMarginTTM\"",
+    "\"operatingProfitMarginTTM\"",
+    "\"pretaxProfitMarginTTM\"",
+    "\"continuousOperationsProfitMarginTTM\"",
+    "\"netProfitMarginTTM\"",
+    "\"bottomLineProfitMarginTTM\"",
+    "\"receivablesTurnoverTTM\"",
+    "\"payablesTurnoverTTM\"",
+    "\"inventoryTurnoverTTM\"",
+    "\"fixedAssetTurnoverTTM\"",
+    "\"assetTurnoverTTM\"",
+    "\"currentRatioTTM\"",
+    "\"quickRatioTTM\"",
+    "\"solvencyRatioTTM\"",
+    "\"cashRatioTTM\"",
+    "\"priceToEarningsRatioTTM\"",
+    "\"priceToEarningsGrowthRatioTTM\"",
+    "\"forwardPriceToEarningsGrowthRatioTTM\"",
+    "\"priceToEarningsDilutedRatioTTM\"",
+    "\"priceToEarningsDilutedGrowthRatioTTM\"",
+    "\"priceToBookRatioTTM\"",
+    "\"priceToSalesRatioTTM\"",
+    "\"priceToFreeCashFlowRatioTTM\"",
+    "\"priceToOperatingCashFlowRatioTTM\"",
+    "\"debtToAssetsRatioTTM\"",
+    "\"debtToEquityRatioTTM\"",
+    "\"debtToCapitalRatioTTM\"",
+    "\"longTermDebtToCapitalRatioTTM\"",
+    "\"financialLeverageRatioTTM\"",
+    "\"workingCapitalTurnoverRatioTTM\"",
+    "\"operatingCashFlowRatioTTM\"",
+    "\"operatingCashFlowSalesRatioTTM\"",
+    "\"freeCashFlowOperatingCashFlowRatioTTM\"",
+    "\"debtServiceCoverageRatioTTM\"",
+    "\"interestCoverageRatioTTM\"",
+    "\"shortTermOperatingCashFlowCoverageRatioTTM\"",
+    "\"operatingCashFlowCoverageRatioTTM\"",
+    "\"capitalExpenditureCoverageRatioTTM\"",
+    "\"dividendPaidAndCapexCoverageRatioTTM\"",
+    "\"dividendPayoutRatioTTM\"",
+    "\"dividendYieldTTM\"",
+    "\"enterpriseValueTTM\"",
+    "\"revenuePerShareTTM\"",
+    "\"netIncomePerShareTTM\"",
+    "\"interestDebtPerShareTTM\"",
+    "\"cashPerShareTTM\"",
+    "\"bookValuePerShareTTM\"",
+    "\"tangibleBookValuePerShareTTM\"",
+    "\"shareholdersEquityPerShareTTM\"",
+    "\"operatingCashFlowPerShareTTM\"",
+    "\"capexPerShareTTM\"",
+    "\"freeCashFlowPerShareTTM\"",
+    "\"netIncomePerEBTTTM\"",
+    "\"ebtPerEbitTTM\"",
+    "\"priceToFairValueTTM\"",
+    "\"debtToMarketCapTTM\"",
+    "\"effectiveTaxRateTTM\"",
+    "\"enterpriseValueMultipleTTM\"",
+    "\"dividendPerShareTTM\""
+   ],
+   "sample": [
+    "\"000001.SZ\",0.5277579915977381,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.21068647545948355,0.21068647545948355,0.20077723345592688,0,0,0,15.010037093606808,0.03505268526978048,4.647302972101956,4.647302972101956,0.00802138544159129,4.647302972101956,5.688372093023256,2.3891162790697984,10.720374485513343,5.688372093023256,,0.5082138933916347,1.1500263094590861,-8.302469025467012,-9.23412108007159,0.23950842368139055,3.019509677750916,0.7512134364210458,0.7422995975009078,12.607112649063488,-0.4683711646242725,-0.4183404407695563,-0.12454148556254936,1.1122091666018208,0.3303348933325229,0.7410024791268914,-0.4183404407695563,-0.018226972685780097,-8.911927877947296,-1.2051390256482393,0.42417203311867524,0.04979558,1361921379562,10.634494486241369,2.240544161599505,76.28022261156343,14.713026898897247,24.064670720395753,23.402143666907143,24.064670720395753,-1.3244357415232402,0.14861383077398743,-1.4730495722972277,0.836025226888171,1,0.5082138933916347,5.926730895860549,0.16397477311182895,26.18676702741886,0.609",
+    "\"000002.SZ\",0.054508462681454074,-0.3356732178473823,-0.32671566607756236,-0.38817845931781464,-0.4033161866291586,-0.5045318815216971,-0.47719703998150104,-0.47719703998150104,0.9281619019644203,1.4999526742430829,0,6.054715168904853,0.1897975290656482,1.281403055885811,1.281403055885811,-0.11399185552851325,0.27632003219611345,-0.4005641748942172,0.008672299872223142,0.06776678633203127,-0.4005641748942172,,0.36396739251688914,0.16849004707903378,23.735407744727965,12.648315915403456,0.354691331276106,3.5540008763821542,0.780412866148934,0.5825802385399109,10.019982342380892,2.3142070241846198,0.014114047754164765,0.015131161360234744,0.4691430556844521,-0.38170801077527133,-7.916810633464277,0.014114047754164765,0.008096778197915972,1.8837453446264654,0.37112003997340076,-0.06860713513536035,0,308240486882,14.839298569766473,-7.081269352894283,28.45910515460565,4.397592632592078,17.23013359893364,16.181547802397997,7.802896793476398,0.22453582113183718,0.11919648362892767,0.10533942123640766,1.183183457053447,1.038996824651082,0.36396739251688914,10.718402996092616,-0.2509586727437856,-5.328930994204174,0"
+   ],
+   "ms": 4605,
+   "ok": true
+  },
+  {
+   "endpoint": "key-metrics-ttm-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 71540,
+   "fields": [
+    "\"symbol\"",
+    "\"marketCap\"",
+    "\"enterpriseValueTTM\"",
+    "\"evToSalesTTM\"",
+    "\"evToOperatingCashFlowTTM\"",
+    "\"evToFreeCashFlowTTM\"",
+    "\"evToEBITDATTM\"",
+    "\"netDebtToEBITDATTM\"",
+    "\"currentRatioTTM\"",
+    "\"incomeQualityTTM\"",
+    "\"grahamNumberTTM\"",
+    "\"grahamNetNetTTM\"",
+    "\"taxBurdenTTM\"",
+    "\"interestBurdenTTM\"",
+    "\"workingCapitalTTM\"",
+    "\"investedCapitalTTM\"",
+    "\"returnOnAssetsTTM\"",
+    "\"operatingReturnOnAssetsTTM\"",
+    "\"returnOnTangibleAssetsTTM\"",
+    "\"returnOnEquityTTM\"",
+    "\"returnOnInvestedCapitalTTM\"",
+    "\"returnOnCapitalEmployedTTM\"",
+    "\"earningsYieldTTM\"",
+    "\"freeCashFlowYieldTTM\"",
+    "\"capexToOperatingCashFlowTTM\"",
+    "\"capexToDepreciationTTM\"",
+    "\"capexToRevenueTTM\"",
+    "\"salesGeneralAndAdministrativeToRevenueTTM\"",
+    "\"researchAndDevelopementToRevenueTTM\"",
+    "\"stockBasedCompensationToRevenueTTM\"",
+    "\"intangiblesToTotalAssetsTTM\"",
+    "\"averageReceivablesTTM\"",
+    "\"averagePayablesTTM\"",
+    "\"averageInventoryTTM\"",
+    "\"daysOfSalesOutstandingTTM\"",
+    "\"daysOfPayablesOutstandingTTM\"",
+    "\"daysOfInventoryOutstandingTTM\"",
+    "\"operatingCycleTTM\"",
+    "\"cashConversionCycleTTM\"",
+    "\"freeCashFlowToEquityTTM\"",
+    "\"freeCashFlowToFirmTTM\"",
+    "\"tangibleAssetValueTTM\"",
+    "\"netCurrentAssetValueTTM\""
+   ],
+   "sample": [
+    "\"000001.SZ\",237334379562,1361921379562,6.599319579412035,-52.98892613656525,-47.64295037997621,26.18676702741886,21.623346408244885,4.647302972101956,-0.6074830414332648,34.83036094237954,-264.6083170153561,0.836025226888171,1,224083000000,250689000000,0.007385126714880606,0.008726733827570828,0.007401289472125328,0.0929814806894487,0.007385126714880606,0.00892677071734965,0.1832006673425597,-0.12044609825494053,-0.11220916660182087,0,0.01397469630232637,-0.01802561381576078,0,0,0.0021837758549498607,8795500000,0,0,0,0,0,0,0,-345639000000,30091266574.373177,454142000000,-5134989000000",
+    "\"000002.SZ\",29830042882,308240486882,1.7410452392527833,115.06355644506675,245.2632625611303,-5.328930994204174,-4.813222491144409,1.281403055885811,-0.45006741083981966,,-44.566286232444355,1.183183457053447,1.201514345456452,53410804000,95161751000,-0.09057081906593022,-0.07262577721265384,-0.09180203279577367,-0.79944568893068,-0.07367531241503146,-0.09249592930670598,-2.4934047017233394,0.042131148988671444,0.5308573172337653,0.896728027114369,0.008032487726325426,0.06207667113037562,0.0021368777397703263,0,0.013411617285016462,190481989000,113952735500,172978947500,393.2503577527703,243.34101086501877,0,393.2503577527703,149.90934688775152,-8581179059,12116121298.486382,193057338000,-484020843000"
+   ],
+   "ms": 2508,
+   "ok": true
+  },
+  {
+   "endpoint": "profile-bulk",
+   "params": {
+    "part": 0
+   },
+   "status": 200,
+   "rows": 24028,
+   "fields": [
+    "\"symbol\"",
+    "\"price\"",
+    "\"marketCap\"",
+    "\"beta\"",
+    "\"lastDividend\"",
+    "\"range\"",
+    "\"change\"",
+    "\"changePercentage\"",
+    "\"volume\"",
+    "\"averageVolume\"",
+    "\"companyName\"",
+    "\"currency\"",
+    "\"cik\"",
+    "\"isin\"",
+    "\"cusip\"",
+    "\"exchangeFullName\"",
+    "\"exchange\"",
+    "\"industry\"",
+    "\"website\"",
+    "\"description\"",
+    "\"ceo\"",
+    "\"sector\"",
+    "\"country\"",
+    "\"fullTimeEmployees\"",
+    "\"phone\"",
+    "\"address\"",
+    "\"city\"",
+    "\"state\"",
+    "\"zip\"",
+    "\"image\"",
+    "\"ipoDate\"",
+    "\"defaultImage\"",
+    "\"isEtf\"",
+    "\"isActivelyTrading\"",
+    "\"isAdr\"",
+    "\"isFund\""
+   ],
+   "sample": [
+    "\"000060.SZ\",4.71,20917910700,0.996,0.055,\"4.39-9.22\",0.27,6.08108,96900558,87809073,\"Shenzhen Zhongjin Lingnan Nonfemet Co. Ltd.\",\"CNY\",,\"CNE000000FS7\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Other Precious Metals\",\"https://www.nonfemet.com\",\"Shenzhen Zhongjin Lingnan Nonfemet Co. Ltd. is a key player in the non-ferrous metals industry, conducting mining, beneficiation, smelting, and processing operations both domestically in China and on an international scale. The company offers a comprehensive range of products, including various concentrates such as lead, zinc, and copper. Its refined metal offerings feature lead and zinc ingots, zinc alloys, silver, gold, and ingots of cadmium, germanium, and indium. Additionally, it supplies industrial sulfuric acid, sulfur, and other related items. Beyond its primary production, the firm is actively involved in the trading of non-ferrous metals like lead, zinc, electrolytic copper, and silver. Shenzhen Zhongjin Lingnan Nonfemet also diversifies its business by manufacturing and distributing aluminum doors, windows, and specialized alloy products. Furthermore, it undertakes the research, development, production, and sale of powder materials, while also providing financial services such as futures brokerage, consulting, and training. The company was founded in 1984 and maintains its headquarters in Shenzhen, China.\",\"Wenhao Pan\",\"Basic Materials\",\"CN\",\"10459\",\"86 755 8347 4800\",\"China Nonferrous Building\",\"Shenzhen\",\"GD\",\"518040\",\"https://images.financialmodelingprep.com/symbol/000060.SZ.png\",\"1997-01-23\",false,false,true,false,false",
+    "\"000034.SZ\",21.35,21470315811,0.101,0.073,\"17.86-31.34\",1.94,9.99485,43975176,28957137,\"Digital China Group Co., Ltd.\",\"CNY\",,\"CNE000000DQ6\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Information Technology Services\",\"https://www.digitalchina.com\",\"Digital China Group Co., Ltd. operates as a global provider of cloud-based products and services, with its market presence extending across China and internationally. The company specializes in delivering comprehensive cloud computing solutions, specifically designed for both public and hybrid cloud environments. These offerings leverage advanced technologies such as big data analytics, artificial intelligence (AI), and the Internet of Things (IoT), catering to specialized industry needs including cultural tourism and finance. Furthermore, Digital China facilitates cloud resource procurement and resale, encompassing public cloud offerings, private/hybrid platforms, software licensing, and Software-as-a-Service (SaaS). It also provides a full spectrum of cloud management services, from strategic consulting and migration to ongoing operations, maintenance, and deployment, alongside broader digital transformation solutions. The company, headquartered in Beijing, China, was established in 1984. It officially adopted its current designation, Digital China Group Co., Ltd., in April 2016, having previously been known as Shenzhen Shenxin Taifeng Group Co., Ltd.\",\"Ying Li\",\"Technology\",\"CN\",\"5548\",\"86 10 8270 5411\",\"Digital Technology Plaza\",\"Beijing\",\"BE\",\"100085\",\"https://images.financialmodelingprep.com/symbol/000034.SZ.png\",\"1994-05-09\",false,false,true,false,false"
+   ],
+   "ms": 1229,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "FAGCX",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 455,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-price-eod/dividend-adjusted",
+   "params": {
+    "symbol": "FAGCX",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 264,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "^MID",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 19,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "^MID",
+     "date": "2026-11-27",
+     "open": 3605.52,
+     "high": 3625.95,
+     "low": 3592.59,
+     "close": 3624.31,
+     "volume": 0,
+     "change": 18.79,
+     "changePercent": 0.52115,
+     "vwap": 3612.09
+    },
+    {
+     "symbol": "^MID",
+     "date": "2026-11-25",
+     "open": 3500.16,
+     "high": 3584.47,
+     "low": 3469.05,
+     "close": 3577.34,
+     "volume": 0,
+     "change": 77.18,
+     "changePercent": 2.21,
+     "vwap": 3532.76
+    }
+   ],
+   "ms": 284,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "^SML",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 267,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "^SP400",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 250,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "^SP600",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 230,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "SIUSD",
+    "from": "2000-01-01",
+    "to": "2000-02-01"
+   },
+   "status": 200,
+   "rows": 20,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "SIUSD",
+     "date": "2000-02-01",
+     "open": 5.32,
+     "high": 5.325,
+     "low": 5.23,
+     "close": 5.253,
+     "volume": 9726,
+     "change": -0.067,
+     "changePercent": -1.2594,
+     "vwap": 5.282
+    },
+    {
+     "symbol": "SIUSD",
+     "date": "2000-01-31",
+     "open": 5.31,
+     "high": 5.36,
+     "low": 5.275,
+     "close": 5.317,
+     "volume": 10949,
+     "change": 0.007,
+     "changePercent": 0.13183,
+     "vwap": 5.3155
+    }
+   ],
+   "ms": 242,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "HGUSD",
+    "from": "2000-01-01",
+    "to": "2000-02-01"
+   },
+   "status": 200,
+   "rows": 20,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "HGUSD",
+     "date": "2000-02-01",
+     "open": 0.85,
+     "high": 0.854,
+     "low": 0.8355,
+     "close": 0.843,
+     "volume": 20466,
+     "change": -0.007,
+     "changePercent": -0.82353,
+     "vwap": 0.84563
+    },
+    {
+     "symbol": "HGUSD",
+     "date": "2000-01-31",
+     "open": 0.834,
+     "high": 0.85,
+     "low": 0.8325,
+     "close": 0.8495,
+     "volume": 10199,
+     "change": 0.0155,
+     "changePercent": 1.85851,
+     "vwap": 0.8415
+    }
+   ],
+   "ms": 244,
    "ok": true
   },
   {
@@ -6052,9 +6656,203 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 474,
+   "ms": 402,
    "ok": true
   }
+ ],
+ "indexFind": [
+  {
+   "symbol": "^STOXX",
+   "name": "STOXX Europe 600",
+   "exchange": "SIX",
+   "currency": "EUR"
+  },
+  {
+   "symbol": "^MID",
+   "name": "S&P Mid-Cap 400 Index",
+   "exchange": "NYSE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "SX8P.Z",
+   "name": "STOXX Europe 600 Technology Index",
+   "exchange": "SIX",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^NQDEMC",
+   "name": "NASDAQ Germany Mid Cap Index",
+   "exchange": "NASDAQ",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^RMCCTR",
+   "name": "Russell Midcap Total Return",
+   "exchange": "CBOE",
+   "currency": "USD"
+  }
+ ],
+ "commodities": [
+  [
+   "ZQUSD",
+   "30 Day Fed Fund Futures"
+  ],
+  [
+   "CLUSD",
+   "Crude Oil"
+  ],
+  [
+   "ZMUSD",
+   "Soybean Meal Futures"
+  ],
+  [
+   "ZTUSD",
+   "2-Year T-Note Futures"
+  ],
+  [
+   "RTYUSD",
+   "Micro E-mini Russell 2000 Index Futures"
+  ],
+  [
+   "HOUSD",
+   "Heating Oil"
+  ],
+  [
+   "PLUSD",
+   "Platinum"
+  ],
+  [
+   "YMUSD",
+   "Mini Dow Jones Industrial Average Index"
+  ],
+  [
+   "OJUSX",
+   "Orange Juice"
+  ],
+  [
+   "SBUSX",
+   "Sugar"
+  ],
+  [
+   "ZCUSX",
+   "Corn Futures"
+  ],
+  [
+   "GCUSD",
+   "Gold Futures"
+  ],
+  [
+   "NGUSD",
+   "Natural Gas"
+  ],
+  [
+   "ALIUSD",
+   "Aluminum Futures"
+  ],
+  [
+   "KCUSX",
+   "Coffee"
+  ],
+  [
+   "ZLUSX",
+   "Soybean Oil Futures"
+  ],
+  [
+   "LEUSX",
+   "Live Cattle Futures"
+  ],
+  [
+   "ZRUSD",
+   "Rough Rice Futures"
+  ],
+  [
+   "SILUSD",
+   "Micro Silver Futures"
+  ],
+  [
+   "ZBUSD",
+   "30 Year U.S. Treasury Bond Futures"
+  ],
+  [
+   "BZUSD",
+   "Brent Crude Oil"
+  ],
+  [
+   "ESUSD",
+   "E-Mini S&P 500"
+  ],
+  [
+   "MGCUSD",
+   "Micro Gold Futures"
+  ],
+  [
+   "NQUSD",
+   "Nasdaq 100"
+  ],
+  [
+   "PAUSD",
+   "Palladium"
+  ],
+  [
+   "ZSUSX",
+   "Soybean Futures"
+  ],
+  [
+   "RBUSD",
+   "Gasoline RBOB"
+  ],
+  [
+   "HGUSD",
+   "Copper"
+  ],
+  [
+   "HEUSX",
+   "Lean Hogs Futures"
+  ],
+  [
+   "CTUSX",
+   "Cotton"
+  ],
+  [
+   "GFUSX",
+   "Feeder Cattle Futures"
+  ],
+  [
+   "ZNUSD",
+   "10-Year T-Note Futures"
+  ],
+  [
+   "ZOUSX",
+   "Oat Futures"
+  ],
+  [
+   "SIUSD",
+   "Silver Futures"
+  ],
+  [
+   "ZFUSD",
+   "Five-Year US Treasury Note"
+  ],
+  [
+   "CCUSD",
+   "Cocoa"
+  ],
+  [
+   "DCUSD",
+   "Class III Milk Futures"
+  ],
+  [
+   "LBUSD",
+   "Lumber Futures"
+  ],
+  [
+   "KEUSX",
+   "Wheat Futures"
+  ],
+  [
+   "DXUSD",
+   "US Dollar"
+  ]
  ],
  "cors": {
   "status": 200,
