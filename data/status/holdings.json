@@ -1,0 +1,155 @@
+{
+ "at": "2026-11-29T12:36:04Z",
+ "log": [
+  {
+   "t": "SPY",
+   "ok": true,
+   "src": "ssga",
+   "n": 505,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "XLK",
+   "ok": true,
+   "src": "ssga",
+   "n": 79,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "XLF",
+   "ok": true,
+   "src": "ssga",
+   "n": 80,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "XLV",
+   "ok": true,
+   "src": "ssga",
+   "n": 64,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "QQQ",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": [
+    "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
+    "invesco_api: 406 Client Error: Not Acceptable for url: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/"
+   ]
+  },
+  {
+   "t": "RSP",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": [
+    "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
+    "invesco_api: 406 Client Error: Not Acceptable for url: https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/RSP/holdings/"
+   ]
+  },
+  {
+   "t": "VOO",
+   "ok": true,
+   "src": "vanguard",
+   "n": 503,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "VTI",
+   "ok": true,
+   "src": "vanguard",
+   "n": 3475,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "IEMG",
+   "ok": true,
+   "src": "ishares",
+   "n": 2823,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "DYNF",
+   "ok": true,
+   "src": "ishares",
+   "n": 276,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "ILCG",
+   "ok": true,
+   "src": "ishares",
+   "n": 329,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "SCHG",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "SCHV",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "SCHD",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "DGRO",
+   "ok": true,
+   "src": "ishares",
+   "n": 398,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "FVAL",
+   "ok": true,
+   "src": "top10",
+   "n": 9,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "WINN",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "FAGCX",
+   "ok": true,
+   "src": "top10",
+   "n": 10,
+   "events": 0,
+   "err": []
+  }
+ ]
+}
