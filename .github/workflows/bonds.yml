@@ -1,0 +1,38 @@
+name: CUSIP lookup (bonds, Treasuries, CDs)
+
+on:
+  repository_dispatch:
+    types: [cusip]
+  workflow_dispatch:
+    inputs:
+      cusips:
+        description: "CUSIPs (comma separated)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Look up
+        env:
+          CUSIPS: ${{ github.event.client_payload.cusips || inputs.cusips }}
+        run: python scripts/fetch_cusip.py "$CUSIPS"
+      - name: Commit
+        env:
+          CUSIPS: ${{ github.event.client_payload.cusips || inputs.cusips }}
+        run: |
+          git config user.name "dmwp-data-robot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/bonds
+          git diff --cached --quiet && exit 0
+          git commit -m "data: cusip $CUSIPS"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; sleep $((i*3)); done
