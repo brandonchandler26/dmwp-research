@@ -95,41 +95,7 @@ function yieldCurveSVG(y) {
 }
 
 /* ---------- Watchlists ---------- */
-async function vWatch() {
-  let cur = LS.get('dmwp:wl', WS.watchlists[0] && WS.watchlists[0].id);
-  if (!WS.watchlists.find(w => w.id === cur)) cur = WS.watchlists[0] && WS.watchlists[0].id;
-  const wl = WS.watchlists.find(w => w.id === cur);
-  main().innerHTML = `<div class="row between"><h1>Watchlists</h1><div class="row"><button class="btn sm" id="wlNew">+ New list</button>${wl ? `<button class="btn sm" id="wlRen">Rename</button><button class="btn sm danger" id="wlDel">Delete</button>` : ''}</div></div>
-  <div class="row" style="margin-bottom:10px">${WS.watchlists.map(w => `<span class="chip ${w.id === cur ? 'on' : ''}" data-id="${w.id}">${esc(w.name)} <span class="muted">${w.tickers.length}</span></span>`).join('')}</div>
-  ${wl ? `<div class="card"><div class="row" style="margin-bottom:8px"><input class="in" id="wlAdd" placeholder="Add tickers: AAPL, VTI, FXAIX" style="flex:1;min-width:180px;text-transform:uppercase"><button class="btn pri" id="wlAddBtn">Add</button></div>
-  <div class="tbl-wrap"><table class="t" id="wlT"></table></div><div class="tiny muted" style="margin-top:8px" id="wlNote"></div></div>` : '<p>No watchlists yet.</p>'}`;
-  $$('.chip[data-id]').forEach(c => c.onclick = () => { LS.set('dmwp:wl', c.dataset.id); vWatch(); });
-  $('#wlNew').onclick = async () => { const n = await ask('New watchlist name'); if (!n) return; const w = { id: uid(), name: n, tickers: [] }; WS.watchlists.push(w); saveWS(); LS.set('dmwp:wl', w.id); vWatch(); };
-  if (!wl) return;
-  $('#wlRen').onclick = async () => { const n = await ask('Rename watchlist', wl.name); if (n) { wl.name = n; saveWS(); vWatch(); } };
-  $('#wlDel').onclick = async () => { if (await sure(`Delete "${wl.name}"?`)) { WS.watchlists = WS.watchlists.filter(w => w !== wl); saveWS(); vWatch(); } };
-  const add = () => { const ts = $('#wlAdd').value.toUpperCase().split(/[\s,;]+/).filter(Boolean); ts.forEach(t => { if (!wl.tickers.includes(t)) wl.tickers.push(t); }); saveWS(); vWatch(); };
-  $('#wlAddBtn').onclick = add; $('#wlAdd').onkeydown = e => { if (e.key === 'Enter') add(); };
-  const sort = LS.get('dmwp:wlsort', { k: null, d: -1 });
-  const rows = [];
-  for (const t of wl.tickers) rows.push({ t, st: await tickerStats(t) });
-  if (sort.k) rows.sort((a, b) => ((a.st && a.st[sort.k]) ?? -1e9) < ((b.st && b.st[sort.k]) ?? -1e9) ? -sort.d : sort.d);
-  const H = [['t', 'Ticker', 'l'], ['last', 'Last'], [null, 'Chg', 'hide-sm'], ['d1', 'Chg %'], ['m1', '1M', 'hide-sm'], ['ytd', 'YTD'], ['y1', '1Y', 'hide-sm'], [null, 'vs 50D', 'hide-sm'], [null, 'vs 200D', 'hide-sm'], ['rsi', 'RSI', 'hide-sm'], [null, '3M', 'hide-sm'], [null, '']];
-  $('#wlT').innerHTML = `<tr>${H.map(([k, l, c]) => `<th class="${c || ''} ${k && k !== 't' ? 'sort' : ''}" data-k="${k || ''}">${l}${sort.k === k && k ? (sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr>` +
-    rows.map(({ t, st }) => `<tr class="click" data-t="${esc(t)}"><td>${tkLink(t)}<span class="nm">${esc(nameOf(t) || (pending(t) ? 'loads after next data run' : ''))}</span></td>
-    <td>${qspan(t, 'p')}</td><td class="hide-sm">${qspan(t, 'chg')}</td><td>${qspan(t, 'pct')}</td>
-    <td class="hide-sm ${cls(st && st.m1)}">${fmt.pct(st && st.m1, 1)}</td><td class="${cls(st && st.ytd)}">${fmt.pct(st && st.ytd, 1)}</td><td class="hide-sm ${cls(st && st.y1)}">${fmt.pct(st && st.y1, 1)}</td>
-    <td class="hide-sm">${qspan(t, 'vs50')}</td><td class="hide-sm">${qspan(t, 'vs200')}</td>
-    <td class="hide-sm">${st && isNum(st.rsi) ? `<span class="${st.rsi >= 70 ? 'down' : st.rsi <= 30 ? 'up' : ''}">${st.rsi.toFixed(0)}</span>` : '—'}</td>
-    <td class="hide-sm">${st ? sparkSVG(st.spark, 80, 22) : ''}</td><td><button class="btn sm" data-rm="${esc(t)}" title="Remove">✕</button></td></tr>`).join('');
-  $$('#wlT th.sort').forEach(th => th.onclick = () => { const k = th.dataset.k; LS.set('dmwp:wlsort', { k, d: sort.k === k ? -sort.d : -1 }); vWatch(); });
-  $$('#wlT tr.click').forEach(tr => tr.onclick = e => { if (e.target.dataset.rm || e.target.closest('a')) return; nav('#/chart/' + encodeURIComponent(tr.dataset.t)); });
-  $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });
-  $('#wlNote').textContent = (WS.settings.finnhub || D.mode === 'demo' ? 'Prices refresh every 20 seconds. ' : 'Prices are 15-min delayed — add a free Finnhub key in Settings for real-time. ') + 'Mutual funds show end-of-day NAV. RSI above 70 shows in red, below 30 in green.';
-  QW.watch(wl.tickers);
-  const miss = wl.tickers.filter(pending);
-  if (miss.length) { $('#wlNote').insertAdjacentHTML('beforebegin', '<div id="wlLoad"></div>'); loadPanel($('#wlLoad'), miss, () => vWatch()); }
-}
+/* Watchlists live in watch.js */
 
 /* ---------- Chart ---------- */
 const RANGES = [['1D', 'i1'], ['5D', 'i5'], ['10D', 'i10'], ['1M', 21], ['3M', 63], ['6M', 126], ['YTD', 'ytd'], ['1Y', 252], ['3Y', 756], ['5Y', 1260], ['10Y', 2520], ['Max', 'max']];

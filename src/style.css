@@ -153,3 +153,31 @@ details summary{cursor:pointer;font-weight:600}
 .syncdot{position:absolute;right:2px;top:4px;width:8px;height:8px;border-radius:50%;display:none}
 .syncdot.ok{display:block;background:#2e9d5b}.syncdot.wait{display:block;background:#d9a400}.syncdot.bad,.syncdot.off{display:block;background:#d0453a}
 #modeBadge.warn{background:#d9a400;color:#1b1b1b}
+
+/* watchlist */
+.wl-bar{gap:8px;align-items:center;flex-wrap:wrap}.wl-bar .spacer{flex:1}
+.in.sm{padding:5px 8px;font-size:13px}
+.seg.sm button{padding:5px 9px;font-size:12px}
+table.wl td.stick,table.wl th.stick{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line)}
+table.wl th.stick{z-index:3}
+table.wl tr.click:hover td.stick{background:var(--panel2)}
+table.wl td .nm{display:block;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+table.wl td.wtxt{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+table.wl td.edit{cursor:text}
+table.wl tr.bm td{color:var(--muted);font-style:italic;border-top:2px solid var(--line)}
+table.wl tr.tot td{font-weight:600}
+table.wl tr.tot2 td{font-weight:600;color:var(--muted)}
+.wl-wrap{max-height:72vh;overflow:auto}
+.rbar{display:inline-block;position:relative;width:70px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down),#d9d9d9,var(--up));vertical-align:middle}
+.rbar i{position:absolute;top:-3px;width:3px;height:12px;background:var(--ink);border-radius:1px;transform:translateX(-1px)}
+.mbox.wide{width:min(980px,96vw);max-height:92vh;overflow:auto}
+.colpick{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:10px}
+@media(max-width:720px){.colpick{grid-template-columns:1fr}}
+.cplist{max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.cpg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:10px 0 4px}
+.cpi{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.cpi input{margin-top:3px}
+.cpord{border:1px solid var(--line);border-radius:8px;max-height:40vh;overflow:auto}
+.cpo{display:flex;justify-content:space-between;align-items:center;padding:3px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.btn.ghost{background:transparent;border-color:transparent}
+@media(max-width:720px){table.wl td .nm{max-width:104px;font-size:11px}table.wl td.stick{max-width:118px}}
