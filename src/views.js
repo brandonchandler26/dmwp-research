@@ -281,6 +281,17 @@ async function drawMain(t, S) {
 }
 
 /* ---------- Models ---------- */
+/* ---------- Model chart colors: white chart card + per-line color pickers (saved per role) ---------- */
+const MC_DEF = { model: '#00205B', bench: '#D4A017', current: '#8A93A3', proposed: '#00205B', ddFill: '#DC2626' };
+const MC_PAL = ['#00205B', '#E07B00', '#0E9F9F', '#C2185B', '#7A5AA6', '#2E7D32', '#5D4037', '#D4A017'];
+const usdK = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : '$' + (v / 1e3).toFixed(Math.abs(v / 1e3 - Math.round(v / 1e3)) < 0.05 ? 0 : 1) + 'K';
+function mColor(key, fallback) { return (LS.get('dmwp:mcolors', {})[key]) || fallback || MC_DEF[key] || '#00205B'; }
+/* items: [{key, label, color}] — renders legend chips with color dots; onPick redraws */
+function legendChips(items) { return `<div class="row" style="margin-bottom:6px">${items.map(it => `<span class="chip on" style="cursor:default">${swatch(it.key, it.color, it.label + ' color')}${esc(it.label)}</span>`).join('')}</div>`; }
+function wireLegend(root, redraw) {
+  $$('input[type=color]', root).forEach(inp => { inp.oninput = () => { const c = LS.get('dmwp:mcolors', {}); c[inp.dataset.ck] = inp.value; LS.set('dmwp:mcolors', c); inp.parentElement.style.background = inp.value; redraw(); }; });
+}
+
 /* ---------- Holdings editor: Table (row by row, running subtotal) or Paste from Excel ---------- */
 function parsePasted(txt) {
   const rows = [];
@@ -419,7 +430,7 @@ async function analyze(m) {
     const rows = [['Total return', sp.R, sb.R, 'pct'], ['Annualized return', sp.ann, sb.ann, 'pct'], ['Volatility (ann.)', sp.vol, sb.vol, 'pct'], [`Sharpe (rf: ${r.rfSrc})`, sp.sharpe, sb.sharpe, 'x'], ['Max drawdown', sp.mdd, sb.mdd, 'pct'], ['Beta', sp.beta, 1, 'x'], ['Correlation', sp.corr, 1, 'x'], ['Upside capture', sp.upCap, 1, 'cap'], ['Downside capture', sp.dnCap, 1, 'cap'], ['Tracking error', sp.te, null, 'pct'], ['Information ratio', sp.ir, null, 'x']];
     const f = (v, k) => k === 'pct' ? fmt.pct(v) : k === 'cap' ? (isNum(v) ? (v * 100).toFixed(0) + '%' : '—') : fmt.x(v);
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
-    out.innerHTML = `${miss}${limitNote}<div class="grid g2"><div><div id="mChart"></div><div class="tiny muted">Growth of $10,000 · ${esc(r.bt.dates[0])} to ${esc(r.bt.dates[r.bt.dates.length - 1])} · total return, ${({ M: 'monthly', Q: 'quarterly', A: 'annual', N: 'no' })[m.rebalance || 'Q']} rebalancing</div></div>
+    out.innerHTML = `${miss}${limitNote}<div class="grid g2"><div class="chartcard" id="mCard" style="border-radius:10px;padding:10px;border:1px solid #E2E5EA"><div id="mLeg"></div><div id="mChart"></div><div class="tiny muted">Growth of $10,000 · ${esc(r.bt.dates[0])} to ${esc(r.bt.dates[r.bt.dates.length - 1])} · total return, ${({ M: 'monthly', Q: 'quarterly', A: 'annual', N: 'no' })[m.rebalance || 'Q']} rebalancing</div></div>
       <div class="tbl-wrap"><table class="t"><tr><th class="l">Statistic</th><th>Model</th><th>Benchmark</th><th>Diff.</th></tr>${rows.map(([l, a, b, k]) => `<tr><td class="txt">${esc(l)}</td><td>${f(a, k)}</td><td class="muted">${k === 'x' && b === 1 || k === 'cap' && b === 1 ? '—' : f(b, k)}</td><td class="${k === 'pct' && !/Vol|Track/.test(l) && isNum(a) && isNum(b) ? cls(a - b) : ''}">${isNum(a) && isNum(b) && !(b === 1 && k !== 'pct') ? (k === 'pct' ? fmt.pct(a - b) : fmt.x(a - b)) : ''}</td></tr>`).join('')}</table></div></div>
       <h3 style="margin-top:14px">Calendar-year returns</h3><div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${y === String(new Date().getFullYear()) ? ' YTD' : ''}</th>`).join('')}</tr>
       <tr><td class="txt">Model</td>${yrs.map(y => `<td class="${cls(r.cal[y])}">${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr><tr><td class="txt">Benchmark</td>${yrs.map(y => `<td class="muted">${fmt.pct(r.calB[y], 1)}</td>`).join('')}</tr>
@@ -427,7 +438,13 @@ async function analyze(m) {
       <p class="tiny muted">Calendar years are clipped to the analysis window. Hypothetical, back-tested model performance using fund total returns (expense ratios are already inside fund prices); no advisory fee or trading costs. Not indicative of future results.</p>`;
     const ch = new Chart($('#mChart')); $('#mChart').style.height = '340px';
     const ddB = []; let pk = 1; r.bb.val.forEach(v => { pk = Math.max(pk, v); ddB.push(v / pk - 1); });
-    ch.set({ log: true, x: r.bt.dates, series: [{ name: 'Model', y: r.bt.val.map(v => v * 10000), type: 'line', color: cssv('--c1') }, { name: 'Benchmark', y: r.bb.val.map(v => v * 10000), type: 'line', color: '#D4AF37' }], panes: [{ kind: 'dd', y: sp.dd, y2: ddB }], yfmt: v => '$' + fmt.big(v) });
+    const drawM = () => {
+      const cM = mColor('model'), cB = mColor('bench'), cD = mColor('ddFill');
+      $('#mLeg').innerHTML = legendChips([{ key: 'model', label: m.name, color: cM }, { key: 'bench', label: 'Benchmark (' + m.benchmark + ')', color: cB }, { key: 'ddFill', label: 'Drawdown', color: cD }]);
+      wireLegend($('#mLeg'), drawM);
+      ch.set({ log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: 'Model', y: r.bt.val.map(v => v * 10000), type: 'line', color: cM }, { name: 'Benchmark', y: r.bb.val.map(v => v * 10000), type: 'line', color: cB }], panes: [{ kind: 'dd', y: sp.dd, y2: ddB, color: cD, color2: cB }], yfmt: usdK });
+    };
+    drawM();
   } else if (tab === 'Contribution') {
     const rows = r.contrib.slice().sort((a, b) => b.ct - a.ct);
     const mx = Math.max(...rows.map(x => Math.abs(x.ct)), 1e-9), mxa = Math.max(...rows.map(x => Math.abs(x.act)), 1e-9);
@@ -498,7 +515,7 @@ async function vCompare() {
   main().innerHTML = `<div class="row between"><h1>Compare models</h1><a class="btn sm" href="#/models">← Models</a></div>
   <div class="card"><div class="row" style="margin-bottom:8px">${WS.models.map(m => `<span class="chip ${sel.includes(m.id) ? 'on' : ''}" data-id="${m.id}">${esc(m.name)}</span>`).join('')}</div>
   <div class="seg" id="cPer">${PERIODS.map(([l]) => `<button class="${l === per ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-  <div class="card"><div id="cChart" style="height:360px"></div></div><div class="card"><div class="tbl-wrap" id="cTbl"></div></div>`;
+  <div class="card chartcard"><div id="cLeg"></div><div id="cChart" style="height:360px"></div></div><div class="card"><div class="tbl-wrap" id="cTbl"></div></div>`;
   $$('.chip[data-id]').forEach(c => c.onclick = () => { const s = new Set(sel); s.has(c.dataset.id) ? s.delete(c.dataset.id) : s.add(c.dataset.id); LS.set('dmwp:cmpSel', [...s]); vCompare(); });
   $$('#cPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); vCompare(); });
   const models = WS.models.filter(m => sel.includes(m.id) && m.holdings.length);
@@ -509,7 +526,13 @@ async function vCompare() {
   const { rf } = await riskFree(al, i0, i1);
   const res = models.map(m => { const tg = {}; m.holdings.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, bt, s: perfStats(bt, null, rf) }; });
   const colors = ['#00205B', '#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6', '#5C8A2E'];
-  new Chart($('#cChart')).set({ log: true, x: res[0].bt.dates, series: res.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * 10000), type: 'line', color: k === 0 ? cssv('--c1') : colors[k % 6] })), yfmt: v => '$' + fmt.big(v) });
+  const cch = new Chart($('#cChart'));
+  const drawC = () => {
+    const items = res.map((r, k) => ({ key: 'm:' + r.m.id, label: r.m.name, color: mColor('m:' + r.m.id, MC_PAL[k % MC_PAL.length]) }));
+    $('#cLeg').innerHTML = legendChips(items); wireLegend($('#cLeg'), drawC);
+    cch.set({ log: true, bg: '#FFFFFF', x: res[0].bt.dates, series: res.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * 10000), type: 'line', color: items[k].color })), yfmt: usdK });
+  };
+  drawC();
   $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${fmt.pct(r.s.ann)}</td><td>${fmt.pct(r.s.vol)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
   <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test.</p>`;
 }
@@ -555,7 +578,7 @@ async function vTest(id) {
     const wOf = (hs, t) => hs.filter(h => h.t === t).reduce((a, h) => a + h.w, 0);
     const trades = allT.map(t => ({ t, a: wOf(m.holdings, t), b: wOf(P.holdings, t) })).filter(x => Math.abs(x.b - x.a) > 1e-9).sort((x, y) => (y.b - y.a) - (x.b - x.a));
     out.innerHTML = `${historyNotice(R.al, R.i0, [m, P])}
-      <div class="grid g2"><div><div id="tChart" style="height:340px"></div><div class="tiny muted">Growth of $10,000 · ${esc(c.bt.dates[0])} → ${esc(c.bt.dates[c.bt.dates.length - 1])} · log scale · same start date for both</div></div>
+      <div class="grid g2"><div class="chartcard" style="border-radius:10px;padding:10px;border:1px solid #E2E5EA"><div id="tLeg"></div><div id="tChart" style="height:340px"></div><div class="tiny muted">Growth of $10,000 · ${esc(c.bt.dates[0])} → ${esc(c.bt.dates[c.bt.dates.length - 1])} · log scale · same start date for both</div></div>
       <div class="tbl-wrap"><table class="t"><tr><th class="l"></th><th>Current</th><th>Proposed</th><th>Change</th><th class="hide-sm">${esc(bench)}</th></tr>
       ${rows.map(([l, k, ty, inv]) => `<tr><td class="txt l">${esc(l)}</td><td>${f(c.s[k], ty)}</td><td><b>${f(p.s[k], ty)}</b></td><td>${d(c.s[k], p.s[k], ty, inv)}</td><td class="muted hide-sm">${['beta', 'upCap', 'dnCap', 'te', 'ir'].includes(k) ? '' : f(R.sb[k], ty)}</td></tr>`).join('')}</table></div></div>
       <h3 style="margin-top:16px">Changes</h3><div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th>Current</th><th>Proposed</th><th>Change</th></tr>${trades.length ? trades.map(x => `<tr><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td>${fmt.w(x.a)}</td><td>${fmt.w(x.b)}</td><td class="${cls(x.b - x.a)}">${fmt.pp(x.b - x.a)}</td></tr>`).join('') : '<tr><td class="txt" colspan="4">No weight changes yet.</td></tr>'}</table></div>
@@ -568,7 +591,14 @@ async function vTest(id) {
       <div class="row" style="margin-top:14px"><button class="btn pri" id="tSaveNew">Save proposed as new model</button><button class="btn" id="tReplace">Replace current model with proposed</button></div>
       <p class="tiny muted">Hypothetical back-test with fund total returns, no fees or trading costs. Not indicative of future results.</p>`;
     const ddOf = bt => { let pk = 1; return bt.val.map(v => { pk = Math.max(pk, v); return v / pk - 1; }); };
-    new Chart($('#tChart')).set({ log: true, x: c.bt.dates, series: [{ name: 'Current', y: c.bt.val.map(v => v * 1e4), type: 'line', color: '#8A93A3' }, { name: 'Proposed', y: p.bt.val.map(v => v * 1e4), type: 'line', color: '#00205B' }, { name: bench, y: R.bb.val.map(v => v * 1e4), type: 'line', color: '#D4A017' }], panes: [{ kind: 'dd', y: ddOf(p.bt), y2: ddOf(c.bt) }], yfmt: v => '$' + fmt.big(v) });
+    const tch = new Chart($('#tChart'));
+    const drawT = () => {
+      const cC = mColor('current'), cP = mColor('proposed'), cB = mColor('bench'), cD = mColor('ddFill');
+      $('#tLeg').innerHTML = legendChips([{ key: 'current', label: 'Current', color: cC }, { key: 'proposed', label: 'Proposed', color: cP }, { key: 'bench', label: bench, color: cB }, { key: 'ddFill', label: 'Drawdown', color: cD }]);
+      wireLegend($('#tLeg'), drawT);
+      tch.set({ log: true, bg: '#FFFFFF', x: c.bt.dates, series: [{ name: 'Current', y: c.bt.val.map(v => v * 1e4), type: 'line', color: cC }, { name: 'Proposed', y: p.bt.val.map(v => v * 1e4), type: 'line', color: cP }, { name: bench, y: R.bb.val.map(v => v * 1e4), type: 'line', color: cB }], panes: [{ kind: 'dd', y: ddOf(p.bt), y2: ddOf(c.bt), color: cD, color2: cC }], yfmt: usdK });
+    };
+    drawT();
     wireProxy(out, [m, P], go);
     $('#tSaveNew').onclick = async () => { const n = await ask('Name for the new model', m.name + ' (proposed)'); if (!n) return; const x = { id: uid(), name: n, benchmark: bench, rebalance: P.rebalance, holdings: P.holdings, notes: '' }; WS.models.push(x); saveWS(); LS.set(key, null); toast('Saved as new model'); nav('#/models/' + x.id); };
     $('#tReplace').onclick = async () => { if (!(await sure(`Replace "${m.name}" holdings with the proposed weights?`))) return; m.holdings = P.holdings; m.rebalance = P.rebalance; saveWS(); LS.set(key, null); toast('Model updated'); nav('#/models/' + id); };

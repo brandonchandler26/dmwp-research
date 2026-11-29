@@ -133,9 +133,9 @@ class Chart {
         [30, 70].forEach(lv => { g.strokeStyle = col.grid; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, PY(lv)); g.lineTo(W - padR, PY(lv)); g.stroke(); g.setLineDash([]); g.fillStyle = col.muted; g.fillText(lv, W - padR + 6, PY(lv)); });
         line(g, p.y, X, PY, p.color || cssv('--c5') || '#7A5AA6', 1.4);
       } else if (p.kind === 'dd') {
-        g.fillStyle = hexA(col.down, .25); g.beginPath(); g.moveTo(X(0), PY(0));
+        g.fillStyle = hexA(p.color || col.down, .25); g.beginPath(); g.moveTo(X(0), PY(0));
         for (let i = 0; i < n; i++) if (p.y[i] !== null) g.lineTo(X(i), PY(p.y[i])); g.lineTo(X(n - 1), PY(0)); g.closePath(); g.fill();
-        if (p.y2) line(g, p.y2, X, PY, cssv('--c2'), 1.2, [4, 3]);
+        if (p.y2) line(g, p.y2, X, PY, p.color2 || cssv('--c2'), 1.2, [4, 3]);
         g.fillStyle = col.muted; g.fillText((a * 100).toFixed(0) + '%', W - padR + 6, PY(a) - 6);
       } else {
         for (let i = 0; i < n; i++) { const v = p.hist[i]; if (v === null) continue; g.fillStyle = v >= 0 ? hexA(col.up, .5) : hexA(col.down, .5); const y0 = PY(0), y1 = PY(v); g.fillRect(X(i) - Math.max(.5, step * .35), Math.min(y0, y1), Math.max(1, step * .7), Math.abs(y1 - y0)); }
