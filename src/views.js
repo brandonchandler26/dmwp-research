@@ -340,7 +340,7 @@ async function vModels(arg) {
   $$('.list-item[data-id]').forEach(li => li.onclick = () => nav('#/models/' + li.dataset.id));
   $('#mNew').onclick = () => { const x = { id: uid(), name: 'New model', benchmark: 'SPY', rebalance: 'Q', holdings: [], notes: '' }; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
   if (!m) return;
-  $('#mBody').innerHTML = `<details class="card noprint" ${innerWidth > 900 || !m.holdings.length ? 'open' : ''}><summary class="row between" style="display:flex"><h2 style="margin:0">Edit model ▾</h2><span class="small muted">${m.holdings.length} holdings</span></summary><div style="margin-top:10px">
+  $('#mBody').innerHTML = `<details class="card noprint" ${!m.holdings.length ? 'open' : ''}><summary class="row between" style="display:flex"><h2 style="margin:0">✎ Edit portfolio ▾</h2><span class="small muted">${m.holdings.length} holdings</span></summary><div style="margin-top:10px">
     <div class="grid g2"><div><label class="small muted">Name</label><input class="in" id="mName" value="${esc(m.name)}" style="width:100%"></div>
     <div class="row" style="align-items:flex-end"><div style="flex:1"><label class="small muted">Benchmark (ticker or blend)</label><input class="in" id="mBench" list="mdlList2" value="${esc(m.benchmark)}" style="width:100%" placeholder="SPY 60, AGG 40 · or @Model"><datalist id="mdlList2">${WS.models.filter(x => x !== m).map(x => `<option value="@${esc(x.name)}">`).join('')}</datalist></div>
     <div><label class="small muted">Rebalance</label><br><select class="in" id="mReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never (drift)']].map(([k, l]) => `<option value="${k}" ${m.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
@@ -353,8 +353,10 @@ async function vModels(arg) {
       ${m.versions && m.versions.length ? `<table class="t small" style="margin-top:8px"><tr><th class="l">Effective</th><th class="l">Allocation</th><th></th></tr>${m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1).map(x => `<tr><td class="txt l">${esc(x.from < '1901' ? 'Start' : x.from)}</td><td class="txt l small" style="white-space:normal">${esc(x.holdings.map(h => h.t + ' ' + h.w).join(', '))}</td><td>${x.from < '1901' ? '' : `<button class="btn sm verDel" data-f="${esc(x.from)}">✕</button>`}</td></tr>`).join('')}</table>` : ''}</div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="mSave">Save &amp; analyze</button><a class="btn" href="#/models/test/${m.id}">Test changes…</a><button class="btn" id="mDup">Duplicate</button><a class="btn" href="#/report/${m.id}">Client-style report</a><button class="btn danger" id="mDel">Delete</button></div>
     <div class="tiny muted" id="mWarn" style="margin-top:6px"></div></div></details>
-  <div class="card"><div class="row between"><h2 id="mTitle">${esc(m.name)} <span class="muted" style="text-transform:none;letter-spacing:0">vs ${esc(m.benchmark)}</span></h2><div class="seg" id="mPer">${PERIODS.map(([l]) => `<button class="${l === LS.get('dmwp:mper', '1Y') ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="row noprint" style="margin:8px 0 12px"><div class="seg" id="mTab">${MTABS.map(x => `<button class="${x === (MTABS.includes(LS.get('dmwp:mtab', 'Summary')) ? LS.get('dmwp:mtab', 'Summary') : 'Summary') ? 'on' : ''}">${x}</button>`).join('')}</div><a class="btn sm" href="#/models/test/${m.id}">⇄ Test changes</a><a class="btn sm" href="#/report/${m.id}">📄 Report</a></div>
+  <div class="card"><div class="row between"><h2 id="mTitle">${esc(m.name)} <span class="muted" style="text-transform:none;letter-spacing:0">vs ${esc(m.benchmark)}</span></h2></div>
+    <div class="row noprint ktabs-row"><div class="ktabs" id="mTab">${MTABS2.map(x => `<button class="${x === mTabNow() ? 'on' : ''}">${x}</button>`).join('')}</div><div class="row"><a class="btn sm" href="#/models/test/${m.id}">⇄ Test changes</a><a class="btn sm" href="#/report/${m.id}">📄 Create report</a></div></div>
+    <div class="row noprint" id="mPerWrap" style="margin:8px 0;gap:8px;flex-wrap:wrap"><div class="seg sm" id="mPer">${[...PERIODS.map(p => p[0]), 'Custom'].map(l => `<button class="${l === LS.get('dmwp:mper', '1Y') ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <span id="mCustom" style="display:${LS.get('dmwp:mper', '1Y') === 'Custom' ? 'inline-flex' : 'none'};gap:6px;align-items:center"><input class="in sm" type="date" id="mFrom" value="${esc(LS.get('dmwp:mrange', {}).from || '')}"> → <input class="in sm" type="date" id="mTo" value="${esc(LS.get('dmwp:mrange', {}).to || '')}"><button class="btn sm pri" id="mGo">Apply</button></span></div>
     <div id="mOut"><p class="muted">Calculating…</p></div></div>`;
   const ed = holdingsEditor($('#mEd'), m.holdings, rows => { const unk = rows.filter(x => pending(x.t)).map(x => x.t); $('#mWarn').textContent = unk.length ? `New tickers ${unk.join(', ')} will be loaded when you save.` : ''; });
   $('#mSave').onclick = () => {
@@ -373,7 +375,8 @@ async function vModels(arg) {
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
   $('#mDup').onclick = () => { const x = JSON.parse(JSON.stringify(m)); x.id = uid(); x.name = m.name + ' (copy)'; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
   $('#mDel').onclick = async () => { if (await sure(`Delete model "${m.name}"?`)) { WS.models = WS.models.filter(x => x !== m); saveWS(); nav('#/models'); } };
-  $$('#mPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); $$('#mPer button').forEach(x => x.classList.toggle('on', x === b)); analyze(m); });
+  $$('#mPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); $$('#mPer button').forEach(x => x.classList.toggle('on', x === b)); $('#mCustom').style.display = b.textContent === 'Custom' ? 'inline-flex' : 'none'; if (b.textContent !== 'Custom' || (LS.get('dmwp:mrange', {}).from)) analyze(m); });
+  $('#mGo').onclick = () => { const f = $('#mFrom').value, t = $('#mTo').value; if (!f) return toast('Pick a start date'); LS.set('dmwp:mrange', { from: f, to: t || null }); analyze(m); };
   $$('#mTab button').forEach(b => b.onclick = () => { LS.set('dmwp:mtab', b.textContent); $$('#mTab button').forEach(x => x.classList.toggle('on', x === b)); analyze(m); });
   analyze(m);
 }
@@ -534,18 +537,18 @@ function allTickersDeep(m, seen = new Set()) {
   parseBlend(m.benchmark).forEach(b => { if (b.t.startsWith('@')) { const s = modelByRef(b.t); if (s) out.push(...allTickersDeep(s, seen)); } else out.push(b.t); });
   return [...new Set(out)];
 }
-async function analyze(m) {
+async function analyzeLegacy(m, tabOverride) {
   const out = $('#mOut'); if (!out) return;
   if (!m.holdings.length) { out.innerHTML = '<p class="muted">Add holdings above, then Save.</p>'; return; }
-  const per = PERIODS.find(p => p[0] === LS.get('dmwp:mper', '1Y'))[1];
-  let tab = LS.get('dmwp:mtab', 'Summary'); if (!MTABS.includes(tab)) tab = tab === 'Look-through' ? 'Holdings' : 'Summary';
+  const PN = mPerNow(), per = PN.p;
+  let tab = tabOverride || 'Summary';
   out.innerHTML = '<p class="muted">Calculating…</p>';
   const missM = allTickersDeep(m).filter(pending);
   if (missM.length) return loadPanel(out, missM, () => analyze(m));
   const done = () => addCsvButtons(out, m.name.replace(/[^\w]+/g, '-'));
   if (tab === 'Holdings') { await holdingsMatrix(m, out); return done(); }
   if (tab === 'Exposure') { await exposureTab(m, out); return done(); }
-  const r = await runModel(m, per);
+  const r = await runModel(m, per, PN.to);
   if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
   const limitNote = historyNotice(r.al, r.i0, [m]) + (m.versions && m.versions.length > 1 ? `<div class="notice">Allocation history: ${m.versions.slice().sort((a, b) => a.from < b.from ? -1 : 1).map(v => `<b>${esc(v.from === '0000' || v.from < '1901' ? 'start' : v.from)}</b> ${esc(v.holdings.map(h => h.t + ' ' + h.w).join(', '))}`).join(' → ')}</div>` : '');
   setTimeout(() => wireProxy(out, [m], () => analyze(m)), 0);
@@ -608,7 +611,7 @@ async function analyze(m) {
       <h3 style="margin-top:14px">Largest drawdowns — model</h3><div class="tbl-wrap"><table class="t"><tr><th class="l">Peak</th><th class="l">Trough</th><th class="l">Recovered</th><th>Depth</th><th>Days down</th><th>Days to recover</th></tr>${dd.map(x => `<tr><td class="txt l">${esc(x.peak)}</td><td class="txt l">${esc(x.trough)}</td><td class="txt l">${esc(x.rec || 'not yet')}</td><td class="down">${fmt.pct(x.depth, 1)}</td><td>${x.toTrough}</td><td>${x.toRec ?? '—'}</td></tr>`).join('')}</table></div>
       <h3 style="margin-top:14px">Largest drawdowns — benchmark</h3><div class="tbl-wrap"><table class="t"><tr><th class="l">Peak</th><th class="l">Trough</th><th class="l">Recovered</th><th>Depth</th></tr>${ddB.map(x => `<tr><td class="txt l">${esc(x.peak)}</td><td class="txt l">${esc(x.trough)}</td><td class="txt l">${esc(x.rec || 'not yet')}</td><td class="down">${fmt.pct(x.depth, 1)}</td></tr>`).join('')}</table></div>
       <p class="small" style="margin-top:10px">For named market episodes (2008, COVID, 2022…) see <a href="#" id="toStress">Stress &amp; factors</a>.</p>${disclaim}`;
-    $('#toStress').onclick = e => { e.preventDefault(); LS.set('dmwp:mtab', 'Stress & factors'); $$('#mTab button').forEach(x => x.classList.toggle('on', x.textContent === 'Stress & factors')); analyze(m); };
+    $('#toStress').onclick = e => { e.preventDefault(); LS.set('dmwp:mtab', 'Analysis'); LS.set('dmwp:msub:an', 'Stress tests & factors'); $$('#mTab button').forEach(x => x.classList.toggle('on', x.textContent === 'Analysis')); analyze(m); };
     const dc = new Chart($('#mDD'));
     const drawD = () => { const cD = mColor('ddFill'), cB = mColor('bench'); $('#mDDLeg').innerHTML = legendChips([{ key: 'ddFill', label: 'Model drawdown', color: cD }, { key: 'bench', label: 'Benchmark', color: cB }]); wireLegend($('#mDDLeg'), drawD); dc.set({ bg: '#FFFFFF', x: r.bt.dates, series: [{ name: 'Model', y: ddOf(r.bt).map(x => x * 100), type: 'area', color: cD }, { name: 'Benchmark', y: ddOf(r.bb).map(x => x * 100), type: 'line', color: cB }], yfmt: v => v.toFixed(0) + '%' }); };
     drawD();
@@ -699,7 +702,7 @@ async function vCompare() {
   if (!models.length) return;
   // common window: run all tickers together so every model starts on the same day
   const all = [...new Set(models.flatMap(m => m.holdings.map(h => h.t)))];
-  const al = await alignSeries(all, proxiesOf(models)); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, PERIODS.find(p => p[0] === per)[1]);
+  const al = await alignSeries(all, proxiesOf(models)); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, perVal(per));
   const { rf } = await riskFree(al, i0, i1);
   const res = models.map(m => { const tg = {}; m.holdings.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, bt, s: perfStats(bt, null, rf) }; });
   const colors = ['#00205B', '#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6', '#5C8A2E'];
@@ -742,7 +745,7 @@ async function vTest(id) {
     const need = [...m.holdings, ...P.holdings].flatMap(h => [h.t, h.proxy]).filter(Boolean).concat(parseBlend(bench).map(b => b.t)).filter(pending);
     if (need.length) return loadPanel(out, [...new Set(need)], go);
     out.innerHTML = '<p class="muted">Calculating…</p>';
-    const pr = PERIODS.find(p => p[0] === LS.get('dmwp:tper', '5Y'))[1];
+    const pr = perVal(LS.get('dmwp:tper', '5Y'));
     const R = await runSet([m, P], bench, pr);
     if (R.error) { out.innerHTML = `<p class="muted">${esc(R.error)}</p>`; return; }
     const [c, p] = R.res;
@@ -942,7 +945,7 @@ async function vReport(id) {
   let charts = [];
   const build = async () => {
     const doc = $('#rDoc'); doc.innerHTML = '<p class="muted">Building report…</p>';
-    const r = await runModel(m, PERIODS.find(p => p[0] === cfg.per)[1]);
+    const r = await runModel(m, perVal(cfg.per));
     if (r.error) { doc.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
     const E = await exposures(m.holdings), EB = await exposures(r.bench.map(b => ({ t: b.t, w: b.w })));
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;

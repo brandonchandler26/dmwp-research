@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})(),document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -71,4 +71,18 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     // merging the same thing twice changes nothing
     ok(WSX.merge(clone(remote))===false,'merge is idempotent');
   }
+
+  // ---- attribution ties out; new periods ----
+  for (const [p,label] of [['y1','1Y'],['ytd','YTD'],['c:2023-03-15','custom']]){
+    const m={holdings:[{t:'VOO',w:30},{t:'SCHG',w:10},{t:'BND',w:25},{t:'WINN',w:30},{t:'CASH',w:5}],benchmark:'SPY 60, AGG 40',rebalance:'Q',fee:1};
+    const r=await runModel(m,p);
+    const sumC=r.contrib.reduce((x,y)=>x+y.ct,0); ok(Math.abs(sumC-r.sp.R)<1e-9,`${label}: contributions incl. fee sum to return`);
+    const A=ctx.API.attribution(r,t=>t==='CASH'?'Cash':/BND|AGG/.test(t)?'Bonds':'Stocks');
+    ok(Math.abs(A.alloc+A.sel+A.fee-(r.sp.R-r.sb.R))<1e-9,`${label}: allocation + selection + fees = active return (${((A.alloc+A.sel+A.fee)*100).toFixed(4)} vs ${((r.sp.R-r.sb.R)*100).toFixed(4)})`);
+    const hs=A.rows.reduce((s,x)=>s+x.hold.reduce((a,h)=>a+h.sel,0),0); ok(Math.abs(hs-A.sel)<1e-9,`${label}: holding-level selection sums to selection`);
+  }
+  { const al=await ctx.API.alignSeries(['SPY']); const d=al.dates; const e=d.length-1;
+    const i=ctx.API.periodStart(d,'y1'); ok(d[i]<=(+d[e].slice(0,4)-1)+d[e].slice(4) && d[i+1]>(+d[e].slice(0,4)-1)+d[e].slice(4),'1Y anchors on the close on/before the same date last year');
+    const y=ctx.API.periodStart(d,'ytd'); ok(d[y].slice(0,4)===String(+d[e].slice(0,4)-1)&&d[y+1].slice(0,4)===d[e].slice(0,4),'YTD anchors on prior year-end close');
+    const q=ctx.API.periodStart(d,'mtd'); ok(d[q].slice(0,7)!==d[e].slice(0,7)&&d[q+1].slice(0,7)===d[e].slice(0,7),'MTD anchors on prior month-end close'); }
 })();

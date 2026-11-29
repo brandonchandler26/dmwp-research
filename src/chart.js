@@ -144,13 +144,23 @@ class Chart {
         const grd = g.createLinearGradient(0, padT, 0, padT + mainH); grd.addColorStop(0, hexA(c, .22)); grd.addColorStop(1, hexA(c, 0));
         g.beginPath(); let f = -1, last = -1;
         for (let i = 0; i < n; i++) if (s.y[i] !== null) { if (f < 0) { g.moveTo(X(i), Y(s.y[i])); f = i; } else g.lineTo(X(i), Y(s.y[i])); last = i; }
-        if (f >= 0) { g.lineTo(X(last), padT + mainH); g.lineTo(X(f), padT + mainH); g.closePath(); g.fillStyle = grd; g.fill(); }
+        const base = cfg.zero && !useLog ? Y(0) : padT + mainH;
+        if (f >= 0) { g.lineTo(X(last), base); g.lineTo(X(f), base); g.closePath(); g.fillStyle = cfg.zero ? hexA(c, .30) : grd; g.fill(); }
         line(g, s.y, X, Y, c, 1.6);
       } else line(g, s.y, X, Y, c, si === 0 ? 1.8 : 1.5);
     });
     O.forEach(o => line(g, o.y, X, Y, o.color, o.width || 1.3, o.dash));
     // last value tags
-    S.forEach((s, si) => { const lv = lastVal(s.y); if (lv === null) return; tag(g, W - padR, Y(lv), cfg.pct ? yf(lv) : (Math.abs(lv) >= 1e5 ? fmt.big(lv) : lv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), s.color || cssv('--c' + (si + 1)), '#fff'); });
+    if (cfg.zero && !useLog && mn < 0 && mx > 0) { g.strokeStyle = col.muted; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(W - padR, Y(0)); g.stroke(); g.setLineDash([]); }
+    const valTxt = lv => cfg.pct || cfg.yfmt ? yf(lv) : (Math.abs(lv) >= 1e5 ? fmt.big(lv) : lv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    if (cfg.endLabels) {
+      // name + value tags pinned to the right edge (Koyfin style), nudged apart so they never overlap
+      const tags = S.map((s, si) => { const lv = lastVal(s.y); return lv === null ? null : { y: Y(lv), txt: `${s.name.length > 26 ? s.name.slice(0, 25) + '…' : s.name}  ${cfg.pct ? (asPct(lv) > 0 ? '+' : '') + asPct(lv).toFixed(2) + '%' : valTxt(lv)}`, c: s.color || cssv('--c' + (si + 1)) }; }).filter(Boolean).sort((a, b) => a.y - b.y);
+      for (let k = 1; k < tags.length; k++) if (tags[k].y - tags[k - 1].y < 19) tags[k].y = tags[k - 1].y + 19;
+      g.font = '600 11px ' + cssv('--sans'); g.textBaseline = 'middle';
+      tags.forEach(t => { const w = g.measureText(t.txt).width + 12; g.fillStyle = t.c; g.fillRect(W - w - 1, t.y - 9, w, 18); g.fillStyle = '#fff'; g.fillText(t.txt, W - w + 5, t.y); });
+      g.font = '11px ' + cssv('--mono');
+    } else S.forEach((s, si) => { const lv = lastVal(s.y); if (lv === null) return; tag(g, W - padR, Y(lv), valTxt(lv), s.color || cssv('--c' + (si + 1)), '#fff'); });
     // sub panes
     panes.forEach((p, pi) => {
       const top = padT + mainH + pi * subH + 6, h = subH - 10;

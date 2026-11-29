@@ -628,12 +628,27 @@ function sparkSVG(a, w = 90, h = 26) {
 }
 
 /* ---------- Portfolio engine ---------- */
-const PERIODS = [['1M', 21], ['3M', 63], ['YTD', 'ytd'], ['1Y', 252], ['3Y', 756], ['5Y', 1260], ['10Y', 2520], ['Max', 'max']];
-function periodStart(dates, p) {
-  const n = dates.length; if (p === 'max') return 0;
-  if (p === 'ytd') { const y = new Date().getFullYear(); const i = dates.findIndex(d => d >= `${y}-01-01`); return Math.max(0, i - 1); }
-  return Math.max(0, n - 1 - p);
+const PERIODS = [['5D', 5], ['MTD', 'mtd'], ['1M', 'm1'], ['QTD', 'qtd'], ['3M', 'm3'], ['6M', 'm6'], ['YTD', 'ytd'], ['1Y', 'y1'], ['3Y', 'y3'], ['5Y', 'y5'], ['10Y', 'y10'], ['20Y', 'y20'], ['Max', 'max']];
+const perVal = label => { const p = PERIODS.find(x => x[0] === label); return p ? p[1] : 'y1'; };
+const _shiftD = (ds, months) => { const [Y, M, D] = ds.split('-').map(Number); const mm = Y * 12 + (M - 1) - months, yy = Math.floor(mm / 12), m0 = mm - yy * 12; const last = new Date(Date.UTC(yy, m0 + 1, 0)).getUTCDate(); return `${yy}-${String(m0 + 1).padStart(2, '0')}-${String(Math.min(D, last)).padStart(2, '0')}`; };
+const _onOrBefore = (d, ds) => { let lo = 0, hi = d.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (d[m] <= ds) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
+/* first index (the anchoring prior close) of a period ending at index `end` (default: last date).
+   Calendar-based like Koyfin/Morningstar: 1Y = the close on/before the same date last year; MTD/QTD/YTD = prior period-end close.
+   'c:YYYY-MM-DD' = custom start. */
+function periodStart(dates, p, end) {
+  const n = dates.length, e = end ?? n - 1, last = dates[e]; if (p === 'max') return 0;
+  if (typeof p === 'number') return Math.max(0, e - p);
+  const before = ds => Math.max(0, _onOrBefore(dates, ds) === -1 ? 0 : (dates[_onOrBefore(dates, ds)] === ds ? _onOrBefore(dates, ds) - 1 : _onOrBefore(dates, ds)));
+  if (p === 'ytd') return Math.max(0, _onOrBefore(dates, (+last.slice(0, 4) - 1) + '-12-31'));
+  if (p === 'mtd') { const i = _onOrBefore(dates, last.slice(0, 8) + '01'); return Math.max(0, dates[i] === last.slice(0, 8) + '01' ? i - 1 : i); }
+  if (p === 'qtd') { const m = +last.slice(5, 7), q0 = `${last.slice(0, 4)}-${String(m - (m - 1) % 3).padStart(2, '0')}-01`; const i = _onOrBefore(dates, q0); return Math.max(0, dates[i] === q0 ? i - 1 : i); }
+  let mm = null; const k = /^([my])(\d+)$/.exec(p); if (k) mm = k[1] === 'm' ? +k[2] : +k[2] * 12;
+  if (mm !== null) return Math.max(0, _onOrBefore(dates, _shiftD(last, mm)));
+  if (typeof p === 'string' && p.startsWith('c:')) return Math.max(0, _onOrBefore(dates, p.slice(2)));
+  return 0;
 }
+/* is there enough history for the full period? */
+function periodFull(dates, p, end) { const e = end ?? dates.length - 1; if (p === 'max') return true; if (typeof p === 'number') return e - p >= 0; const k = /^([my])(\d+)$/.exec(p || ''); if (k) return dates[0] <= _shiftD(dates[e], k[1] === 'm' ? +k[2] : +k[2] * 12); if (p === 'ytd') return dates[0] <= (+dates[e].slice(0, 4) - 1) + '-12-31'; return true; }
 /* Aligns adjusted-close series on a common calendar, starting where every holding has a price.
    proxies: {TICKER: PROXY} — before a holding's first trading day its returns come from the proxy
    (the proxy's price path is rescaled so the two series join on the holding's first day). */
@@ -699,7 +714,7 @@ function backtest(targets, al, i0, i1, reb) {
     else if (reb !== 'N' && i < i1 && periodKey(al.dates[i], reb) !== periodKey(al.dates[i + 1], reb)) w = { ...tw };
   }
   const n = r.length || 1;
-  return { r, c, val, dates, hr, wd, tw, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches };
+  return { r, c, val, dates, hr, wd, tw, ew: { ...w }, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches };
 }
 /* Advisory fee: deducted daily ((1 − fee)^(1/252) per trading day) */
 function applyFee(bt, feePct) {
@@ -775,13 +790,13 @@ async function riskFree(al, i0, i1) {
   const from = al.dates[i0], to = al.dates[i1]; const v = s.c.filter((_, i) => s.d[i] >= from && s.d[i] <= to);
   return v.length ? { rf: mean(v) / 100, src: '13-wk T-bill avg' } : { rf: 0, src: 'none (0%)' };
 }
-async function runModel(model, period) {
+async function runModel(model, period, toDate) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
   const al = await alignSeries(all, proxiesOf([model]));
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
-  const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
+  const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   const bt = applyFee(backtest(scheduleOf(model), al, i0, i1, model.rebalance || 'Q'), model.fee);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bb = backtest(bg, al, i0, i1, 'M');
@@ -797,7 +812,46 @@ async function runModel(model, period) {
     return { t, target: bt.tw[t], avgw: bt.avgw[t], ret, ct, act };
   });
   if (bt.feeDaily) contrib.push({ t: 'FEE', target: 0, avgw: 0, ret: bt.feeDaily.reduce((a, x) => a * (1 + x), 1) - 1, ct: carino(bt.feeDaily, Rp, bt.r), act: carinoActive(bt.feeDaily, Rp, Rb, bt.r, bb.r) });
-  return { bt, bb, sp, sb, contrib, al, i0, i1, rf, rfSrc: src, bench, cal: calendarYears(bt), calB: calendarYears(bb) };
+  return { bt, bb, sp, sb, contrib, al, i0, i1, rf, rfSrc: src, bench, full: periodFull(al.dates, period, i1), cal: calendarYears(bt), calB: calendarYears(bb) };
+}
+/* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
+   returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
+function trailing(bt, key) {
+  const d = bt.dates, v = bt.val, e = d.length - 1; if (e < 1) return null;
+  const P = { '1D': 1, '1W': 'w', 'MTD': 'mtd', 'QTD': 'qtd', 'YTD': 'ytd', '1M': 'm1', '3M': 'm3', '6M': 'm6', '1Y': 'y1', '3Y': 'y3', '5Y': 'y5', '10Y': 'y10', '20Y': 'y20' }[key];
+  let i0;
+  if (P === 'w') { const t = new Date(d[e] + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 7); const ds = t.toISOString().slice(0, 10); if (d[0] > ds) return null; i0 = _onOrBefore(d, ds); }
+  else { if (!periodFull(d, P, e)) return null; i0 = periodStart(d, P, e); }
+  const R = v[e] / v[i0] - 1, yrs = /^(\d+)Y$/.exec(key); const y = yrs ? +yrs[1] : 0;
+  return y >= 2 ? Math.pow(1 + R, 1 / y) - 1 : R;
+}
+/* Brinson-Fachler attribution by a classification, computed daily on drifted weights and Carino-linked
+   so allocation + selection (+ fees) add up exactly to the model's return minus the benchmark's.
+   Selection includes interaction (Koyfin convention). A class missing from one side uses the other side's
+   return for that day (so it is all allocation or all selection, never a fake loss). */
+function attribution(r, classify) {
+  const { bt, bb } = r, n = bt.r.length, Rp = r.sp.R, Rb = r.sb.R;
+  const clsP = {}, clsB = {}; bt.T.forEach(t => clsP[t] = classify(t)); bb.T.forEach(t => clsB[t] = classify(t));
+  const C = [...new Set([...Object.values(clsP), ...Object.values(clsB)])];
+  const A = Object.fromEntries(C.map(c => [c, { alloc: [], sel: [], wp: 0, wb: 0, gp: 1, gb: 1, hold: {} }]));
+  const gross = bt.gross || bt.r;
+  for (let i = 0; i < n; i++) {
+    const rbD = bb.r[i];
+    for (const c of C) {
+      let wp = 0, xp = 0, wb = 0, xb = 0;
+      bt.T.forEach(t => { if (clsP[t] === c) { wp += bt.wd[t][i]; xp += bt.wd[t][i] * bt.hr[t][i]; } });
+      bb.T.forEach(t => { if (clsB[t] === c) { wb += bb.wd[t][i]; xb += bb.wd[t][i] * bb.hr[t][i]; } });
+      const rpc = wp > 1e-12 ? xp / wp : null, rbc = wb > 1e-12 ? xb / wb : null;
+      const rbx = rbc ?? rbD, rpx = rpc ?? rbx;   // group missing from benchmark -> judged against the whole benchmark
+      const a = A[c]; a.alloc.push((wp - wb) * (rbx - rbD)); a.sel.push(wp * (rpx - rbx));
+      a.wp += wp; a.wb += wb; if (rpc !== null) a.gp *= 1 + rpc; if (rbc !== null) a.gb *= 1 + rbc;
+      bt.T.forEach(t => { if (clsP[t] === c) { const h = a.hold[t] = a.hold[t] || { sel: [], w: 0 }; h.sel.push(bt.wd[t][i] * (bt.hr[t][i] - rbx)); h.w += bt.wd[t][i]; } else if (a.hold[t]) a.hold[t].sel.push(0); });
+    }
+  }
+  const L = arr => carinoActive(arr, Rp, Rb, bt.r, bb.r);
+  const rows = C.map(c => { const a = A[c]; const alloc = L(a.alloc), sel = L(a.sel); return { c, wp: a.wp / n, wb: a.wb / n, rp: a.wp ? a.gp - 1 : null, rb: a.wb ? a.gb - 1 : null, alloc, sel, tot: alloc + sel, hold: Object.entries(a.hold).map(([t, h]) => ({ t, w: h.w / n, sel: L(h.sel.concat(new Array(Math.max(0, n - h.sel.length)).fill(0))) })) }; });
+  const fee = bt.feeDaily ? L(bt.feeDaily) : 0;
+  return { rows, fee, Rp, Rb, active: Rp - Rb, alloc: rows.reduce((s, x) => s + x.alloc, 0), sel: rows.reduce((s, x) => s + x.sel, 0), grossCheck: gross };
 }
 
 /* ---------- Stress tests & factor coefficients ---------- */
