@@ -36,14 +36,14 @@ function mxDraw(tab) {
 /* ---------------- Conditions (score) ---------------- */
 function mxScore(B) {
   const S = MX.score || {}, H = MX.coreHist;
-  const parts = (S.parts || []).map(p => `<tr><td class="txt l"><b>${esc(p.k)}</b></td><td>${mxSig(p.s)}</td><td class="txt l small" style="white-space:normal;min-width:260px">${esc(p.why)}</td></tr>`).join('');
+  const parts = (S.parts || []).map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row between"><b>${esc(p.k)}</b>${mxSig(p.s)}</div><div class="small muted" style="margin-top:2px">${esc(p.why)}</div></div>`).join('');
   B.innerHTML = `<div class="grid g2">
     <div class="card"><h2>Deployment conditions</h2>
       <div class="row" style="gap:14px;align-items:baseline"><div class="p ${mxVerdictCls(S.verdict)}" style="font-size:30px;font-weight:700">${esc(S.verdict || '—')}</div><div class="small muted">score ${S.total > 0 ? '+' : ''}${S.total ?? '—'} of ±${S.max ?? '—'}</div></div>
       ${S.stretched ? `<div class="notice" style="margin-top:8px"><b>Stretched setup.</b> The S&P is ${mxPP(S.dd20, 1)} from its 20-day high with stress readings at extremes. Historically this is where buying weakness has paid off — the kind of setup where shorts and hedges get squeezed.</div>` : ''}
       <p class="small" style="margin-top:8px"><b>How to read it:</b> this measures how <i>bumpy</i> the next few days are likely to be, not which way the market goes. <b>Supportive</b> — calm, trending tape: put cash to work. <b>Neutral</b> — stage in over a few days. <b>Fragile</b> — big down days are more likely, so split cash into tranches over 1–2 weeks and add on the down days. Don't wait for calm: historically the 20 days after Fragile readings returned <i>more</i> than average (see below).</p>
     </div>
-    <div class="card"><h2>What's driving it</h2><div class="tbl-wrap"><table class="t nosort"><tr><th class="l">Condition</th><th>Score</th><th class="l">Why</th></tr>${parts || '<tr><td colspan="3" class="muted">—</td></tr>'}</table></div></div></div>
+    <div class="card"><h2>What's driving it</h2>${parts || '<p class="muted small">—</p>'}</div></div>
     ${H ? `<div class="card"><h2>Has the core score worked? <span class="tiny muted">S&P 500, ${dshort(H.from)} – ${dshort(H.to)}</span></h2>
       ${tbl(['*Regime', 'Days', 'Next day', 'Next 5 days', 'Next 20 days', 'Chance of a −2% day within 5 days', 'Avg worst dip, next 10 days'], ['Supportive', 'Neutral', 'Fragile'].map(k => { const r = H.reg[k]; return r ? tr([`<b class="${mxVerdictCls(k)}">${k}</b>`, r.days.toLocaleString(), mxAfter(r.after['1']), mxAfter(r.after['5']), mxAfter(r.after['20']), r.risk ? `<b>${mxNum(r.risk.bigDown, 0)}%</b>` : '—', r.risk ? `<span class="down">${mxPP(r.risk.dd10)}</span>` : '—']) : ''; }).filter(Boolean))}
       <p class="tiny muted">S&P 500 price return after each day in that regime, and the downside along the way. The pattern: Fragile readings bring more big down days <i>and</i> better 20-day returns — the case for buying in tranches on weakness rather than all at once or not at all. The back-test uses only the parts with long history (${esc(H.rule)}); put/call, breadth, COT and calendar parts join the live score. Past patterns, not a forecast.</p></div>` : ''}
@@ -210,20 +210,22 @@ function mxGap(B) {
   mxLiveGap();
   MXtimer = setInterval(mxLiveGap, 60000);
 }
+const mxFresh = q => isNum(q.ts) && Date.now() / 1000 - q.ts < 45 * 60;   // only a quote from the current session counts
 async function mxLiveGap() {
   const G = MX.gaps || {}, O = MX.overnight || {};
   for (const t of ['ES=F', 'NQ=F']) {
     const el = $('#mxOn' + t[0]); if (!el || !O[t]) continue;
-    const q = await Q.get(t).catch(() => null); if (!q || !isNum(q.p) || !isNum(q.pc)) continue;
+    const q = await Q.get(t).catch(() => null);
+    if (!q || !isNum(q.p) || !isNum(q.pc) || !mxFresh(q)) { el.innerHTML = '<span class="muted small">futures closed — live after 6 pm ET Sun–Thu</span>'; continue; }
     const r = (q.p / q.pc - 1) * 100, a = O[t].absMoves || [], pct = a.length ? Math.round(100 * a.filter(x => x <= Math.abs(r)).length / a.length) : null;
     el.innerHTML = `<span class="${cls(r)}">${mxPP(r)}</span> <span class="tiny muted">${isNum(pct) ? `bigger than ${pct}% of recent nights` : ''}</span>`;
   }
   const nyM = (() => { const n = nyNow(); return n.getHours() * 60 + n.getMinutes(); })();
   const box = $('#mxGapNow'); if (!box) return;
   const es = await Q.get('ES=F').catch(() => null);
-  if (es && isNum(es.p) && isNum(es.pc) && !marketOpen()) {
+  if (es && isNum(es.p) && isNum(es.pc) && mxFresh(es) && !marketOpen()) {
     const g = (es.p / es.pc - 1) * 100;
     $$('#mxBody tr[data-lo]').forEach(tr => { const on = g >= +tr.dataset.lo && g < +tr.dataset.hi; tr.style.background = on ? 'rgba(212,160,23,.18)' : ''; });
     box.innerHTML = `Futures point to a <b class="${cls(g)}">${mxPP(g)}</b> gap at the next open (approximate: futures vs prior settle) — highlighted below.`;
-  } else box.textContent = nyM >= 570 && nyM < 960 ? 'Market is open: the gap row highlights before the next open.' : '';
+  } else box.textContent = nyM >= 570 && nyM < 960 && marketOpen() ? 'Market is open: the gap row highlights before the next open.' : 'The implied gap appears while futures trade overnight (6 pm – 9:30 am ET, with your FMP key).';
 }
