@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T18:49:02Z",
+ "at": "2026-11-29T21:39:56Z",
  "keySet": true,
  "results": [
   {
@@ -49,7 +49,7 @@
      "timestamp": 1795802401
     }
    ],
-   "ms": 308,
+   "ms": 29,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 292,
+   "ms": 19,
    "ok": true
   },
   {
@@ -149,7 +149,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 263,
+   "ms": 22,
    "ok": true
   },
   {
@@ -218,7 +218,7 @@
      "timestamp": 1795802400
     }
    ],
-   "ms": 282,
+   "ms": 19,
    "ok": true
   },
   {
@@ -248,7 +248,7 @@
      "timestamp": 1795816802000
     }
    ],
-   "ms": 279,
+   "ms": 22,
    "ok": true
   },
   {
@@ -272,7 +272,7 @@
      "timestamp": 1795816799000
     }
    ],
-   "ms": 318,
+   "ms": 21,
    "ok": true
   },
   {
@@ -322,7 +322,7 @@
      "vwap": 133.0675
     }
    ],
-   "ms": 234,
+   "ms": 19,
    "ok": true
   },
   {
@@ -363,7 +363,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 266,
+   "ms": 20,
    "ok": true
   },
   {
@@ -404,7 +404,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 258,
+   "ms": 19,
    "ok": true
   },
   {
@@ -453,7 +453,7 @@
      "vwap": 249.94
     }
    ],
-   "ms": 238,
+   "ms": 21,
    "ok": true
   },
   {
@@ -502,7 +502,7 @@
      "vwap": 7103.1325
     }
    ],
-   "ms": 268,
+   "ms": 16,
    "ok": true
   },
   {
@@ -530,7 +530,7 @@
      "volume": 1076185
     }
    ],
-   "ms": 360,
+   "ms": 44,
    "ok": true
   },
   {
@@ -566,7 +566,7 @@
      "volume": 160297
     }
    ],
-   "ms": 353,
+   "ms": 32,
    "ok": true
   },
   {
@@ -654,7 +654,7 @@
      "isFund": false
     }
    ],
-   "ms": 233,
+   "ms": 22,
    "ok": true
   },
   {
@@ -742,7 +742,7 @@
      "isFund": false
     }
    ],
-   "ms": 274,
+   "ms": 799,
    "ok": true
   },
   {
@@ -830,7 +830,7 @@
      "isFund": true
     }
    ],
-   "ms": 248,
+   "ms": 20,
    "ok": true
   },
   {
@@ -929,7 +929,7 @@
      ]
     }
    ],
-   "ms": 261,
+   "ms": 21,
    "ok": true
   },
   {
@@ -960,7 +960,7 @@
      "sharesNumber": 21415533,
      "weightPercentage": 13.435476,
      "marketValue": 7780996667,
-     "updatedAt": "2026-11-28 17:49:39"
+     "updatedAt": "2026-11-29 20:15:43"
     },
     {
      "symbol": "SCHG",
@@ -971,10 +971,10 @@
      "sharesNumber": 10894711,
      "weightPercentage": 9.417521,
      "marketValue": 5454045589,
-     "updatedAt": "2026-11-28 17:49:39"
+     "updatedAt": "2026-11-29 20:15:43"
     }
    ],
-   "ms": 242,
+   "ms": 23,
    "ok": true
   },
   {
@@ -1019,7 +1019,7 @@
      "updatedAt": "2026-11-29 16:34:42"
     }
    ],
-   "ms": 372,
+   "ms": 32,
    "ok": true
   },
   {
@@ -1046,7 +1046,7 @@
      "weightPercentage": 12.87
     }
    ],
-   "ms": 278,
+   "ms": 20,
    "ok": true
   },
   {
@@ -1070,7 +1070,7 @@
      "weightPercentage": "14.83%"
     }
    ],
-   "ms": 237,
+   "ms": 22,
    "ok": true
   },
   {
@@ -1103,7 +1103,7 @@
      "marketValue": 14077922.14
     }
    ],
-   "ms": 377,
+   "ms": 139,
    "ok": true
   },
   {
@@ -1130,7 +1130,7 @@
      "quarter": 2
     }
    ],
-   "ms": 271,
+   "ms": 20,
    "ok": true
   },
   {
@@ -1169,7 +1169,7 @@
      "weightPercent": 6.177843
     }
    ],
-   "ms": 362,
+   "ms": 543,
    "ok": true
   },
   {
@@ -1214,7 +1214,7 @@
      "frequency": "Quarterly"
     }
    ],
-   "ms": 272,
+   "ms": 23,
    "ok": true
   },
   {
@@ -1247,7 +1247,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 265,
+   "ms": 24,
    "ok": true
   },
   {
@@ -1268,29 +1268,29 @@
    ],
    "sample": [
     {
-     "symbol": "603187.SS",
+     "symbol": "000333.SZ",
      "date": "2026-11-30",
      "recordDate": "2026-11-27",
      "paymentDate": "2026-11-30",
      "declarationDate": "",
-     "adjDividend": 0.2,
-     "dividend": 0.2,
-     "yield": 4.314477,
+     "adjDividend": 0.5,
+     "dividend": 0.5,
+     "yield": 4.624153,
      "frequency": "Semi-Annual"
     },
     {
-     "symbol": "FCNCB",
+     "symbol": "002966.SZ",
      "date": "2026-11-30",
-     "recordDate": "2026-11-30",
-     "paymentDate": "2026-12-15",
-     "declarationDate": "2026-10-23",
-     "adjDividend": 2.25,
-     "dividend": 2.25,
-     "yield": 0.508929,
-     "frequency": "Quarterly"
+     "recordDate": "2026-11-27",
+     "paymentDate": "2026-11-30",
+     "declarationDate": "",
+     "adjDividend": 0.23,
+     "dividend": 0.23,
+     "yield": 3.834511,
+     "frequency": "Semi-Annual"
     }
    ],
-   "ms": 524,
+   "ms": 83,
    "ok": true
   },
   {
@@ -1327,7 +1327,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 437,
+   "ms": 107,
    "ok": true
   },
   {
@@ -1366,7 +1366,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 268,
+   "ms": 23,
    "ok": true
   },
   {
@@ -1502,7 +1502,7 @@
      "weightedAverageShsOutDil": 15004697000
     }
    ],
-   "ms": 275,
+   "ms": 23,
    "ok": true
   },
   {
@@ -1642,7 +1642,7 @@
      "dividendPerShareTTM": 1.07
     }
    ],
-   "ms": 248,
+   "ms": 24,
    "ok": true
   },
   {
@@ -1744,7 +1744,7 @@
      "netCurrentAssetValueTTM": -118598000000
     }
    ],
-   "ms": 287,
+   "ms": 24,
    "ok": true
   },
   {
@@ -1830,7 +1830,7 @@
      "numAnalystsEps": 7
     }
    ],
-   "ms": 260,
+   "ms": 22,
    "ok": true
   },
   {
@@ -1856,7 +1856,7 @@
      "targetMedian": 352.5
     }
    ],
-   "ms": 240,
+   "ms": 22,
    "ok": true
   },
   {
@@ -1886,14 +1886,14 @@
      "consensus": "Buy"
     }
    ],
-   "ms": 232,
+   "ms": 22,
    "ok": true
   },
   {
    "endpoint": "economic-calendar",
    "params": {},
    "status": 200,
-   "rows": 6934,
+   "rows": 6947,
    "fields": [
     "actual",
     "change",
@@ -1909,33 +1909,33 @@
    ],
    "sample": [
     {
-     "date": "2026-11-29 23:50:00",
-     "country": "JP",
-     "event": "Industrial Production Forecast 2m Ahead MoM (Dec)",
-     "currency": "JPY",
-     "previous": 0.8,
-     "estimate": null,
+     "date": "2026-11-30 04:00:00",
+     "country": "TH",
+     "event": "Industrial Production YoY (Oct)",
+     "currency": "THB",
+     "previous": 2.05,
+     "estimate": 2.15,
      "actual": null,
      "change": null,
      "impact": "Low",
-     "changePercentage": null,
+     "changePercentage": 0,
      "unit": "%"
     },
     {
-     "date": "2026-11-29 23:50:00",
+     "date": "2026-11-30 03:35:00",
      "country": "JP",
-     "event": "Industrial Production Forecast 1m Ahead MoM (Nov)",
+     "event": "2-Year JGB Auction",
      "currency": "JPY",
-     "previous": 5.1,
+     "previous": 1.905,
      "estimate": null,
      "actual": null,
      "change": null,
      "impact": "Low",
-     "changePercentage": null,
+     "changePercentage": 0,
      "unit": "%"
     }
    ],
-   "ms": 485,
+   "ms": 137,
    "ok": true
   },
   {
@@ -1990,7 +1990,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 273,
+   "ms": 27,
    "ok": true
   },
   {
@@ -2033,7 +2033,7 @@
      "url": "https://247wallst.com/investing/2026/11/28/apple-just-closed-at-a-record-high-the-700-shares-a-66-year-old-bought-10-years-ago-are-now-worth-1-million-and-pay-him-252-a-month-selling-it-all-at-once-would-cost-183000-in-federal-tax/"
     }
    ],
-   "ms": 282,
+   "ms": 21,
    "ok": true
   },
   {
@@ -2073,7 +2073,7 @@
      "founded": "2007-12-31"
     }
    ],
-   "ms": 302,
+   "ms": 72,
    "ok": true
   },
   {
@@ -2140,7 +2140,7 @@
      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm"
     }
    ],
-   "ms": 293,
+   "ms": 21,
    "ok": true
   },
   {
@@ -2170,7 +2170,7 @@
      "averageChange": -0.607804
     }
    ],
-   "ms": 282,
+   "ms": 22,
    "ok": true
   },
   {
@@ -2198,7 +2198,7 @@
      "isMarketOpen": false
     }
    ],
-   "ms": 231,
+   "ms": 22,
    "ok": true
   },
   {
@@ -2224,7 +2224,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 270,
+   "ms": 32,
    "ok": true
   },
   {
@@ -2254,7 +2254,7 @@
      "marketCap": 5210374988000
     }
    ],
-   "ms": 246,
+   "ms": 23,
    "ok": true
   },
   {
@@ -2344,7 +2344,7 @@
      "putCallRatioChange": 3.06
     }
    ],
-   "ms": 244,
+   "ms": 21,
    "ok": true
   },
   {
@@ -2482,7 +2482,7 @@
      "isCountedForPerformance": true
     }
    ],
-   "ms": 450,
+   "ms": 116,
    "ok": true
   },
   {
@@ -2524,7 +2524,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/ironoak13f-2026q2.xml"
     }
    ],
-   "ms": 248,
+   "ms": 24,
    "ok": true
   },
   {
@@ -2663,7 +2663,7 @@
      "netDebt": 43806000000
     }
    ],
-   "ms": 233,
+   "ms": 20,
    "ok": true
   },
   {
@@ -2774,7 +2774,7 @@
      "interestPaid": 0
     }
    ],
-   "ms": 268,
+   "ms": 18,
    "ok": true
   },
   {
@@ -2879,7 +2879,7 @@
      "threeYBottomLineNetIncomeGrowthPerShare": 0.463289
     }
    ],
-   "ms": 271,
+   "ms": 22,
    "ok": true
   },
   {
@@ -2917,7 +2917,7 @@
      "revenue": 478834000000
     }
    ],
-   "ms": 262,
+   "ms": 22,
    "ok": true
   },
   {
@@ -2941,7 +2941,7 @@
      "Stock Price": 358.54
     }
    ],
-   "ms": 277,
+   "ms": 21,
    "ok": true
   },
   {
@@ -3037,7 +3037,7 @@
      "weightedAverageShsOutDil": 14630318000
     }
    ],
-   "ms": 254,
+   "ms": 24,
    "ok": true
   },
   {
@@ -3064,7 +3064,7 @@
      "date": "2026-07-30"
     }
    ],
-   "ms": 266,
+   "ms": 19,
    "ok": true
   },
   {
@@ -3092,7 +3092,7 @@
      "content": "Suhasini Chandramouli: Good afternoon, welcome to the Apple Q3 fiscal year 2026 earnings conference call. My name is Suhasini Chandramouli, Director of Investor Relations. Today's call is being recorded. Speaking first today is Apple CEO Tim Cook, followed by CFO Kevan Parekh. Also joining us on tod"
     }
    ],
-   "ms": 342,
+   "ms": 26,
    "ok": true
   },
   {
@@ -3126,7 +3126,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 242,
+   "ms": 26,
    "ok": true
   },
   {
@@ -3160,7 +3160,7 @@
      "exchange": "AMEX"
     }
    ],
-   "ms": 247,
+   "ms": 22,
    "ok": true
   },
   {
@@ -3194,7 +3194,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 282,
+   "ms": 29,
    "ok": true
   },
   {
@@ -3225,7 +3225,7 @@
      "averageChange": 3.077095
     }
    ],
-   "ms": 278,
+   "ms": 24,
    "ok": true
   },
   {
@@ -3255,7 +3255,7 @@
      "averageChange": 1.74032
     }
    ],
-   "ms": 240,
+   "ms": 20,
    "ok": true
   },
   {
@@ -3285,7 +3285,7 @@
      "pe": 17.323824
     }
    ],
-   "ms": 272,
+   "ms": 21,
    "ok": true
   },
   {
@@ -3352,7 +3352,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 370,
+   "ms": 122,
    "ok": true
   },
   {
@@ -3419,7 +3419,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 317,
+   "ms": 80,
    "ok": true
   },
   {
@@ -3455,7 +3455,7 @@
      "volume": 1423096
     }
    ],
-   "ms": 353,
+   "ms": 36,
    "ok": true
   },
   {
@@ -3491,7 +3491,7 @@
      "volume": 5107627
     }
    ],
-   "ms": 288,
+   "ms": 28,
    "ok": true
   },
   {
@@ -3527,7 +3527,7 @@
      "volume": 51973000
     }
    ],
-   "ms": 330,
+   "ms": 30,
    "ok": true
   },
   {
@@ -3539,7 +3539,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 263,
+   "ms": 38,
    "ok": false
   },
   {
@@ -3575,7 +3575,7 @@
      "volume": 7820
     }
    ],
-   "ms": 346,
+   "ms": 72,
    "ok": true
   },
   {
@@ -3587,7 +3587,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 242,
+   "ms": 23,
    "ok": false
   },
   {
@@ -3614,7 +3614,7 @@
      "value": 336.298
     }
    ],
-   "ms": 248,
+   "ms": 21,
    "ok": true
   },
   {
@@ -3641,7 +3641,7 @@
      "value": 4.2
     }
    ],
-   "ms": 265,
+   "ms": 22,
    "ok": true
   },
   {
@@ -3668,7 +3668,7 @@
      "value": 3.75
     }
    ],
-   "ms": 248,
+   "ms": 19,
    "ok": true
   },
   {
@@ -3695,7 +3695,7 @@
      "value": 2.12
     }
    ],
-   "ms": 232,
+   "ms": 64,
    "ok": true
   },
   {
@@ -3723,7 +3723,7 @@
      "totalEquityRiskPremium": 15.89
     }
    ],
-   "ms": 246,
+   "ms": 72,
    "ok": true
   },
   {
@@ -3781,7 +3781,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 237,
+   "ms": 32,
    "ok": true
   },
   {
@@ -3821,7 +3821,7 @@
      "founded": "1967-11-10"
     }
    ],
-   "ms": 274,
+   "ms": 55,
    "ok": true
   },
   {
@@ -3861,7 +3861,7 @@
      "founded": "1993-04-05"
     }
    ],
-   "ms": 236,
+   "ms": 64,
    "ok": true
   },
   {
@@ -3904,7 +3904,7 @@
      "addedTicker": "TWLO"
     }
    ],
-   "ms": 361,
+   "ms": 63,
    "ok": true
   },
   {
@@ -3952,7 +3952,7 @@
      }
     }
    ],
-   "ms": 259,
+   "ms": 31,
    "ok": true
   },
   {
@@ -4000,7 +4000,7 @@
      }
     }
    ],
-   "ms": 273,
+   "ms": 27,
    "ok": true
   },
   {
@@ -4042,7 +4042,7 @@
      "active": true
     }
    ],
-   "ms": 254,
+   "ms": 25,
    "ok": true
   },
   {
@@ -4105,7 +4105,7 @@
      "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
     }
    ],
-   "ms": 246,
+   "ms": 34,
    "ok": true
   },
   {
@@ -4147,7 +4147,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/xslF345X06/form4.xml"
     }
    ],
-   "ms": 233,
+   "ms": 22,
    "ok": true
   },
   {
@@ -4190,7 +4190,7 @@
      "url": "https://www.globenewswire.com/news-release/2026/11/19/3406471/0/en/captiva-verde-brings-its-clean-water-mission-for-communities-and-the-military-to-a-national-audience-with-red-apple-media.html"
     }
    ],
-   "ms": 267,
+   "ms": 47,
    "ok": true
   },
   {
@@ -4242,7 +4242,7 @@
      "analystCompany": "UBS"
     }
    ],
-   "ms": 241,
+   "ms": 25,
    "ok": true
   },
   {
@@ -4279,7 +4279,7 @@
      "action": "maintain"
     }
    ],
-   "ms": 257,
+   "ms": 36,
    "ok": true
   },
   {
@@ -4331,7 +4331,7 @@
      "priceWhenPosted": 338.32
     }
    ],
-   "ms": 279,
+   "ms": 27,
    "ok": true
   },
   {
@@ -4367,7 +4367,7 @@
      "publishers": "[\"StreetInsider\",\"Benzinga\",\"Pulse 2.0\",\"MarketWatch\",\"Investing\",\"Barrons\",\"Investor's Business Daily\"]"
     }
    ],
-   "ms": 240,
+   "ms": 51,
    "ok": true
   },
   {
@@ -4413,7 +4413,7 @@
      "marketCap": null
     }
    ],
-   "ms": 279,
+   "ms": 26,
    "ok": true
   },
   {
@@ -4444,7 +4444,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 276,
+   "ms": 43,
    "ok": true
   },
   {
@@ -4472,7 +4472,7 @@
      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
     }
    ],
-   "ms": 273,
+   "ms": 21,
    "ok": true
   },
   {
@@ -4502,7 +4502,7 @@
      "mktCap": 23500520312800
     }
    ],
-   "ms": 270,
+   "ms": 23,
    "ok": true
   },
   {
@@ -4518,19 +4518,19 @@
    ],
    "sample": [
     {
-     "symbol": "ALIUSD",
-     "price": 2786,
-     "change": 43.25,
-     "volume": 66
+     "symbol": "ZQUSD",
+     "price": 95.855,
+     "change": 0,
+     "volume": 56731
     },
     {
-     "symbol": "KCUSX",
-     "price": 275.55,
-     "change": 5.55,
-     "volume": 17632
+     "symbol": "CLUSD",
+     "price": 83.33,
+     "change": -0.35,
+     "volume": 254754
     }
    ],
-   "ms": 258,
+   "ms": 24,
    "ok": true
   },
   {
@@ -4558,7 +4558,7 @@
      "volume": 7
     }
    ],
-   "ms": 332,
+   "ms": 88,
    "ok": true
   },
   {
@@ -4575,18 +4575,18 @@
    "sample": [
     {
      "symbol": "ATMUSD",
-     "price": 0.79152,
-     "change": 0.001776,
-     "volume": 676463
+     "price": 0.78173,
+     "change": -0.008018,
+     "volume": 3501237
     },
     {
      "symbol": "HIFIUSD",
      "price": 0.000999,
-     "change": -0.0,
+     "change": 0.0,
      "volume": 1018
     }
    ],
-   "ms": 497,
+   "ms": 145,
    "ok": true
   },
   {
@@ -4614,7 +4614,7 @@
      "volume": 0
     }
    ],
-   "ms": 236,
+   "ms": 25,
    "ok": true
   },
   {
@@ -4661,10 +4661,10 @@
      "exchange": "COMMODITY",
      "open": 3619.8,
      "previousClose": 3535.8,
-     "timestamp": 1795808701
+     "timestamp": 1795808640
     }
    ],
-   "ms": 264,
+   "ms": 21,
    "ok": true
   },
   {
@@ -4714,7 +4714,7 @@
      "timestamp": 1795808701
     }
    ],
-   "ms": 246,
+   "ms": 19,
    "ok": true
   },
   {
@@ -4747,24 +4747,24 @@
     {
      "symbol": "BTCUSD",
      "name": "Bitcoin USD",
-     "price": 60588.01,
-     "changePercentage": 2.13335,
-     "change": 1265.557,
-     "volume": 6657526778,
+     "price": 59354.13,
+     "changePercentage": 0.053398,
+     "change": 31.677,
+     "volume": 7706651352,
      "dayLow": 58273.098,
-     "dayHigh": 60906.59,
+     "dayHigh": 60699.03,
      "yearHigh": 116410.06,
      "yearLow": 55149.566,
-     "marketCap": 1218885107623,
+     "marketCap": 1194062408271,
      "priceAvg50": 73777.85,
      "priceAvg200": 71705.15,
      "exchange": "CRYPTO",
      "open": 59322.453,
      "previousClose": 59322.453,
-     "timestamp": 1795978169
+     "timestamp": 1795988400
     }
    ],
-   "ms": 273,
+   "ms": 22,
    "ok": true
   },
   {
@@ -4797,24 +4797,24 @@
     {
      "symbol": "EURUSD",
      "name": "EUR/USD",
-     "price": 1.09397,
-     "changePercentage": -0.31715,
-     "change": -0.003481,
-     "volume": 108427,
-     "dayLow": 1.09312,
-     "dayHigh": 1.09878,
+     "price": 1.09409,
+     "changePercentage": -0.30635,
+     "change": -0.003362,
+     "volume": 0,
+     "dayLow": 1.09337,
+     "dayHigh": 1.09457,
      "yearHigh": 1.20831,
      "yearLow": 1.08812,
      "marketCap": null,
-     "priceAvg50": 1.11956,
-     "priceAvg200": 1.14847,
+     "priceAvg50": 1.11856,
+     "priceAvg200": 1.14807,
      "exchange": "FOREX",
-     "open": 1.09769,
+     "open": 1.09361,
      "previousClose": 1.09745,
-     "timestamp": 1795910400
+     "timestamp": 1795988344
     }
    ],
-   "ms": 229,
+   "ms": 18,
    "ok": true
   },
   {
@@ -4864,7 +4864,7 @@
      "timestamp": 1795814100
     }
    ],
-   "ms": 272,
+   "ms": 22,
    "ok": true
   },
   {
@@ -4913,7 +4913,7 @@
      "vwap": 84.085
     }
    ],
-   "ms": 257,
+   "ms": 21,
    "ok": true
   },
   {
@@ -4941,13 +4941,13 @@
      "symbol": "BTCUSD",
      "date": "2026-11-29",
      "open": 59322.453,
-     "high": 60906.59,
+     "high": 60699.03,
      "low": 58273.098,
-     "close": 60640.88,
-     "volume": 6597729960,
-     "change": 1318.43,
-     "changePercent": 2.22248,
-     "vwap": 59940.19
+     "close": 59648.6,
+     "volume": 7573299594,
+     "change": 326.15,
+     "changePercent": 0.549787,
+     "vwap": 59540.24
     },
     {
      "symbol": "BTCUSD",
@@ -4956,13 +4956,13 @@
      "high": 60204.7,
      "low": 58895.59,
      "close": 59315.07,
-     "volume": 5884996919,
+     "volume": 13208591028,
      "change": -534.87,
      "changePercent": -0.89369,
      "vwap": 59566.325
     }
    ],
-   "ms": 235,
+   "ms": 42,
    "ok": true
   },
   {
@@ -5011,7 +5011,7 @@
      "vwap": 103.68
     }
    ],
-   "ms": 269,
+   "ms": 42,
    "ok": true
   },
   {
@@ -5060,7 +5060,7 @@
      "vwap": 4.8375
     }
    ],
-   "ms": 264,
+   "ms": 59,
    "ok": true
   },
   {
@@ -5123,7 +5123,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 271,
+   "ms": 22,
    "ok": true
   },
   {
@@ -5189,7 +5189,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 271,
+   "ms": 27,
    "ok": true
   },
   {
@@ -5255,7 +5255,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 243,
+   "ms": 28,
    "ok": true
   },
   {
@@ -5321,7 +5321,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 278,
+   "ms": 178,
    "ok": true
   },
   {
@@ -5330,7 +5330,7 @@
     "date": "2026-11-27"
    },
    "status": 200,
-   "rows": 64112,
+   "rows": 64163,
    "fields": [
     "\"symbol\"",
     "\"date\"",
@@ -5345,7 +5345,7 @@
     "\"BZUSD\",\"2026-11-27\",90.57,89.77,93.14,90.84,90.84,40569",
     "\"HGUSD\",\"2026-11-27\",5.4805,5.4285,5.7605,5.516,5.516,90491"
    ],
-   "ms": 859,
+   "ms": 1025,
    "ok": true
   },
   {
@@ -5376,7 +5376,7 @@
      "currency": "USD"
     }
    ],
-   "ms": 281,
+   "ms": 135,
    "ok": true
   },
   {
@@ -5410,7 +5410,7 @@
      "totalSupply": 166983852.253883
     }
    ],
-   "ms": 404,
+   "ms": 52,
    "ok": true
   },
   {
@@ -5441,7 +5441,7 @@
      "toName": "South African Rand"
     }
    ],
-   "ms": 302,
+   "ms": 35,
    "ok": true
   },
   {
@@ -5469,7 +5469,7 @@
      "currency": "TWD"
     }
    ],
-   "ms": 249,
+   "ms": 32,
    "ok": true
   },
   {
@@ -5491,7 +5491,7 @@
      "companyName": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
     }
    ],
-   "ms": 845,
+   "ms": 1158,
    "ok": true
   },
   {
@@ -5513,7 +5513,7 @@
      "name": "Invesco BulletShares 2022 Corporate Bond ETF"
     }
    ],
-   "ms": 599,
+   "ms": 318,
    "ok": true
   },
   {
@@ -5525,7 +5525,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 286,
+   "ms": 25,
    "ok": false
   },
   {
@@ -5558,7 +5558,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 274,
+   "ms": 24,
    "ok": true
   },
   {
@@ -5570,8 +5570,2127 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 267,
+   "ms": 22,
    "ok": false
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VIX9D"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX9D",
+     "name": "CBOE S&P 500 9-Day Volatility Index",
+     "price": 24.1,
+     "changePercentage": -18.60858,
+     "change": -5.51,
+     "volume": 0,
+     "dayLow": 24.07,
+     "dayHigh": 29.18,
+     "yearHigh": 46.21,
+     "yearLow": 8.99,
+     "marketCap": 0,
+     "priceAvg50": 18.044,
+     "priceAvg200": 17.5164,
+     "exchange": "INDEX",
+     "open": 24.1,
+     "previousClose": 29.61,
+     "timestamp": 1795813200
+    }
+   ],
+   "ms": 42,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VIX3M"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX3M",
+     "name": "CBOE S&P 500 3 Month Volatility",
+     "price": 23.82,
+     "changePercentage": -9.39521,
+     "change": -2.47,
+     "volume": 0,
+     "dayLow": 23.78,
+     "dayHigh": 26.05,
+     "yearHigh": 33.31,
+     "yearLow": 10.06,
+     "marketCap": 0,
+     "priceAvg50": 20.373,
+     "priceAvg200": 20.8249,
+     "exchange": "INDEX",
+     "open": 23.82,
+     "previousClose": 26.29,
+     "timestamp": 1795813200
+    }
+   ],
+   "ms": 20,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VIX6M"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX6M",
+     "name": "CBOE S&P 500 6 Month Volatility",
+     "price": 25.02,
+     "changePercentage": -6.95426,
+     "change": -1.87,
+     "volume": 0,
+     "dayLow": 24.99,
+     "dayHigh": 26.65,
+     "yearHigh": 31.3,
+     "yearLow": 15.17,
+     "marketCap": 0,
+     "priceAvg50": 21.8438,
+     "priceAvg200": 22.6152,
+     "exchange": "INDEX",
+     "open": 25.02,
+     "previousClose": 26.89,
+     "timestamp": 1795813200
+    }
+   ],
+   "ms": 22,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VVIX"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VVIX",
+     "name": "CBOE VIX Volatility Index",
+     "price": 107.84,
+     "changePercentage": -6.53493,
+     "change": -7.54,
+     "volume": 0,
+     "dayLow": 106.82,
+     "dayHigh": 115.08,
+     "yearHigh": 146.55,
+     "yearLow": 81.51,
+     "marketCap": 0,
+     "priceAvg50": 99.706,
+     "priceAvg200": 99.59005,
+     "exchange": "INDEX",
+     "open": 107.84,
+     "previousClose": 115.38,
+     "timestamp": 1795813200
+    }
+   ],
+   "ms": 148,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VIX1D"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX1D",
+     "name": "CBOE 1-Day Volatility Index",
+     "price": 25.55,
+     "changePercentage": -35.08638,
+     "change": -13.81,
+     "volume": 0,
+     "dayLow": 24.2,
+     "dayHigh": 27.55,
+     "yearHigh": 60.03,
+     "yearLow": 5.4,
+     "marketCap": 0,
+     "priceAvg50": 16.6078,
+     "priceAvg200": 15.50965,
+     "exchange": "INDEX",
+     "open": 25.55,
+     "previousClose": 39.36,
+     "timestamp": 1795813200
+    }
+   ],
+   "ms": 23,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^SKEW"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 28,
+   "ok": false
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^VXN"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^VXN",
+     "name": "CBOE NASDAQ 100 Volatility",
+     "price": 33.34,
+     "changePercentage": -13.47002,
+     "change": -5.19,
+     "volume": 0,
+     "dayLow": 33.34,
+     "dayHigh": 33.34,
+     "yearHigh": 48.74,
+     "yearLow": 17.09,
+     "marketCap": 0,
+     "priceAvg50": 26.859,
+     "priceAvg200": 25.65445,
+     "exchange": "INDEX",
+     "open": 38.53,
+     "previousClose": 38.53,
+     "timestamp": 1795813200
+    }
+   ],
+   "ms": 23,
+   "ok": true
+  },
+  {
+   "endpoint": "quote",
+   "params": {
+    "symbol": "^RVX"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "change",
+    "changePercentage",
+    "dayHigh",
+    "dayLow",
+    "exchange",
+    "marketCap",
+    "name",
+    "open",
+    "previousClose",
+    "price",
+    "priceAvg200",
+    "priceAvg50",
+    "symbol",
+    "timestamp",
+    "volume",
+    "yearHigh",
+    "yearLow"
+   ],
+   "sample": [
+    {
+     "symbol": "^RVX",
+     "name": "CBOE Russell 2000 Volatility Index",
+     "price": 25.36,
+     "changePercentage": -8.61261,
+     "change": -2.39,
+     "volume": 0,
+     "dayLow": 25.07,
+     "dayHigh": 26.95,
+     "yearHigh": 39.21,
+     "yearLow": 16.96,
+     "marketCap": 0,
+     "priceAvg50": 22.57,
+     "priceAvg200": 23.62,
+     "exchange": "INDEX",
+     "open": 26.05,
+     "previousClose": 27.75,
+     "timestamp": 1795803300
+    }
+   ],
+   "ms": 23,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/light",
+   "params": {
+    "symbol": "^VIX3M",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 19,
+   "fields": [
+    "date",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX3M",
+     "date": "2026-11-27",
+     "price": 23.82,
+     "volume": 0
+    },
+    {
+     "symbol": "^VIX3M",
+     "date": "2026-11-25",
+     "price": 26.29,
+     "volume": 0
+    }
+   ],
+   "ms": 16,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/light",
+   "params": {
+    "symbol": "^VIX9D",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 19,
+   "fields": [
+    "date",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "^VIX9D",
+     "date": "2026-11-27",
+     "price": 24.1,
+     "volume": 0
+    },
+    {
+     "symbol": "^VIX9D",
+     "date": "2026-11-25",
+     "price": 29.61,
+     "volume": 0
+    }
+   ],
+   "ms": 17,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/light",
+   "params": {
+    "symbol": "^VVIX",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 19,
+   "fields": [
+    "date",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "^VVIX",
+     "date": "2026-11-27",
+     "price": 107.84,
+     "volume": 0
+    },
+    {
+     "symbol": "^VVIX",
+     "date": "2026-11-25",
+     "price": 115.38,
+     "volume": 0
+    }
+   ],
+   "ms": 20,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/light",
+   "params": {
+    "symbol": "^SKEW",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 17,
+   "ok": false
+  },
+  {
+   "endpoint": "historical-price-eod/light",
+   "params": {
+    "symbol": "VXUSD",
+    "from": "2026-11-01"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 19,
+   "ok": false
+  },
+  {
+   "endpoint": "commitment-of-traders-list",
+   "params": {},
+   "status": 200,
+   "rows": 65,
+   "fields": [
+    "name",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NG",
+     "name": "Natural Gas (NG)"
+    },
+    {
+     "symbol": "TN",
+     "name": "Ultra 10-Year T-Note (TN)"
+    }
+   ],
+   "ms": 19,
+   "ok": true
+  },
+  {
+   "endpoint": "commitment-of-traders-report",
+   "params": {
+    "symbol": "ES",
+    "from": "2026-09-01",
+    "to": "2026-11-28"
+   },
+   "status": 200,
+   "rows": 11,
+   "fields": [
+    "cftcCommodityCode",
+    "cftcContractMarketCode",
+    "cftcMarketCode",
+    "cftcRegionCode",
+    "changeInCommLongAll",
+    "changeInCommShortAll",
+    "changeInNoncommLongAll",
+    "changeInNoncommShortAll",
+    "changeInNoncommSpeadAll",
+    "changeInNonreptLongAll",
+    "changeInNonreptShortAll",
+    "changeInOpenInterestAll",
+    "changeInTotReptLongAll",
+    "changeInTotReptShortAll",
+    "commPositionsLongAll",
+    "commPositionsLongOld",
+    "commPositionsLongOther",
+    "commPositionsShortAll",
+    "commPositionsShortOld",
+    "commPositionsShortOther",
+    "concGrossLe4TdrLongAll",
+    "concGrossLe4TdrLongOl",
+    "concGrossLe4TdrLongOther",
+    "concGrossLe4TdrShortAll",
+    "concGrossLe4TdrShortOl",
+    "concGrossLe4TdrShortOther",
+    "concGrossLe8TdrLongAll",
+    "concGrossLe8TdrLongOl",
+    "concGrossLe8TdrLongOther",
+    "concGrossLe8TdrShortAll",
+    "concGrossLe8TdrShortOl",
+    "concGrossLe8TdrShortOther",
+    "concNetLe4TdrLongAll",
+    "concNetLe4TdrLongOl",
+    "concNetLe4TdrLongOther",
+    "concNetLe4TdrShortAll",
+    "concNetLe4TdrShortOl",
+    "concNetLe4TdrShortOther",
+    "concNetLe8TdrLongAll",
+    "concNetLe8TdrLongOl",
+    "concNetLe8TdrLongOther",
+    "concNetLe8TdrShortAll",
+    "concNetLe8TdrShortOl",
+    "concNetLe8TdrShortOther",
+    "contractUnits",
+    "date",
+    "marketAndExchangeNames",
+    "name",
+    "noncommPositionsLongAll",
+    "noncommPositionsLongOld",
+    "noncommPositionsLongOther",
+    "noncommPositionsShortAll",
+    "noncommPositionsShortOld",
+    "noncommPositionsShortOther",
+    "noncommPositionsSpreadAll",
+    "noncommPositionsSpreadOld",
+    "noncommPositionsSpreadOther",
+    "nonreptPositionsLongAll",
+    "nonreptPositionsLongOld",
+    "nonreptPositionsLongOther",
+    "nonreptPositionsShortAll",
+    "nonreptPositionsShortOld",
+    "nonreptPositionsShortOther",
+    "openInterestAll",
+    "openInterestOld",
+    "openInterestOther",
+    "pctOfOiCommLongAll",
+    "pctOfOiCommLongOl",
+    "pctOfOiCommLongOther",
+    "pctOfOiCommShortAll",
+    "pctOfOiCommShortOl",
+    "pctOfOiCommShortOther",
+    "pctOfOiNoncommLongAll",
+    "pctOfOiNoncommLongOl",
+    "pctOfOiNoncommLongOther",
+    "pctOfOiNoncommShortAll",
+    "pctOfOiNoncommShortOl",
+    "pctOfOiNoncommShortOther",
+    "pctOfOiNoncommSpreadAll",
+    "pctOfOiNoncommSpreadOl",
+    "pctOfOiNoncommSpreadOther",
+    "pctOfOiNonreptLongAll",
+    "pctOfOiNonreptLongOl",
+    "pctOfOiNonreptLongOther",
+    "pctOfOiNonreptShortAll",
+    "pctOfOiNonreptShortOl",
+    "pctOfOiNonreptShortOther",
+    "pctOfOiTotReptLongAll",
+    "pctOfOiTotReptLongOl",
+    "pctOfOiTotReptLongOther",
+    "pctOfOiTotReptShortAll",
+    "pctOfOiTotReptShortOl",
+    "pctOfOiTotReptShortOther",
+    "pctOfOpenInterestAll",
+    "pctOfOpenInterestOl",
+    "pctOfOpenInterestOther",
+    "sector",
+    "symbol",
+    "totReptPositionsLongAll",
+    "totReptPositionsLongOld",
+    "totReptPositionsLongOther",
+    "totReptPositionsShortAll",
+    "totReptPositionsShortOld",
+    "totReptPositionsShortOther",
+    "tradersCommLongAll",
+    "tradersCommLongOl",
+    "tradersCommLongOther",
+    "tradersCommShortAll",
+    "tradersCommShortOl",
+    "tradersCommShortOther",
+    "tradersNoncommLongAll",
+    "tradersNoncommLongOl",
+    "tradersNoncommLongOther",
+    "tradersNoncommShortAll",
+    "tradersNoncommShortOl",
+    "tradersNoncommShortOther",
+    "tradersNoncommSpeadOl",
+    "tradersNoncommSpreadAll",
+    "tradersNoncommSpreadOther",
+    "tradersTotAll",
+    "tradersTotOl",
+    "tradersTotOther",
+    "tradersTotReptLongAll",
+    "tradersTotReptLongOl",
+    "tradersTotReptLongOther",
+    "tradersTotReptShortAll",
+    "tradersTotReptShortOl",
+    "tradersTotReptShortOther"
+   ],
+   "sample": [
+    {
+     "symbol": "ES",
+     "date": "2026-11-17 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "13874A",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "138",
+     "openInterestAll": 2096958,
+     "noncommPositionsLongAll": 241667,
+     "noncommPositionsShortAll": 335633,
+     "noncommPositionsSpreadAll": 69934,
+     "commPositionsLongAll": 1520500,
+     "commPositionsShortAll": 1554012,
+     "totReptPositionsLongAll": 1832101,
+     "totReptPositionsShortAll": 1959579,
+     "nonreptPositionsLongAll": 264857,
+     "nonreptPositionsShortAll": 137379,
+     "openInterestOld": 2096958,
+     "noncommPositionsLongOld": 241667,
+     "noncommPositionsShortOld": 335633,
+     "noncommPositionsSpreadOld": 69934,
+     "commPositionsLongOld": 1520500,
+     "commPositionsShortOld": 1554012,
+     "totReptPositionsLongOld": 1832101,
+     "totReptPositionsShortOld": 1959579,
+     "nonreptPositionsLongOld": 264857,
+     "nonreptPositionsShortOld": 137379,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 79271,
+     "changeInNoncommLongAll": 30255,
+     "changeInNoncommShortAll": -14413,
+     "changeInNoncommSpeadAll": 478,
+     "changeInCommLongAll": 40766,
+     "changeInCommShortAll": 88972,
+     "changeInTotReptLongAll": 71499,
+     "changeInTotReptShortAll": 75037,
+     "changeInNonreptLongAll": 7772,
+     "changeInNonreptShortAll": 4234,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 11.5,
+     "pctOfOiNoncommShortAll": 16,
+     "pctOfOiNoncommSpreadAll": 3.3,
+     "pctOfOiCommLongAll": 72.5,
+     "pctOfOiCommShortAll": 74.1,
+     "pctOfOiTotReptLongAll": 87.4,
+     "pctOfOiTotReptShortAll": 93.4,
+     "pctOfOiNonreptLongAll": 12.6,
+     "pctOfOiNonreptShortAll": 6.6,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 11.5,
+     "pctOfOiNoncommShortOl": 16,
+     "pctOfOiNoncommSpreadOl": 3.3,
+     "pctOfOiCommLongOl": 72.5,
+     "pctOfOiCommShortOl": 74.1,
+     "pctOfOiTotReptLongOl": 87.4,
+     "pctOfOiTotReptShortOl": 93.4,
+     "pctOfOiNonreptLongOl": 12.6,
+     "pctOfOiNonreptShortOl": 6.6,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 434,
+     "tradersNoncommLongAll": 75,
+     "tradersNoncommShortAll": 61,
+     "tradersNoncommSpreadAll": 48,
+     "tradersCommLongAll": 239,
+     "tradersCommShortAll": 166,
+     "tradersTotReptLongAll": 340,
+     "tradersTotReptShortAll": 249,
+     "tradersTotOl": 434,
+     "tradersNoncommLongOl": 75,
+     "tradersNoncommShortOl": 61,
+     "tradersNoncommSpeadOl": 48,
+     "tradersCommLongOl": 239,
+     "tradersCommShortOl": 166,
+     "tradersTotReptLongOl": 340,
+     "tradersTotReptShortOl": 249,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 10.5,
+     "concGrossLe4TdrShortAll": 31.4,
+     "concGrossLe8TdrLongAll": 17.6,
+     "concGrossLe8TdrShortAll": 43.3,
+     "concNetLe4TdrLongAll": 10.4,
+     "concNetLe4TdrShortAll": 30.4,
+     "concNetLe8TdrLongAll": 16.2,
+     "concNetLe8TdrShortAll": 41.7,
+     "concGrossLe4TdrLongOl": 10.5,
+     "concGrossLe4TdrShortOl": 31.4,
+     "concGrossLe8TdrLongOl": 17.6,
+     "concGrossLe8TdrShortOl": 43.3,
+     "concNetLe4TdrLongOl": 10.4,
+     "concNetLe4TdrShortOl": 30.4,
+     "concNetLe8TdrLongOl": 16.2,
+     "concNetLe8TdrShortOl": 41.7,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "($50 X S&P 500 INDEX)"
+    },
+    {
+     "symbol": "ES",
+     "date": "2026-11-10 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "13874A",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "138",
+     "openInterestAll": 2017687,
+     "noncommPositionsLongAll": 211412,
+     "noncommPositionsShortAll": 350046,
+     "noncommPositionsSpreadAll": 69456,
+     "commPositionsLongAll": 1479734,
+     "commPositionsShortAll": 1465040,
+     "totReptPositionsLongAll": 1760602,
+     "totReptPositionsShortAll": 1884542,
+     "nonreptPositionsLongAll": 257085,
+     "nonreptPositionsShortAll": 133145,
+     "openInterestOld": 2017687,
+     "noncommPositionsLongOld": 211412,
+     "noncommPositionsShortOld": 350046,
+     "noncommPositionsSpreadOld": 69456,
+     "commPositionsLongOld": 1479734,
+     "commPositionsShortOld": 1465040,
+     "totReptPositionsLongOld": 1760602,
+     "totReptPositionsShortOld": 1884542,
+     "nonreptPositionsLongOld": 257085,
+     "nonreptPositionsShortOld": 133145,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 31155,
+     "changeInNoncommLongAll": -17910,
+     "changeInNoncommShortAll": -8690,
+     "changeInNoncommSpeadAll": 16450,
+     "changeInCommLongAll": 35682,
+     "changeInCommShortAll": 26183,
+     "changeInTotReptLongAll": 34222,
+     "changeInTotReptShortAll": 33943,
+     "changeInNonreptLongAll": -3067,
+     "changeInNonreptShortAll": -2788,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 10.5,
+     "pctOfOiNoncommShortAll": 17.3,
+     "pctOfOiNoncommSpreadAll": 3.4,
+     "pctOfOiCommLongAll": 73.3,
+     "pctOfOiCommShortAll": 72.6,
+     "pctOfOiTotReptLongAll": 87.3,
+     "pctOfOiTotReptShortAll": 93.4,
+     "pctOfOiNonreptLongAll": 12.7,
+     "pctOfOiNonreptShortAll": 6.6,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 10.5,
+     "pctOfOiNoncommShortOl": 17.3,
+     "pctOfOiNoncommSpreadOl": 3.4,
+     "pctOfOiCommLongOl": 73.3,
+     "pctOfOiCommShortOl": 72.6,
+     "pctOfOiTotReptLongOl": 87.3,
+     "pctOfOiTotReptShortOl": 93.4,
+     "pctOfOiNonreptLongOl": 12.7,
+     "pctOfOiNonreptShortOl": 6.6,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 424,
+     "tradersNoncommLongAll": 69,
+     "tradersNoncommShortAll": 58,
+     "tradersNoncommSpreadAll": 47,
+     "tradersCommLongAll": 237,
+     "tradersCommShortAll": 171,
+     "tradersTotReptLongAll": 334,
+     "tradersTotReptShortAll": 248,
+     "tradersTotOl": 424,
+     "tradersNoncommLongOl": 69,
+     "tradersNoncommShortOl": 58,
+     "tradersNoncommSpeadOl": 47,
+     "tradersCommLongOl": 237,
+     "tradersCommShortOl": 171,
+     "tradersTotReptLongOl": 334,
+     "tradersTotReptShortOl": 248,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 9.9,
+     "concGrossLe4TdrShortAll": 30.6,
+     "concGrossLe8TdrLongAll": 17.3,
+     "concGrossLe8TdrShortAll": 42.8,
+     "concNetLe4TdrLongAll": 9.7,
+     "concNetLe4TdrShortAll": 29.2,
+     "concNetLe8TdrLongAll": 16.1,
+     "concNetLe8TdrShortAll": 41.1,
+     "concGrossLe4TdrLongOl": 9.9,
+     "concGrossLe4TdrShortOl": 30.6,
+     "concGrossLe8TdrLongOl": 17.3,
+     "concGrossLe8TdrShortOl": 42.8,
+     "concNetLe4TdrLongOl": 9.7,
+     "concNetLe4TdrShortOl": 29.2,
+     "concNetLe8TdrLongOl": 16.1,
+     "concNetLe8TdrShortOl": 41.1,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "($50 X S&P 500 INDEX)"
+    }
+   ],
+   "ms": 34,
+   "ok": true
+  },
+  {
+   "endpoint": "commitment-of-traders-report",
+   "params": {
+    "symbol": "ES"
+   },
+   "status": 200,
+   "rows": 12,
+   "fields": [
+    "cftcCommodityCode",
+    "cftcContractMarketCode",
+    "cftcMarketCode",
+    "cftcRegionCode",
+    "changeInCommLongAll",
+    "changeInCommShortAll",
+    "changeInNoncommLongAll",
+    "changeInNoncommShortAll",
+    "changeInNoncommSpeadAll",
+    "changeInNonreptLongAll",
+    "changeInNonreptShortAll",
+    "changeInOpenInterestAll",
+    "changeInTotReptLongAll",
+    "changeInTotReptShortAll",
+    "commPositionsLongAll",
+    "commPositionsLongOld",
+    "commPositionsLongOther",
+    "commPositionsShortAll",
+    "commPositionsShortOld",
+    "commPositionsShortOther",
+    "concGrossLe4TdrLongAll",
+    "concGrossLe4TdrLongOl",
+    "concGrossLe4TdrLongOther",
+    "concGrossLe4TdrShortAll",
+    "concGrossLe4TdrShortOl",
+    "concGrossLe4TdrShortOther",
+    "concGrossLe8TdrLongAll",
+    "concGrossLe8TdrLongOl",
+    "concGrossLe8TdrLongOther",
+    "concGrossLe8TdrShortAll",
+    "concGrossLe8TdrShortOl",
+    "concGrossLe8TdrShortOther",
+    "concNetLe4TdrLongAll",
+    "concNetLe4TdrLongOl",
+    "concNetLe4TdrLongOther",
+    "concNetLe4TdrShortAll",
+    "concNetLe4TdrShortOl",
+    "concNetLe4TdrShortOther",
+    "concNetLe8TdrLongAll",
+    "concNetLe8TdrLongOl",
+    "concNetLe8TdrLongOther",
+    "concNetLe8TdrShortAll",
+    "concNetLe8TdrShortOl",
+    "concNetLe8TdrShortOther",
+    "contractUnits",
+    "date",
+    "marketAndExchangeNames",
+    "name",
+    "noncommPositionsLongAll",
+    "noncommPositionsLongOld",
+    "noncommPositionsLongOther",
+    "noncommPositionsShortAll",
+    "noncommPositionsShortOld",
+    "noncommPositionsShortOther",
+    "noncommPositionsSpreadAll",
+    "noncommPositionsSpreadOld",
+    "noncommPositionsSpreadOther",
+    "nonreptPositionsLongAll",
+    "nonreptPositionsLongOld",
+    "nonreptPositionsLongOther",
+    "nonreptPositionsShortAll",
+    "nonreptPositionsShortOld",
+    "nonreptPositionsShortOther",
+    "openInterestAll",
+    "openInterestOld",
+    "openInterestOther",
+    "pctOfOiCommLongAll",
+    "pctOfOiCommLongOl",
+    "pctOfOiCommLongOther",
+    "pctOfOiCommShortAll",
+    "pctOfOiCommShortOl",
+    "pctOfOiCommShortOther",
+    "pctOfOiNoncommLongAll",
+    "pctOfOiNoncommLongOl",
+    "pctOfOiNoncommLongOther",
+    "pctOfOiNoncommShortAll",
+    "pctOfOiNoncommShortOl",
+    "pctOfOiNoncommShortOther",
+    "pctOfOiNoncommSpreadAll",
+    "pctOfOiNoncommSpreadOl",
+    "pctOfOiNoncommSpreadOther",
+    "pctOfOiNonreptLongAll",
+    "pctOfOiNonreptLongOl",
+    "pctOfOiNonreptLongOther",
+    "pctOfOiNonreptShortAll",
+    "pctOfOiNonreptShortOl",
+    "pctOfOiNonreptShortOther",
+    "pctOfOiTotReptLongAll",
+    "pctOfOiTotReptLongOl",
+    "pctOfOiTotReptLongOther",
+    "pctOfOiTotReptShortAll",
+    "pctOfOiTotReptShortOl",
+    "pctOfOiTotReptShortOther",
+    "pctOfOpenInterestAll",
+    "pctOfOpenInterestOl",
+    "pctOfOpenInterestOther",
+    "sector",
+    "symbol",
+    "totReptPositionsLongAll",
+    "totReptPositionsLongOld",
+    "totReptPositionsLongOther",
+    "totReptPositionsShortAll",
+    "totReptPositionsShortOld",
+    "totReptPositionsShortOther",
+    "tradersCommLongAll",
+    "tradersCommLongOl",
+    "tradersCommLongOther",
+    "tradersCommShortAll",
+    "tradersCommShortOl",
+    "tradersCommShortOther",
+    "tradersNoncommLongAll",
+    "tradersNoncommLongOl",
+    "tradersNoncommLongOther",
+    "tradersNoncommShortAll",
+    "tradersNoncommShortOl",
+    "tradersNoncommShortOther",
+    "tradersNoncommSpeadOl",
+    "tradersNoncommSpreadAll",
+    "tradersNoncommSpreadOther",
+    "tradersTotAll",
+    "tradersTotOl",
+    "tradersTotOther",
+    "tradersTotReptLongAll",
+    "tradersTotReptLongOl",
+    "tradersTotReptLongOther",
+    "tradersTotReptShortAll",
+    "tradersTotReptShortOl",
+    "tradersTotReptShortOther"
+   ],
+   "sample": [
+    {
+     "symbol": "ES",
+     "date": "2026-11-17 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "13874A",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "138",
+     "openInterestAll": 2096958,
+     "noncommPositionsLongAll": 241667,
+     "noncommPositionsShortAll": 335633,
+     "noncommPositionsSpreadAll": 69934,
+     "commPositionsLongAll": 1520500,
+     "commPositionsShortAll": 1554012,
+     "totReptPositionsLongAll": 1832101,
+     "totReptPositionsShortAll": 1959579,
+     "nonreptPositionsLongAll": 264857,
+     "nonreptPositionsShortAll": 137379,
+     "openInterestOld": 2096958,
+     "noncommPositionsLongOld": 241667,
+     "noncommPositionsShortOld": 335633,
+     "noncommPositionsSpreadOld": 69934,
+     "commPositionsLongOld": 1520500,
+     "commPositionsShortOld": 1554012,
+     "totReptPositionsLongOld": 1832101,
+     "totReptPositionsShortOld": 1959579,
+     "nonreptPositionsLongOld": 264857,
+     "nonreptPositionsShortOld": 137379,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 79271,
+     "changeInNoncommLongAll": 30255,
+     "changeInNoncommShortAll": -14413,
+     "changeInNoncommSpeadAll": 478,
+     "changeInCommLongAll": 40766,
+     "changeInCommShortAll": 88972,
+     "changeInTotReptLongAll": 71499,
+     "changeInTotReptShortAll": 75037,
+     "changeInNonreptLongAll": 7772,
+     "changeInNonreptShortAll": 4234,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 11.5,
+     "pctOfOiNoncommShortAll": 16,
+     "pctOfOiNoncommSpreadAll": 3.3,
+     "pctOfOiCommLongAll": 72.5,
+     "pctOfOiCommShortAll": 74.1,
+     "pctOfOiTotReptLongAll": 87.4,
+     "pctOfOiTotReptShortAll": 93.4,
+     "pctOfOiNonreptLongAll": 12.6,
+     "pctOfOiNonreptShortAll": 6.6,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 11.5,
+     "pctOfOiNoncommShortOl": 16,
+     "pctOfOiNoncommSpreadOl": 3.3,
+     "pctOfOiCommLongOl": 72.5,
+     "pctOfOiCommShortOl": 74.1,
+     "pctOfOiTotReptLongOl": 87.4,
+     "pctOfOiTotReptShortOl": 93.4,
+     "pctOfOiNonreptLongOl": 12.6,
+     "pctOfOiNonreptShortOl": 6.6,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 434,
+     "tradersNoncommLongAll": 75,
+     "tradersNoncommShortAll": 61,
+     "tradersNoncommSpreadAll": 48,
+     "tradersCommLongAll": 239,
+     "tradersCommShortAll": 166,
+     "tradersTotReptLongAll": 340,
+     "tradersTotReptShortAll": 249,
+     "tradersTotOl": 434,
+     "tradersNoncommLongOl": 75,
+     "tradersNoncommShortOl": 61,
+     "tradersNoncommSpeadOl": 48,
+     "tradersCommLongOl": 239,
+     "tradersCommShortOl": 166,
+     "tradersTotReptLongOl": 340,
+     "tradersTotReptShortOl": 249,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 10.5,
+     "concGrossLe4TdrShortAll": 31.4,
+     "concGrossLe8TdrLongAll": 17.6,
+     "concGrossLe8TdrShortAll": 43.3,
+     "concNetLe4TdrLongAll": 10.4,
+     "concNetLe4TdrShortAll": 30.4,
+     "concNetLe8TdrLongAll": 16.2,
+     "concNetLe8TdrShortAll": 41.7,
+     "concGrossLe4TdrLongOl": 10.5,
+     "concGrossLe4TdrShortOl": 31.4,
+     "concGrossLe8TdrLongOl": 17.6,
+     "concGrossLe8TdrShortOl": 43.3,
+     "concNetLe4TdrLongOl": 10.4,
+     "concNetLe4TdrShortOl": 30.4,
+     "concNetLe8TdrLongOl": 16.2,
+     "concNetLe8TdrShortOl": 41.7,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "($50 X S&P 500 INDEX)"
+    },
+    {
+     "symbol": "ES",
+     "date": "2026-11-10 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "13874A",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "138",
+     "openInterestAll": 2017687,
+     "noncommPositionsLongAll": 211412,
+     "noncommPositionsShortAll": 350046,
+     "noncommPositionsSpreadAll": 69456,
+     "commPositionsLongAll": 1479734,
+     "commPositionsShortAll": 1465040,
+     "totReptPositionsLongAll": 1760602,
+     "totReptPositionsShortAll": 1884542,
+     "nonreptPositionsLongAll": 257085,
+     "nonreptPositionsShortAll": 133145,
+     "openInterestOld": 2017687,
+     "noncommPositionsLongOld": 211412,
+     "noncommPositionsShortOld": 350046,
+     "noncommPositionsSpreadOld": 69456,
+     "commPositionsLongOld": 1479734,
+     "commPositionsShortOld": 1465040,
+     "totReptPositionsLongOld": 1760602,
+     "totReptPositionsShortOld": 1884542,
+     "nonreptPositionsLongOld": 257085,
+     "nonreptPositionsShortOld": 133145,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 31155,
+     "changeInNoncommLongAll": -17910,
+     "changeInNoncommShortAll": -8690,
+     "changeInNoncommSpeadAll": 16450,
+     "changeInCommLongAll": 35682,
+     "changeInCommShortAll": 26183,
+     "changeInTotReptLongAll": 34222,
+     "changeInTotReptShortAll": 33943,
+     "changeInNonreptLongAll": -3067,
+     "changeInNonreptShortAll": -2788,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 10.5,
+     "pctOfOiNoncommShortAll": 17.3,
+     "pctOfOiNoncommSpreadAll": 3.4,
+     "pctOfOiCommLongAll": 73.3,
+     "pctOfOiCommShortAll": 72.6,
+     "pctOfOiTotReptLongAll": 87.3,
+     "pctOfOiTotReptShortAll": 93.4,
+     "pctOfOiNonreptLongAll": 12.7,
+     "pctOfOiNonreptShortAll": 6.6,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 10.5,
+     "pctOfOiNoncommShortOl": 17.3,
+     "pctOfOiNoncommSpreadOl": 3.4,
+     "pctOfOiCommLongOl": 73.3,
+     "pctOfOiCommShortOl": 72.6,
+     "pctOfOiTotReptLongOl": 87.3,
+     "pctOfOiTotReptShortOl": 93.4,
+     "pctOfOiNonreptLongOl": 12.7,
+     "pctOfOiNonreptShortOl": 6.6,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 424,
+     "tradersNoncommLongAll": 69,
+     "tradersNoncommShortAll": 58,
+     "tradersNoncommSpreadAll": 47,
+     "tradersCommLongAll": 237,
+     "tradersCommShortAll": 171,
+     "tradersTotReptLongAll": 334,
+     "tradersTotReptShortAll": 248,
+     "tradersTotOl": 424,
+     "tradersNoncommLongOl": 69,
+     "tradersNoncommShortOl": 58,
+     "tradersNoncommSpeadOl": 47,
+     "tradersCommLongOl": 237,
+     "tradersCommShortOl": 171,
+     "tradersTotReptLongOl": 334,
+     "tradersTotReptShortOl": 248,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 9.9,
+     "concGrossLe4TdrShortAll": 30.6,
+     "concGrossLe8TdrLongAll": 17.3,
+     "concGrossLe8TdrShortAll": 42.8,
+     "concNetLe4TdrLongAll": 9.7,
+     "concNetLe4TdrShortAll": 29.2,
+     "concNetLe8TdrLongAll": 16.1,
+     "concNetLe8TdrShortAll": 41.1,
+     "concGrossLe4TdrLongOl": 9.9,
+     "concGrossLe4TdrShortOl": 30.6,
+     "concGrossLe8TdrLongOl": 17.3,
+     "concGrossLe8TdrShortOl": 42.8,
+     "concNetLe4TdrLongOl": 9.7,
+     "concNetLe4TdrShortOl": 29.2,
+     "concNetLe8TdrLongOl": 16.1,
+     "concNetLe8TdrShortOl": 41.1,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "($50 X S&P 500 INDEX)"
+    }
+   ],
+   "ms": 27,
+   "ok": true
+  },
+  {
+   "endpoint": "commitment-of-traders-analysis",
+   "params": {
+    "symbol": "ES",
+    "from": "2026-09-01",
+    "to": "2026-11-28"
+   },
+   "status": 200,
+   "rows": 12,
+   "fields": [
+    "changeInNetPosition",
+    "currentLongMarketSituation",
+    "currentShortMarketSituation",
+    "date",
+    "exchange",
+    "marketSentiment",
+    "marketSituation",
+    "name",
+    "netPostion",
+    "previousLongMarketSituation",
+    "previousMarketSituation",
+    "previousNetPosition",
+    "previousShortMarketSituation",
+    "reversalTrend",
+    "sector",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "ES",
+     "date": "2026-11-17 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "exchange": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "currentLongMarketSituation": 41.86,
+     "currentShortMarketSituation": 58.14,
+     "marketSituation": "Bearish",
+     "previousLongMarketSituation": 37.65,
+     "previousShortMarketSituation": 62.35,
+     "previousMarketSituation": "Bearish",
+     "netPostion": -93966,
+     "previousNetPosition": -138634,
+     "changeInNetPosition": 32.22,
+     "marketSentiment": "Increasing Bullish",
+     "reversalTrend": true
+    },
+    {
+     "symbol": "ES",
+     "date": "2026-11-10 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "exchange": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "currentLongMarketSituation": 37.65,
+     "currentShortMarketSituation": 62.35,
+     "marketSituation": "Bearish",
+     "previousLongMarketSituation": 39,
+     "previousShortMarketSituation": 61,
+     "previousMarketSituation": "Bearish",
+     "netPostion": -138634,
+     "previousNetPosition": -129414,
+     "changeInNetPosition": -7.12,
+     "marketSentiment": " Increasing Bearish",
+     "reversalTrend": false
+    }
+   ],
+   "ms": 23,
+   "ok": true
+  },
+  {
+   "endpoint": "commitment-of-traders-report",
+   "params": {},
+   "status": 200,
+   "rows": 724,
+   "fields": [
+    "cftcCommodityCode",
+    "cftcContractMarketCode",
+    "cftcMarketCode",
+    "cftcRegionCode",
+    "changeInCommLongAll",
+    "changeInCommShortAll",
+    "changeInNoncommLongAll",
+    "changeInNoncommShortAll",
+    "changeInNoncommSpeadAll",
+    "changeInNonreptLongAll",
+    "changeInNonreptShortAll",
+    "changeInOpenInterestAll",
+    "changeInTotReptLongAll",
+    "changeInTotReptShortAll",
+    "commPositionsLongAll",
+    "commPositionsLongOld",
+    "commPositionsLongOther",
+    "commPositionsShortAll",
+    "commPositionsShortOld",
+    "commPositionsShortOther",
+    "concGrossLe4TdrLongAll",
+    "concGrossLe4TdrLongOl",
+    "concGrossLe4TdrLongOther",
+    "concGrossLe4TdrShortAll",
+    "concGrossLe4TdrShortOl",
+    "concGrossLe4TdrShortOther",
+    "concGrossLe8TdrLongAll",
+    "concGrossLe8TdrLongOl",
+    "concGrossLe8TdrLongOther",
+    "concGrossLe8TdrShortAll",
+    "concGrossLe8TdrShortOl",
+    "concGrossLe8TdrShortOther",
+    "concNetLe4TdrLongAll",
+    "concNetLe4TdrLongOl",
+    "concNetLe4TdrLongOther",
+    "concNetLe4TdrShortAll",
+    "concNetLe4TdrShortOl",
+    "concNetLe4TdrShortOther",
+    "concNetLe8TdrLongAll",
+    "concNetLe8TdrLongOl",
+    "concNetLe8TdrLongOther",
+    "concNetLe8TdrShortAll",
+    "concNetLe8TdrShortOl",
+    "concNetLe8TdrShortOther",
+    "contractUnits",
+    "date",
+    "marketAndExchangeNames",
+    "name",
+    "noncommPositionsLongAll",
+    "noncommPositionsLongOld",
+    "noncommPositionsLongOther",
+    "noncommPositionsShortAll",
+    "noncommPositionsShortOld",
+    "noncommPositionsShortOther",
+    "noncommPositionsSpreadAll",
+    "noncommPositionsSpreadOld",
+    "noncommPositionsSpreadOther",
+    "nonreptPositionsLongAll",
+    "nonreptPositionsLongOld",
+    "nonreptPositionsLongOther",
+    "nonreptPositionsShortAll",
+    "nonreptPositionsShortOld",
+    "nonreptPositionsShortOther",
+    "openInterestAll",
+    "openInterestOld",
+    "openInterestOther",
+    "pctOfOiCommLongAll",
+    "pctOfOiCommLongOl",
+    "pctOfOiCommLongOther",
+    "pctOfOiCommShortAll",
+    "pctOfOiCommShortOl",
+    "pctOfOiCommShortOther",
+    "pctOfOiNoncommLongAll",
+    "pctOfOiNoncommLongOl",
+    "pctOfOiNoncommLongOther",
+    "pctOfOiNoncommShortAll",
+    "pctOfOiNoncommShortOl",
+    "pctOfOiNoncommShortOther",
+    "pctOfOiNoncommSpreadAll",
+    "pctOfOiNoncommSpreadOl",
+    "pctOfOiNoncommSpreadOther",
+    "pctOfOiNonreptLongAll",
+    "pctOfOiNonreptLongOl",
+    "pctOfOiNonreptLongOther",
+    "pctOfOiNonreptShortAll",
+    "pctOfOiNonreptShortOl",
+    "pctOfOiNonreptShortOther",
+    "pctOfOiTotReptLongAll",
+    "pctOfOiTotReptLongOl",
+    "pctOfOiTotReptLongOther",
+    "pctOfOiTotReptShortAll",
+    "pctOfOiTotReptShortOl",
+    "pctOfOiTotReptShortOther",
+    "pctOfOpenInterestAll",
+    "pctOfOpenInterestOl",
+    "pctOfOpenInterestOther",
+    "sector",
+    "symbol",
+    "totReptPositionsLongAll",
+    "totReptPositionsLongOld",
+    "totReptPositionsLongOther",
+    "totReptPositionsShortAll",
+    "totReptPositionsShortOld",
+    "totReptPositionsShortOther",
+    "tradersCommLongAll",
+    "tradersCommLongOl",
+    "tradersCommLongOther",
+    "tradersCommShortAll",
+    "tradersCommShortOl",
+    "tradersCommShortOther",
+    "tradersNoncommLongAll",
+    "tradersNoncommLongOl",
+    "tradersNoncommLongOther",
+    "tradersNoncommShortAll",
+    "tradersNoncommShortOl",
+    "tradersNoncommShortOther",
+    "tradersNoncommSpeadOl",
+    "tradersNoncommSpreadAll",
+    "tradersNoncommSpreadOther",
+    "tradersTotAll",
+    "tradersTotOl",
+    "tradersTotOther",
+    "tradersTotReptLongAll",
+    "tradersTotReptLongOl",
+    "tradersTotReptLongOther",
+    "tradersTotReptShortAll",
+    "tradersTotReptShortOl",
+    "tradersTotReptShortOther"
+   ],
+   "sample": [
+    {
+     "symbol": "BZ",
+     "date": "2026-11-17 00:00:00",
+     "name": "Brent Crude Last Day (BZ)",
+     "sector": "ENERGIES",
+     "marketAndExchangeNames": "BRENT LAST DAY - NEW YORK MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "06765T",
+     "cftcMarketCode": "NYME",
+     "cftcRegionCode": "1",
+     "cftcCommodityCode": "67",
+     "openInterestAll": 223714,
+     "noncommPositionsLongAll": 37054,
+     "noncommPositionsShortAll": 67271,
+     "noncommPositionsSpreadAll": 83802,
+     "commPositionsLongAll": 90506,
+     "commPositionsShortAll": 65128,
+     "totReptPositionsLongAll": 211362,
+     "totReptPositionsShortAll": 216201,
+     "nonreptPositionsLongAll": 12352,
+     "nonreptPositionsShortAll": 7513,
+     "openInterestOld": 223714,
+     "noncommPositionsLongOld": 37054,
+     "noncommPositionsShortOld": 67271,
+     "noncommPositionsSpreadOld": 83802,
+     "commPositionsLongOld": 90506,
+     "commPositionsShortOld": 65128,
+     "totReptPositionsLongOld": 211362,
+     "totReptPositionsShortOld": 216201,
+     "nonreptPositionsLongOld": 12352,
+     "nonreptPositionsShortOld": 7513,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 6115,
+     "changeInNoncommLongAll": 1713,
+     "changeInNoncommShortAll": 2040,
+     "changeInNoncommSpeadAll": 3178,
+     "changeInCommLongAll": 1038,
+     "changeInCommShortAll": 1077,
+     "changeInTotReptLongAll": 5929,
+     "changeInTotReptShortAll": 6295,
+     "changeInNonreptLongAll": 186,
+     "changeInNonreptShortAll": -180,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 16.6,
+     "pctOfOiNoncommShortAll": 30.1,
+     "pctOfOiNoncommSpreadAll": 37.5,
+     "pctOfOiCommLongAll": 40.5,
+     "pctOfOiCommShortAll": 29.1,
+     "pctOfOiTotReptLongAll": 94.5,
+     "pctOfOiTotReptShortAll": 96.6,
+     "pctOfOiNonreptLongAll": 5.5,
+     "pctOfOiNonreptShortAll": 3.4,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 16.6,
+     "pctOfOiNoncommShortOl": 30.1,
+     "pctOfOiNoncommSpreadOl": 37.5,
+     "pctOfOiCommLongOl": 40.5,
+     "pctOfOiCommShortOl": 29.1,
+     "pctOfOiTotReptLongOl": 94.5,
+     "pctOfOiTotReptShortOl": 96.6,
+     "pctOfOiNonreptLongOl": 5.5,
+     "pctOfOiNonreptShortOl": 3.4,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 54,
+     "tradersNoncommLongAll": 20,
+     "tradersNoncommShortAll": 12,
+     "tradersNoncommSpreadAll": 26,
+     "tradersCommLongAll": 21,
+     "tradersCommShortAll": 18,
+     "tradersTotReptLongAll": 52,
+     "tradersTotReptShortAll": 45,
+     "tradersTotOl": 54,
+     "tradersNoncommLongOl": 20,
+     "tradersNoncommShortOl": 12,
+     "tradersNoncommSpeadOl": 26,
+     "tradersCommLongOl": 21,
+     "tradersCommShortOl": 18,
+     "tradersTotReptLongOl": 52,
+     "tradersTotReptShortOl": 45,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 43.8,
+     "concGrossLe4TdrShortAll": 49.6,
+     "concGrossLe8TdrLongAll": 66.1,
+     "concGrossLe8TdrShortAll": 71.5,
+     "concNetLe4TdrLongAll": 30,
+     "concNetLe4TdrShortAll": 38.2,
+     "concNetLe8TdrLongAll": 37.1,
+     "concNetLe8TdrShortAll": 45.9,
+     "concGrossLe4TdrLongOl": 43.8,
+     "concGrossLe4TdrShortOl": 49.6,
+     "concGrossLe8TdrLongOl": 66.1,
+     "concGrossLe8TdrShortOl": 71.5,
+     "concNetLe4TdrLongOl": 30,
+     "concNetLe4TdrShortOl": 38.2,
+     "concNetLe8TdrLongOl": 37.1,
+     "concNetLe8TdrShortOl": 45.9,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "(CONTRACTS OF 1,000 BARRELS)"
+    },
+    {
+     "symbol": "CL",
+     "date": "2026-11-17 00:00:00",
+     "name": "WTI Crude Oil (CL)",
+     "sector": "ENERGIES",
+     "marketAndExchangeNames": "WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "067651",
+     "cftcMarketCode": "NYME",
+     "cftcRegionCode": "1",
+     "cftcCommodityCode": "67",
+     "openInterestAll": 1869789,
+     "noncommPositionsLongAll": 303469,
+     "noncommPositionsShortAll": 240333,
+     "noncommPositionsSpreadAll": 564742,
+     "commPositionsLongAll": 921582,
+     "commPositionsShortAll": 1005104,
+     "totReptPositionsLongAll": 1789793,
+     "totReptPositionsShortAll": 1810179,
+     "nonreptPositionsLongAll": 79996,
+     "nonreptPositionsShortAll": 59610,
+     "openInterestOld": 1869789,
+     "noncommPositionsLongOld": 303469,
+     "noncommPositionsShortOld": 240333,
+     "noncommPositionsSpreadOld": 564742,
+     "commPositionsLongOld": 921582,
+     "commPositionsShortOld": 1005104,
+     "totReptPositionsLongOld": 1789793,
+     "totReptPositionsShortOld": 1810179,
+     "nonreptPositionsLongOld": 79996,
+     "nonreptPositionsShortOld": 59610,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": -47684,
+     "changeInNoncommLongAll": -12905,
+     "changeInNoncommShortAll": -2059,
+     "changeInNoncommSpeadAll": -27111,
+     "changeInCommLongAll": -7363,
+     "changeInCommShortAll": -24854,
+     "changeInTotReptLongAll": -47379,
+     "changeInTotReptShortAll": -54024,
+     "changeInNonreptLongAll": -305,
+     "changeInNonreptShortAll": 6340,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 16.2,
+     "pctOfOiNoncommShortAll": 12.9,
+     "pctOfOiNoncommSpreadAll": 30.2,
+     "pctOfOiCommLongAll": 49.3,
+     "pctOfOiCommShortAll": 53.8,
+     "pctOfOiTotReptLongAll": 95.7,
+     "pctOfOiTotReptShortAll": 96.8,
+     "pctOfOiNonreptLongAll": 4.3,
+     "pctOfOiNonreptShortAll": 3.2,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 16.2,
+     "pctOfOiNoncommShortOl": 12.9,
+     "pctOfOiNoncommSpreadOl": 30.2,
+     "pctOfOiCommLongOl": 49.3,
+     "pctOfOiCommShortOl": 53.8,
+     "pctOfOiTotReptLongOl": 95.7,
+     "pctOfOiTotReptShortOl": 96.8,
+     "pctOfOiNonreptLongOl": 4.3,
+     "pctOfOiNonreptShortOl": 3.2,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 276,
+     "tradersNoncommLongAll": 107,
+     "tradersNoncommShortAll": 64,
+     "tradersNoncommSpreadAll": 118,
+     "tradersCommLongAll": 91,
+     "tradersCommShortAll": 87,
+     "tradersTotReptLongAll": 252,
+     "tradersTotReptShortAll": 218,
+     "tradersTotOl": 276,
+     "tradersNoncommLongOl": 107,
+     "tradersNoncommShortOl": 64,
+     "tradersNoncommSpeadOl": 118,
+     "tradersCommLongOl": 91,
+     "tradersCommShortOl": 87,
+     "tradersTotReptLongOl": 252,
+     "tradersTotReptShortOl": 218,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 17.6,
+     "concGrossLe4TdrShortAll": 22.7,
+     "concGrossLe8TdrLongAll": 31,
+     "concGrossLe8TdrShortAll": 33.1,
+     "concNetLe4TdrLongAll": 12.3,
+     "concNetLe4TdrShortAll": 14.5,
+     "concNetLe8TdrLongAll": 20.8,
+     "concNetLe8TdrShortAll": 22.4,
+     "concGrossLe4TdrLongOl": 17.6,
+     "concGrossLe4TdrShortOl": 22.7,
+     "concGrossLe8TdrLongOl": 31,
+     "concGrossLe8TdrShortOl": 33.1,
+     "concNetLe4TdrLongOl": 12.3,
+     "concNetLe4TdrShortOl": 14.5,
+     "concNetLe8TdrLongOl": 20.8,
+     "concNetLe8TdrShortOl": 22.4,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "(CONTRACTS OF 1,000 BARRELS)"
+    }
+   ],
+   "ms": 185,
+   "ok": true
+  },
+  {
+   "endpoint": "options-chain",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 22,
+   "ok": false
+  },
+  {
+   "endpoint": "stock-options-chain",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 25,
+   "ok": false
+  },
+  {
+   "endpoint": "options/chain",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 21,
+   "ok": false
+  },
+  {
+   "endpoint": "etf/info",
+   "params": {
+    "symbol": "TQQQ"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "assetClass",
+    "assetsUnderManagement",
+    "avgVolume",
+    "description",
+    "domicile",
+    "etfCompany",
+    "expenseRatio",
+    "holdingsCount",
+    "inceptionDate",
+    "isActivelyTrading",
+    "isin",
+    "name",
+    "nav",
+    "navCurrency",
+    "sectorsList",
+    "securityCusip",
+    "symbol",
+    "updatedAt",
+    "website"
+   ],
+   "sample": [
+    {
+     "symbol": "TQQQ",
+     "name": "ProShares UltraPro QQQ",
+     "description": "TQQQ is a levered fund that delivers 3x exposure only over a one-day holding period of NASDAQ-100 stocks. The underlying index includes 100 of the largest non-financial companies listed on NASDAQ based on market capitalization. Historically, technology companies have dominated TQQQs underlying index, so, its future performance might be closely tied to the performance of the tech industry. The fund uses a mathematical approach to determine the type, quantity and mix of investment positions that it believes will produce daily returns consistent with its investment objective. Like many levered products, the fund is not a buy-and-hold ETF as it's a very short-term tactical instrument.",
+     "isin": "US74347X8314",
+     "assetClass": "Equity",
+     "securityCusip": "74347X831",
+     "domicile": "US",
+     "website": "https://www.proshares.com/our-etfs/leveraged-and-inverse/tqqq",
+     "etfCompany": "ProShares",
+     "expenseRatio": 0.94,
+     "assetsUnderManagement": 29846023506,
+     "avgVolume": 69346587,
+     "inceptionDate": "2010-02-09",
+     "nav": 48.75,
+     "navCurrency": "USD",
+     "holdingsCount": 123,
+     "isActivelyTrading": true,
+     "updatedAt": "2026-11-29T12:51:30.008Z",
+     "sectorsList": [
+      {
+       "industry": "Technology",
+       "exposure": 34.536573
+      },
+      {
+       "industry": "Government",
+       "exposure": 18.406306
+      },
+      {
+       "industry": "Cash & Others",
+       "exposure": 18.202882
+      },
+      {
+       "industry": "Consumer Cyclical",
+       "exposure": 7.379681
+      },
+      {
+       "industry": "Communication Services",
+       "exposure": 7.34174
+      },
+      {
+       "industry": "Consumer Defensive",
+       "exposure": 4.936043
+      },
+      {
+       "industry": "Industrials",
+       "exposure": 3.790143
+      },
+      {
+       "industry": "Healthcare",
+       "exposure": 3.421691
+      },
+      {
+       "industry": "Utilities",
+       "exposure": 0.781237
+      },
+      {
+       "industry": "Basic Materials",
+       "exposure": 0.750709
+      },
+      {
+       "industry": "Energy",
+       "exposure": 0.299493
+      },
+      {
+       "industry": "Financial Services",
+       "exposure": 0.153502
+      }
+     ]
+    }
+   ],
+   "ms": 20,
+   "ok": true
+  },
+  {
+   "endpoint": "etf/info",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "assetClass",
+    "assetsUnderManagement",
+    "avgVolume",
+    "description",
+    "domicile",
+    "etfCompany",
+    "expenseRatio",
+    "holdingsCount",
+    "inceptionDate",
+    "isActivelyTrading",
+    "isin",
+    "name",
+    "nav",
+    "navCurrency",
+    "sectorsList",
+    "securityCusip",
+    "symbol",
+    "updatedAt",
+    "website"
+   ],
+   "sample": [
+    {
+     "symbol": "SPY",
+     "name": "State Street SPDR S&P 500 ETF",
+     "description": "SPY is the best-recognized and oldest US listed ETF and typically tops rankings for largest AUM and greatest trading volume. The fund tracks the massively popular US index, the S&P 500. Few realize that S&P's index committee chooses 500 securities to represent the US large-cap space - not necessarily the 500 largest by market cap, which can lead to some omissions of single names. Still, the index offers outstanding exposure to the US large-cap space. It's important to note, SPY is a unit investment trust, an older but entirely viable structure. As a UIT, SPY must fully replicate its index (it probably would anyway) and forgo the small risk and reward of securities lending. It also can`t reinvest portfolio dividends between distributions, the resulting cash drag will slightly hurt performance in up markets and help in downtrends. SPY is a favored vanilla trading vehicle.",
+     "isin": "US78462F1030",
+     "assetClass": "Equity",
+     "securityCusip": "78462F103",
+     "domicile": "US",
+     "website": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-etf-trust-spy",
+     "etfCompany": "SPDR",
+     "expenseRatio": 0.09,
+     "assetsUnderManagement": 762991360000,
+     "avgVolume": 47406462,
+     "inceptionDate": "1993-01-22",
+     "nav": 716.71,
+     "navCurrency": "USD",
+     "holdingsCount": 504,
+     "isActivelyTrading": true,
+     "updatedAt": "2026-11-29T09:42:40.028Z",
+     "sectorsList": [
+      {
+       "industry": "Technology",
+       "exposure": 35.71
+      },
+      {
+       "industry": "Financial Services",
+       "exposure": 12.53
+      },
+      {
+       "industry": "Healthcare",
+       "exposure": 10.4
+      },
+      {
+       "industry": "Consumer Cyclical",
+       "exposure": 9.66
+      },
+      {
+       "industry": "Communication Services",
+       "exposure": 8.9
+      },
+      {
+       "industry": "Industrials",
+       "exposure": 8.26
+      },
+      {
+       "industry": "Consumer Defensive",
+       "exposure": 5.3
+      },
+      {
+       "industry": "Energy",
+       "exposure": 3.48
+      },
+      {
+       "industry": "Utilities",
+       "exposure": 2.17
+      },
+      {
+       "industry": "Real Estate",
+       "exposure": 1.87
+      },
+      {
+       "industry": "Basic Materials",
+       "exposure": 1.73
+      }
+     ]
+    }
+   ],
+   "ms": 22,
+   "ok": true
+  },
+  {
+   "endpoint": "shares-float",
+   "params": {
+    "symbol": "SPY"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "date",
+    "floatShares",
+    "freeFloat",
+    "outstandingShares",
+    "source",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "SPY",
+     "date": "2026-11-29 13:16:55",
+     "freeFloat": null,
+     "floatShares": null,
+     "outstandingShares": 1064574737,
+     "source": null
+    }
+   ],
+   "ms": 21,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-chart/5min",
+   "params": {
+    "symbol": "NQUSD",
+    "from": "2026-11-20",
+    "to": "2026-11-28"
+   },
+   "status": 200,
+   "rows": 1495,
+   "fields": [
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "volume"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27 13:15:00",
+     "open": 26765,
+     "low": 26765,
+     "high": 26765,
+     "close": 26765,
+     "volume": 14
+    },
+    {
+     "date": "2026-11-27 13:10:00",
+     "open": 26780.25,
+     "low": 26750.25,
+     "high": 26790.25,
+     "close": 26756.25,
+     "volume": 2463
+    }
+   ],
+   "ms": 101,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-chart/1hour",
+   "params": {
+    "symbol": "ESUSD",
+    "from": "2026-10-01",
+    "to": "2026-11-28"
+   },
+   "status": 200,
+   "rows": 983,
+   "fields": [
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "volume"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-27 13:00:00",
+     "open": 7316.25,
+     "low": 7291.25,
+     "high": 7320.75,
+     "close": 7308.25,
+     "volume": 44541
+    },
+    {
+     "date": "2026-11-27 12:00:00",
+     "open": 7291.75,
+     "low": 7281.75,
+     "high": 7320.5,
+     "close": 7316.25,
+     "volume": 187937
+    }
+   ],
+   "ms": 48,
+   "ok": true
   },
   {
    "endpoint": "institutional-ownership/extract",
@@ -5632,7 +7751,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml"
     }
    ],
-   "ms": 282,
+   "ms": 27,
    "ok": true
   },
   {
@@ -5659,7 +7778,7 @@
      "quarter": 2
     }
    ],
-   "ms": 250,
+   "ms": 19,
    "ok": true
   },
   {
@@ -5776,7 +7895,7 @@
      "performanceSinceInceptionRelativeToSP500Percentage": -151.8108
     }
    ],
-   "ms": 260,
+   "ms": 26,
    "ok": true
   },
   {
@@ -5832,7 +7951,7 @@
      "changeInPerformance": -5995536231
     }
    ],
-   "ms": 590,
+   "ms": 59,
    "ok": true
   },
   {
@@ -5860,7 +7979,7 @@
      "date": "2026-09-30"
     }
    ],
-   "ms": 473,
+   "ms": 270,
    "ok": true
   },
   {
@@ -5872,7 +7991,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 265,
+   "ms": 20,
    "ok": false
   },
   {
@@ -5884,7 +8003,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 272,
+   "ms": 20,
    "ok": false
   },
   {
@@ -5896,7 +8015,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 243,
+   "ms": 29,
    "ok": false
   },
   {
@@ -5932,7 +8051,7 @@
      "currency": "USD"
     }
    ],
-   "ms": 241,
+   "ms": 27,
    "ok": true
   },
   {
@@ -5963,7 +8082,7 @@
      "volume": 165100000
     }
    ],
-   "ms": 334,
+   "ms": 53,
    "ok": true
   },
   {
@@ -6052,7 +8171,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 345,
+   "ms": 38,
    "ok": true
   },
   {
@@ -6141,7 +8260,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 1145,
+   "ms": 887,
    "ok": true
   },
   {
@@ -6168,7 +8287,7 @@
      "quarter": 2
     }
    ],
-   "ms": 273,
+   "ms": 29,
    "ok": true
   },
   {
@@ -6242,9 +8361,9 @@
    ],
    "sample": [
     "\"000001.SZ\",0.5277579915977381,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.21068647545948355,0.21068647545948355,0.20077723345592688,0,0,0,15.010037093606808,0.03505268526978048,4.647302972101956,4.647302972101956,0.00802138544159129,4.647302972101956,5.688372093023256,2.3891162790697984,10.720374485513343,5.688372093023256,,0.5082138933916347,1.1500263094590861,-8.302469025467012,-9.23412108007159,0.23950842368139055,3.019509677750916,0.7512134364210458,0.7422995975009078,12.607112649063488,-0.4683711646242725,-0.4183404407695563,-0.12454148556254936,1.1122091666018208,0.3303348933325229,0.7410024791268914,-0.4183404407695563,-0.018226972685780097,-8.911927877947296,-1.2051390256482393,0.42417203311867524,0.04979558,1361921379562,10.634494486241369,2.240544161599505,76.28022261156343,14.713026898897247,24.064670720395753,23.402143666907143,24.064670720395753,-1.3244357415232402,0.14861383077398743,-1.4730495722972277,0.836025226888171,1,0.5082138933916347,5.926730895860549,0.16397477311182895,26.18676702741886,0.609",
-    "\"000002.SZ\",0.054508462681454074,-0.3356732178473823,-0.32671566607756236,-0.38817845931781464,-0.4033161866291586,-0.5045318815216971,-0.47719703998150104,-0.47719703998150104,0.9281619019644203,1.4999526742430829,0,6.054715168904853,0.1897975290656482,1.281403055885811,1.281403055885811,-0.11399185552851325,0.27632003219611345,-0.4005641748942172,0.008672299872223142,0.06776678633203127,-0.4005641748942172,,0.36396739251688914,0.16849004707903378,23.735407744727965,12.648315915403456,0.354691331276106,3.5540008763821542,0.780412866148934,0.5825802385399109,10.019982342380892,2.3142070241846198,0.014114047754164765,0.015131161360234744,0.4691430556844521,-0.38170801077527133,-7.916810633464277,0.014114047754164765,0.008096778197915972,1.8837453446264654,0.37112003997340076,-0.06860713513536035,0,308240486882,14.839298569766473,-7.081269352894283,28.45910515460565,4.397592632592078,17.23013359893364,16.181547802397997,7.802896793476398,0.22453582113183718,0.11919648362892767,0.10533942123640766,1.183183457053447,1.038996824651082,0.36396739251688914,10.718402996092616,-0.2509586727437856,-5.328930994204174,0"
+    "\"000002.SZ\",0.054508462681454074,-0.3356732178473823,-0.32671566607756236,-0.38817845931781464,-0.4033161866291586,-0.5045318815216971,-0.47719703998150104,-0.47719703998150104,0.9281619019644203,1.4999526742430829,0,6.054715168904853,0.1897975290656482,1.281403055885811,1.281403055885811,-0.11399185552851325,0.27632003219611345,-0.4005641748942172,0.008672299872223142,0.06776678633203127,-0.4005641748942172,,0.36396739251688914,0.1559885052561109,21.974299609565197,12.648315915403456,0.354691331276106,3.5540008763821542,0.780412866148934,0.5825802385399109,10.019982342380892,2.3142070241846198,0.014114047754164765,0.015131161360234744,0.4691430556844521,-0.38170801077527133,-7.916810633464277,0.014114047754164765,0.008096778197915972,1.8837453446264654,0.37112003997340076,-0.06860713513536035,0,306027172000,14.839298569766473,-7.081269352894283,28.45910515460565,4.397592632592078,17.23013359893364,16.181547802397997,7.802896793476398,0.22453582113183718,0.11919648362892767,0.10533942123640766,1.183183457053447,1.038996824651082,0.36396739251688914,11.577418621061843,-0.2509586727437856,-5.290666707789592,0"
    ],
-   "ms": 4605,
+   "ms": 3649,
    "ok": true
   },
   {
@@ -6299,9 +8418,9 @@
    ],
    "sample": [
     "\"000001.SZ\",237334379562,1361921379562,6.599319579412035,-52.98892613656525,-47.64295037997621,26.18676702741886,21.623346408244885,4.647302972101956,-0.6074830414332648,34.83036094237954,-264.6083170153561,0.836025226888171,1,224083000000,250689000000,0.007385126714880606,0.008726733827570828,0.007401289472125328,0.0929814806894487,0.007385126714880606,0.00892677071734965,0.1832006673425597,-0.12044609825494053,-0.11220916660182087,0,0.01397469630232637,-0.01802561381576078,0,0,0.0021837758549498607,8795500000,0,0,0,0,0,0,0,-345639000000,30091266574.373177,454142000000,-5134989000000",
-    "\"000002.SZ\",29830042882,308240486882,1.7410452392527833,115.06355644506675,245.2632625611303,-5.328930994204174,-4.813222491144409,1.281403055885811,-0.45006741083981966,,-44.566286232444355,1.183183457053447,1.201514345456452,53410804000,95161751000,-0.09057081906593022,-0.07262577721265384,-0.09180203279577367,-0.79944568893068,-0.07367531241503146,-0.09249592930670598,-2.4934047017233394,0.042131148988671444,0.5308573172337653,0.896728027114369,0.008032487726325426,0.06207667113037562,0.0021368777397703263,0,0.013411617285016462,190481989000,113952735500,172978947500,393.2503577527703,243.34101086501877,0,393.2503577527703,149.90934688775152,-8581179059,12116121298.486382,193057338000,-484020843000"
+    "\"000002.SZ\",27616728000,306027172000,1.7285436974298605,114.23734479314575,243.50215442596752,-5.290666707789592,-4.813222491144409,1.281403055885811,-0.45006741083981966,,-44.566286232444355,1.183183457053447,1.201514345456452,53410804000,95161751000,-0.09057081906593022,-0.07262577721265384,-0.09180203279577367,-0.79944568893068,-0.07367531241503146,-0.09249592930670598,-2.4934047017233394,0.04550770753870625,0.5308573172337653,0.896728027114369,0.008032487726325426,0.06207667113037562,0.0021368777397703263,0,0.013411617285016462,190481989000,113952735500,172978947500,393.2503577527703,243.34101086501877,0,393.2503577527703,149.90934688775152,-8581179059,12116121298.486382,193057338000,-484020843000"
    ],
-   "ms": 2508,
+   "ms": 2137,
    "ok": true
   },
   {
@@ -6353,7 +8472,7 @@
     "\"000060.SZ\",4.71,20917910700,0.996,0.055,\"4.39-9.22\",0.27,6.08108,96900558,87809073,\"Shenzhen Zhongjin Lingnan Nonfemet Co. Ltd.\",\"CNY\",,\"CNE000000FS7\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Other Precious Metals\",\"https://www.nonfemet.com\",\"Shenzhen Zhongjin Lingnan Nonfemet Co. Ltd. is a key player in the non-ferrous metals industry, conducting mining, beneficiation, smelting, and processing operations both domestically in China and on an international scale. The company offers a comprehensive range of products, including various concentrates such as lead, zinc, and copper. Its refined metal offerings feature lead and zinc ingots, zinc alloys, silver, gold, and ingots of cadmium, germanium, and indium. Additionally, it supplies industrial sulfuric acid, sulfur, and other related items. Beyond its primary production, the firm is actively involved in the trading of non-ferrous metals like lead, zinc, electrolytic copper, and silver. Shenzhen Zhongjin Lingnan Nonfemet also diversifies its business by manufacturing and distributing aluminum doors, windows, and specialized alloy products. Furthermore, it undertakes the research, development, production, and sale of powder materials, while also providing financial services such as futures brokerage, consulting, and training. The company was founded in 1984 and maintains its headquarters in Shenzhen, China.\",\"Wenhao Pan\",\"Basic Materials\",\"CN\",\"10459\",\"86 755 8347 4800\",\"China Nonferrous Building\",\"Shenzhen\",\"GD\",\"518040\",\"https://images.financialmodelingprep.com/symbol/000060.SZ.png\",\"1997-01-23\",false,false,true,false,false",
     "\"000034.SZ\",21.35,21470315811,0.101,0.073,\"17.86-31.34\",1.94,9.99485,43975176,28957137,\"Digital China Group Co., Ltd.\",\"CNY\",,\"CNE000000DQ6\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Information Technology Services\",\"https://www.digitalchina.com\",\"Digital China Group Co., Ltd. operates as a global provider of cloud-based products and services, with its market presence extending across China and internationally. The company specializes in delivering comprehensive cloud computing solutions, specifically designed for both public and hybrid cloud environments. These offerings leverage advanced technologies such as big data analytics, artificial intelligence (AI), and the Internet of Things (IoT), catering to specialized industry needs including cultural tourism and finance. Furthermore, Digital China facilitates cloud resource procurement and resale, encompassing public cloud offerings, private/hybrid platforms, software licensing, and Software-as-a-Service (SaaS). It also provides a full spectrum of cloud management services, from strategic consulting and migration to ongoing operations, maintenance, and deployment, alongside broader digital transformation solutions. The company, headquartered in Beijing, China, was established in 1984. It officially adopted its current designation, Digital China Group Co., Ltd., in April 2016, having previously been known as Shenzhen Shenxin Taifeng Group Co., Ltd.\",\"Ying Li\",\"Technology\",\"CN\",\"5548\",\"86 10 8270 5411\",\"Digital Technology Plaza\",\"Beijing\",\"BE\",\"100085\",\"https://images.financialmodelingprep.com/symbol/000034.SZ.png\",\"1994-05-09\",false,false,true,false,false"
    ],
-   "ms": 1229,
+   "ms": 647,
    "ok": true
   },
   {
@@ -6366,7 +8485,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 455,
+   "ms": 20,
    "ok": false
   },
   {
@@ -6379,7 +8498,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 264,
+   "ms": 18,
    "ok": false
   },
   {
@@ -6428,7 +8547,7 @@
      "vwap": 3532.76
     }
    ],
-   "ms": 284,
+   "ms": 90,
    "ok": true
   },
   {
@@ -6441,7 +8560,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 267,
+   "ms": 16,
    "ok": false
   },
   {
@@ -6454,7 +8573,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 250,
+   "ms": 18,
    "ok": false
   },
   {
@@ -6467,7 +8586,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 230,
+   "ms": 19,
    "ok": false
   },
   {
@@ -6517,7 +8636,7 @@
      "vwap": 5.3155
     }
    ],
-   "ms": 242,
+   "ms": 18,
    "ok": true
   },
   {
@@ -6567,7 +8686,7 @@
      "vwap": 0.8415
     }
    ],
-   "ms": 244,
+   "ms": 17,
    "ok": true
   },
   {
@@ -6656,7 +8775,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 402,
+   "ms": 55,
    "ok": true
   }
  ],
@@ -6854,6 +8973,262 @@
    "US Dollar"
   ]
  ],
+ "volFind": [
+  {
+   "symbol": "^SPOTVOL",
+   "name": "CBOE S&P 500 Spot Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^BXMVM",
+   "name": "Cboe S&P 500 Volatility Managed BuyWrite Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^PUTVM",
+   "name": "Cboe S&P 500 Volatility Managed PutWrite Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIXMO",
+   "name": "The CBOE St and ard Monthly Only Volatility",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^LOVOL",
+   "name": "CBOE Low Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIXEQ",
+   "name": "Cboe S&P 500 Constituent Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^SPDVDCC",
+   "name": "Cboe S&P 500 Dynamic Volatility Daily Covered Call Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIFMO",
+   "name": "The CBOE Far-Term VIXMO Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VINMO",
+   "name": "The CBOE Near-Term VIXMO Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VXTH",
+   "name": "CBOE VIX Tail Hedge Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIX9D",
+   "name": "CBOE S&P 500 9-Day Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VVIX",
+   "name": "CBOE VIX Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^RVX",
+   "name": "CBOE Russell 2000 Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VXN",
+   "name": "CBOE NASDAQ 100 Volatility",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^OVX",
+   "name": "CBOE Crude Oil Volatility Index ",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VXSLV",
+   "name": "CBOE Silver ETF Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIX6M",
+   "name": "CBOE S&P 500 6 Month Volatility",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIX3M",
+   "name": "CBOE S&P 500 3 Month Volatility",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VWB",
+   "name": "CBOE Market Volatility SPX Bid ",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIX1D",
+   "name": "CBOE 1-Day Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIX",
+   "name": "CBOE Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VXTLT",
+   "name": "CBOE 20+ Year Treasury Bond ETF Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIN",
+   "name": "CBOE Near-term VIX Index",
+   "exchange": "CXI",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIF",
+   "name": "CBOE Far Term VIX Index",
+   "exchange": "CXI",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VWA",
+   "name": "CBOE Market Volatility SPX Offer Price Index",
+   "exchange": "CXI",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^DLVIX",
+   "name": "CBOE Dyn Long VIX Fut Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^DSVIER",
+   "name": "Dynamic Short VIX Futures Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^DSVIX",
+   "name": "CBOE Dyn Short VIX Fut Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^LONGVOL",
+   "name": "Long VIX Futures Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^SPJGBV",
+   "name": "S&P/JPX JGB VIX",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^SHORTVOL",
+   "name": "Short VIX Futures Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^SPJGBVRT",
+   "name": "S&P/JPX JGB VIX Real-time",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VINXE",
+   "name": "CBOE SPX Nearterm Expiry VIX Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VW2VX",
+   "name": "Cboe Second-Term VIX Future Contract 2 Minute VWAP",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VW3VX",
+   "name": "Cboe Third-Term VIX Future Contract 2 Minute VWAP",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VW1VX",
+   "name": "Cboe Near-Term VIX Future Contract 2 Minute VWAP",
+   "exchange": "CXI",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VXD",
+   "name": "DJIA VOLATILITY",
+   "exchange": "CBOE",
+   "currency": "USD"
+  },
+  {
+   "symbol": "^VIX1Y",
+   "name": "Cboe S&P 500 One-Year Volatility Index",
+   "exchange": "CBOE",
+   "currency": "USD"
+  }
+ ],
+ "cboe": {
+  "cdnJson": {
+   "status": 200,
+   "ctype": "application/json",
+   "len": 7643,
+   "head": "{\n  \"ratios\": [\n    {\n      \"name\": \"TOTAL PUT/CALL RATIO\",\n      \"value\": \"0.83\"\n    },\n    {\n      \"name\": \"INDEX PUT/CALL RATIO\",\n      \"value\": \"1.08\"\n    },\n    {\n      \"name\": \"EXCHANGE TRADED PRODUCTS PUT/CALL RATIO\",\n      \"value\": \"0.81\"\n    },\n    {\n      \"name\": \"EQUITY PUT/CALL RATIO\",\n      \"value\": \"0.58\"\n    },\n    {\n      \"name\": \"CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO\",\n      \"value\": \"0.90\"\n    },\n    {\n      \"name\": \"SPX + SPXW + SPXO PUT/CALL RATIO\",\n      \"value\": \"1.09\"\n    },\n    {\n      \"name\": \"XSP PUT/CALL RATIO\",\n      \"value\": \"1.10\"\n    },\n    {\n      \"name\": \"KPI BINARY OPTIONS PUT/CALL RATIO\",\n      \"value\": \"0.56\"\n    },\n    {\n      \"name\": \"OEX PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MRUT PUT/CALL RATIO\",\n      \"value\": \"0.73\"\n    },\n    {\n      \"name\": \"MXEA PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXEF PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXACW PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXWLD PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXUSA PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"CBTX PUT/CALL RATIO\",\n      \"value\": \"26.00\"\n    },\n    {\n      \"name\": \"MBTX PUT/CALL RATIO\",\n      \"value\": \"20.00\"\n    },\n    {\n      \"name\": \"SPEQX PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"SPEQW PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MGTN PUT/CALL RA",
+   "around": "{\n  \"ratios\": [\n    {\n      \"name\": \"TOTAL PUT/CALL RATIO\",\n      \"value\": \"0.83\"\n    },\n    {\n      \"name\": \"INDEX PUT/CALL RATIO\",\n      \"value\": \"1.08\"\n    },\n    {\n      \"name\": \"EXCHANGE TRADED PRODUCTS PUT/CALL RATIO\",\n      \"value\": \"0.81\"\n    },\n    {\n      \"name\": \"EQUITY PUT/CALL RATIO\",\n      \"value\": \"0.58\"\n    },\n    {\n      \"name\": \"CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO\",\n      \"value\": \"0.90\"\n    },\n    {\n      \"name\": \"SPX + SPXW + SPXO PUT/CALL RATIO\",\n      \"value\": \"1.09\"\n    },\n    {\n      \"name\": \"XSP PUT/CALL RATIO\",\n      \"value\": \"1.10\"\n    },\n    {\n      \"name\": \"KPI BINARY OPTIONS PUT/CALL RATIO\",\n      \"value\": \"0.56\"\n    },\n    {\n      \"name\": \"OEX PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MRUT PUT/CALL RATIO\",\n      \"value\": \"0.73\"\n    },\n    {\n      \"name\": \"MXEA PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXEF PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXACW PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXWLD PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MXUSA PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"CBTX PUT/CALL RATIO\",\n      \"value\": \"26.00\"\n    },\n    {\n      \"name\": \"MBTX PUT/CALL RATIO\",\n      \"value\": \"20.00\"\n    },\n    {\n      \"name\": \"SPEQX PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"SPEQW PUT/CALL RATIO\",\n      \"value\": \"0.00\"\n    },\n    {\n      \"name\": \"MGTN PUT/CALL RATIO\",\n      \"value\": \"0.46\"\n    },\n    {\n  ",
+   "nextData": false
+  },
+  "html": {
+   "status": 200,
+   "ctype": "text/html; charset=utf-8",
+   "len": 455931,
+   "head": "<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0rm8.qae7c5nc.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/00ji~pbd3_amw.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0a~tbg.~0ovxd.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0yqmug7~7yf6j.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0ijpcbpa_.cgj.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/13c8l6t2ylj.1.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/0puvh~jft0bce.js\"/><script src=\"/_next/static/chunks/0kxm33qgao1l3.js\" async=\"\"></script><script src=\"/_next/static/chunks/0ig4nx2fet~68.js\" async=\"\"></script><script src=\"/_next/static/chunks/116opxsvi0b2e.js\" async=\"\"></script><script src=\"/_next/static/chunks/0lu~.mbywona7.js\" async=\"\"></script><script src=\"/_next/static/chunks/turbopack-09n5dpeljb8~g.js\" async=\"\"></script><script src=\"/_next/static/chunks/17mqpdwcdpgwu.js\" async=\"\"></script><script src=\"/_next/static/chunks/0rccp16vjjw89.js\" async=\"\"></script><script src=\"/_next/static/chunks/0ty6c.sbiz1t3.js\" async=\"\"></script><script src=\"/_next/static/chunks/0g51w9_baz2vz.js\" async=\"\"></script><script src=\"/_next/static/chunks/0ueuqv~vook90.js\" async=\"\"></script><scri",
+   "around": "\\\"href\\\":\\\"/apple-icon.png\\\"}],[\\\"$\\\",\\\"$L32\\\",\\\"14\\\",{}]]\\n33:I[712028,[\\\"/_next/static/chunks/17mqpdwcdpgwu.js\\\",\\\"/_next/static/chunks/0rccp16vjjw89.js\\\",\\\"/_next/static/chunks/0hv6gpqo0xz.e.js\\\",\\\"/_next/static/chunks/06wryp0uuvsyf.js\\\",\\\"/_next/static/chunks/03y~f60765.g4.js\\\",\\\"/_next/static/chunks/0nt~8.fychv8y.js\\\",\\\"/_next/static/chunks/0-wa~igfx9-u1.js\\\",\\\"/_next/static/chunks/0abl1m62dtfg1.js\\\",\\\"/_next/static/chunks/034whyts3nbao.js\\\",\\\"/_next/static/chunks/18c03bb896yya.js\\\",\\\"/_next/static/chunks/0971kkpq_2z~h.js\\\",\\\"/_next/static/chunks/0kb-ps54ykult.js\\\",\\\"/_next/static/chunks/0m4z_yzagdd.a.js\\\",\\\"/_next/static/chunks/12c47ee71gb83.js\\\",\\\"/_next/static/chunks/116xpweabqc9z.js\\\"],\\\"default\\\"]\\n25:[\\\"$\\\",\\\"$L33\\\",null,{\\\"data\\\":{\\\"optionsData\\\":{\\\"ratios\\\":[{\\\"name\\\":\\\"TOTAL PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.83\\\"},{\\\"name\\\":\\\"INDEX PUT/CALL RATIO\\\",\\\"value\\\":\\\"1.08\\\"},{\\\"name\\\":\\\"EXCHANGE TRADED PRODUCTS PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.81\\\"},{\\\"name\\\":\\\"EQUITY PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.58\\\"},{\\\"name\\\":\\\"CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.90\\\"},{\\\"name\\\":\\\"SPX + SPXW + SPXO PUT/CALL RATIO\\\",\\\"value\\\":\\\"1.09\\\"},{\\\"name\\\":\\\"XSP PUT/CALL RATIO\\\",\\\"value\\\":\\\"1.10\\\"},{\\\"name\\\":\\\"KPI BINARY OPTIONS PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.56\\\"},{\\\"name\\\":\\\"OEX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MRU\"])</script><script>self.__next_f.push([1,\"T PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.73\\\"},{\\\"name\\\":\\\"MXEA PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXEF PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXACW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXWLD PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXUSA PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"CBTX PUT/CALL RATIO\\\",\\\"value\\\":\\\"26.00\\\"},{\\\"name\\\":\\\"MBTX PUT/CALL RATIO\\\",\\\"value\\\":\\\"20.00\\\"},{\\\"name\\\":\\\"SPEQX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"SPEQW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MGTN PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.46\\\"},{\\\"name\\\":\\\"MGTNW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.04\\\"},{\\\"name\\\":\\\"DJX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.96\\\"},{\\\"name\\\":\\\"DJXW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.34\\\"},{\\\"name\\\":\\\"XSPBX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"XSPBW PUT/CALL RATIO\\\",\\\"value\\\":\\\"2.28\\\"},{\\\"name\\\":\\\"MRTBX PUT/CALL RATIO\\\",\\\"value\\\"",
+   "nextData": false
+  },
+  "htmlNew": {
+   "status": 200,
+   "ctype": "text/html; charset=utf-8",
+   "len": 455974,
+   "head": "<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0rm8.qae7c5nc.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/00ji~pbd3_amw.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0a~tbg.~0ovxd.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0yqmug7~7yf6j.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/0ijpcbpa_.cgj.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/13c8l6t2ylj.1.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/0puvh~jft0bce.js\"/><script src=\"/_next/static/chunks/0kxm33qgao1l3.js\" async=\"\"></script><script src=\"/_next/static/chunks/0ig4nx2fet~68.js\" async=\"\"></script><script src=\"/_next/static/chunks/116opxsvi0b2e.js\" async=\"\"></script><script src=\"/_next/static/chunks/0lu~.mbywona7.js\" async=\"\"></script><script src=\"/_next/static/chunks/turbopack-09n5dpeljb8~g.js\" async=\"\"></script><script src=\"/_next/static/chunks/17mqpdwcdpgwu.js\" async=\"\"></script><script src=\"/_next/static/chunks/0rccp16vjjw89.js\" async=\"\"></script><script src=\"/_next/static/chunks/0ty6c.sbiz1t3.js\" async=\"\"></script><script src=\"/_next/static/chunks/0g51w9_baz2vz.js\" async=\"\"></script><script src=\"/_next/static/chunks/0ueuqv~vook90.js\" async=\"\"></script><scri",
+   "around": "_next_f.push([1,\"33:I[712028,[\\\"/_next/static/chunks/17mqpdwcdpgwu.js\\\",\\\"/_next/static/chunks/0rccp16vjjw89.js\\\",\\\"/_next/static/chunks/0hv6gpqo0xz.e.js\\\",\\\"/_next/static/chunks/06wryp0uuvsyf.js\\\",\\\"/_next/static/chunks/03y~f60765.g4.js\\\",\\\"/_next/static/chunks/0nt~8.fychv8y.js\\\",\\\"/_next/static/chunks/0-wa~igfx9-u1.js\\\",\\\"/_next/static/chunks/0abl1m62dtfg1.js\\\",\\\"/_next/static/chunks/034whyts3nbao.js\\\",\\\"/_next/static/chunks/18c03bb896yya.js\\\",\\\"/_next/static/chunks/0971kkpq_2z~h.js\\\",\\\"/_next/static/chunks/0kb-ps54ykult.js\\\",\\\"/_next/static/chunks/0m4z_yzagdd.a.js\\\",\\\"/_next/static/chunks/12c47ee71gb83.js\\\",\\\"/_next/static/chunks/116xpweabqc9z.js\\\"],\\\"default\\\"]\\n\"])</script><script>self.__next_f.push([1,\"25:[\\\"$\\\",\\\"$L33\\\",null,{\\\"data\\\":{\\\"optionsData\\\":{\\\"ratios\\\":[{\\\"name\\\":\\\"TOTAL PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.83\\\"},{\\\"name\\\":\\\"INDEX PUT/CALL RATIO\\\",\\\"value\\\":\\\"1.08\\\"},{\\\"name\\\":\\\"EXCHANGE TRADED PRODUCTS PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.81\\\"},{\\\"name\\\":\\\"EQUITY PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.58\\\"},{\\\"name\\\":\\\"CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.90\\\"},{\\\"name\\\":\\\"SPX + SPXW + SPXO PUT/CALL RATIO\\\",\\\"value\\\":\\\"1.09\\\"},{\\\"name\\\":\\\"XSP PUT/CALL RATIO\\\",\\\"value\\\":\\\"1.10\\\"},{\\\"name\\\":\\\"KPI BINARY OPTIONS PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.56\\\"},{\\\"name\\\":\\\"OEX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MRUT PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.73\\\"},{\\\"name\\\":\\\"MXEA PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXEF PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXACW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXWLD PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MXUSA PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"CBTX PUT/CALL RATIO\\\",\\\"value\\\":\\\"26.00\\\"},{\\\"name\\\":\\\"MBTX PUT/CALL RATIO\\\",\\\"value\\\":\\\"20.00\\\"},{\\\"name\\\":\\\"SPEQX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"SPEQW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MGTN PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.46\\\"},{\\\"name\\\":\\\"MGTNW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.04\\\"},{\\\"name\\\":\\\"DJX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.96\\\"},{\\\"name\\\":\\\"DJXW PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.34\\\"},{\\\"name\\\":\\\"XSPBX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"XSPBW PUT/CALL RATIO\\\",\\\"value\\\":\\\"2.28\\\"},{\\\"name\\\":\\\"MRTBX PUT/CALL RATIO\\\",\\\"value\\\":\\\"0.00\\\"},{\\\"name\\\":\\\"MRTBW PUT/CALL RATIO",
+   "nextData": false
+  }
+ },
  "cors": {
   "status": 200,
   "allowOrigin": "*"
