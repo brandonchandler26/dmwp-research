@@ -1,19 +1,15 @@
 {
- "at": "2026-11-29T18:47:15Z",
+ "at": "2026-11-29T18:56:36Z",
  "ok": 83,
  "missing": [],
- "guarded": [
-  "^SP400: new download older than saved data (2023-07-28 < 2026-11-27); kept saved"
- ],
+ "guarded": [],
  "fmpRejected": [
-  "SI=F: median close gap 0.544%, return gap 0.019%",
-  "HG=F: median close gap 0.691%, return gap 0.027%",
-  "BTC=F: median close gap 0.315%, return gap 0.430%"
+  "BTC=F: median close gap 0.314%, return gap 0.416%"
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 77,
+  "FMP": 80,
   "Tiingo": 1,
-  "Yahoo": 5
+  "Yahoo": 2
  }
 }
