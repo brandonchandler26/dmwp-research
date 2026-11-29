@@ -1,0 +1,144 @@
+{
+ "prices": {
+  "at": "2026-11-29T00:05:58Z",
+  "ok": 48,
+  "missing": [
+   "FNDF"
+  ]
+ },
+ "holdings": {
+  "at": "2026-11-29T00:06:04Z",
+  "log": [
+   {
+    "t": "SPY",
+    "ok": true,
+    "src": "ssga",
+    "n": 505,
+    "events": 0
+   },
+   {
+    "t": "XLK",
+    "ok": true,
+    "src": "ssga",
+    "n": 79,
+    "events": 0
+   },
+   {
+    "t": "XLF",
+    "ok": true,
+    "src": "ssga",
+    "n": 80,
+    "events": 0
+   },
+   {
+    "t": "XLV",
+    "ok": true,
+    "src": "ssga",
+    "n": 64,
+    "events": 0
+   },
+   {
+    "t": "QQQ",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "RSP",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "VOO",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "VTI",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "IEMG",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "DYNF",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "ILCG",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "SCHG",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "SCHV",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "SCHD",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "DGRO",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "FVAL",
+    "ok": true,
+    "src": "top10",
+    "n": 9,
+    "events": 0
+   },
+   {
+    "t": "WINN",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   },
+   {
+    "t": "FAGCX",
+    "ok": true,
+    "src": "top10",
+    "n": 10,
+    "events": 0
+   }
+  ]
+ },
+ "macro": {
+  "at": "2026-11-29T00:06:07Z",
+  "ok": 11
+ }
+}
