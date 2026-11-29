@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T16:22:40Z",
+ "at": "2026-11-29T17:40:21Z",
  "keySet": true,
  "results": [
   {
@@ -49,7 +49,7 @@
      "timestamp": 1795802401
     }
    ],
-   "ms": 329,
+   "ms": 439,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 129,
+   "ms": 267,
    "ok": true
   },
   {
@@ -149,7 +149,7 @@
      "timestamp": 1795813200
     }
    ],
-   "ms": 237,
+   "ms": 287,
    "ok": true
   },
   {
@@ -218,7 +218,7 @@
      "timestamp": 1795802400
     }
    ],
-   "ms": 139,
+   "ms": 260,
    "ok": true
   },
   {
@@ -248,7 +248,7 @@
      "timestamp": 1795816802000
     }
    ],
-   "ms": 139,
+   "ms": 230,
    "ok": true
   },
   {
@@ -272,7 +272,7 @@
      "timestamp": 1795816799000
     }
    ],
-   "ms": 162,
+   "ms": 268,
    "ok": true
   },
   {
@@ -322,7 +322,7 @@
      "vwap": 133.0675
     }
    ],
-   "ms": 187,
+   "ms": 258,
    "ok": true
   },
   {
@@ -363,7 +363,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 141,
+   "ms": 246,
    "ok": true
   },
   {
@@ -404,7 +404,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 157,
+   "ms": 229,
    "ok": true
   },
   {
@@ -453,7 +453,7 @@
      "vwap": 249.94
     }
    ],
-   "ms": 191,
+   "ms": 268,
    "ok": true
   },
   {
@@ -502,7 +502,7 @@
      "vwap": 7103.1325
     }
    ],
-   "ms": 251,
+   "ms": 259,
    "ok": true
   },
   {
@@ -530,7 +530,7 @@
      "volume": 1076185
     }
    ],
-   "ms": 209,
+   "ms": 347,
    "ok": true
   },
   {
@@ -566,7 +566,7 @@
      "volume": 160297
     }
    ],
-   "ms": 156,
+   "ms": 290,
    "ok": true
   },
   {
@@ -654,7 +654,7 @@
      "isFund": false
     }
    ],
-   "ms": 170,
+   "ms": 269,
    "ok": true
   },
   {
@@ -742,7 +742,7 @@
      "isFund": false
     }
    ],
-   "ms": 146,
+   "ms": 261,
    "ok": true
   },
   {
@@ -830,7 +830,7 @@
      "isFund": true
     }
    ],
-   "ms": 158,
+   "ms": 284,
    "ok": true
   },
   {
@@ -929,7 +929,7 @@
      ]
     }
    ],
-   "ms": 194,
+   "ms": 232,
    "ok": true
   },
   {
@@ -974,7 +974,7 @@
      "updatedAt": "2026-11-28 17:49:39"
     }
    ],
-   "ms": 245,
+   "ms": 246,
    "ok": true
   },
   {
@@ -998,28 +998,28 @@
    "sample": [
     {
      "symbol": "FXAIX",
-     "asset": "NVDA",
-     "name": "NVIDIA Corp",
-     "isin": "US67066G1040",
-     "securityCusip": "67066G104",
-     "sharesNumber": 476616176,
-     "weightPercentage": 8.372146,
-     "marketValue": 71826057655,
-     "updatedAt": "2026-11-28 15:46:10"
-    },
-    {
-     "symbol": "FXAIX",
      "asset": "AAPL",
      "name": "Apple Inc",
      "isin": "US0378331005",
      "securityCusip": "037833100",
-     "sharesNumber": 176165547,
-     "weightPercentage": 7.362297,
-     "marketValue": 63162395152,
-     "updatedAt": "2026-11-28 15:46:10"
+     "sharesNumber": 182683051,
+     "weightPercentage": 7.696951,
+     "marketValue": 65499181245,
+     "updatedAt": "2026-11-29 16:34:42"
+    },
+    {
+     "symbol": "FXAIX",
+     "asset": "NVDA",
+     "name": "NVIDIA Corp",
+     "isin": "US67066G1040",
+     "securityCusip": "67066G104",
+     "sharesNumber": 427952663,
+     "weightPercentage": 7.57865,
+     "marketValue": 64492466260,
+     "updatedAt": "2026-11-29 16:34:42"
     }
    ],
-   "ms": 251,
+   "ms": 379,
    "ok": true
   },
   {
@@ -1046,7 +1046,7 @@
      "weightPercentage": 12.87
     }
    ],
-   "ms": 255,
+   "ms": 274,
    "ok": true
   },
   {
@@ -1070,7 +1070,7 @@
      "weightPercentage": "14.83%"
     }
    ],
-   "ms": 158,
+   "ms": 297,
    "ok": true
   },
   {
@@ -1103,7 +1103,7 @@
      "marketValue": 14077922.14
     }
    ],
-   "ms": 236,
+   "ms": 1435,
    "ok": true
   },
   {
@@ -1130,7 +1130,7 @@
      "quarter": 2
     }
    ],
-   "ms": 206,
+   "ms": 285,
    "ok": true
   },
   {
@@ -1169,7 +1169,7 @@
      "weightPercent": 6.177843
     }
    ],
-   "ms": 209,
+   "ms": 414,
    "ok": true
   },
   {
@@ -1214,7 +1214,7 @@
      "frequency": "Quarterly"
     }
    ],
-   "ms": 135,
+   "ms": 281,
    "ok": true
   },
   {
@@ -1247,7 +1247,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 164,
+   "ms": 242,
    "ok": true
   },
   {
@@ -1290,7 +1290,7 @@
      "frequency": "Monthly"
     }
    ],
-   "ms": 359,
+   "ms": 479,
    "ok": true
   },
   {
@@ -1327,7 +1327,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 370,
+   "ms": 429,
    "ok": true
   },
   {
@@ -1366,7 +1366,7 @@
      "lastUpdated": "2026-11-28"
     }
    ],
-   "ms": 138,
+   "ms": 233,
    "ok": true
   },
   {
@@ -1502,7 +1502,7 @@
      "weightedAverageShsOutDil": 15004697000
     }
    ],
-   "ms": 211,
+   "ms": 230,
    "ok": true
   },
   {
@@ -1642,7 +1642,7 @@
      "dividendPerShareTTM": 1.07
     }
    ],
-   "ms": 203,
+   "ms": 274,
    "ok": true
   },
   {
@@ -1744,7 +1744,7 @@
      "netCurrentAssetValueTTM": -118598000000
     }
    ],
-   "ms": 147,
+   "ms": 267,
    "ok": true
   },
   {
@@ -1830,7 +1830,7 @@
      "numAnalystsEps": 7
     }
    ],
-   "ms": 151,
+   "ms": 231,
    "ok": true
   },
   {
@@ -1856,7 +1856,7 @@
      "targetMedian": 352.5
     }
    ],
-   "ms": 182,
+   "ms": 227,
    "ok": true
   },
   {
@@ -1886,14 +1886,14 @@
      "consensus": "Buy"
     }
    ],
-   "ms": 115,
+   "ms": 259,
    "ok": true
   },
   {
    "endpoint": "economic-calendar",
    "params": {},
    "status": 200,
-   "rows": 6947,
+   "rows": 6934,
    "fields": [
     "actual",
     "change",
@@ -1909,12 +1909,12 @@
    ],
    "sample": [
     {
-     "date": "2026-11-30 04:00:00",
-     "country": "TH",
-     "event": "Industrial Production YoY (Oct)",
-     "currency": "THB",
-     "previous": 2.05,
-     "estimate": 2.15,
+     "date": "2026-11-29 23:50:00",
+     "country": "JP",
+     "event": "Retail Sales MoM (Oct)",
+     "currency": "JPY",
+     "previous": -0.7,
+     "estimate": 0.5,
      "actual": null,
      "change": null,
      "impact": "Low",
@@ -1922,20 +1922,20 @@
      "unit": "%"
     },
     {
-     "date": "2026-11-30 03:35:00",
+     "date": "2026-11-29 23:50:00",
      "country": "JP",
-     "event": "2-Year JGB Auction",
+     "event": "Retail Sales YoY (Oct)",
      "currency": "JPY",
-     "previous": 1.905,
-     "estimate": null,
+     "previous": 2.3,
+     "estimate": 2.7,
      "actual": null,
      "change": null,
-     "impact": "Low",
+     "impact": "Medium",
      "changePercentage": 0,
      "unit": "%"
     }
    ],
-   "ms": 332,
+   "ms": 493,
    "ok": true
   },
   {
@@ -1990,7 +1990,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 136,
+   "ms": 264,
    "ok": true
   },
   {
@@ -2033,7 +2033,7 @@
      "url": "https://247wallst.com/investing/2026/11/28/apple-just-closed-at-a-record-high-the-700-shares-a-66-year-old-bought-10-years-ago-are-now-worth-1-million-and-pay-him-252-a-month-selling-it-all-at-once-would-cost-183000-in-federal-tax/"
     }
    ],
-   "ms": 123,
+   "ms": 258,
    "ok": true
   },
   {
@@ -2073,7 +2073,7 @@
      "founded": "2007-12-31"
     }
    ],
-   "ms": 207,
+   "ms": 337,
    "ok": true
   },
   {
@@ -2140,7 +2140,7 @@
      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm"
     }
    ],
-   "ms": 191,
+   "ms": 260,
    "ok": true
   },
   {
@@ -2170,7 +2170,7 @@
      "averageChange": -0.607804
     }
    ],
-   "ms": 142,
+   "ms": 233,
    "ok": true
   },
   {
@@ -2198,7 +2198,7 @@
      "isMarketOpen": false
     }
    ],
-   "ms": 169,
+   "ms": 232,
    "ok": true
   },
   {
@@ -2224,7 +2224,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 166,
+   "ms": 232,
    "ok": true
   },
   {
@@ -2254,7 +2254,7 @@
      "marketCap": 5210374988000
     }
    ],
-   "ms": 117,
+   "ms": 265,
    "ok": true
   },
   {
@@ -2344,7 +2344,7 @@
      "putCallRatioChange": 3.06
     }
    ],
-   "ms": 181,
+   "ms": 276,
    "ok": true
   },
   {
@@ -2482,7 +2482,7 @@
      "isCountedForPerformance": true
     }
    ],
-   "ms": 201,
+   "ms": 343,
    "ok": true
   },
   {
@@ -2524,7 +2524,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/ironoak13f-2026q2.xml"
     }
    ],
-   "ms": 280,
+   "ms": 270,
    "ok": true
   },
   {
@@ -2663,7 +2663,7 @@
      "netDebt": 43806000000
     }
    ],
-   "ms": 133,
+   "ms": 262,
    "ok": true
   },
   {
@@ -2774,7 +2774,7 @@
      "interestPaid": 0
     }
    ],
-   "ms": 160,
+   "ms": 270,
    "ok": true
   },
   {
@@ -2879,7 +2879,7 @@
      "threeYBottomLineNetIncomeGrowthPerShare": 0.463289
     }
    ],
-   "ms": 144,
+   "ms": 230,
    "ok": true
   },
   {
@@ -2917,7 +2917,7 @@
      "revenue": 478834000000
     }
    ],
-   "ms": 209,
+   "ms": 230,
    "ok": true
   },
   {
@@ -2941,7 +2941,7 @@
      "Stock Price": 358.54
     }
    ],
-   "ms": 125,
+   "ms": 231,
    "ok": true
   },
   {
@@ -3037,7 +3037,7 @@
      "weightedAverageShsOutDil": 14630318000
     }
    ],
-   "ms": 188,
+   "ms": 230,
    "ok": true
   },
   {
@@ -3064,7 +3064,7 @@
      "date": "2026-07-30"
     }
    ],
-   "ms": 125,
+   "ms": 237,
    "ok": true
   },
   {
@@ -3092,7 +3092,7 @@
      "content": "Suhasini Chandramouli: Good afternoon, welcome to the Apple Q3 fiscal year 2026 earnings conference call. My name is Suhasini Chandramouli, Director of Investor Relations. Today's call is being recorded. Speaking first today is Apple CEO Tim Cook, followed by CFO Kevan Parekh. Also joining us on tod"
     }
    ],
-   "ms": 198,
+   "ms": 340,
    "ok": true
   },
   {
@@ -3126,7 +3126,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 136,
+   "ms": 233,
    "ok": true
   },
   {
@@ -3160,7 +3160,7 @@
      "exchange": "AMEX"
     }
    ],
-   "ms": 136,
+   "ms": 235,
    "ok": true
   },
   {
@@ -3194,7 +3194,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 169,
+   "ms": 464,
    "ok": true
   },
   {
@@ -3225,7 +3225,7 @@
      "averageChange": 3.077095
     }
    ],
-   "ms": 151,
+   "ms": 233,
    "ok": true
   },
   {
@@ -3255,7 +3255,7 @@
      "averageChange": 1.74032
     }
    ],
-   "ms": 165,
+   "ms": 273,
    "ok": true
   },
   {
@@ -3285,7 +3285,7 @@
      "pe": 17.323824
     }
    ],
-   "ms": 160,
+   "ms": 229,
    "ok": true
   },
   {
@@ -3352,7 +3352,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 253,
+   "ms": 367,
    "ok": true
   },
   {
@@ -3419,7 +3419,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 210,
+   "ms": 295,
    "ok": true
   },
   {
@@ -3455,7 +3455,7 @@
      "volume": 1423096
     }
    ],
-   "ms": 245,
+   "ms": 368,
    "ok": true
   },
   {
@@ -3491,7 +3491,7 @@
      "volume": 5107627
     }
    ],
-   "ms": 160,
+   "ms": 241,
    "ok": true
   },
   {
@@ -3527,7 +3527,7 @@
      "volume": 51973000
     }
    ],
-   "ms": 187,
+   "ms": 330,
    "ok": true
   },
   {
@@ -3539,7 +3539,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 138,
+   "ms": 256,
    "ok": false
   },
   {
@@ -3575,7 +3575,7 @@
      "volume": 7820
     }
    ],
-   "ms": 244,
+   "ms": 373,
    "ok": true
   },
   {
@@ -3587,7 +3587,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 159,
+   "ms": 268,
    "ok": false
   },
   {
@@ -3614,7 +3614,7 @@
      "value": 336.298
     }
    ],
-   "ms": 130,
+   "ms": 276,
    "ok": true
   },
   {
@@ -3641,7 +3641,7 @@
      "value": 4.2
     }
    ],
-   "ms": 183,
+   "ms": 231,
    "ok": true
   },
   {
@@ -3668,7 +3668,7 @@
      "value": 3.75
     }
    ],
-   "ms": 174,
+   "ms": 261,
    "ok": true
   },
   {
@@ -3695,7 +3695,7 @@
      "value": 2.12
     }
    ],
-   "ms": 226,
+   "ms": 261,
    "ok": true
   },
   {
@@ -3723,7 +3723,7 @@
      "totalEquityRiskPremium": 15.89
     }
    ],
-   "ms": 146,
+   "ms": 235,
    "ok": true
   },
   {
@@ -3781,7 +3781,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 121,
+   "ms": 266,
    "ok": true
   },
   {
@@ -3821,7 +3821,7 @@
      "founded": "1967-11-10"
     }
    ],
-   "ms": 119,
+   "ms": 263,
    "ok": true
   },
   {
@@ -3861,7 +3861,7 @@
      "founded": "1993-04-05"
     }
    ],
-   "ms": 186,
+   "ms": 288,
    "ok": true
   },
   {
@@ -3904,7 +3904,7 @@
      "addedTicker": "TWLO"
     }
    ],
-   "ms": 211,
+   "ms": 530,
    "ok": true
   },
   {
@@ -3952,7 +3952,7 @@
      }
     }
    ],
-   "ms": 176,
+   "ms": 263,
    "ok": true
   },
   {
@@ -4000,7 +4000,7 @@
      }
     }
    ],
-   "ms": 188,
+   "ms": 231,
    "ok": true
   },
   {
@@ -4042,7 +4042,7 @@
      "active": true
     }
    ],
-   "ms": 177,
+   "ms": 251,
    "ok": true
   },
   {
@@ -4105,7 +4105,7 @@
      "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
     }
    ],
-   "ms": 183,
+   "ms": 298,
    "ok": true
   },
   {
@@ -4147,7 +4147,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/xslF345X06/form4.xml"
     }
    ],
-   "ms": 149,
+   "ms": 261,
    "ok": true
   },
   {
@@ -4190,7 +4190,7 @@
      "url": "https://www.globenewswire.com/news-release/2026/11/19/3406471/0/en/captiva-verde-brings-its-clean-water-mission-for-communities-and-the-military-to-a-national-audience-with-red-apple-media.html"
     }
    ],
-   "ms": 149,
+   "ms": 231,
    "ok": true
   },
   {
@@ -4242,7 +4242,7 @@
      "analystCompany": "UBS"
     }
    ],
-   "ms": 161,
+   "ms": 264,
    "ok": true
   },
   {
@@ -4279,7 +4279,7 @@
      "action": "maintain"
     }
    ],
-   "ms": 161,
+   "ms": 285,
    "ok": true
   },
   {
@@ -4331,7 +4331,7 @@
      "priceWhenPosted": 338.32
     }
    ],
-   "ms": 185,
+   "ms": 231,
    "ok": true
   },
   {
@@ -4367,7 +4367,7 @@
      "publishers": "[\"StreetInsider\",\"Benzinga\",\"Pulse 2.0\",\"MarketWatch\",\"Investing\",\"Barrons\",\"Investor's Business Daily\"]"
     }
    ],
-   "ms": 125,
+   "ms": 232,
    "ok": true
   },
   {
@@ -4413,7 +4413,7 @@
      "marketCap": null
     }
    ],
-   "ms": 176,
+   "ms": 240,
    "ok": true
   },
   {
@@ -4444,7 +4444,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 135,
+   "ms": 308,
    "ok": true
   },
   {
@@ -4472,7 +4472,7 @@
      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
     }
    ],
-   "ms": 157,
+   "ms": 312,
    "ok": true
   },
   {
@@ -4502,7 +4502,7 @@
      "mktCap": 23500520312800
     }
    ],
-   "ms": 176,
+   "ms": 235,
    "ok": true
   },
   {
@@ -4530,7 +4530,7 @@
      "volume": 17632
     }
    ],
-   "ms": 149,
+   "ms": 270,
    "ok": true
   },
   {
@@ -4558,7 +4558,7 @@
      "volume": 7
     }
    ],
-   "ms": 191,
+   "ms": 369,
    "ok": true
   },
   {
@@ -4575,9 +4575,9 @@
    "sample": [
     {
      "symbol": "ATMUSD",
-     "price": 0.78713,
-     "change": -0.002614,
-     "volume": 616225
+     "price": 0.79121,
+     "change": 0.001469,
+     "volume": 641271
     },
     {
      "symbol": "HIFIUSD",
@@ -4586,7 +4586,7 @@
      "volume": 1018
     }
    ],
-   "ms": 381,
+   "ms": 503,
    "ok": true
   },
   {
@@ -4614,7 +4614,7 @@
      "volume": 0
     }
    ],
-   "ms": 165,
+   "ms": 239,
    "ok": true
   },
   {
@@ -4664,7 +4664,7 @@
      "timestamp": 1795808701
     }
    ],
-   "ms": 178,
+   "ms": 232,
    "ok": true
   },
   {
@@ -4714,7 +4714,7 @@
      "timestamp": 1795808701
     }
    ],
-   "ms": 155,
+   "ms": 229,
    "ok": true
   },
   {
@@ -4747,24 +4747,24 @@
     {
      "symbol": "BTCUSD",
      "name": "Bitcoin USD",
-     "price": 59971.53,
-     "changePercentage": 1.09415,
-     "change": 649.077,
-     "volume": 5600078614,
+     "price": 59892.79,
+     "changePercentage": 0.96142,
+     "change": 570.337,
+     "volume": 6010687715,
      "dayLow": 58273.098,
-     "dayHigh": 60017.58,
+     "dayHigh": 60111.16699,
      "yearHigh": 116410.06,
      "yearLow": 55149.566,
-     "marketCap": 1206483012041,
+     "marketCap": 1204898952532,
      "priceAvg50": 73777.85,
      "priceAvg200": 71705.15,
      "exchange": "CRYPTO",
      "open": 59322.453,
      "previousClose": 59322.453,
-     "timestamp": 1795969377
+     "timestamp": 1795974050
     }
    ],
-   "ms": 135,
+   "ms": 231,
    "ok": true
   },
   {
@@ -4814,7 +4814,7 @@
      "timestamp": 1795910400
     }
    ],
-   "ms": 133,
+   "ms": 227,
    "ok": true
   },
   {
@@ -4864,7 +4864,7 @@
      "timestamp": 1795814100
     }
    ],
-   "ms": 153,
+   "ms": 230,
    "ok": true
   },
   {
@@ -4913,7 +4913,7 @@
      "vwap": 84.085
     }
    ],
-   "ms": 125,
+   "ms": 226,
    "ok": true
   },
   {
@@ -4941,13 +4941,13 @@
      "symbol": "BTCUSD",
      "date": "2026-11-29",
      "open": 59322.453,
-     "high": 60017.58,
+     "high": 60111.16699,
      "low": 58273.098,
-     "close": 59898.06,
-     "volume": 5584577223,
-     "change": 575.61,
-     "changePercent": 0.970302,
-     "vwap": 59396.25
+     "close": 59880.9,
+     "volume": 6010255414,
+     "change": 558.45,
+     "changePercent": 0.941375,
+     "vwap": 59421.72
     },
     {
      "symbol": "BTCUSD",
@@ -4962,7 +4962,7 @@
      "vwap": 59566.325
     }
    ],
-   "ms": 152,
+   "ms": 225,
    "ok": true
   },
   {
@@ -5011,7 +5011,7 @@
      "vwap": 103.68
     }
    ],
-   "ms": 1208,
+   "ms": 268,
    "ok": true
   },
   {
@@ -5060,7 +5060,7 @@
      "vwap": 4.8375
     }
    ],
-   "ms": 184,
+   "ms": 618,
    "ok": true
   },
   {
@@ -5123,7 +5123,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 162,
+   "ms": 232,
    "ok": true
   },
   {
@@ -5189,7 +5189,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 140,
+   "ms": 272,
    "ok": true
   },
   {
@@ -5255,7 +5255,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 147,
+   "ms": 233,
    "ok": true
   },
   {
@@ -5321,7 +5321,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 138,
+   "ms": 238,
    "ok": true
   },
   {
@@ -5345,7 +5345,7 @@
     "\"BZUSD\",\"2026-11-27\",90.57,89.77,93.14,90.84,90.84,40569",
     "\"HGUSD\",\"2026-11-27\",5.4805,5.4285,5.7605,5.516,5.516,90491"
    ],
-   "ms": 533,
+   "ms": 957,
    "ok": true
   },
   {
@@ -5376,7 +5376,7 @@
      "currency": "USX"
     }
    ],
-   "ms": 181,
+   "ms": 261,
    "ok": true
   },
   {
@@ -5410,7 +5410,7 @@
      "totalSupply": 166983852.253883
     }
    ],
-   "ms": 226,
+   "ms": 396,
    "ok": true
   },
   {
@@ -5441,7 +5441,7 @@
      "toName": "South African Rand"
     }
    ],
-   "ms": 401,
+   "ms": 294,
    "ok": true
   },
   {
@@ -5469,7 +5469,7 @@
      "currency": "TWD"
     }
    ],
-   "ms": 172,
+   "ms": 232,
    "ok": true
   },
   {
@@ -5491,7 +5491,7 @@
      "companyName": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
     }
    ],
-   "ms": 516,
+   "ms": 764,
    "ok": true
   },
   {
@@ -5513,7 +5513,7 @@
      "name": "Invesco BulletShares 2022 Corporate Bond ETF"
     }
    ],
-   "ms": 276,
+   "ms": 556,
    "ok": true
   },
   {
@@ -5525,7 +5525,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 183,
+   "ms": 263,
    "ok": false
   },
   {
@@ -5558,7 +5558,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 179,
+   "ms": 264,
    "ok": true
   },
   {
@@ -5570,8 +5570,401 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 187,
+   "ms": 268,
    "ok": false
+  },
+  {
+   "endpoint": "institutional-ownership/extract",
+   "params": {
+    "cik": "0001067983",
+    "year": 2026,
+    "quarter": 3
+   },
+   "status": 200,
+   "rows": 30,
+   "fields": [
+    "acceptedDate",
+    "cik",
+    "date",
+    "filingDate",
+    "finalLink",
+    "link",
+    "nameOfIssuer",
+    "putCallShare",
+    "securityCusip",
+    "shares",
+    "sharesType",
+    "symbol",
+    "titleOfClass",
+    "value"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-30",
+     "filingDate": "2026-11-16",
+     "acceptedDate": "2026-11-16",
+     "cik": "0001067983",
+     "securityCusip": "62944T105",
+     "symbol": "NVR",
+     "nameOfIssuer": "NVR INC",
+     "shares": 11112,
+     "titleOfClass": "COM",
+     "sharesType": "SH",
+     "putCallShare": "",
+     "value": 68387582,
+     "link": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml"
+    },
+    {
+     "date": "2026-09-30",
+     "filingDate": "2026-11-16",
+     "acceptedDate": "2026-11-16",
+     "cik": "0001067983",
+     "securityCusip": "166764100",
+     "symbol": "CVX",
+     "nameOfIssuer": "CHEVRON CORPORATION",
+     "shares": 84375856,
+     "titleOfClass": "COM",
+     "sharesType": "SH",
+     "putCallShare": "",
+     "value": 17230393553,
+     "link": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml"
+    }
+   ],
+   "ms": 261,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/dates",
+   "params": {
+    "cik": "0001067983"
+   },
+   "status": 200,
+   "rows": 54,
+   "fields": [
+    "date",
+    "quarter",
+    "year"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-30",
+     "year": 2026,
+     "quarter": 3
+    },
+    {
+     "date": "2026-06-30",
+     "year": 2026,
+     "quarter": 2
+    }
+   ],
+   "ms": 231,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/holder-performance-summary",
+   "params": {
+    "cik": "0001067983"
+   },
+   "status": 200,
+   "rows": 54,
+   "fields": [
+    "averageHoldingPeriod",
+    "averageHoldingPeriodTop10",
+    "averageHoldingPeriodTop20",
+    "changeInMarketValue",
+    "changeInMarketValuePercentage",
+    "changeInPerformance",
+    "cik",
+    "date",
+    "investorName",
+    "lastPerformance",
+    "marketValue",
+    "performance",
+    "performance1year",
+    "performance1yearRelativeToSP500Percentage",
+    "performance3year",
+    "performance3yearRelativeToSP500Percentage",
+    "performance5year",
+    "performance5yearRelativeToSP500Percentage",
+    "performancePercentage",
+    "performancePercentage1year",
+    "performancePercentage3year",
+    "performancePercentage5year",
+    "performanceRelativeToSP500Percentage",
+    "performanceSinceInception",
+    "performanceSinceInceptionPercentage",
+    "performanceSinceInceptionRelativeToSP500Percentage",
+    "portfolioSize",
+    "previousMarketValue",
+    "securitiesAdded",
+    "securitiesRemoved",
+    "turnover",
+    "turnoverAlternateBuy",
+    "turnoverAlternateSell"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-30",
+     "cik": "0001067983",
+     "investorName": "BERKSHIRE HATHAWAY INC",
+     "portfolioSize": 30,
+     "securitiesAdded": 1,
+     "securitiesRemoved": 0,
+     "marketValue": 304196581325,
+     "previousMarketValue": 299253556246,
+     "changeInMarketValue": 4943025079,
+     "changeInMarketValuePercentage": 1.6518,
+     "averageHoldingPeriod": 20,
+     "averageHoldingPeriodTop10": 30,
+     "averageHoldingPeriodTop20": 26,
+     "turnover": 0.0333,
+     "turnoverAlternateSell": 1.0034,
+     "turnoverAlternateBuy": 0.777,
+     "performance": 5631638617,
+     "performancePercentage": 1.8819,
+     "lastPerformance": 21069772689,
+     "changeInPerformance": -15438134072,
+     "performance1year": 36612740113,
+     "performancePercentage1year": 14.1028,
+     "performance3year": 145535118833,
+     "performancePercentage3year": 61.0949,
+     "performance5year": 146416519432,
+     "performancePercentage5year": 63.1756,
+     "performanceSinceInception": 294285591822,
+     "performanceSinceInceptionPercentage": 234.427,
+     "performanceRelativeToSP500Percentage": -0.1473,
+     "performance1yearRelativeToSP500Percentage": -0.2962,
+     "performance3yearRelativeToSP500Percentage": -17.3438,
+     "performance5yearRelativeToSP500Percentage": -14.4557,
+     "performanceSinceInceptionRelativeToSP500Percentage": -155.375
+    },
+    {
+     "date": "2026-06-30",
+     "cik": "0001067983",
+     "investorName": "BERKSHIRE HATHAWAY INC",
+     "portfolioSize": 29,
+     "securitiesAdded": 1,
+     "securitiesRemoved": 1,
+     "marketValue": 299253556246,
+     "previousMarketValue": 263095703570,
+     "changeInMarketValue": 36157852676,
+     "changeInMarketValuePercentage": 13.7432,
+     "averageHoldingPeriod": 20,
+     "averageHoldingPeriodTop10": 29,
+     "averageHoldingPeriodTop20": 25,
+     "turnover": 0.069,
+     "turnoverAlternateSell": 1.3636,
+     "turnoverAlternateBuy": 6.4055,
+     "performance": 21069772689,
+     "performancePercentage": 8.0084,
+     "lastPerformance": -2243708176,
+     "changeInPerformance": 23313480865,
+     "performance1year": 49169544640,
+     "performancePercentage1year": 19.9052,
+     "performance3year": 111161092907,
+     "performancePercentage3year": 45.067,
+     "performance5year": 143085981389,
+     "performancePercentage5year": 61.4192,
+     "performanceSinceInception": 288653953205,
+     "performanceSinceInceptionPercentage": 228.2497,
+     "performanceRelativeToSP500Percentage": -6.8622,
+     "performance1yearRelativeToSP500Percentage": -0.9559,
+     "performance3yearRelativeToSP500Percentage": -23.4436,
+     "performance5yearRelativeToSP500Percentage": -13.0859,
+     "performanceSinceInceptionRelativeToSP500Percentage": -151.8108
+    }
+   ],
+   "ms": 236,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/holder-industry-breakdown",
+   "params": {
+    "cik": "0001067983",
+    "year": 2026,
+    "quarter": 3
+   },
+   "status": 200,
+   "rows": 24,
+   "fields": [
+    "changeInPerformance",
+    "changeInWeight",
+    "changeInWeightPercentage",
+    "cik",
+    "date",
+    "industryTitle",
+    "investorName",
+    "lastPerformance",
+    "lastWeight",
+    "performance",
+    "performancePercentage",
+    "weight"
+   ],
+   "sample": [
+    {
+     "date": "2026-09-30",
+     "cik": "0001067983",
+     "investorName": "BERKSHIRE HATHAWAY INC",
+     "industryTitle": "ELECTRONIC COMPUTERS",
+     "weight": 24.9514,
+     "lastWeight": 22.0383,
+     "changeInWeight": 2.9131,
+     "changeInWeightPercentage": 13.2183,
+     "performance": 9950891497,
+     "performancePercentage": 22.7439,
+     "lastPerformance": 8107036430,
+     "changeInPerformance": 1843855067
+    },
+    {
+     "date": "2026-09-30",
+     "cik": "0001067983",
+     "investorName": "BERKSHIRE HATHAWAY INC",
+     "industryTitle": "SERVICES-COMPUTER PROGRAMMING, DATA PROCESSING, ETC.",
+     "weight": 15.2297,
+     "lastWeight": 15.8296,
+     "changeInWeight": -0.5999,
+     "changeInWeightPercentage": -3.7896,
+     "performance": -1731739351,
+     "performancePercentage": -140.615,
+     "lastPerformance": 4263796880,
+     "changeInPerformance": -5995536231
+    }
+   ],
+   "ms": 306,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/industry-summary",
+   "params": {
+    "year": 2026,
+    "quarter": 3
+   },
+   "status": 200,
+   "rows": 392,
+   "fields": [
+    "date",
+    "industryTitle",
+    "industryValue"
+   ],
+   "sample": [
+    {
+     "industryTitle": "ABRASIVE, ASBESTOS & MISC NONMETALLIC MINERAL PRODS",
+     "industryValue": 9149977800,
+     "date": "2026-09-30"
+    },
+    {
+     "industryTitle": "ACCIDENT & HEALTH INSURANCE",
+     "industryValue": 71239901613,
+     "date": "2026-09-30"
+    }
+   ],
+   "ms": 239,
+   "ok": true
+  },
+  {
+   "endpoint": "institutional-ownership/search",
+   "params": {
+    "name": "berkshire"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 233,
+   "ok": false
+  },
+  {
+   "endpoint": "institutional-ownership/holders-search",
+   "params": {
+    "name": "berkshire"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 228,
+   "ok": false
+  },
+  {
+   "endpoint": "cik-search",
+   "params": {
+    "name": "berkshire"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 266,
+   "ok": false
+  },
+  {
+   "endpoint": "search-cik",
+   "params": {
+    "cik": "0001067983"
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "cik",
+    "companyName",
+    "currency",
+    "exchange",
+    "exchangeFullName",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "BRK-A",
+     "companyName": "Berkshire Hathaway Inc.",
+     "cik": "0001067983",
+     "exchangeFullName": "New York Stock Exchange",
+     "exchange": "NYSE",
+     "currency": "USD"
+    },
+    {
+     "symbol": "BRK-B",
+     "companyName": "Berkshire Hathaway Inc.",
+     "cik": "0001067983",
+     "exchangeFullName": "New York Stock Exchange",
+     "exchange": "NYSE",
+     "currency": "USD"
+    }
+   ],
+   "ms": 260,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/light",
+   "params": {
+    "symbol": "^N225",
+    "from": "2016-01-01"
+   },
+   "status": 200,
+   "rows": 2662,
+   "fields": [
+    "date",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "^N225",
+     "date": "2026-11-27",
+     "price": 58711.11,
+     "volume": 0
+    },
+    {
+     "symbol": "^N225",
+     "date": "2026-11-26",
+     "price": 57499.16,
+     "volume": 165100000
+    }
+   ],
+   "ms": 437,
+   "ok": true
   },
   {
    "endpoint": "funds/disclosure",
@@ -5659,7 +6052,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 236,
+   "ms": 474,
    "ok": true
   }
  ],
