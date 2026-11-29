@@ -27,4 +27,5 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/discover_active.py
       - name: Commit
-        run: bash scripts/commit_push.sh "data: active ETF discovery" data/status
+        run: |
+          bash scripts/commit_push.sh "data: active ETF discovery" data/status
