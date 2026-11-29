@@ -1,8 +1,8 @@
 {
- "at": "2026-11-29T15:44:43Z",
+ "at": "2026-11-29T16:02:54Z",
  "tiingo": true,
  "finnhub": true,
- "fmp": false,
+ "fmp": true,
  "ntfy": false,
  "smtp": false,
  "tiingoMax": 40

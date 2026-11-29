@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T15:44:39Z",
+ "at": "2026-11-29T16:02:49Z",
  "log": [
   {
    "t": "SPY",
@@ -36,8 +36,8 @@
   {
    "t": "QQQ",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 102,
    "events": 0,
    "err": [
     "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
@@ -47,8 +47,8 @@
   {
    "t": "RSP",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 505,
    "events": 0,
    "err": [
     "invesco: 406 Client Error: Not Acceptable for url: https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?au",
@@ -98,24 +98,24 @@
   {
    "t": "SCHG",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 188,
    "events": 0,
    "err": []
   },
   {
    "t": "SCHV",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 564,
    "events": 0,
    "err": []
   },
   {
    "t": "SCHD",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 100,
    "events": 0,
    "err": []
   },
@@ -130,16 +130,16 @@
   {
    "t": "FVAL",
    "ok": true,
-   "src": "top10",
-   "n": 9,
+   "src": "fmp",
+   "n": 132,
    "events": 0,
    "err": []
   },
   {
    "t": "WINN",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 75,
    "events": 0,
    "err": []
   },
@@ -154,64 +154,68 @@
   {
    "t": "AVEM",
    "ok": true,
-   "src": "top10",
-   "n": 9,
+   "src": "fmp",
+   "n": 3822,
    "events": 0,
    "err": []
   },
   {
    "t": "BAI",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 50,
    "events": 0,
    "err": []
   },
   {
    "t": "BIV",
-   "ok": false,
+   "ok": true,
+   "src": "fmp",
+   "n": 1,
+   "events": 0,
    "err": [
-    "vanguard: vanguard returned no entities",
-    "top10: no top holdings"
+    "vanguard: vanguard returned no entities"
    ]
   },
   {
    "t": "BND",
-   "ok": false,
+   "ok": true,
+   "src": "fmp",
+   "n": 1,
+   "events": 0,
    "err": [
-    "vanguard: vanguard returned no entities",
-    "top10: no top holdings"
+    "vanguard: vanguard returned no entities"
    ]
   },
   {
    "t": "FESM",
    "ok": true,
-   "src": "top10",
-   "n": 8,
+   "src": "fmp",
+   "n": 904,
    "events": 0,
    "err": []
   },
   {
    "t": "FNDF",
    "ok": true,
-   "src": "top10",
-   "n": 9,
+   "src": "fmp",
+   "n": 870,
    "events": 0,
    "err": []
   },
   {
    "t": "IMCG",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 260,
    "events": 0,
    "err": []
   },
   {
    "t": "SMH",
    "ok": true,
-   "src": "top10",
-   "n": 10,
+   "src": "fmp",
+   "n": 26,
    "events": 0,
    "err": []
   },
