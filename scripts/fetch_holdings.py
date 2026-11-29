@@ -110,8 +110,11 @@ def rows_from_bytes(content, kind):
     return df.where(df.notna(), None).values.tolist()
 
 
-def get(url, **kw):
-    r = requests.get(url, headers=UA, timeout=90, **kw)
+def get(url, accept=None, **kw):
+    h = dict(UA)
+    if accept:
+        h["Accept"] = accept
+    r = requests.get(url, headers=h, timeout=90, **kw)
     r.raise_for_status()
     return r
 
@@ -124,12 +127,12 @@ def a_ssga(t, cfg):
 def a_invesco(t, cfg):
     url = ("https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0"
            f"?audienceType=Investor&action=download&ticker={t}")
-    return normalize_table(rows_from_bytes(get(url).content, "csv")), True
+    return normalize_table(rows_from_bytes(get(url, accept="text/csv,application/octet-stream,*/*;q=0.8").content, "csv")), True
 
 
 def a_invesco_api(t, cfg):
     url = f"https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/{t}/holdings/fund?idType=ticker"
-    js = get(url).json()
+    js = get(url, accept="application/json").json()
     rows = js.get("holdings") or []
     out = []
     for e in rows:
@@ -145,9 +148,16 @@ def a_invesco_api(t, cfg):
 
 
 def a_vanguard(t, cfg):
-    url = f"https://investor.vanguard.com/investment-products/etfs/profile/api/{t}/portfolio-holding/stock"
-    js = get(url).json()
-    ents = (js.get("fund") or {}).get("entity") or js.get("entity") or []
+    ents, start = [], 1
+    while True:  # paged, 500 per page
+        url = f"https://investor.vanguard.com/vmf/api/{t}/portfolio-holding/stock.json?start={start}&count=500"
+        js = get(url, accept="application/json").json()
+        page = (js.get("fund") or {}).get("entity") or js.get("entity") or []
+        ents += page
+        size = js.get("size") or 0
+        if not page or len(ents) >= size or len(page) < 500:
+            break
+        start += 500
     out = []
     for e in ents:
         w = _num(e.get("percentWeight"))
@@ -165,7 +175,9 @@ def a_ishares(t, cfg):
     base = cfg.get("url", "").rstrip("/")
     if not base:
         raise ValueError("ishares adapter needs 'url' (product page)")
-    url = f"{base}/1467271812596.ajax?fileType=csv&fileName={t}_holdings&dataType=fund"
+    m = re.search(r"/products/(\d+)", base)
+    url = f"https://www.ishares.com/us/products/{m.group(1)}/x/latest-holdings.csv" if m else \
+        f"{base}/1467271812596.ajax?fileType=csv&fileName={t}_holdings&dataType=fund"
     return normalize_table(rows_from_bytes(get(url).content, "csv")), True
 
 
