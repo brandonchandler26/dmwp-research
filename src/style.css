@@ -143,3 +143,8 @@ details summary{cursor:pointer;font-weight:600}
 .chip .x{margin-left:2px;color:#8A93A3;cursor:pointer;padding:0 2px}
 .chip .x:hover{color:#DC2626}
 @media (max-width:900px){.swatch{width:20px;height:20px}}
+
+.report{background:#fff;color:#14213D;border:1px solid #E2E5EA;border-radius:10px;overflow:hidden;margin-top:14px;--panel:#fff;--panel2:#F1F3F6;--ink:#14213D;--muted:#5B6474;--line:#E2E5EA;--up:#16A34A;--down:#DC2626}
+.report .rsec{margin-top:18px;break-inside:avoid}
+.report h2{font-size:14px;letter-spacing:.06em}
+@media print{.report{border:0;margin:0}.report .rsec{break-inside:avoid}.rhead{-webkit-print-color-adjust:exact;print-color-adjust:exact}.report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

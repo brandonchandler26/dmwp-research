@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:undefined,document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -27,6 +27,22 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     ok(r.al.dates[0] < al2.dates[0] && r.al.spliced.length===1, `proxy extends history: ${r.al.dates[0]} vs ${al2.dates[0]} without proxy`);
     const w=await ctx.API.alignSeries(['WINN'],{WINN:'QQQ'}); const wq=await ctx.API.alignSeries(['WINN']);
     const k=w.dates.indexOf(wq.dates[0]); ok(Math.abs(w.px.WINN[k]-wq.px.WINN[0])<1e-9, 'spliced series joins exactly at inception'); }
+  // Advisory fee: contributions (incl. fee row) still tie out; 1% fee lowers a 1-year return by ~1%
+  { const m={holdings:[{t:'SPY',w:60},{t:'AGG',w:40}],benchmark:'SPY',rebalance:'Q',fee:1};
+    const r=await runModel(m,252), r0=await runModel({...m,fee:0},252);
+    const s=r.contrib.reduce((x,y)=>x+y.ct,0); ok(Math.abs(s-r.sp.R)<1e-9 && r.contrib.some(x=>x.t==='FEE'),'fee row: contributions tie to net return');
+    const sa=r.contrib.reduce((x,y)=>x+y.act,0); ok(Math.abs(sa-(r.sp.R-r.sb.R))<1e-9,'fee row: active contributions tie to net excess');
+    ok(Math.abs((1+r0.sp.R)*0.99-(1+r.sp.R))<0.002,`1% fee drag over 1y (${((r0.sp.R-r.sp.R)*100).toFixed(3)} pts)`); }
+  // Allocation versions: switch from 100% SPY to 100% AGG on a date
+  { const al=await ctx.API.alignSeries(['SPY','AGG']); const n=al.dates.length; const sw=al.dates[n-100];
+    const bt=ctx.API.backtest([{from:'0000',tg:{SPY:100}},{from:sw,tg:{AGG:100}}],al,n-300,n-1,'Q');
+    const k=al.dates.indexOf(sw); const exp=(al.px.SPY[k]/al.px.SPY[n-300])*(al.px.AGG[n-1]/al.px.AGG[k]);
+    ok(Math.abs(bt.val[bt.val.length-1]-exp)<1e-9 && bt.switches[0]===sw,'allocation change takes effect at the close of its date'); }
+  // Model as a holding: 100% @Value Sleeve equals the Value Sleeve itself
+  { const vs=ctx.API.WS.models[1]; const ser=await ctx.API.prices('@'+vs.name);
+    const r1=await runModel({holdings:[{t:'@'+vs.name,w:100}],benchmark:'SPY',rebalance:'Q'},'max'), r2=await runModel(vs,'max');
+    ok(ser && Math.abs(r1.sp.R-r2.sp.R)<1e-9, `sleeve as holding matches the model (${(r1.sp.R*100).toFixed(3)} vs ${(r2.sp.R*100).toFixed(3)})`);
+    const rb=await runModel({holdings:[{t:'SPY',w:100}],benchmark:'@'+vs.name,rebalance:'Q'},'max'); ok(Math.abs(rb.sb.R-r2.sp.R)<1e-9,'model as benchmark'); }
   // Buy-and-hold check: no rebalance => value = sum w_i * growth_i
   const al=await ctx.API.alignSeries(['SPY','AGG']); const i1=al.dates.length-1,i0=i1-500;
   const bt=ctx.API.backtest({SPY:60,AGG:40},al,i0,i1,'N');

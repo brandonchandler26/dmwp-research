@@ -1,9 +1,9 @@
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
+const VIEWS = { report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings };
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const view = VIEWS[parts[0]] ? parts[0] : 'markets';
-  $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'report' ? 'models' : view)));
   QW.clear();
   window.scrollTo(0, 0);
   try { await VIEWS[view](decodeURIComponent(parts.slice(1).join('/') || '')); }

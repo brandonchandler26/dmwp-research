@@ -67,6 +67,8 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 function parseBlend(s) {
   const out = [];
   String(s || '').split(/[,\n;]+/).forEach(p => {
+    const mm = p.trim().match(/^(@.+?)(?:\s+([\d.]+)\s*%?)?$/);
+    if (mm) { out.push({ t: mm[1].trim().toUpperCase(), w: mm[2] ? +mm[2] : null }); return; }
     const m = p.trim().match(/^([\^A-Za-z0-9.\-\/]+)\s*[:=]?\s*([\d.]+)?\s*%?$/);
     if (m) out.push({ t: m[1].toUpperCase(), w: m[2] ? +m[2] : null });
   });
@@ -157,6 +159,7 @@ function prep(s) {
 async function prices(t) {
   t = t.toUpperCase();
   if (t === 'CASH') return null;
+  if (t.startsWith('@')) return modelSeries(t);
   if (t in D.cache) return D.cache[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.prices(t);
@@ -179,8 +182,8 @@ async function intraday(t) {
   return (D.intra[t] = s);
 }
 function metaOf(t) { return D.meta[t] || {}; }
-function nameOf(t) { const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
-function typeOf(t) { const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
+function nameOf(t) { if (t && t.startsWith('@')) { const m = modelByRef(t); return m ? 'Model: ' + m.name : 'Unknown model'; } const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
+function typeOf(t) { if (t.startsWith('@')) return 'MODEL'; const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
 
 /* Quotes: Finnhub (real-time, free key) -> delayed board from intraday job -> last close */
 const Q = {
@@ -282,7 +285,7 @@ function trackedFunds() {
    3) The app polls the job's status file through the GitHub API and redraws when ready. */
 const OD = {
   known: {}, jobs: {}, listeners: new Set(),
-  have(t) { return t === 'CASH' || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
+  have(t) { return t === 'CASH' || t.startsWith('@') || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
   async profile(t) {
     const key = WS.settings.finnhub; if (!key || D.meta[t] && D.meta[t].name) return;
     try {
@@ -606,24 +609,60 @@ async function alignSeries(tickers, proxies = {}) {
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
-/* Daily backtest with drifting weights; rebalance to targets at the close of each period end. */
+/* Daily backtest with drifting weights; rebalance to targets at the close of each period end.
+   targets: {T: w}  or a schedule [{from:'YYYY-MM-DD', tg:{T: w}}, ...] (allocation changes take effect at the
+   close of the first trading day on/after `from`). */
 function backtest(targets, al, i0, i1, reb) {
-  const T = Object.keys(targets).filter(t => al.px[t]);
-  const tot = T.reduce((a, t) => a + targets[t], 0) || 1;
-  const tw = Object.fromEntries(T.map(t => [t, targets[t] / tot]));
+  const sched = Array.isArray(targets) ? targets : [{ from: '0000', tg: targets }];
+  const T = [...new Set(sched.flatMap(s => Object.keys(s.tg)))].filter(t => al.px[t]);
+  const norm = tg => { const tot = T.reduce((a, t) => a + (tg[t] || 0), 0) || 1; return Object.fromEntries(T.map(t => [t, (tg[t] || 0) / tot])); };
+  let si = 0; while (si + 1 < sched.length && sched[si + 1].from <= al.dates[i0]) si++;
+  let tw = norm(sched[si].tg);
   let w = { ...tw };
   const r = [], c = Object.fromEntries(T.map(t => [t, []])), wsum = Object.fromEntries(T.map(t => [t, 0])), val = [1], dates = [al.dates[i0]];
   const hr = Object.fromEntries(T.map(t => [t, []])), wd = Object.fromEntries(T.map(t => [t, []]));
+  const switches = [];
   for (let i = i0 + 1; i <= i1; i++) {
     let rp = 0;
     const ri = {};
     T.forEach(t => { const a = al.px[t][i - 1], b = al.px[t][i]; ri[t] = a && b ? b / a - 1 : 0; hr[t].push(ri[t]); wd[t].push(w[t]); rp += w[t] * ri[t]; c[t].push(w[t] * ri[t]); wsum[t] += w[t]; });
     r.push(rp); val.push(val[val.length - 1] * (1 + rp)); dates.push(al.dates[i]);
     T.forEach(t => w[t] = w[t] * (1 + ri[t]) / (1 + rp));
-    if (reb !== 'N' && i < i1 && periodKey(al.dates[i], reb) !== periodKey(al.dates[i + 1], reb)) w = { ...tw };
+    let sw = false; while (si + 1 < sched.length && sched[si + 1].from <= al.dates[i]) { si++; sw = true; }
+    if (sw) { tw = norm(sched[si].tg); w = { ...tw }; switches.push(al.dates[i]); }
+    else if (reb !== 'N' && i < i1 && periodKey(al.dates[i], reb) !== periodKey(al.dates[i + 1], reb)) w = { ...tw };
   }
   const n = r.length || 1;
-  return { r, c, val, dates, hr, wd, tw, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T };
+  return { r, c, val, dates, hr, wd, tw, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches };
+}
+/* Advisory fee: deducted daily ((1 − fee)^(1/252) per trading day) */
+function applyFee(bt, feePct) {
+  if (!feePct) return bt;
+  const d = Math.pow(1 - feePct / 100, 1 / 252) - 1;
+  const r2 = bt.r.map(x => (1 + x) * (1 + d) - 1), val = [1];
+  r2.forEach(x => val.push(val[val.length - 1] * (1 + x)));
+  return { ...bt, gross: bt.r, r: r2, val, feeDaily: r2.map((x, i) => x - bt.r[i]) };
+}
+const tgOf = hs => { const g = {}; (hs || []).filter(h => h.t && h.w > 0).forEach(h => g[h.t] = (g[h.t] || 0) + h.w); return g; };
+/* allocation schedule: past versions (effective dates) + current weights */
+function scheduleOf(m) {
+  if (m.versions && m.versions.length) return m.versions.slice().sort((a, b) => a.from < b.from ? -1 : 1).map(v => ({ from: v.from, tg: tgOf(v.holdings) }));
+  return [{ from: '0000', tg: tgOf(m.holdings) }];
+}
+const tickersOf = m => [...new Set([...(m.holdings || []), ...((m.versions || []).flatMap(v => v.holdings))].map(h => h.t).filter(Boolean))];
+/* A saved model used as a holding or benchmark ("@Model name") becomes a synthetic price series */
+const MODEL_STACK = new Set();
+function modelByRef(ref) { const n = String(ref).replace(/^@/, '').trim().toLowerCase(); return WS.models.find(m => m.name.toLowerCase() === n || m.id.toLowerCase() === n); }
+async function modelSeries(ref) {
+  const m = modelByRef(ref); if (!m || MODEL_STACK.has(m.id)) return null;
+  MODEL_STACK.add(m.id);
+  try {
+    const al = await alignSeries(tickersOf(m), proxiesOf([m]));
+    if (al.dates.length < 2) return null;
+    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee);
+    const ac = bt.val.map(v => v * 100);
+    return { t: ref, d: bt.dates, o: ac, h: ac, l: ac, c: ac, ac, v: ac.map(() => 0), src: 'model', _prep: true };
+  } finally { MODEL_STACK.delete(m.id); }
 }
 /* Carino linking: daily contributions -> period contributions that add up exactly to the compounded return */
 function carino(daily, rTotal, rDaily) {
@@ -673,12 +712,11 @@ async function riskFree(al, i0, i1) {
 async function runModel(model, period) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
-  const all = [...new Set([...hold.map(h => h.t), ...bench.map(b => b.t)])];
+  const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
   const al = await alignSeries(all, proxiesOf([model]));
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
-  const tg = {}; hold.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w);
-  const bt = backtest(tg, al, i0, i1, model.rebalance || 'Q');
+  const bt = applyFee(backtest(scheduleOf(model), al, i0, i1, model.rebalance || 'Q'), model.fee);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bb = backtest(bg, al, i0, i1, 'M');
   const { rf, src } = await riskFree(al, i0, i1);
@@ -692,6 +730,7 @@ async function runModel(model, period) {
     const act = carinoActive(bt.hr[t].map((ri, i) => bt.wd[t][i] * (ri - bb.r[i])), Rp, Rb, bt.r, bb.r);
     return { t, target: bt.tw[t], avgw: bt.avgw[t], ret, ct, act };
   });
+  if (bt.feeDaily) contrib.push({ t: 'FEE', target: 0, avgw: 0, ret: bt.feeDaily.reduce((a, x) => a * (1 + x), 1) - 1, ct: carino(bt.feeDaily, Rp, bt.r), act: carinoActive(bt.feeDaily, Rp, Rb, bt.r, bb.r) });
   return { bt, bb, sp, sb, contrib, al, i0, i1, rf, rfSrc: src, bench, cal: calendarYears(bt), calB: calendarYears(bb) };
 }
 
@@ -725,7 +764,7 @@ async function stressTable(entries, al) {
     if (!al.dates.length || al.dates[0] > a || al.dates[al.dates.length - 1] < b) return { name, a, b, res: entries.map(() => null) };
     let i0 = 0; while (i0 + 1 < al.dates.length && al.dates[i0 + 1] <= a) i0++;
     let i1 = i0; while (i1 + 1 < al.dates.length && al.dates[i1 + 1] <= b) i1++;
-    return { name, a, b, res: entries.map(e => { const bt = backtest(e.targets, al, i0, i1, e.rebalance || 'Q'); let pk = 1, dd = 0; bt.val.forEach(v => { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }); return { R: bt.val[bt.val.length - 1] - 1, dd }; }) };
+    return { name, a, b, res: entries.map(e => { const bt = applyFee(backtest(e.targets, al, i0, i1, e.rebalance || 'Q'), e.fee); let pk = 1, dd = 0; bt.val.forEach(v => { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }); return { R: bt.val[bt.val.length - 1] - 1, dd }; }) };
   });
 }
 /* least squares y = a + b1*x1 + ... ; returns {b:[...], r2} */
@@ -768,14 +807,14 @@ async function factorProfile(bt) {
 /* Several models on one shared calendar (same start date, same proxies) */
 async function runSet(models, benchStr, period) {
   const bench = parseBlend(benchStr || 'SPY');
-  const all = [...new Set([...models.flatMap(m => m.holdings.filter(h => h.t && h.w > 0).map(h => h.t)), ...bench.map(b => b.t)])];
+  const all = [...new Set([...models.flatMap(m => tickersOf(m)), ...bench.map(b => b.t)])];
   const al = await alignSeries(all, proxiesOf(models));
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const { rf, src } = await riskFree(al, i0, i1);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bb = backtest(bg, al, i0, i1, 'M');
-  const res = models.map(m => { const tg = {}; m.holdings.filter(h => h.t && h.w > 0).forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
+  const res = models.map(m => { const tg = scheduleOf(m); const bt = applyFee(backtest(tg, al, i0, i1, m.rebalance || 'Q'), m.fee); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
   return { al, i0, i1, rf, rfSrc: src, bb, sb: perfStats(bb, null, rf), calB: calendarYears(bb), res, bench };
 }
 const PROXY_HINT = [[/tech/i, 'XLK'], [/large growth/i, 'QQQ'], [/large value/i, 'IWD'], [/large blend/i, 'SPY'], [/mid/i, 'IJH'], [/small/i, 'IWM'], [/foreign large|developed|eafe/i, 'EFA'], [/emerging/i, 'EEM'], [/high yield/i, 'HYG'], [/long gov|long-term/i, 'TLT'], [/short/i, 'SHY'], [/bond|core/i, 'AGG'], [/health/i, 'XLV'], [/financ/i, 'XLF'], [/energy|natural res/i, 'XLE'], [/real estate/i, 'VNQ'], [/utilit/i, 'XLU'], [/communica/i, 'VOX'], [/consumer cyc|discret/i, 'XLY'], [/consumer def|staples/i, 'XLP'], [/semicond/i, 'SMH'], [/industr/i, 'XLI'], [/dividend/i, 'DVY']];
