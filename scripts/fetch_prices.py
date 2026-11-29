@@ -103,6 +103,25 @@ def meta_for(t):
             if th is not None and not th.empty:
                 m["top"] = [{"tk": str(i), "nm": str(r.get("Name", "")), "w": round(float(r.get("Holding Percent", 0)) * 100, 3)}
                             for i, r in th.iterrows()]
+            try:
+                br = fd.bond_ratings or {}
+                m["bondRatings"] = {k: round(float(v) * 100, 2) for k, v in br.items() if v}
+            except Exception:  # noqa
+                pass
+            try:
+                bh = fd.bond_holdings
+                if bh is not None and not bh.empty:
+                    col = bh.columns[0]
+                    m["bond"] = {str(i): (float(bh.loc[i, col]) if bh.loc[i, col] == bh.loc[i, col] else None) for i in bh.index}
+            except Exception:  # noqa
+                pass
+            try:
+                eh = fd.equity_holdings
+                if eh is not None and not eh.empty:
+                    col = eh.columns[0]
+                    m["eq"] = {str(i): (float(eh.loc[i, col]) if eh.loc[i, col] == eh.loc[i, col] else None) for i in eh.index}
+            except Exception:  # noqa
+                pass
             ov = fd.fund_overview or {}
             if ov.get("categoryName"):
                 m["category"] = ov["categoryName"]
@@ -119,6 +138,7 @@ def meta_for(t):
                 m["erPct"] = float(m["erNet"])
             elif m.get("erAnnual") is not None:
                 m["erPct"] = float(m["erAnnual"]) * 100
+    m["mv"] = 2
     return m
 
 
@@ -157,7 +177,7 @@ def main():
     meta = load_json(DATA / "meta.json", {}) or {}
     full = dt.date.today().weekday() == 0 or "--full-meta" in sys.argv
     for t in tickers:
-        if full or t not in meta:
+        if full or t not in meta or meta.get(t, {}).get("mv") != 2:
             try:
                 meta[t] = meta_for(t)
             except Exception as e:  # noqa
