@@ -1,6 +1,12 @@
 {
- "at": "2026-11-29T13:10:39Z",
+ "at": "2026-11-29T15:24:13Z",
  "ok": 83,
  "missing": [],
- "guarded": []
+ "guarded": [],
+ "fmpRejected": [],
+ "sources": {
+  "FMP": 0,
+  "Tiingo": 40,
+  "Yahoo": 43
+ }
 }
