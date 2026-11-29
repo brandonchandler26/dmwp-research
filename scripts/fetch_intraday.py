@@ -61,7 +61,7 @@ def main():
     quotes = {}
     for i in range(0, len(tickers), 40):
         chunk = tickers[i:i + 40]
-        df = yf.download(chunk, period="5d", interval="5m", auto_adjust=False,
+        df = yf.download(chunk, period="10d", interval="5m", auto_adjust=False,
                          group_by="ticker", threads=True, progress=False, prepost=False)
         for t in chunk:
             try:

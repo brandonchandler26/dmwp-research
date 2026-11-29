@@ -129,3 +129,17 @@ details summary{cursor:pointer;font-weight:600}
   .card{break-inside:avoid;border-color:#ccc}
   body{background:#fff}
 }
+
+/* Chart card: always white paper, regardless of theme */
+.chartcard{--bg:#fff;--panel:#fff;--panel2:#F1F3F6;--ink:#14213D;--muted:#5B6474;--line:#E2E5EA;--grid:rgba(20,33,61,.08);--up:#16A34A;--down:#DC2626;--accent:#00205B;background:#fff;color:#14213D;border-color:#E2E5EA}
+.chartcard .seg button{background:#fff;color:#5B6474}
+.chartcard .seg button.on{background:#00205B;color:#fff}
+.chartcard .chip{background:#fff;color:#14213D}
+.chartcard .chip.on{background:#F1F3F6;border-color:#00205B}
+.chartcard input.in{background:#fff;color:#14213D}
+.chartcard .tip{color:#14213D}
+.swatch{position:relative;display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #C9CED6;cursor:pointer;flex:none}
+.swatch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.chip .x{margin-left:2px;color:#8A93A3;cursor:pointer;padding:0 2px}
+.chip .x:hover{color:#DC2626}
+@media (max-width:900px){.swatch{width:20px;height:20px}}

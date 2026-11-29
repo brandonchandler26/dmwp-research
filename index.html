@@ -141,6 +141,20 @@ details summary{cursor:pointer;font-weight:600}
   body{background:#fff}
 }
 
+/* Chart card: always white paper, regardless of theme */
+.chartcard{--bg:#fff;--panel:#fff;--panel2:#F1F3F6;--ink:#14213D;--muted:#5B6474;--line:#E2E5EA;--grid:rgba(20,33,61,.08);--up:#16A34A;--down:#DC2626;--accent:#00205B;background:#fff;color:#14213D;border-color:#E2E5EA}
+.chartcard .seg button{background:#fff;color:#5B6474}
+.chartcard .seg button.on{background:#00205B;color:#fff}
+.chartcard .chip{background:#fff;color:#14213D}
+.chartcard .chip.on{background:#F1F3F6;border-color:#00205B}
+.chartcard input.in{background:#fff;color:#14213D}
+.chartcard .tip{color:#14213D}
+.swatch{position:relative;display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #C9CED6;cursor:pointer;flex:none}
+.swatch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.chip .x{margin-left:2px;color:#8A93A3;cursor:pointer;padding:0 2px}
+.chip .x:hover{color:#DC2626}
+@media (max-width:900px){.swatch{width:20px;height:20px}}
+
 </style>
 </head>
 <body>
@@ -872,11 +886,12 @@ class Chart {
   }
   set(cfg) { this.cfg = cfg; this.draw(); }
   draw() {
+    const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const cfg = this.cfg, el = this.el, dpr = window.devicePixelRatio || 1;
     const W = this.cv.clientWidth, H = this.cv.clientHeight; if (!W || !H) return;
     for (const c of [this.cb, this.co]) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
     const g = this.cb.getContext('2d');
-    const col = { ink: cssv('--ink'), muted: cssv('--muted'), grid: cssv('--grid'), up: cssv('--up'), down: cssv('--down'), line: cssv('--line'), panel: cssv('--panel') };
+    const col = { ink: cssv('--ink'), muted: cssv('--muted'), grid: cssv('--grid'), up: (cfg.colors && cfg.colors.up) || cssv('--up'), down: (cfg.colors && cfg.colors.down) || cssv('--down'), line: cssv('--line'), panel: cssv('--panel') };
     const n = cfg.x.length;
     const panes = cfg.panes || [];
     const axisH = 20, padR = 58, padL = 6, padT = 10;
@@ -899,12 +914,16 @@ class Chart {
     if (!isFinite(mn)) { mn = 0; mx = 1; }
     const pad = (mx - mn) * 0.06 || Math.abs(mx) * 0.02 || 1; mn -= pad; mx += pad;
     const volH = cfg.vol ? mainH * 0.18 : 0;
-    const Y = v => padT + (mx - v) / (mx - mn) * (mainH - volH * 0.6);
+    const useLog = cfg.log && !cfg.pct && mn > 0;
+    if (useLog) { const a = Math.log(mn + pad), b = Math.log(mx - pad), p2 = (b - a) * 0.06 || 0.02; mn = Math.exp(a - p2); mx = Math.exp(b + p2); }
+    const lmn = Math.log(Math.max(mn, 1e-9)), lmx = Math.log(mx);
+    const Y = useLog ? (v => padT + (lmx - Math.log(v)) / (lmx - lmn) * (mainH - volH * 0.6)) : (v => padT + (mx - v) / (mx - mn) * (mainH - volH * 0.6));
     this.L = { n, X, Y, step, padL, padR, padT, mainH, W, H, axisH, subH, mn, mx, plotW, S, O, panes };
     g.clearRect(0, 0, W, H);
+    if (cfg.bg) { g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H); }
     g.font = '11px ' + cssv('--mono'); g.textBaseline = 'middle';
     // grid + y labels
-    const ticks = niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
+    const ticks = useLog ? logTicks(mn, mx, Math.max(3, Math.floor(mainH / 50))) : niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
     const yf = cfg.yfmt || (v => cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(Math.abs(mx - mn) < 5 ? 1 : 0) + '%' : fmtAxis(v, mx - mn));
     g.strokeStyle = col.grid; g.fillStyle = col.muted; g.lineWidth = 1;
     ticks.forEach(t => { const y = Y(t); if (y < padT || y > padT + mainH) return; g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); g.fillText(yf(t), W - padR + 6, y); });
@@ -962,7 +981,7 @@ class Chart {
       g.fillStyle = col.muted; g.fillText(p.kind === 'rsi' ? 'RSI 14' : p.kind === 'dd' ? 'Drawdown' : 'MACD 12,26,9', padL + 4, top + 7);
       if (p.kind === 'rsi') {
         [30, 70].forEach(lv => { g.strokeStyle = col.grid; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, PY(lv)); g.lineTo(W - padR, PY(lv)); g.stroke(); g.setLineDash([]); g.fillStyle = col.muted; g.fillText(lv, W - padR + 6, PY(lv)); });
-        line(g, p.y, X, PY, cssv('--c5') || '#7A5AA6', 1.4);
+        line(g, p.y, X, PY, p.color || cssv('--c5') || '#7A5AA6', 1.4);
       } else if (p.kind === 'dd') {
         g.fillStyle = hexA(col.down, .25); g.beginPath(); g.moveTo(X(0), PY(0));
         for (let i = 0; i < n; i++) if (p.y[i] !== null) g.lineTo(X(i), PY(p.y[i])); g.lineTo(X(n - 1), PY(0)); g.closePath(); g.fill();
@@ -970,12 +989,13 @@ class Chart {
         g.fillStyle = col.muted; g.fillText((a * 100).toFixed(0) + '%', W - padR + 6, PY(a) - 6);
       } else {
         for (let i = 0; i < n; i++) { const v = p.hist[i]; if (v === null) continue; g.fillStyle = v >= 0 ? hexA(col.up, .5) : hexA(col.down, .5); const y0 = PY(0), y1 = PY(v); g.fillRect(X(i) - Math.max(.5, step * .35), Math.min(y0, y1), Math.max(1, step * .7), Math.abs(y1 - y0)); }
-        line(g, p.macd, X, PY, cssv('--c1'), 1.3); line(g, p.signal, X, PY, cssv('--c2'), 1.3);
+        line(g, p.macd, X, PY, (p.colors && p.colors[0]) || cssv('--c1'), 1.3); line(g, p.signal, X, PY, (p.colors && p.colors[1]) || cssv('--c2'), 1.3);
       }
     });
     this.cross(null);
   }
   cross(px, py) {
+    const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const L = this.L, cfg = this.cfg; if (!L) return;
     const g = this.co.getContext('2d'); g.clearRect(0, 0, L.W, L.H);
     let i = L.n - 1;
@@ -1022,6 +1042,14 @@ function hexA(c, a) {
   c = c.trim(); if (c.startsWith('#')) { let h = c.slice(1); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
   return c.replace('rgb(', 'rgba(').replace(')', `,${a})`);
 }
+function logTicks(mn, mx, count) {
+  for (const steps of [[1, 1.5, 2, 3, 4, 5, 6, 8], [1, 2, 3, 5], [1, 2, 5], [1, 5], [1]]) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(mn)) - 1; e <= Math.ceil(Math.log10(mx)); e++) steps.forEach(s => { const v = s * Math.pow(10, e); if (v >= mn && v <= mx) out.push(+v.toPrecision(6)); });
+    if (out.length <= count * 1.4) return out.length >= 2 ? out : niceTicks(mn, mx, count);
+  }
+  return niceTicks(mn, mx, count);
+}
 function niceTicks(mn, mx, count) {
   const span = mx - mn, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), nrm = raw / mag;
   const st = (nrm < 1.5 ? 1 : nrm < 3 ? 2 : nrm < 7 ? 5 : 10) * mag; const out = [];
@@ -1037,7 +1065,7 @@ function xLabel(x, cfg, n, full) {
     return full ? `${day} ${t}` : (cfg.days > 1 ? day : t);
   }
   const [y, m, d] = x.split('-'); const mo = MON[+m - 1];
-  if (full) return `${mo} ${+d}, ${y}`;
+  if (full) return (cfg.agg === 'W' ? 'Week of ' : cfg.agg === 'M' ? '' : '') + (cfg.agg === 'M' ? `${mo} ${y}` : `${mo} ${+d}, ${y}`);
   return n > 400 ? `${mo} '${y.slice(2)}` : `${mo} ${+d}`;
 }
 
@@ -1175,31 +1203,58 @@ async function vWatch() {
 }
 
 /* ---------- Chart ---------- */
-const RANGES = [['1D', 'i1'], ['5D', 'i5'], ['1M', 21], ['3M', 63], ['6M', 126], ['YTD', 'ytd'], ['1Y', 252], ['3Y', 756], ['5Y', 1260], ['10Y', 2520], ['Max', 'max']];
-const INDS = [['sma50', 'SMA 50', '#D4AF37'], ['sma200', 'SMA 200', '#7A5AA6'], ['ema20', 'EMA 20', '#2E8B8B'], ['bb', 'Bollinger 20,2', '#5C8A2E'], ['vol', 'Volume'], ['rsi', 'RSI 14'], ['macd', 'MACD']];
+const RANGES = [['1D', 'i1'], ['5D', 'i5'], ['10D', 'i10'], ['1M', 21], ['3M', 63], ['6M', 126], ['YTD', 'ytd'], ['1Y', 252], ['3Y', 756], ['5Y', 1260], ['10Y', 2520], ['Max', 'max']];
+// key, label, default color (null = no line color)
+const INDS = [['sma50', 'SMA 50', '#D4A017'], ['sma200', 'SMA 200', '#7A5AA6'], ['ema20', 'EMA 20', '#0E9F9F'], ['bb', 'Bollinger 20,2', '#5C8A2E'], ['vol', 'Volume', null], ['rsi', 'RSI 14', '#7A5AA6'], ['macd', 'MACD', '#00205B']];
+const CH_DEF = { main: '#00205B', up: '#16A34A', down: '#DC2626', macdSig: '#E07B00', sma50: '#D4A017', sma200: '#7A5AA6', ema20: '#0E9F9F', bb: '#5C8A2E', rsi: '#7A5AA6', macd: '#00205B' };
+const CMP_DEF = ['#E07B00', '#0E9F9F', '#C2185B', '#7A5AA6', '#2E7D32', '#5D4037'];
 let CH = null;
+/* small color swatch that opens the device's native color picker */
+const swatch = (key, color, title) => `<label class="swatch" title="${esc(title || 'Change color')}" style="background:${esc(color)}"><input type="color" data-ck="${esc(key)}" value="${esc(color)}"></label>`;
 async function vChart(t) {
   t = (t || LS.get('dmwp:lastT', 'SPY')).toUpperCase(); LS.set('dmwp:lastT', t);
   if (pending(t)) await OD.profile(t);
-  const S = LS.get('dmwp:chart', { range: '1Y', type: 'candle', ind: { sma50: 1, sma200: 1, vol: 1, rsi: 1 }, cmp: '' });
+  const S = LS.get('dmwp:chart', {});
+  S.range = S.range || '1Y'; S.type = S.type || 'candle'; S.ind = S.ind || { sma50: 1, sma200: 1, vol: 1, rsi: 1 };
+  S.colors = Object.assign({}, CH_DEF, S.colors || {}); S.cmpColors = S.cmpColors || {};
+  S.cmpList = S.cmpList || (S.cmp ? S.cmp.split(/[\s,;]+/).filter(Boolean) : []);
+  const col = k => S.colors[k];
+  const cmpCol = (ct, i) => S.cmpColors[ct] || CMP_DEF[i % CMP_DEF.length];
   const m = metaOf(t), tp = typeOf(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><h1 style="margin-bottom:2px">${esc(t.replace('^', ''))} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span><span style="font-size:16px">${qspan(t, 'both')}</span></div><div class="small">${qspan(t, 'ext')}</div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint">${tp === 'ETF' || tp === 'MUTUALFUND' ? `<a class="btn sm" href="#/funds/${encodeURIComponent(t)}">Fund page</a>` : ''}<button class="btn sm" id="addWl">+ Watchlist</button></div></div>
-  <div class="card" style="margin-top:10px">
+  <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <div class="seg" id="typ">${['candle', 'line', 'area'].map(x => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div></div>
-    <div class="row" style="margin-bottom:8px" id="inds">${INDS.map(([k, l, c]) => `<span class="chip ${S.ind[k] ? 'on' : ''}" data-k="${k}">${c ? `<span class="sw" style="background:${c}"></span>` : ''}${l}</span>`).join('')}
-      <input class="in" id="cmp" placeholder="Compare: QQQ, AGG" value="${esc(S.cmp)}" style="width:170px;text-transform:uppercase;padding:4px 8px;font-size:12px"></div>
+      <div class="row"><div class="seg" id="typ">${['candle', 'line', 'area'].map(x => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>
+      <div class="seg" id="scl">${[['auto', 'Auto'], ['lin', 'Linear'], ['log', 'Log']].map(([k, l]) => `<button data-v="${k}" class="${(S.scale || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
+    <div class="row" style="margin-bottom:8px" id="inds">
+      <span class="chip on" style="cursor:default">${swatch('main', col('main'), 'Price line color')}${esc(t.replace('^', ''))}</span>
+      <span class="chip on" style="cursor:default">${swatch('up', col('up'), 'Up-day color')}${swatch('down', col('down'), 'Down-day color')}Up / down</span>
+      ${INDS.map(([k, l]) => `<span class="chip ${S.ind[k] ? 'on' : ''}" data-k="${k}">${CH_DEF[k] ? swatch(k, col(k), l + ' color') : ''}${k === 'macd' ? swatch('macdSig', col('macdSig'), 'MACD signal line color') : ''}<span class="lbl">${l}</span></span>`).join('')}</div>
+    <div class="row" style="margin-bottom:8px" id="cmpRow">
+      ${S.cmpList.map((ct, i) => `<span class="chip on" data-ct="${esc(ct)}">${swatch('cmp:' + ct, cmpCol(ct, i), ct + ' line color')}<b>${esc(ct)}</b><span class="x" data-rm="${esc(ct)}" title="Remove">✕</span></span>`).join('')}
+      ${S.cmpList.length < 6 ? `<input class="in" id="cmpAdd" placeholder="+ Compare ticker" style="width:150px;text-transform:uppercase;padding:4px 8px;font-size:13px">` : ''}</div>
     <div id="chart"></div><div class="tiny muted" id="chNote" style="margin-top:6px"></div>
   </div>
   <div class="card"><h2>Key stats</h2><div class="kv" id="kv"></div></div>`;
   CH = new Chart($('#chart'));
-  const redraw = async () => { LS.set('dmwp:chart', S); await drawMain(t, S); };
+  const redraw = async () => { S.cmp = S.cmpList.join(','); LS.set('dmwp:chart', S); await drawMain(t, S); };
   $$('#rng button').forEach(b => b.onclick = () => { S.range = b.textContent; $$('#rng button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
   $$('#typ button').forEach(b => b.onclick = () => { S.type = b.dataset.v; $$('#typ button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
-  $$('#inds .chip').forEach(c => c.onclick = () => { S.ind[c.dataset.k] = !S.ind[c.dataset.k]; c.classList.toggle('on'); redraw(); });
-  $('#cmp').onchange = () => { S.cmp = $('#cmp').value.toUpperCase(); redraw(); };
+  $$('#scl button').forEach(b => b.onclick = () => { S.scale = b.dataset.v; $$('#scl button').forEach(x => x.classList.toggle('on', x === b)); redraw(); });
+  $$('#inds .chip[data-k]').forEach(c => c.onclick = e => { if (e.target.closest('.swatch')) return; S.ind[c.dataset.k] = !S.ind[c.dataset.k]; c.classList.toggle('on'); redraw(); });
+  $$('.chartcard input[type=color]').forEach(inp => {
+    inp.onclick = e => e.stopPropagation();
+    inp.oninput = () => {
+      const k = inp.dataset.ck, v = inp.value; inp.parentElement.style.background = v;
+      if (k.startsWith('cmp:')) S.cmpColors[k.slice(4)] = v; else S.colors[k] = v;
+      redraw();
+    };
+  });
+  $$('#cmpRow [data-rm]').forEach(x => x.onclick = e => { e.stopPropagation(); S.cmpList = S.cmpList.filter(c => c !== x.dataset.rm); redraw().then(() => vChart(t)); });
+  if ($('#cmpAdd')) $('#cmpAdd').onkeydown = e => { if (e.key !== 'Enter') return; const add = $('#cmpAdd').value.toUpperCase().split(/[\s,;]+/).filter(c => c && c !== t && !S.cmpList.includes(c)); S.cmpList = [...S.cmpList, ...add].slice(0, 6); redraw().then(() => vChart(t)); };
+  if ($('#cmpAdd')) $('#cmpAdd').onchange = () => $('#cmpAdd').onkeydown({ key: 'Enter' });
   $('#addWl').onclick = async () => { const k = await choose(`Add ${t} to which watchlist?`, WS.watchlists.map(w => w.name)); const w = k === null ? null : WS.watchlists[+k]; if (w && !w.tickers.includes(t)) { w.tickers.push(t); saveWS(); toast(`Added to ${w.name}`); } };
   QW.watch([t]);
   await redraw();
@@ -1214,14 +1269,27 @@ async function vChart(t) {
   if (m.pe) kv.push(['P/E (ttm)', fmt.x(m.pe, 1)]);
   $('#kv').innerHTML = st ? kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') : `<p class="muted small">Stats appear once the history loads.</p>`;
 }
+/* Daily bars -> weekly or monthly bars (absolute end indexes kept so daily indicators can be sampled) */
+function aggregateBars(x, o, h, l, c, v, i0, per) {
+  const key = d => { if (per === 'M') return d.slice(0, 7); const dt = new Date(d + 'T12:00:00Z'); dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7)); return dt.toISOString().slice(0, 10); };
+  const R = { x: [], o: [], h: [], l: [], c: [], v: [], end: [] };
+  let k = null;
+  for (let i = i0; i < x.length; i++) {
+    const kk = key(x[i]);
+    if (kk !== k) { k = kk; R.x.push(per === 'M' ? x[i].slice(0, 7) + '-01' : x[i]); R.o.push(o[i]); R.h.push(h[i]); R.l.push(l[i]); R.c.push(c[i]); R.v.push(v[i] || 0); R.end.push(i); }
+    else { const j = R.x.length - 1; R.h[j] = Math.max(R.h[j], h[i]); R.l[j] = Math.min(R.l[j], l[i]); R.c[j] = c[i]; R.v[j] += v[i] || 0; R.end[j] = i; }
+  }
+  return R;
+}
 async function drawMain(t, S) {
   const rk = RANGES.find(r => r[0] === S.range)[1];
-  const cmp = S.cmp.split(/[\s,;]+/).filter(x => x && x !== t).slice(0, 4);
+  const cmp = (S.cmpList || []).filter(x => x && x !== t).slice(0, 6);
+  const C = S.colors;
   let x, o, h, l, c, v, intra = false, days = 1, note = '', intraStart = 0;
-  if (rk === 'i1' || rk === 'i5') {
+  if (typeof rk === 'string' && rk[0] === 'i') {
     const s = await intraday(t);
     if (s && s.ts.length) {
-      intra = true; days = rk === 'i1' ? 1 : 5;
+      intra = true; days = +rk.slice(1);
       const dkey = ts => new Date(ts * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York' });
       // keep every stored bar so indicators warm up on earlier sessions; show only the last `days`
       const uniq = [...new Set(s.ts.map(dkey))]; const firstShown = uniq.slice(-days)[0];
@@ -1230,7 +1298,8 @@ async function drawMain(t, S) {
       // close the day on the official price: the closing auction print isn't in the 5-minute bars
       const q = D.quotes[t] || await Q.get(t);
       if (q && q.ts > x[x.length - 1] + 60 && isNum(q.p)) { x.push(q.ts); o.push(c[c.length - 1]); h.push(Math.max(q.p, c[c.length - 1])); l.push(Math.min(q.p, c[c.length - 1])); c.push(q.p); v.push(0); }
-      note = `5-minute bars${D.mode === 'demo' ? ' (demo)' : ', refreshed every 15 min during market hours'}.`;
+      if (uniq.length < days) note = `Only ${uniq.length} sessions of intraday bars stored so far. `;
+      note += `5-minute bars${D.mode === 'demo' ? ' (demo)' : ', refreshed every 15 min'}.`;
     } else note = 'No intraday bars yet (they load during market hours). Showing 1 month.';
   }
   let full;
@@ -1241,32 +1310,40 @@ async function drawMain(t, S) {
     x = s.d; o = s.o; h = s.h; l = s.l; c = s.c; v = s.v;
   }
   const n = x.length;
-  const i0 = intra ? intraStart : (rk === 'i1' || rk === 'i5') ? Math.max(0, n - 21) : rk === 'max' ? 0 : rk === 'ytd' ? Math.max(0, x.findIndex(d => d >= `${new Date().getFullYear()}-01-01`) - 1) : Math.max(0, n - 1 - rk);
-  const sl = a => a.slice(i0);
+  const i0 = intra ? intraStart : (typeof rk === 'string' && rk[0] === 'i') ? Math.max(0, n - 21) : rk === 'max' ? 0 : rk === 'ytd' ? Math.max(0, x.findIndex(d => d >= `${new Date().getFullYear()}-01-01`) - 1) : Math.max(0, n - 1 - rk);
   const pct = cmp.length > 0;
-  const cfg = { x: sl(x), intraday: intra, days, pct, series: [{ name: t.replace('^', ''), o: sl(o), h: sl(h), l: sl(l), c: sl(c), y: sl(c), type: pct ? 'line' : S.type }], overlays: [], bands: [], panes: [] };
-  if (S.ind.sma50) cfg.overlays.push({ name: 'SMA 50', y: sl(Ind.sma(c, 50)), color: '#D4AF37' });
-  if (S.ind.sma200) cfg.overlays.push({ name: 'SMA 200', y: sl(Ind.sma(c, 200)), color: '#7A5AA6' });
-  if (S.ind.ema20) cfg.overlays.push({ name: 'EMA 20', y: sl(Ind.ema(c, 20)), color: '#2E8B8B' });
-  if (S.ind.bb && !pct) { const b = Ind.boll(c, 20, 2); cfg.bands.push({ up: sl(b.up), lo: sl(b.lo), color: '#5C8A2E' }); cfg.overlays.push({ name: 'BB mid', y: sl(b.mid), color: '#5C8A2E', dash: [2, 3], width: 1 }); }
-  if (S.ind.vol && !pct && v.some(Boolean)) cfg.vol = { v: sl(v), up: sl(c).map((cc, i) => cc >= sl(o)[i]) };
-  if (S.ind.rsi) cfg.panes.push({ kind: 'rsi', y: sl(Ind.rsi(c, 14)) });
-  if (S.ind.macd) { const m = Ind.macd(c); cfg.panes.push({ kind: 'macd', macd: sl(m.macd), signal: sl(m.signal), hist: sl(m.hist) }); }
+  // candles: switch to weekly / monthly bars when daily ones would be thinner than ~3px (like Koyfin/Yahoo)
+  const plotW = Math.max(200, ($('#chart').clientWidth || 600) - 64);
+  let agg = null;
+  if (!intra && !pct && S.type === 'candle') { const nd = n - i0; if (nd > plotW / 3) agg = nd / 5 > plotW / 3 ? 'M' : 'W'; }
+  let idx, X, O, Hh, Lw, Cc, V;
+  if (agg) { const A = aggregateBars(x, o, h, l, c, v, i0, agg); idx = A.end; X = A.x; O = A.o; Hh = A.h; Lw = A.l; Cc = A.c; V = A.v; note += (agg === 'W' ? 'Weekly' : 'Monthly') + ' candles at this range (indicators use daily data). '; }
+  else { idx = Array.from({ length: n - i0 }, (_, k) => i0 + k); const sl = a => a.slice(i0); X = sl(x); O = sl(o); Hh = sl(h); Lw = sl(l); Cc = sl(c); V = sl(v); }
+  const pick = a => idx.map(i => a[i]);   // sample a full-length daily series at the shown bars
+  const auto = !intra && ['5Y', '10Y', 'Max'].includes(S.range);
+  const useLog = (S.scale === 'log' || (!S.scale || S.scale === 'auto') && auto) && !pct;
+  const cfg = { x: X, intraday: intra, days, pct, agg, log: useLog, bg: '#FFFFFF', colors: { up: C.up, down: C.down },
+    series: [{ name: t.replace('^', ''), o: O, h: Hh, l: Lw, c: Cc, y: Cc, type: pct ? 'line' : S.type, color: C.main }], overlays: [], bands: [], panes: [] };
+  if (S.ind.sma50) cfg.overlays.push({ name: 'SMA 50', y: pick(Ind.sma(c, 50)), color: C.sma50 });
+  if (S.ind.sma200) cfg.overlays.push({ name: 'SMA 200', y: pick(Ind.sma(c, 200)), color: C.sma200 });
+  if (S.ind.ema20) cfg.overlays.push({ name: 'EMA 20', y: pick(Ind.ema(c, 20)), color: C.ema20 });
+  if (S.ind.bb && !pct) { const b = Ind.boll(c, 20, 2); cfg.bands.push({ up: pick(b.up), lo: pick(b.lo), color: C.bb }); cfg.overlays.push({ name: 'BB mid', y: pick(b.mid), color: C.bb, dash: [2, 3], width: 1 }); }
+  if (S.ind.vol && !pct && v.some(Boolean)) cfg.vol = { v: V, up: Cc.map((cc, i) => cc >= O[i]) };
+  if (S.ind.rsi) cfg.panes.push({ kind: 'rsi', y: pick(Ind.rsi(c, 14)), color: C.rsi });
+  if (S.ind.macd) { const mm = Ind.macd(c); cfg.panes.push({ kind: 'macd', macd: pick(mm.macd), signal: pick(mm.signal), hist: pick(mm.hist), colors: [C.macd, C.macdSig] }); }
   if (pct) {
-    cfg.overlays = cfg.overlays.filter(o => false);
-    const colors = ['#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6'];
+    cfg.overlays = [];
     for (const [k, ct] of cmp.entries()) {
       let y;
       if (intra) { const s2 = await intraday(ct); if (!s2) continue; const mp = new Map(s2.ts.map((ts, i) => [ts, s2.c[i]])); let last = null; y = cfg.x.map(ts => { if (mp.has(ts)) last = mp.get(ts); return last; }); }
-      else { const s2 = await prices(ct); if (!s2) continue; const mp = new Map(s2.d.map((d, i) => [d, s2.ac[i]])); let last = null; y = cfg.x.map(d => { if (mp.has(d)) last = mp.get(d); return last; }); }
-      cfg.series.push({ name: ct.replace('^', ''), y, type: 'line', color: colors[k] });
+      else { const s2 = await prices(ct); if (!s2) { note += `No data for ${ct} yet. `; OD.ensure([ct]).then(r => r.ok && location.hash.startsWith('#/chart') && drawMain(t, S)); continue; } const mp = new Map(s2.d.map((d, i) => [d, s2.ac[i]])); let last = null; y = cfg.x.map(d => { if (mp.has(d)) last = mp.get(d); return last; }); }
+      cfg.series.push({ name: ct.replace('^', ''), y, type: 'line', color: S.cmpColors[ct] || CMP_DEF[k % CMP_DEF.length] });
     }
     // main series on adjusted close for a fair total-return comparison
-    if (!intra) cfg.series[0].y = sl(full.ac);
-    note += ' Compare mode: % change from the first visible day' + (intra ? '.' : ', total return (dividends included).');
+    if (!intra) cfg.series[0].y = full.ac.slice(i0);
+    note += 'Compare mode: % change from the first visible day' + (intra ? '.' : ', total return (dividends included).');
   }
-  const ncandle = cfg.x.length;
-  if (S.type === 'candle' && !pct && ncandle > ($('#chart').clientWidth - 64) / 1.6) note += ' Too many bars for candles at this width — showing an area chart. Pick a shorter range for candles.';
+  if (useLog) note += ' Log scale: equal distances are equal % moves.';
   CH.set(cfg);
   $('#chNote').textContent = note.trim();
 }

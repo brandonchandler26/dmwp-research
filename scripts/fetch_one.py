@@ -15,7 +15,7 @@ from fetch_prices import from_tiingo, yf_batch, meta_for, TIINGO
 
 def intraday(t):
     import yfinance as yf
-    df = yf.download(t, period="5d", interval="5m", auto_adjust=False, progress=False, prepost=False)
+    df = yf.download(t, period="10d", interval="5m", auto_adjust=False, progress=False, prepost=False)
     if df is None or df.empty:
         return None
     if hasattr(df.columns, "levels"):

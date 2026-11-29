@@ -22,11 +22,12 @@ class Chart {
   }
   set(cfg) { this.cfg = cfg; this.draw(); }
   draw() {
+    const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const cfg = this.cfg, el = this.el, dpr = window.devicePixelRatio || 1;
     const W = this.cv.clientWidth, H = this.cv.clientHeight; if (!W || !H) return;
     for (const c of [this.cb, this.co]) { c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); }
     const g = this.cb.getContext('2d');
-    const col = { ink: cssv('--ink'), muted: cssv('--muted'), grid: cssv('--grid'), up: cssv('--up'), down: cssv('--down'), line: cssv('--line'), panel: cssv('--panel') };
+    const col = { ink: cssv('--ink'), muted: cssv('--muted'), grid: cssv('--grid'), up: (cfg.colors && cfg.colors.up) || cssv('--up'), down: (cfg.colors && cfg.colors.down) || cssv('--down'), line: cssv('--line'), panel: cssv('--panel') };
     const n = cfg.x.length;
     const panes = cfg.panes || [];
     const axisH = 20, padR = 58, padL = 6, padT = 10;
@@ -49,12 +50,16 @@ class Chart {
     if (!isFinite(mn)) { mn = 0; mx = 1; }
     const pad = (mx - mn) * 0.06 || Math.abs(mx) * 0.02 || 1; mn -= pad; mx += pad;
     const volH = cfg.vol ? mainH * 0.18 : 0;
-    const Y = v => padT + (mx - v) / (mx - mn) * (mainH - volH * 0.6);
+    const useLog = cfg.log && !cfg.pct && mn > 0;
+    if (useLog) { const a = Math.log(mn + pad), b = Math.log(mx - pad), p2 = (b - a) * 0.06 || 0.02; mn = Math.exp(a - p2); mx = Math.exp(b + p2); }
+    const lmn = Math.log(Math.max(mn, 1e-9)), lmx = Math.log(mx);
+    const Y = useLog ? (v => padT + (lmx - Math.log(v)) / (lmx - lmn) * (mainH - volH * 0.6)) : (v => padT + (mx - v) / (mx - mn) * (mainH - volH * 0.6));
     this.L = { n, X, Y, step, padL, padR, padT, mainH, W, H, axisH, subH, mn, mx, plotW, S, O, panes };
     g.clearRect(0, 0, W, H);
+    if (cfg.bg) { g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H); }
     g.font = '11px ' + cssv('--mono'); g.textBaseline = 'middle';
     // grid + y labels
-    const ticks = niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
+    const ticks = useLog ? logTicks(mn, mx, Math.max(3, Math.floor(mainH / 50))) : niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
     const yf = cfg.yfmt || (v => cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(Math.abs(mx - mn) < 5 ? 1 : 0) + '%' : fmtAxis(v, mx - mn));
     g.strokeStyle = col.grid; g.fillStyle = col.muted; g.lineWidth = 1;
     ticks.forEach(t => { const y = Y(t); if (y < padT || y > padT + mainH) return; g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); g.fillText(yf(t), W - padR + 6, y); });
@@ -112,7 +117,7 @@ class Chart {
       g.fillStyle = col.muted; g.fillText(p.kind === 'rsi' ? 'RSI 14' : p.kind === 'dd' ? 'Drawdown' : 'MACD 12,26,9', padL + 4, top + 7);
       if (p.kind === 'rsi') {
         [30, 70].forEach(lv => { g.strokeStyle = col.grid; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, PY(lv)); g.lineTo(W - padR, PY(lv)); g.stroke(); g.setLineDash([]); g.fillStyle = col.muted; g.fillText(lv, W - padR + 6, PY(lv)); });
-        line(g, p.y, X, PY, cssv('--c5') || '#7A5AA6', 1.4);
+        line(g, p.y, X, PY, p.color || cssv('--c5') || '#7A5AA6', 1.4);
       } else if (p.kind === 'dd') {
         g.fillStyle = hexA(col.down, .25); g.beginPath(); g.moveTo(X(0), PY(0));
         for (let i = 0; i < n; i++) if (p.y[i] !== null) g.lineTo(X(i), PY(p.y[i])); g.lineTo(X(n - 1), PY(0)); g.closePath(); g.fill();
@@ -120,12 +125,13 @@ class Chart {
         g.fillStyle = col.muted; g.fillText((a * 100).toFixed(0) + '%', W - padR + 6, PY(a) - 6);
       } else {
         for (let i = 0; i < n; i++) { const v = p.hist[i]; if (v === null) continue; g.fillStyle = v >= 0 ? hexA(col.up, .5) : hexA(col.down, .5); const y0 = PY(0), y1 = PY(v); g.fillRect(X(i) - Math.max(.5, step * .35), Math.min(y0, y1), Math.max(1, step * .7), Math.abs(y1 - y0)); }
-        line(g, p.macd, X, PY, cssv('--c1'), 1.3); line(g, p.signal, X, PY, cssv('--c2'), 1.3);
+        line(g, p.macd, X, PY, (p.colors && p.colors[0]) || cssv('--c1'), 1.3); line(g, p.signal, X, PY, (p.colors && p.colors[1]) || cssv('--c2'), 1.3);
       }
     });
     this.cross(null);
   }
   cross(px, py) {
+    const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const L = this.L, cfg = this.cfg; if (!L) return;
     const g = this.co.getContext('2d'); g.clearRect(0, 0, L.W, L.H);
     let i = L.n - 1;
@@ -172,6 +178,14 @@ function hexA(c, a) {
   c = c.trim(); if (c.startsWith('#')) { let h = c.slice(1); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
   return c.replace('rgb(', 'rgba(').replace(')', `,${a})`);
 }
+function logTicks(mn, mx, count) {
+  for (const steps of [[1, 1.5, 2, 3, 4, 5, 6, 8], [1, 2, 3, 5], [1, 2, 5], [1, 5], [1]]) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(mn)) - 1; e <= Math.ceil(Math.log10(mx)); e++) steps.forEach(s => { const v = s * Math.pow(10, e); if (v >= mn && v <= mx) out.push(+v.toPrecision(6)); });
+    if (out.length <= count * 1.4) return out.length >= 2 ? out : niceTicks(mn, mx, count);
+  }
+  return niceTicks(mn, mx, count);
+}
 function niceTicks(mn, mx, count) {
   const span = mx - mn, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), nrm = raw / mag;
   const st = (nrm < 1.5 ? 1 : nrm < 3 ? 2 : nrm < 7 ? 5 : 10) * mag; const out = [];
@@ -187,6 +201,6 @@ function xLabel(x, cfg, n, full) {
     return full ? `${day} ${t}` : (cfg.days > 1 ? day : t);
   }
   const [y, m, d] = x.split('-'); const mo = MON[+m - 1];
-  if (full) return `${mo} ${+d}, ${y}`;
+  if (full) return (cfg.agg === 'W' ? 'Week of ' : cfg.agg === 'M' ? '' : '') + (cfg.agg === 'M' ? `${mo} ${y}` : `${mo} ${+d}, ${y}`);
   return n > 400 ? `${mo} '${y.slice(2)}` : `${mo} ${+d}`;
 }
