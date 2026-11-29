@@ -1,0 +1,28 @@
+name: FMP plan check
+
+on:
+  push:
+    paths: ["scripts/fmp_probe.py", ".github/workflows/fmp_probe.yml", "config/fmp_probe.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Probe FMP endpoints
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fmp_probe.py
+      - name: Save report
+        run: |
+          bash scripts/commit_push.sh "data: FMP plan check" data/status
