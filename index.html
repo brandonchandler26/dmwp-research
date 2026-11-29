@@ -1227,8 +1227,9 @@ async function drawMain(t, S) {
       const uniq = [...new Set(s.ts.map(dkey))]; const firstShown = uniq.slice(-days)[0];
       x = s.ts.slice(); o = s.o.slice(); h = s.h.slice(); l = s.l.slice(); c = s.c.slice(); v = s.v.slice();
       intraStart = x.findIndex(ts => dkey(ts) === firstShown);
-      const q = D.quotes[t];
-      if (q && q.ts > x[x.length - 1] + 60 && q.src === 'real-time') { x.push(q.ts); o.push(c[c.length - 1]); h.push(Math.max(q.p, c[c.length - 1])); l.push(Math.min(q.p, c[c.length - 1])); c.push(q.p); v.push(0); }
+      // close the day on the official price: the closing auction print isn't in the 5-minute bars
+      const q = D.quotes[t] || await Q.get(t);
+      if (q && q.ts > x[x.length - 1] + 60 && isNum(q.p)) { x.push(q.ts); o.push(c[c.length - 1]); h.push(Math.max(q.p, c[c.length - 1])); l.push(Math.min(q.p, c[c.length - 1])); c.push(q.p); v.push(0); }
       note = `5-minute bars${D.mode === 'demo' ? ' (demo)' : ', refreshed every 15 min during market hours'}.`;
     } else note = 'No intraday bars yet (they load during market hours). Showing 1 month.';
   }
