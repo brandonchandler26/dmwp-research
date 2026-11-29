@@ -350,6 +350,7 @@ async function vModels(arg) {
     <div class="row" style="margin-top:10px;gap:14px"><label class="small muted">Initial value $<br><input class="in num" id="mInit" type="number" step="1000" min="0" value="${esc(m.initial || 10000)}" style="width:130px"></label>
       <label class="small muted">Advisory fee % / yr<br><input class="in num" id="mFee" type="number" step="0.05" min="0" value="${esc(m.fee || 0)}" style="width:110px"></label>
       <label class="small muted">Fee collection<br><select class="in" id="mFeeF">${FEE_METHODS.map(([k, l]) => `<option value="${k}" ${(m.feeFreq || 'D') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="small muted" title="Off = fees come out only on billing dates (matches Koyfin and statements). On = the current unbilled period is also deducted, so returns are fully net."><input type="checkbox" id="mFeeAcc" ${m.feeAccrue ? 'checked' : ''}> Accrue unbilled fee</label>
       <span class="tiny muted" style="align-self:flex-end;max-width:360px">Benchmark can be a ticker, a blend, or another model (e.g. <b>@Balanced 60/40 (sample)</b>). Currency: USD.</span></div>
     <div id="mEd" style="margin-top:12px"></div>
     <div class="card" style="margin-top:10px;background:var(--panel2)"><label class="small"><input type="checkbox" id="mVerOn"> Record this change as a new allocation effective <input class="in" type="date" id="mVerDate" value="${ymd(new Date())}" style="padding:3px 6px"></label>
@@ -375,7 +376,7 @@ async function vModels(arg) {
       m.versions = m.versions.filter(x => x.from !== d); m.versions.push({ from: d, holdings: nh });
     } else if (m.versions && m.versions.length) { const last = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0]; last.holdings = nh; }
     const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = nh;
-    m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value;
+    m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value; m.feeAccrue = $('#mFeeAcc').checked;
     logModelChange(m, before, $('#mChgNote').value.trim());
     saveWS(); toast('Model saved'); vModels(m.id);
   };

@@ -97,4 +97,13 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     if(fm==='Q') ok(nCharges>=4&&nCharges<=5,`fee Q: charged at quarter ends (${nCharges} charges)`);
     if(fm==='M') ok(nCharges>=12&&nCharges<=13,`fee M: charged at month ends (${nCharges})`);
   }
+
+  // ---- every window is a slice of one continuous history ----
+  { const m={holdings:[{t:'VOO',w:50},{t:'BND',w:30},{t:'SCHG',w:20}],benchmark:'SPY',rebalance:'A',fee:1,feeFreq:'Q'};
+    const full=await runModel(m,'max'), ytd=await runModel(m,'ytd'), y1=await runModel(m,'y1');
+    ok(Math.abs(ctx.API.trailing(full.bt,'YTD')-ytd.sp.R)<1e-12,'YTD run = YTD slice of the full-history run');
+    ok(Math.abs(ctx.API.trailing(full.bt,'1Y')-y1.sp.R)<1e-12,'1Y run = 1Y slice of the full-history run');
+    const sw=y1.bt.T.map(t=>y1.bt.wd[t][0]); ok(Math.abs(sw[0]-0.5)>1e-6,'1Y starts from drifted weights, not reset targets ('+sw.map(x=>(x*100).toFixed(1)).join('/')+')');
+    const sumC=y1.contrib.reduce((a,x)=>a+x.ct,0); ok(Math.abs(sumC-y1.sp.R)<1e-9,'sliced window: contributions still tie out');
+    const acc=await runModel({...m,feeAccrue:true},'ytd'); ok(acc.sp.R<ytd.sp.R,'accruing the unbilled quarter lowers YTD ('+((ytd.sp.R-acc.sp.R)*100).toFixed(3)+'%)'); }
 })();

@@ -137,7 +137,7 @@ function modelDiff(a, b) {
   const ch = [], A = Object.fromEntries((a.holdings || []).map(h => [h.t, +h.w])), B = Object.fromEntries((b.holdings || []).map(h => [h.t, +h.w]));
   Object.keys(B).forEach(t => { if (!(t in A)) ch.push(`Added ${t} ${B[t]}%`); else if (Math.abs(A[t] - B[t]) > 1e-9) ch.push(`${t} ${A[t]}% → ${B[t]}%`); });
   Object.keys(A).forEach(t => { if (!(t in B)) ch.push(`Removed ${t} (was ${A[t]}%)`); });
-  [['benchmark', 'Benchmark'], ['rebalance', 'Rebalancing'], ['fee', 'Advisory fee'], ['feeFreq', 'Fee collection'], ['name', 'Name']].forEach(([k, l]) => { if ((a[k] ?? '') !== (b[k] ?? '') && !(k === 'fee' && +a[k] === +b[k])) ch.push(`${l}: ${a[k] ?? '—'} → ${b[k] ?? '—'}`); });
+  [['benchmark', 'Benchmark'], ['rebalance', 'Rebalancing'], ['fee', 'Advisory fee'], ['feeFreq', 'Fee collection'], ['feeAccrue', 'Accrue unbilled fee'], ['name', 'Name']].forEach(([k, l]) => { if ((a[k] ?? '') !== (b[k] ?? '') && !(k === 'fee' && +a[k] === +b[k])) ch.push(`${l}: ${a[k] ?? '—'} → ${b[k] ?? '—'}`); });
   return ch;
 }
 function logModelChange(m, before, note) {

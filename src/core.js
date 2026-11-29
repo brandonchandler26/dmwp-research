@@ -721,9 +721,10 @@ function backtest(targets, al, i0, i1, reb) {
    method: 'D' daily accrual (fee/252 of value each day) · 'M' monthly, 'Q' quarterly, 'A' annually in arrears
    (fee/k of the period-end value, charged at the last close of each period) · 'QA' quarterly in advance
    (fee/4 of the value at the first close of each quarter). A period cut off by the start or end of the date range
-   is charged pro rata by calendar days (in arrears, the final partial period is accrued so short ranges stay comparable). */
+   is charged pro rata by calendar days. In arrears, the current unfinished period is only charged when `accrue` is on
+   (default off = fees taken on actual billing dates, like Koyfin and real account statements). */
 const FEE_METHODS = [['D', 'Daily accrual'], ['M', 'Monthly, in arrears'], ['Q', 'Quarterly, in arrears'], ['QA', 'Quarterly, in advance'], ['A', 'Annually, in arrears']];
-function applyFee(bt, feePct, method = 'D') {
+function applyFee(bt, feePct, method = 'D', accrue = false) {
   if (!feePct) return bt;
   const f = feePct / 100, n = bt.r.length, D = bt.dates;   // D[i+1] = date of return r[i]
   const charge = new Array(n).fill(0);
@@ -739,7 +740,7 @@ function applyFee(bt, feePct, method = 'D') {
       const [p0, p1] = bounds(d), span = p1 - p0;
       if (method === 'QA') {
         if (first) { const from = i === 0 ? dayMs(D[0]) : p0; charge[i] = f / k * Math.min(1, (p1 - Math.max(from, p0)) / span); }
-      } else if (last) {
+      } else if (last && (i < n - 1 || accrue)) {
         const from = Math.max(p0, dayMs(D[0])), to = i === n - 1 ? Math.min(p1, dayMs(d) + 864e5) : p1;
         charge[i] = f / k * Math.min(1, Math.max(0, (to - from) / span));
       }
@@ -748,6 +749,19 @@ function applyFee(bt, feePct, method = 'D') {
   const r2 = bt.r.map((x, i) => (1 + x) * (1 - charge[i]) - 1), val = [1];
   r2.forEach(x => val.push(val[val.length - 1] * (1 + x)));
   return { ...bt, gross: bt.r, r: r2, val, feeDaily: r2.map((x, i) => x - bt.r[i]), feeMethod: method };
+}
+/* Take the window [k0 .. end] (k0 = index into bt.dates) out of a backtest that ran continuously from inception,
+   so every date range sees the portfolio as it really was on its start date (drifted weights, fee billing schedule)
+   instead of a fresh portfolio reset to target weights. */
+function sliceBT(bt, k0) {
+  if (!k0) return bt;
+  const n = bt.r.length, sl = a => a ? a.slice(k0) : a, v0 = bt.val[k0];
+  const T = bt.T, o = { ...bt, r: sl(bt.r), dates: bt.dates.slice(k0), val: bt.val.slice(k0).map(v => v / v0) };
+  o.c = Object.fromEntries(T.map(t => [t, sl(bt.c[t])])); o.hr = Object.fromEntries(T.map(t => [t, sl(bt.hr[t])])); o.wd = Object.fromEntries(T.map(t => [t, sl(bt.wd[t])]));
+  o.avgw = Object.fromEntries(T.map(t => [t, o.wd[t].reduce((a, x) => a + x, 0) / Math.max(1, n - k0)]));
+  if (bt.gross) o.gross = sl(bt.gross); if (bt.feeDaily) o.feeDaily = sl(bt.feeDaily);
+  o.switches = (bt.switches || []).filter(d => d > o.dates[0]);
+  return o;
 }
 const tgOf = hs => { const g = {}; (hs || []).filter(h => h.t && h.w > 0).forEach(h => g[h.t] = (g[h.t] || 0) + h.w); return g; };
 /* allocation schedule: past versions (effective dates) + current weights */
@@ -765,7 +779,7 @@ async function modelSeries(ref) {
   try {
     const al = await alignSeries(tickersOf(m), proxiesOf([m]));
     if (al.dates.length < 2) return null;
-    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee, m.feeFreq);
+    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee, m.feeFreq, m.feeAccrue);
     const ac = bt.val.map(v => v * 100);
     return { t: ref, d: bt.dates, o: ac, h: ac, l: ac, c: ac, ac, v: ac.map(() => 0), src: 'model', _prep: true };
   } finally { MODEL_STACK.delete(m.id); }
@@ -822,9 +836,10 @@ async function runModel(model, period, toDate) {
   const al = await alignSeries(all, proxiesOf([model]));
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
-  const bt = applyFee(backtest(scheduleOf(model), al, i0, i1, model.rebalance || 'Q'), model.fee, model.feeFreq);
+  // one continuous run from the earliest common date, then the requested window is cut out of it
+  const bt = sliceBT(applyFee(backtest(scheduleOf(model), al, 0, i1, model.rebalance || 'Q'), model.fee, model.feeFreq, model.feeAccrue), i0);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
-  const bb = backtest(bg, al, i0, i1, 'M');
+  const bb = sliceBT(backtest(bg, al, 0, i1, 'M'), i0);
   const { rf, src } = await riskFree(al, i0, i1);
   const sp = perfStats(bt, bb, rf), sb = perfStats(bb, null, rf);
   const Rp = sp.R, Rb = sb.R;
@@ -958,8 +973,8 @@ async function runSet(models, benchStr, period) {
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const { rf, src } = await riskFree(al, i0, i1);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
-  const bb = backtest(bg, al, i0, i1, 'M');
-  const res = models.map(m => { const tg = scheduleOf(m); const bt = applyFee(backtest(tg, al, i0, i1, m.rebalance || 'Q'), m.fee, m.feeFreq); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
+  const bb = sliceBT(backtest(bg, al, 0, i1, 'M'), i0);
+  const res = models.map(m => { const tg = scheduleOf(m); const bt = sliceBT(applyFee(backtest(tg, al, 0, i1, m.rebalance || 'Q'), m.fee, m.feeFreq, m.feeAccrue), i0); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
   return { al, i0, i1, rf, rfSrc: src, bb, sb: perfStats(bb, null, rf), calB: calendarYears(bb), res, bench };
 }
 const PROXY_HINT = [[/tech/i, 'XLK'], [/large growth/i, 'QQQ'], [/large value/i, 'IWD'], [/large blend/i, 'SPY'], [/mid/i, 'IJH'], [/small/i, 'IWM'], [/foreign large|developed|eafe/i, 'EFA'], [/emerging/i, 'EEM'], [/high yield/i, 'HYG'], [/long gov|long-term/i, 'TLT'], [/short/i, 'SHY'], [/bond|core/i, 'AGG'], [/health/i, 'XLV'], [/financ/i, 'XLF'], [/energy|natural res/i, 'XLE'], [/real estate/i, 'VNQ'], [/utilit/i, 'XLU'], [/communica/i, 'VOX'], [/consumer cyc|discret/i, 'XLY'], [/consumer def|staples/i, 'XLP'], [/semicond/i, 'SMH'], [/industr/i, 'XLI'], [/dividend/i, 'DVY']];
