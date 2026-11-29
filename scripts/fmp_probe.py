@@ -68,7 +68,14 @@ PROBES = [
     ("institutional-ownership/industry-summary", {"year": 2026, "quarter": 3}),
     ("institutional-ownership/search", {"name": "berkshire"}), ("institutional-ownership/holders-search", {"name": "berkshire"}),
     ("cik-search", {"name": "berkshire"}), ("search-cik", {"cik": "0001067983"}),
-    ("historical-price-eod/light", {"symbol": "^N225", "from": "2016-01-01"}), ("funds/disclosure", {"symbol": "VFIAX", "year": 2026, "quarter": 2}),
+    ("historical-price-eod/light", {"symbol": "^N225", "from": "2016-01-01"}),
+    # round 4: replace the last Yahoo fields
+    ("funds/disclosure", {"symbol": "SCHG", "year": 2026, "quarter": 2}), ("funds/disclosure", {"symbol": "AGG", "year": 2026, "quarter": 2}),
+    ("funds/disclosure-dates", {"symbol": "AGG"}), ("ratios-ttm-bulk", {}), ("key-metrics-ttm-bulk", {}), ("profile-bulk", {"part": 0}),
+    ("historical-price-eod/full", {"symbol": "FAGCX", "from": "2026-11-01"}), ("historical-price-eod/dividend-adjusted", {"symbol": "FAGCX", "from": "2026-11-01"}),
+    ("historical-price-eod/full", {"symbol": "^MID", "from": "2026-11-01"}), ("historical-price-eod/full", {"symbol": "^SML", "from": "2026-11-01"}),
+    ("historical-price-eod/full", {"symbol": "^SP400", "from": "2026-11-01"}), ("historical-price-eod/full", {"symbol": "^SP600", "from": "2026-11-01"}),
+    ("historical-price-eod/full", {"symbol": "SIUSD", "from": "2000-01-01", "to": "2000-02-01"}), ("historical-price-eod/full", {"symbol": "HGUSD", "from": "2000-01-01", "to": "2000-02-01"}), ("funds/disclosure", {"symbol": "VFIAX", "year": 2026, "quarter": 2}),
 ]
 
 
@@ -102,6 +109,14 @@ def main():
         row["ok"] = row.get("status") == 200 and not row.get("error") and (row.get("rows") or 0) > 0
         out["results"].append(row)
         print(("OK  " if row["ok"] else "--  ") + path, params, row.get("rows"), row.get("error", ""))
+    # symbol finder: index / commodity lists filtered by name
+    try:
+        il = requests.get(B + "index-list", params={"apikey": KEY}, timeout=60).json()
+        out["indexFind"] = [r for r in il if any(k in (r.get("name") or "").lower() for k in ("400", "600", "midcap", "smallcap", "small cap", "mid cap"))][:40]
+        cl = requests.get(B + "commodities-list", params={"apikey": KEY}, timeout=60).json()
+        out["commodities"] = [(r.get("symbol"), r.get("name")) for r in cl]
+    except Exception as e:  # noqa
+        out["findErr"] = str(e)[:150]
     # can a web page call FMP directly? (needs Access-Control-Allow-Origin)
     try:
         r = requests.get(B + "quote", params={"symbol": "AAPL", "apikey": KEY}, headers={"Origin": "https://brandonchandler26.github.io"}, timeout=30)
