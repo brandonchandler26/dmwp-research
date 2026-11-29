@@ -28,6 +28,38 @@ PROBES = [
     ("economic-calendar", {}), ("treasury-rates", {}), ("news/stock", {"symbols": "AAPL", "limit": 3}), ("sp500-constituent", {}),
     ("insider-trading/search", {"symbol": "AAPL", "limit": 3}), ("sector-performance-snapshot", {"date": "2026-11-27"}), ("exchange-market-hours", {"exchange": "NASDAQ"}),
     ("search-symbol", {"query": "FXAIX"}), ("search-cusip", {"cusip": "037833100"}),
+    # round 2: everything on the "not used yet" list
+    ("institutional-ownership/symbol-positions-summary", {"symbol": "AAPL", "year": 2026, "quarter": 2}),
+    ("institutional-ownership/extract-analytics/holder", {"symbol": "AAPL", "year": 2026, "quarter": 2, "limit": 5}),
+    ("institutional-ownership/latest", {"limit": 3}),
+    ("balance-sheet-statement", {"symbol": "AAPL", "limit": 1}), ("cash-flow-statement", {"symbol": "AAPL", "limit": 1}),
+    ("financial-growth", {"symbol": "AAPL", "limit": 1}), ("financial-scores", {"symbol": "AAPL"}), ("discounted-cash-flow", {"symbol": "AAPL"}),
+    ("income-statement", {"symbol": "AAPL", "period": "quarter", "limit": 1}),
+    ("earning-call-transcript-dates", {"symbol": "AAPL"}), ("earning-call-transcript", {"symbol": "AAPL", "year": 2026, "quarter": 3}),
+    ("biggest-gainers", {}), ("biggest-losers", {}), ("most-actives", {}),
+    ("historical-sector-performance", {"sector": "Energy", "from": "2026-11-01"}), ("industry-performance-snapshot", {"date": "2026-11-27"}),
+    ("sector-pe-snapshot", {"date": "2026-11-27"}),
+    ("company-screener", {"marketCapMoreThan": 100000000000, "limit": 3}), ("company-screener", {"isEtf": "true", "limit": 2}),
+    ("historical-chart/15min", {"symbol": "SPY"}), ("historical-chart/1hour", {"symbol": "SPY"}), ("historical-chart/5min", {"symbol": "^GSPC"}),
+    ("historical-chart/5min", {"symbol": "ES=F"}), ("historical-chart/5min", {"symbol": "ESUSD"}),
+    ("economic-indicators", {"name": "GDP"}), ("economic-indicators", {"name": "CPI"}), ("economic-indicators", {"name": "unemploymentRate"}),
+    ("economic-indicators", {"name": "federalFunds"}), ("economic-indicators", {"name": "inflationRate"}), ("market-risk-premium", {}),
+    ("treasury-rates", {"from": "2023-01-01", "to": "2026-11-27"}),
+    ("nasdaq-constituent", {}), ("dowjones-constituent", {}), ("historical-sp500-constituent", {}),
+    ("revenue-product-segmentation", {"symbol": "AAPL"}), ("revenue-geographic-segmentation", {"symbol": "AAPL"}),
+    ("key-executives", {"symbol": "AAPL"}), ("governance-executive-compensation", {"symbol": "AAPL"}),
+    ("sec-filings-search/symbol", {"symbol": "AAPL", "from": "2026-08-01", "to": "2026-11-27", "limit": 3}),
+    ("news/press-releases", {"symbols": "AAPL", "limit": 2}), ("price-target-news", {"symbol": "AAPL", "limit": 2}),
+    ("grades", {"symbol": "AAPL", "limit": 3}), ("grades-news", {"symbol": "AAPL", "limit": 2}), ("price-target-summary", {"symbol": "AAPL"}),
+    ("ipos-calendar", {}), ("splits-calendar", {}), ("shares-float", {"symbol": "AAPL"}), ("stock-peers", {"symbol": "AAPL"}),
+    ("batch-commodity-quotes", {}), ("batch-forex-quotes", {}), ("batch-crypto-quotes", {}), ("batch-index-quotes", {}),
+    ("quote", {"symbol": "GCUSD"}), ("quote", {"symbol": "CLUSD"}), ("quote", {"symbol": "BTCUSD"}), ("quote", {"symbol": "EURUSD"}), ("quote", {"symbol": "^VIX"}),
+    ("historical-price-eod/full", {"symbol": "CLUSD", "from": "2026-11-20"}), ("historical-price-eod/full", {"symbol": "BTCUSD", "from": "2026-11-20"}),
+    ("historical-price-eod/full", {"symbol": "DX-Y.NYB", "from": "2026-11-20"}), ("historical-price-eod/full", {"symbol": "^TNX", "from": "2026-11-20"}),
+    ("senate-latest", {"limit": 2}), ("house-latest", {"limit": 2}), ("senate-trades", {"symbol": "NVDA"}), ("house-trades", {"symbol": "NVDA"}),
+    ("eod-bulk", {"date": "2026-11-27"}), ("commodities-list", {}), ("cryptocurrency-list", {}), ("forex-list", {}), ("index-list", {}),
+    ("stock-list", {}), ("etf-list", {}), ("profile-cusip", {"cusip": "037833100"}), ("search-name", {"query": "vanguard total"}),
+    ("mutual-fund-holdings", {"symbol": "VFIAX"}), ("funds/disclosure", {"symbol": "VFIAX", "year": 2026, "quarter": 2}),
 ]
 
 
@@ -47,8 +79,12 @@ def main():
             elif isinstance(js, list):
                 row["rows"] = len(js); row["fields"] = sorted(js[0].keys()) if js and isinstance(js[0], dict) else None
                 row["sample"] = js[:2] if path not in ("historical-chart/1min",) else js[:1]
+                if path.startswith("earning-call-transcript") and js and isinstance(js[0], dict) and "content" in js[0]:
+                    row["sample"] = [{**js[0], "content": str(js[0]["content"])[:300]}]
             elif isinstance(js, dict):
                 row["rows"] = 1; row["fields"] = sorted(js.keys()); row["sample"] = js
+            elif r.status_code == 200 and r.text and "," in r.text[:200]:
+                lines = r.text.splitlines(); row["rows"] = len(lines) - 1; row["fields"] = lines[0].split(","); row["sample"] = lines[1:3]
             else:
                 row["error"] = (r.text or "")[:200].replace(KEY, "***")
         except Exception as e:  # noqa
