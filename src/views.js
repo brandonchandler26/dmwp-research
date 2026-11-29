@@ -144,7 +144,8 @@ async function vChart(t) {
   t = (t || LS.get('dmwp:lastT', 'SPY')).toUpperCase(); LS.set('dmwp:lastT', t);
   if (pending(t)) await OD.profile(t);
   const S = LS.get('dmwp:chart', {});
-  S.range = S.range || '1Y'; S.type = S.type || 'candle'; S.ind = S.ind || { sma50: 1, sma200: 1, vol: 1, rsi: 1 };
+  S.range = S.range || '1Y'; S.type = S.type || 'candle';
+  if (!S.scaleV2) { S.scale = 'log'; S.scaleV2 = 1; }  /* log scale is the default everywhere */ S.ind = S.ind || { sma50: 1, sma200: 1, vol: 1, rsi: 1 };
   S.colors = Object.assign({}, CH_DEF, S.colors || {}); S.cmpColors = S.cmpColors || {};
   S.cmpList = S.cmpList || (S.cmp ? S.cmp.split(/[\s,;]+/).filter(Boolean) : []);
   const col = k => S.colors[k];
@@ -156,7 +157,7 @@ async function vChart(t) {
   <div class="card chartcard" style="margin-top:10px">
     <div class="row between" style="margin-bottom:8px"><div class="seg" id="rng">${RANGES.map(([l]) => `<button class="${S.range === l ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="row"><div class="seg" id="typ">${[['candle', 'Candle'], ['ohlc', 'Bars'], ['line', 'Line'], ['area', 'Area']].map(([x, lb]) => `<button data-v="${x}" class="${S.type === x ? 'on' : ''}">${lb}</button>`).join('')}</div>
-      <div class="seg" id="scl">${[['auto', 'Auto'], ['lin', 'Linear'], ['log', 'Log']].map(([k, l]) => `<button data-v="${k}" class="${(S.scale || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
+      <div class="seg" id="scl">${[['log', 'Log'], ['lin', 'Linear']].map(([k, l]) => `<button data-v="${k}" class="${S.scale === k ? 'on' : ''}">${l}</button>`).join('')}</div></div></div>
     <div class="row" style="margin-bottom:8px" id="inds">
       <span class="chip on" style="cursor:default">${swatch('main', col('main'), 'Price line color')}${esc(t.replace('^', ''))}</span>
       <span class="chip on" style="cursor:default">${swatch('up', col('up'), 'Up-day color')}${swatch('down', col('down'), 'Down-day color')}Up / down</span>
@@ -250,8 +251,7 @@ async function drawMain(t, S) {
   if (agg) { const A = aggregateBars(x, o, h, l, c, v, i0, agg); idx = A.end; X = A.x; O = A.o; Hh = A.h; Lw = A.l; Cc = A.c; V = A.v; note += (agg === 'W' ? 'Weekly' : 'Monthly') + (S.type === 'ohlc' ? ' bars' : ' candles') + ' at this range (indicators use daily data). '; }
   else { idx = Array.from({ length: n - i0 }, (_, k) => i0 + k); const sl = a => a.slice(i0); X = sl(x); O = sl(o); Hh = sl(h); Lw = sl(l); Cc = sl(c); V = sl(v); }
   const pick = a => idx.map(i => a[i]);   // sample a full-length daily series at the shown bars
-  const auto = !intra && ['5Y', '10Y', 'Max'].includes(S.range);
-  const useLog = (S.scale === 'log' || (!S.scale || S.scale === 'auto') && auto) && !pct;
+  const useLog = S.scale !== 'lin';
   const cfg = { x: X, intraday: intra, days, pct, agg, log: useLog, bg: '#FFFFFF', colors: { up: C.up, down: C.down },
     series: [{ name: t.replace('^', ''), o: O, h: Hh, l: Lw, c: Cc, y: Cc, type: pct ? 'line' : S.type, color: C.main }], overlays: [], bands: [], panes: [] };
   if (S.ind.sma50) cfg.overlays.push({ name: 'SMA 50', y: pick(Ind.sma(c, 50)), color: C.sma50 });
@@ -273,7 +273,7 @@ async function drawMain(t, S) {
     if (!intra) cfg.series[0].y = full.ac.slice(i0);
     note += 'Compare mode: % change from the first visible day' + (intra ? '.' : ', total return (dividends included).');
   }
-  if (useLog) note += ' Log scale: equal distances are equal % moves.';
+  if (useLog) note += ' Log scale.';
   CH.set(cfg);
   $('#chNote').textContent = note.trim();
 }
@@ -339,7 +339,7 @@ async function analyze(m) {
       <p class="tiny muted">Calendar years are clipped to the analysis window. Hypothetical, back-tested model performance using fund total returns (expense ratios are already inside fund prices); no advisory fee or trading costs. Not indicative of future results.</p>`;
     const ch = new Chart($('#mChart')); $('#mChart').style.height = '340px';
     const ddB = []; let pk = 1; r.bb.val.forEach(v => { pk = Math.max(pk, v); ddB.push(v / pk - 1); });
-    ch.set({ x: r.bt.dates, series: [{ name: 'Model', y: r.bt.val.map(v => v * 10000), type: 'line', color: cssv('--c1') }, { name: 'Benchmark', y: r.bb.val.map(v => v * 10000), type: 'line', color: '#D4AF37' }], panes: [{ kind: 'dd', y: sp.dd, y2: ddB }], yfmt: v => '$' + fmt.big(v) });
+    ch.set({ log: true, x: r.bt.dates, series: [{ name: 'Model', y: r.bt.val.map(v => v * 10000), type: 'line', color: cssv('--c1') }, { name: 'Benchmark', y: r.bb.val.map(v => v * 10000), type: 'line', color: '#D4AF37' }], panes: [{ kind: 'dd', y: sp.dd, y2: ddB }], yfmt: v => '$' + fmt.big(v) });
   } else if (tab === 'Contribution') {
     const rows = r.contrib.slice().sort((a, b) => b.ct - a.ct);
     const mx = Math.max(...rows.map(x => Math.abs(x.ct)), 1e-9), mxa = Math.max(...rows.map(x => Math.abs(x.act)), 1e-9);
@@ -417,7 +417,7 @@ async function vCompare() {
   const { rf } = await riskFree(al, i0, i1);
   const res = models.map(m => { const tg = {}; m.holdings.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, bt, s: perfStats(bt, null, rf) }; });
   const colors = ['#00205B', '#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6', '#5C8A2E'];
-  new Chart($('#cChart')).set({ x: res[0].bt.dates, series: res.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * 10000), type: 'line', color: k === 0 ? cssv('--c1') : colors[k % 6] })), yfmt: v => '$' + fmt.big(v) });
+  new Chart($('#cChart')).set({ log: true, x: res[0].bt.dates, series: res.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * 10000), type: 'line', color: k === 0 ? cssv('--c1') : colors[k % 6] })), yfmt: v => '$' + fmt.big(v) });
   $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${fmt.pct(r.s.ann)}</td><td>${fmt.pct(r.s.vol)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
   <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test.</p>`;
 }
@@ -448,7 +448,7 @@ async function vFunds(t) {
   QW.watch([t]);
   if ($('#fTrack')) $('#fTrack').onclick = () => { WS.holdingsTrack.push(t); saveWS(); toast(GH.ok() ? 'Tracking — holdings arrive after the next morning run' : 'Added. Turn on GitHub sync in Settings so the data robot picks it up.'); vFunds(t); };
   const s = await prices(t);
-  if (s) new Chart($('#fChart')).set({ x: s.d.slice(-1260), series: [{ name: t, y: s.ac.slice(-1260), type: 'area' }], yfmt: v => v.toFixed(0) });
+  if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(-1260), series: [{ name: t, y: s.ac.slice(-1260), type: 'area' }], yfmt: v => v.toFixed(0) });
   const fh = await holdingsOf(t);
   // sector
   let secs = {};

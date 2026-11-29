@@ -36,10 +36,13 @@ class Chart {
     const plotW = W - padL - padR, step = plotW / Math.max(1, n);
     const X = i => padL + step * (i + 0.5);
     // transform for pct mode
+    // % mode: linear plots % change; log plots growth ratios (labels still read as %)
+    const logPct = cfg.log && cfg.pct;
     const tf = (arr) => {
       if (!cfg.pct || !arr) return arr;
-      const b = arr.find(v => v !== null && v !== undefined); return arr.map(v => v === null || v === undefined ? null : (v / b - 1) * 100);
+      const b = arr.find(v => v !== null && v !== undefined); return arr.map(v => v === null || v === undefined ? null : logPct ? v / b : (v / b - 1) * 100);
     };
+    const asPct = v => logPct ? (v - 1) * 100 : v;
     const S = cfg.series.map(s => ({ ...s, y: tf(s.y || s.c), o: cfg.pct ? null : s.o, h: cfg.pct ? null : s.h, l: cfg.pct ? null : s.l, c: cfg.pct ? null : s.c }));
     const O = (cfg.overlays || []).map(o => ({ ...o, y: cfg.pct ? tf(o.y) : o.y }));
     const B = cfg.pct ? [] : (cfg.bands || []);
@@ -50,20 +53,21 @@ class Chart {
     if (!isFinite(mn)) { mn = 0; mx = 1; }
     const pad = (mx - mn) * 0.06 || Math.abs(mx) * 0.02 || 1; mn -= pad; mx += pad;
     const volH = cfg.vol ? mainH * 0.18 : 0;
-    const useLog = cfg.log && !cfg.pct && mn > 0;
+    const useLog = cfg.log && mn + pad > 0;
     if (useLog) { const a = Math.log(mn + pad), b = Math.log(mx - pad), p2 = (b - a) * 0.06 || 0.02; mn = Math.exp(a - p2); mx = Math.exp(b + p2); }
     const lmn = Math.log(Math.max(mn, 1e-9)), lmx = Math.log(mx);
     const Y = useLog ? (v => padT + (lmx - Math.log(v)) / (lmx - lmn) * (mainH - volH * 0.6)) : (v => padT + (mx - v) / (mx - mn) * (mainH - volH * 0.6));
-    this.L = { n, X, Y, step, padL, padR, padT, mainH, W, H, axisH, subH, mn, mx, plotW, S, O, panes };
+    this.L = { n, X, Y, step, padL, padR, padT, mainH, W, H, axisH, subH, mn, mx, plotW, S, O, panes, asPct };
     g.clearRect(0, 0, W, H);
     if (cfg.bg) { g.fillStyle = cfg.bg; g.fillRect(0, 0, W, H); }
     g.font = '11px ' + cssv('--mono'); g.textBaseline = 'middle';
     // grid + y labels
-    const ticks = useLog ? logTicks(mn, mx, Math.max(3, Math.floor(mainH / 50))) : niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
-    const yf = cfg.yfmt || (v => cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(Math.abs(mx - mn) < 5 ? 1 : 0) + '%' : fmtAxis(v, mx - mn));
+    const ticks = logPct ? niceTicks((mn - 1) * 100, (mx - 1) * 100, Math.max(3, Math.floor(mainH / 50))).map(p => 1 + p / 100).filter(r => r > 0) : useLog ? logTicks(mn, mx, Math.max(3, Math.floor(mainH / 50))) : niceTicks(mn, mx, Math.max(3, Math.floor(mainH / 60)));
+    const pctSpan = Math.abs(asPct(mx) - asPct(mn));
+    const yf = cfg.yfmt || (v => cfg.pct ? (asPct(v) > 0 ? '+' : '') + asPct(v).toFixed(pctSpan < 5 ? 1 : 0) + '%' : fmtAxis(v, mx - mn));
     g.strokeStyle = col.grid; g.fillStyle = col.muted; g.lineWidth = 1;
     ticks.forEach(t => { const y = Y(t); if (y < padT || y > padT + mainH) return; g.beginPath(); g.moveTo(padL, y); g.lineTo(W - padR, y); g.stroke(); g.fillText(yf(t), W - padR + 6, y); });
-    if (cfg.pct) { g.strokeStyle = col.muted; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, Y(0)); g.lineTo(W - padR, Y(0)); g.stroke(); g.setLineDash([]); }
+    if (cfg.pct) { const z = Y(logPct ? 1 : 0); g.strokeStyle = col.muted; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(padL, z); g.lineTo(W - padR, z); g.stroke(); g.setLineDash([]); }
     // x labels
     const xl = Math.max(2, Math.floor(plotW / 90)); const xs = n / xl;
     g.fillStyle = col.muted; g.textAlign = 'center';
@@ -165,9 +169,9 @@ class Chart {
     cfg.series.forEach((s, si) => {
       const c = s.color || cssv('--c' + (si + 1));
       if (!cfg.pct && s.o && s.c[i] !== null && si === 0) parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} O ${fmt.p(s.o[i])} H ${fmt.p(s.h[i])} L ${fmt.p(s.l[i])} C <b>${fmt.p(s.c[i])}</b>`);
-      else { const v = L.S[si].y[i]; parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} <b>${v === null || v === undefined ? '—' : cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : fmt.p(v)}</b>`); }
+      else { let v = L.S[si].y[i]; if (cfg.pct && v !== null && v !== undefined) v = L.asPct(v); parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} <b>${v === null || v === undefined ? '—' : cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : fmt.p(v)}</b>`); }
     });
-    (cfg.overlays || []).forEach((o, k) => { const v = L.O[k].y[i]; if (v !== null && v !== undefined) parts.push(`<span style="color:${o.color}">—</span> ${esc(o.name)} ${cfg.pct ? v.toFixed(2) + '%' : fmt.p(v)}`); });
+    (cfg.overlays || []).forEach((o, k) => { const v = L.O[k].y[i]; if (v !== null && v !== undefined) parts.push(`<span style="color:${o.color}">—</span> ${esc(o.name)} ${cfg.pct ? L.asPct(v).toFixed(2) + '%' : fmt.p(v)}`); });
     if (cfg.vol && cfg.vol.v[i]) parts.push(`Vol ${fmt.big(cfg.vol.v[i])}`);
     (cfg.panes || []).forEach(p => {
       if (p.kind === 'rsi' && p.y[i] !== null) parts.push(`RSI ${p.y[i].toFixed(1)}`);
@@ -212,5 +216,6 @@ function xLabel(x, cfg, n, full) {
   }
   const [y, m, d] = x.split('-'); const mo = MON[+m - 1];
   if (full) return (cfg.agg === 'W' ? 'Week of ' : cfg.agg === 'M' ? '' : '') + (cfg.agg === 'M' ? `${mo} ${y}` : `${mo} ${+d}, ${y}`);
-  return n > 400 ? `${mo} '${y.slice(2)}` : `${mo} ${+d}`;
+  const spanDays = (Date.parse(cfg.x[cfg.x.length - 1]) - Date.parse(cfg.x[0])) / 864e5;
+  return spanDays > 400 ? `${mo} '${y.slice(2)}` : `${mo} ${+d}`;
 }
