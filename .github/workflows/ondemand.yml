@@ -30,6 +30,12 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
         run: python scripts/fetch_one.py "$TICKERS"
+      - name: Research for the new tickers (FMP)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+          TICKERS: ${{ github.event.client_payload.tickers || inputs.tickers }}
+        run: python scripts/fetch_research.py "$TICKERS"
+        continue-on-error: true
       - name: Commit
         run: |
           bash scripts/commit_push.sh "data: on-demand $TICKERS" data

@@ -45,6 +45,11 @@ jobs:
       - name: Treasury yields (FRED)
         run: python scripts/fetch_macro.py
         continue-on-error: true
+      - name: Company research + calendars (FMP)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fetch_research.py
+        continue-on-error: true
       - name: Which keys are set (no values recorded)
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
