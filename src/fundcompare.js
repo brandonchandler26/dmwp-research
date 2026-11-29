@@ -22,7 +22,7 @@ async function fcFacts(t) {
   if (!M.sectors && R && R.sectors) M.sectors = Object.fromEntries(R.sectors.map(x => [x.sector, fmp_pct(x.weightPercentage)]).filter(x => x[1]));
   M._countries = R && R.countries ? R.countries.map(x => [x.country, fmp_pct(x.weightPercentage)]).filter(x => x[1]) : null;
   if (!M._countries) { const fp = await fundProfile(t).catch(() => null); if (fp && fp.country) M._countries = Object.entries(fp.country).map(([k, v]) => [k, +v]); }
-  if (!M._countries && M.countriesNP) { const dn = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })(); M._countries = Object.entries(M.countriesNP).map(([k, v]) => [dn ? dn.of(k) || k : k, +v]); }
+  if (!M._countries && M.countriesNP) { const dn = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })(); const agg = {}; Object.entries(M.countriesNP).forEach(([k, v]) => { let n = 'Other / unclassified'; if (/^[A-Z]{2}$/.test(k) && k !== 'XX') { try { n = dn ? dn.of(k) : k; } catch (e) { } } agg[n] = (agg[n] || 0) + +v; }); M._countries = Object.entries(agg); }
   M._price = q.price; M._desc = i.description || p.description;
   return M;
 }
