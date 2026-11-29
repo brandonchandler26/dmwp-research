@@ -1,9 +1,11 @@
 {
- "at": "2026-11-29T17:30:13Z",
- "ok": 5,
+ "at": "2026-11-29T17:47:07Z",
+ "ok": 7,
+ "returns": true,
  "sectors": true,
  "econ": true,
  "indexes": true,
  "screener": true,
- "smart": true
+ "smart": true,
+ "managers": true
 }
