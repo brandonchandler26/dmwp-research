@@ -102,7 +102,20 @@ def main():
             problems.append("Intraday quotes are more than an hour old")
             rerun.add("intraday.yml")
 
-    # 4. workspace file must parse (it is the GitHub copy of your models & watchlists)
+    # 4. FMP datasets (only once the FMP robot has produced them)
+    for f, label, hrs, job in (("market/sectors.json", "Sector performance", 30, "daily.yml"), ("macro/econ.json", "Economic data", 30, "daily.yml"),
+                               ("market/screener.json", "Screener", 54, "daily.yml"), ("calendar.json", "Calendars", 30, "daily.yml")):
+        j = load_json(DATA / f, None)
+        if j is not None and age_h(j.get("at")) > hrs and now.isoweekday() <= 6:
+            problems.append(f"{label} data is more than {hrs} hours old")
+            rerun.add(job)
+    if now.isoweekday() <= 5 and 10 <= now.hour < 16:
+        p = load_json(DATA / "market" / "pulse.json", None)
+        if p is not None and age_h(p.get("at")) > 1.0:
+            problems.append("Market pulse (movers, commodities, FX) is more than an hour old")
+            rerun.add("intraday.yml")
+
+    # 5. workspace file must parse (it is the GitHub copy of your models & watchlists)
     wsf = DATA.parent / "config" / "workspace.json"
     if wsf.exists():
         try:

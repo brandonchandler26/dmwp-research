@@ -1,15 +1,19 @@
-"""Company research + calendars from FMP (needs FMP_API_KEY).
+"""Company + fund research and calendars from FMP (needs FMP_API_KEY).
 
-  data/research/<T>.json   stocks: TTM ratios, key metrics, analyst price targets & ratings, estimates,
-                           5 years of income statements, earnings history + next date, insider trades, news
-                           funds:  news
-  data/calendar.json       next 45 days of earnings and dividends for your tickers (and the stocks inside
-                           the funds you own), plus US economic releases (last 3 days with actuals, next 14)
+  data/research/<T>.json     everything listed in config/fmp_research.json (stocks: profile, ratios, scores, DCF,
+                             10y/12q statements, growth, segments, estimates, ratings, price targets, earnings,
+                             transcript dates, executives & pay, 13F owners, ETFs holding it, insiders, Congress,
+                             news, press releases, SEC filings; funds: info, sectors, countries, news)
+  data/transcripts/<T>.json  latest earnings-call transcript (stocks)
+  data/calendar.json         earnings (yours + stocks inside your funds + all large caps), dividends,
+                             US economic releases, IPOs, splits
 Usage: fetch_research.py [TICKER ...]   (no args = whole universe)
 """
 import datetime as dt
+import json
 import sys
 import time
+from pathlib import Path
 
 import fmp
 from common import DATA, universe, load_json, save_json, safe_name, now_iso
@@ -19,40 +23,67 @@ def pick(d, keys):
     return {k: d.get(k) for k in keys if d and d.get(k) is not None}
 
 
-RATIO_KEYS = ["priceToEarningsRatioTTM", "forwardPriceToEarningsGrowthRatioTTM", "priceToEarningsGrowthRatioTTM", "priceToBookRatioTTM",
-              "priceToSalesRatioTTM", "priceToFreeCashFlowRatioTTM", "grossProfitMarginTTM", "operatingProfitMarginTTM", "netProfitMarginTTM",
-              "currentRatioTTM", "quickRatioTTM", "debtToEquityRatioTTM", "dividendYieldTTM", "dividendPayoutRatioTTM", "interestCoverageRatioTTM"]
-METRIC_KEYS = ["marketCap", "enterpriseValueTTM", "evToEBITDATTM", "evToSalesTTM", "freeCashFlowYieldTTM", "earningsYieldTTM",
-               "returnOnEquityTTM", "returnOnAssetsTTM", "returnOnInvestedCapitalTTM", "netDebtToEBITDATTM"]
-INC_KEYS = ["date", "fiscalYear", "period", "revenue", "grossProfit", "operatingIncome", "ebitda", "netIncome", "eps", "epsDiluted"]
+SPEC = json.loads((Path(__file__).resolve().parent.parent / "config" / "fmp_research.json").read_text())
+
+
+def fill(v, ctx):
+    if isinstance(v, str):
+        for k, x in ctx.items():
+            v = v.replace("{" + k + "}", str(x))
+    return v
+
+
+def run_spec(e, ctx):
+    rows = fmp.get(e["ep"], **{k: fill(v, ctx) for k, v in e.get("p", {}).items()})
+    if isinstance(rows, dict):
+        rows = [rows]
+    rows = [r for r in (rows or []) if isinstance(r, dict)]
+    if e.get("sort"):
+        rows.sort(key=lambda r: (r.get(e["sort"]) is not None, r.get(e["sort"]) or 0), reverse=True)
+    if e.get("keep"):
+        rows = [{k: r[k] for k in e["keep"] if r.get(k) is not None} for r in rows]
+    for f, n in (e.get("trunc") or {}).items():
+        for r in rows:
+            if isinstance(r.get(f), str) and len(r[f]) > n:
+                r[f] = r[f][:n].rsplit(" ", 1)[0] + "…"
+    if e.get("m") == "one":
+        return rows[0] if rows else None
+    return rows[: e.get("n", 50)]
 
 
 def research(t, kind):
-    out = {"t": t, "at": now_iso(), "src": "FMP"}
-    def safe(name, fn):
+    today = dt.date.today()
+    y, q = fmp.last_13f_quarter(today)
+    ctx = {"t": t, "y": y, "q": q, "d0": today.isoformat(), "d-365": (today - dt.timedelta(days=365)).isoformat()}
+    spec = SPEC["stock"] if kind == "EQUITY" else SPEC["fund"]
+    out = {"t": t, "at": now_iso(), "src": "FMP", "kind": "stock" if kind == "EQUITY" else "fund", "q13f": f"{y} Q{q}"}
+    from concurrent.futures import ThreadPoolExecutor
+    def one(e):
         try:
-            v = fn()
+            return e["k"], run_spec(e, ctx), None
+        except Exception as ex:  # noqa
+            return e["k"], None, f"{e['k']}: {str(ex)[:80]}"
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for k, v, err in ex.map(one, spec):
             if v:
-                out[name] = v
-        except Exception as e:  # noqa
-            out.setdefault("err", []).append(f"{name}: {str(e)[:80]}")
-    if kind == "EQUITY":
-        safe("ratios", lambda: pick(fmp.one("ratios-ttm", symbol=t), RATIO_KEYS))
-        safe("metrics", lambda: pick(fmp.one("key-metrics-ttm", symbol=t), METRIC_KEYS))
-        safe("target", lambda: fmp.one("price-target-consensus", symbol=t))
-        safe("grades", lambda: fmp.one("grades-consensus", symbol=t))
-        safe("estimates", lambda: sorted([pick(e, ["date", "epsAvg", "epsLow", "epsHigh", "revenueAvg", "numAnalystsEps"]) for e in (fmp.get("analyst-estimates", symbol=t, period="annual", limit=4) or [])], key=lambda x: x.get("date", "")))
-        safe("income", lambda: [pick(r, INC_KEYS) for r in (fmp.get("income-statement", symbol=t, limit=5) or [])])
-        def earn():
-            rows = fmp.get("earnings", symbol=t) or []
-            today = dt.date.today().isoformat()
-            past = [pick(r, ["date", "epsActual", "epsEstimated", "revenueActual", "revenueEstimated"]) for r in rows if r.get("date", "") <= today and r.get("epsActual") is not None][:8]
-            nxt = sorted([r for r in rows if r.get("date", "") > today], key=lambda r: r["date"])[:1]
-            return {"past": past, "next": pick(nxt[0], ["date", "epsEstimated", "revenueEstimated"]) if nxt else None}
-        safe("earnings", earn)
-        safe("insider", lambda: [pick(r, ["transactionDate", "reportingName", "typeOfOwner", "transactionType", "securitiesTransacted", "price", "securitiesOwned", "url"]) for r in (fmp.get("insider-trading/search", symbol=t, limit=12) or [])])
-    safe("news", lambda: [pick(n, ["publishedDate", "publisher", "site", "title", "url", "text"]) for n in (fmp.get("news/stock", symbols=t, limit=8) or [])])
+                out[k] = v
+            if err:
+                out.setdefault("err", []).append(err)
     return out
+
+
+def transcript(t, dates):
+    """Latest earnings-call transcript, saved once per quarter (it never changes afterwards)."""
+    if not dates:
+        return
+    d = dates[0]
+    f = DATA / "transcripts" / f"{safe_name(t)}.json"
+    old = load_json(f, None)
+    if old and old.get("year") == d.get("fiscalYear") and old.get("quarter") == d.get("quarter"):
+        return
+    rows = fmp.get("earning-call-transcript", symbol=t, year=d.get("fiscalYear"), quarter=d.get("quarter")) or []
+    if rows and rows[0].get("content"):
+        save_json(f, {"t": t, "year": d.get("fiscalYear"), "quarter": d.get("quarter"), "date": rows[0].get("date"), "content": rows[0]["content"], "src": "FMP"})
 
 
 def calendars(tickers, meta):
@@ -80,6 +111,26 @@ def calendars(tickers, meta):
                                   if r.get("country") == "US" and r.get("impact") in ("High", "Medium")], key=lambda r: r["date"])
     except Exception as e:  # noqa
         print("economic calendar fail", e)
+    try:
+        rows = fmp.get("ipos-calendar", **{"from": (today - dt.timedelta(days=14)).isoformat(), "to": (today + dt.timedelta(days=45)).isoformat()}) or []
+        cal["ipos"] = sorted([pick(r, ["symbol", "date", "company", "exchange", "actions", "shares", "priceRange", "marketCap"]) for r in rows
+                              if r.get("exchange") in ("NASDAQ", "NYSE", "AMEX", "NYSE American", "NYSE Arca")], key=lambda r: r["date"])
+    except Exception as e:  # noqa
+        print("ipo calendar fail", e)
+    try:
+        rows = fmp.get("splits-calendar", **{"from": (today - dt.timedelta(days=14)).isoformat(), "to": (today + dt.timedelta(days=60)).isoformat()}) or []
+        cal["splits"] = sorted([{**pick(r, ["symbol", "date", "numerator", "denominator", "splitType"]), "mine": r.get("symbol") in want}
+                                for r in rows if r.get("symbol") and "." not in r["symbol"]], key=lambda r: r["date"])
+    except Exception as e:  # noqa
+        print("split calendar fail", e)
+    try:
+        # whole-market earnings for the next 2 weeks (big names only) so the calendar isn't limited to your tickers
+        rows = fmp.get("earnings-calendar", **{"from": today.isoformat(), "to": (today + dt.timedelta(days=14)).isoformat()}) or []
+        scr = {r[0]: r[2] for r in ((load_json(DATA / "market" / "screener.json", {}) or {}).get("rows") or [])}
+        cal["earningsAll"] = sorted([{**pick(r, ["symbol", "date", "epsEstimated", "revenueEstimated", "epsActual"]), "mcap": scr[r["symbol"]]}
+                                     for r in rows if scr.get(r.get("symbol")) and scr[r["symbol"]] >= 10e9], key=lambda r: (r["date"], -r["mcap"]))
+    except Exception as e:  # noqa
+        print("earnings (all) fail", e)
     save_json(DATA / "calendar.json", cal, compact=False)
     print(f"calendar: {len(cal['earnings'])} earnings, {len(cal['dividends'])} dividends, {len(cal['economic'])} economic")
 
@@ -97,7 +148,15 @@ def main():
             print("research: time budget reached"); break
         kind = (meta.get(t) or {}).get("type")
         try:
-            save_json(DATA / "research" / f"{safe_name(t)}.json", research(t, "EQUITY" if kind == "EQUITY" else kind)); n += 1
+            r = research(t, "EQUITY" if kind == "EQUITY" else kind)
+            f = DATA / "research" / f"{safe_name(t)}.json"
+            old = load_json(f, None) or {}
+            # only rewrite when something other than the timestamp changed (keeps the git history small)
+            if {k: v for k, v in old.items() if k != "at"} != {k: v for k, v in json.loads(json.dumps(r)).items() if k != "at"}:
+                save_json(f, r)
+            n += 1
+            if kind == "EQUITY":
+                transcript(t, r.get("tdates"))
         except Exception as e:  # noqa
             print(f"research fail {t}: {e}")
     print(f"research saved for {n} tickers")

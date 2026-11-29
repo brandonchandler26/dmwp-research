@@ -83,6 +83,23 @@ def facts(t, kind):
             for a, b in (("etfCompany", "family"), ("holdingsCount", "nHold"), ("assetClass", "assetClass"), ("nav", "nav"), ("description", "desc"), ("website", "web")):
                 if i.get(a) not in (None, ""):
                     m[b] = i[a]
+        try:
+            sw = get("etf/sector-weightings", symbol=t) or []
+            secs = {sector_key(r["sector"]): round(pct(r.get("weightPercentage")) or 0, 2) for r in sw if r.get("sector")}
+            secs = {k: v for k, v in secs.items() if v}
+            if secs:
+                m["sectors"] = secs; m["sectorsSrc"] = "FMP"
+        except Exception as e:  # noqa
+            print(f"  fmp sectors fail {t}: {e}")
+    if kind == "EQUITY":
+        try:
+            r = one("ratios-ttm", symbol=t) or {}
+            if r.get("priceToEarningsRatioTTM"):
+                m["pe"] = round(float(r["priceToEarningsRatioTTM"]), 2)
+            if r.get("dividendYieldTTM") is not None:
+                m["divYield"] = round(float(r["dividendYieldTTM"]), 5)
+        except Exception as e:  # noqa
+            print(f"  fmp ratios fail {t}: {e}")
     p = one("profile", symbol=t)
     if p:
         for a, b in (("companyName", "name"), ("sector", "sector"), ("industry", "industry"), ("country", "country"), ("beta", "beta"),
@@ -97,3 +114,106 @@ def facts(t, kind):
     if m:
         m["factsSrc"] = "FMP"
     return m
+
+
+# ---------- shared helpers for the newer datasets ----------
+def pmap(fn, items, workers=8):
+    """Run fn over items in parallel threads -> {item: result or None}. FMP Ultimate allows ~3,000 calls/min."""
+    from concurrent.futures import ThreadPoolExecutor
+    out = {}
+    def run(x):
+        try:
+            return x, fn(x)
+        except Exception as e:  # noqa
+            print(f"  fmp {getattr(fn, '__name__', 'call')} fail {x}: {str(e)[:120]}")
+            return x, None
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for k, v in ex.map(run, list(items)):
+            out[k] = v
+    return out
+
+
+def ranged(path, start, end, key="date", depth=0, **params):
+    """Date-ranged endpoints cap how many rows one call returns (treasury-rates ~3 months, economic indicators
+    similar). Fetch the window; if the answer doesn't reach back to the window start, split it in half and retry."""
+    import datetime as dt
+    s, e = dt.date.fromisoformat(str(start)[:10]), dt.date.fromisoformat(str(end)[:10])
+    rows = get(path, **{**params, "from": s.isoformat(), "to": e.isoformat()}) or []
+    if not isinstance(rows, list):
+        return []
+    dates = sorted(str(r.get(key, ""))[:10] for r in rows if r.get(key))
+    short = dates and dates[0] > s.isoformat() and (e - s).days > 60   # windows of 60 days or less are accepted
+    if (short or (not dates and (e - s).days > 400)) and depth < 7:
+        mid = s + (e - s) / 2
+        a = ranged(path, s, mid, key, depth + 1, **params)
+        b = ranged(path, mid + dt.timedelta(days=1), e, key, depth + 1, **params)
+        seen, out = set(), []
+        for r in a + b + rows:
+            d = str(r.get(key, ""))[:10]
+            if d not in seen:
+                seen.add(d); out.append(r)
+        return out
+    return rows
+
+
+def last_13f_quarter(today=None):
+    """Latest calendar quarter whose 13F filings are in (due 45 days after quarter end)."""
+    import datetime as dt
+    d = (today or dt.date.today()) - dt.timedelta(days=46)
+    q = (d.month - 1) // 3          # quarters fully ended before d
+    y = d.year
+    if q == 0:
+        return y - 1, 4
+    return y, q
+
+
+# Yahoo-style futures symbols -> FMP's continuous commodity / spot symbols (first candidate that FMP lists wins)
+FUT_MAP = {
+    "ES=F": ["ESUSD"], "NQ=F": ["NQUSD"], "YM=F": ["YMUSD"], "RTY=F": ["RTYUSD"],
+    "ZN=F": ["ZNUSD", "ZNUSX"], "ZB=F": ["ZBUSD", "ZBUSX"], "ZT=F": ["ZTUSD", "ZTUSX"], "ZF=F": ["ZFUSD", "ZFUSX"],
+    "CL=F": ["CLUSD"], "BZ=F": ["BZUSD"], "NG=F": ["NGUSD"], "RB=F": ["RBUSD"], "HO=F": ["HOUSD"],
+    "GC=F": ["GCUSD"], "SI=F": ["SIUSD"], "HG=F": ["HGUSD"], "PL=F": ["PLUSD"], "PA=F": ["PAUSD"],
+    "ZC=F": ["ZCUSX", "ZCUSD"], "ZS=F": ["ZSUSX", "ZSUSD"], "ZW=F": ["ZWUSX", "KEUSX"], "KC=F": ["KCUSX"],
+    "DX-Y.NYB": ["DX-Y.NYB", "DXUSD"], "6E=F": ["EURUSD"], "BTC=F": ["BTCUSD"], "ETH=F": ["ETHUSD"],
+}
+# where the FMP symbol is spot rather than the futures contract, say so
+FUT_SPOT = {"6E=F": "EUR/USD spot", "BTC=F": "Bitcoin spot", "ETH=F": "Ether spot"}
+_FUT_CACHE = {}
+
+
+def fut_symbol(t):
+    """FMP symbol for a Yahoo futures ticker, or None if FMP doesn't carry it."""
+    if t not in FUT_MAP:
+        return t if not ("=" in t) else None
+    if "list" not in _FUT_CACHE:
+        try:
+            _FUT_CACHE["list"] = {r["symbol"] for r in (get("commodities-list") or []) if r.get("symbol")}
+        except Exception:  # noqa
+            _FUT_CACHE["list"] = set()
+    for c in FUT_MAP[t]:
+        if c in _FUT_CACHE["list"] or c in ("DX-Y.NYB", "EURUSD", "BTCUSD", "ETHUSD"):
+            return c
+    return None
+
+
+def intraday_bars(sym, interval="5min", days=14):
+    """FMP intraday bars -> {ts:[epoch s], o,h,l,c,v} oldest first. FMP stamps bars in New York time."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    today = dt.date.today()
+    rows = get(f"historical-chart/{interval}", symbol=sym, **{"from": (today - dt.timedelta(days=days)).isoformat(), "to": today.isoformat()}) or []
+    rows = sorted([r for r in rows if r.get("close") is not None and r.get("date")], key=lambda r: r["date"])
+    if not rows:
+        return None
+    ts = [int(dt.datetime.strptime(r["date"][:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ny).timestamp()) for r in rows]
+    return {"ts": ts, "o": [r.get("open") for r in rows], "h": [r.get("high") for r in rows], "l": [r.get("low") for r in rows],
+            "c": [r["close"] for r in rows], "v": [int(r.get("volume") or 0) for r in rows]}
+
+
+SECTOR_KEY = {"Real Estate": "realestate"}
+
+
+def sector_key(name):
+    """FMP 'Financial Services' -> the app's Yahoo-style key 'financial_services'."""
+    return SECTOR_KEY.get(name) or str(name).strip().lower().replace(" ", "_")

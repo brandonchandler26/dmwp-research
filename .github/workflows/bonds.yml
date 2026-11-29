@@ -26,6 +26,7 @@ jobs:
       - name: Look up
         env:
           CUSIPS: ${{ github.event.client_payload.cusips || inputs.cusips }}
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_cusip.py "$CUSIPS"
       - name: Commit
         env:

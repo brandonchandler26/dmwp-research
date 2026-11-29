@@ -299,16 +299,16 @@ FAMILY_GUESS = [("state street", "ssga"), ("spdr", "ssga"), ("invesco", "invesco
 
 
 def pick_adapters(t, cfg, meta):
-    """Issuer file first (official), then FMP if a key is set, then Yahoo top 10."""
+    """FMP first when a key is set (one source for every fund family), then the issuer's own file, then Yahoo top 10."""
     a = cfg.get("adapter", "auto")
-    tail = (["fmp"] if FMP_KEY else []) + ["top10"]
+    head = ["fmp"] if FMP_KEY else []
     if a == "invesco":
-        return ["invesco", "invesco_api"] + tail
-    if a != "auto":
-        return [a] + [x for x in tail if x != a]
+        return head + ["invesco", "invesco_api", "top10"]
+    if a not in ("auto", "fmp"):
+        return head + [a] + ["top10"]
     fam = _norm((meta.get(t) or {}).get("family"))
     chain = [ad for key, ad in FAMILY_GUESS if key in fam]
-    return chain[:1] + tail
+    return head + chain[:1] + ["top10"]
 
 
 def model_funds(ws, meta):

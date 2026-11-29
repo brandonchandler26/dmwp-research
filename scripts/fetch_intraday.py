@@ -1,4 +1,4 @@
-"""Intraday 5-minute bars (last 5 sessions) + a delayed quote board.
+"""Intraday 5-minute bars (last ~10 sessions, FMP; Yahoo fallback) + the quote board (FMP real-time).
 
 Runs every 15 minutes during market hours. Quotes here are ~15 min delayed;
 add a free Finnhub key in the app for real-time quotes on stocks/ETFs.
@@ -44,11 +44,17 @@ def fmp_quotes(tickers, quotes):
     import datetime as dt
     from zoneinfo import ZoneInfo
     n = 0
+    back = {}                      # FMP symbol -> our ticker (futures map to FMP's continuous contracts)
+    for t in tickers:
+        f = fmp.fut_symbol(t)
+        if f:
+            back[f] = t
     syms = [t for t in tickers if "=" not in t and not t.endswith(".NYB")]
-    for i in range(0, len(syms), 100):
+    fsyms = list(back)
+    for i in range(0, len(fsyms), 100):
         try:
-            for q in fmp.get("batch-quote", symbols=",".join(syms[i:i + 100])) or []:
-                t = q.get("symbol")
+            for q in fmp.get("batch-quote", symbols=",".join(fsyms[i:i + 100])) or []:
+                t = back.get(q.get("symbol"))
                 if not t or q.get("price") is None:
                     continue
                 quotes[t] = {**quotes.get(t, {}), "p": q["price"], "pc": q.get("previousClose"), "ts": q.get("timestamp"),
@@ -61,17 +67,12 @@ def fmp_quotes(tickers, quotes):
     ne = 0
     if kind and now.isoweekday() <= 5:
         meta = load_json(DATA / "meta.json", {}) or {}
-        for t in syms:
-            if t.startswith("^") or meta.get(t, {}).get("type") == "MUTUALFUND":
-                continue
-            try:
-                a = fmp.one("aftermarket-trade", symbol=t)
-                if a and a.get("price") and t in quotes:
-                    ts = int(a["timestamp"] / 1000) if a.get("timestamp", 0) > 1e11 else a.get("timestamp")
-                    quotes[t]["ext"] = {"kind": kind, "p": a["price"], "ts": ts, "base": quotes[t]["p"] if kind == "post" else quotes[t].get("pc")}
-                    ne += 1
-            except Exception as e:  # noqa
-                print(f"  fmp aftermarket fail {t}: {e}")
+        want = [t for t in syms if not t.startswith("^") and meta.get(t, {}).get("type") not in ("MUTUALFUND", "FUTURE") and t in quotes]
+        for t, a in fmp.pmap(lambda t: fmp.one("aftermarket-trade", symbol=t), want).items():
+            if a and a.get("price"):
+                ts = int(a["timestamp"] / 1000) if a.get("timestamp", 0) > 1e11 else a.get("timestamp")
+                quotes[t]["ext"] = {"kind": kind, "p": a["price"], "ts": ts, "base": quotes[t]["p"] if kind == "post" else quotes[t].get("pc")}
+                ne += 1
     print(f"FMP quotes: {n}, extended-hours: {ne}")
     return n
 
@@ -94,39 +95,60 @@ def finnhub_quotes(tickers, quotes):
     print(f"Finnhub quotes: {n}")
 
 
-def main():
+def save_bars(t, b, quotes):
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    save_json(DATA / "intraday" / f"{safe_name(t)}.json", {"t": t, **b})
+    day = [dt.datetime.fromtimestamp(x, ny).date() for x in b["ts"]]
+    last = day[-1]
+    i0 = day.index(last)
+    quotes[t] = {"p": round(float(b["c"][-1]), 4), "pc": round(float(b["c"][i0 - 1]), 4) if i0 > 0 else None, "ts": int(b["ts"][-1])}
+
+
+def yahoo_bars(chunk, quotes):
     import yfinance as yf
+    df = yf.download(chunk, period="10d", interval="5m", auto_adjust=False,
+                     group_by="ticker", threads=True, progress=False, prepost=False)
+    n = 0
+    for t in chunk:
+        try:
+            sub = (df[t] if (hasattr(df.columns, 'levels') and t in df.columns.get_level_values(0)) else df).dropna(subset=["Close"])
+            if sub.empty:
+                continue
+            save_bars(t, {"ts": [int(x.timestamp()) for x in sub.index], "o": sub["Open"].round(4).tolist(), "h": sub["High"].round(4).tolist(),
+                          "l": sub["Low"].round(4).tolist(), "c": sub["Close"].round(4).tolist(),
+                          "v": sub["Volume"].fillna(0).astype("int64").tolist(), "src": "Yahoo"}, quotes)
+            n += 1
+        except Exception as e:  # noqa
+            print(f"  intraday fail {t}: {e}")
+    return n
+
+
+def main():
     tickers = [t for t in universe()]
     quotes = {}
-    for i in range(0, len(tickers), 40):
-        chunk = tickers[i:i + 40]
-        df = yf.download(chunk, period="10d", interval="5m", auto_adjust=False,
-                         group_by="ticker", threads=True, progress=False, prepost=False)
-        for t in chunk:
-            try:
-                sub = (df[t] if (hasattr(df.columns, 'levels') and t in df.columns.get_level_values(0)) else df).dropna(subset=["Close"])
-                if sub.empty:
-                    continue
-                save_json(DATA / "intraday" / f"{safe_name(t)}.json", {
-                    "t": t,
-                    "ts": [int(x.timestamp()) for x in sub.index],
-                    "o": sub["Open"].round(4).tolist(),
-                    "h": sub["High"].round(4).tolist(),
-                    "l": sub["Low"].round(4).tolist(),
-                    "c": sub["Close"].round(4).tolist(),
-                    "v": sub["Volume"].fillna(0).astype("int64").tolist(),
-                })
-                days = sorted({x.date() for x in sub.index})
-                last_day = days[-1]
-                today = sub[[x.date() == last_day for x in sub.index]]
-                prev = sub[[x.date() < last_day for x in sub.index]]
-                quotes[t] = {
-                    "p": round(float(today["Close"].iloc[-1]), 4),
-                    "pc": round(float(prev["Close"].iloc[-1]), 4) if not prev.empty else None,
-                    "ts": int(today.index[-1].timestamp()),
-                }
-            except Exception as e:  # noqa
-                print(f"  intraday fail {t}: {e}")
+    done = set()
+    if fmp.on():
+        # 5-minute bars from FMP (regular session for stocks/ETFs; futures trade nearly around the clock)
+        def bars(t):
+            sym = fmp.fut_symbol(t)
+            if not sym or (len(t) == 5 and t.endswith("X")):      # mutual funds have no intraday bars
+                return None
+            return fmp.intraday_bars(sym)
+        for t, b in fmp.pmap(bars, tickers).items():
+            if b and b["ts"]:
+                try:
+                    save_bars(t, {**b, "src": "FMP"}, quotes); done.add(t)
+                except Exception as e:  # noqa
+                    print(f"  save fail {t}: {e}")
+        print(f"FMP intraday bars: {len(done)}/{len(tickers)}")
+    rest = [t for t in tickers if t not in done and not (len(t) == 5 and t.endswith("X"))]
+    for i in range(0, len(rest), 40):
+        try:
+            print(f"Yahoo intraday fallback: {yahoo_bars(rest[i:i + 40], quotes)}")
+        except Exception as e:  # noqa
+            print(f"  yahoo fallback fail: {e}")
     if fmp.on() and fmp_quotes(tickers, quotes) > 0:
         pass   # FMP covers real-time + extended hours; skip the slower Finnhub / Yahoo passes
     else:
@@ -134,7 +156,7 @@ def main():
             finnhub_quotes(tickers, quotes)
         extended(tickers, quotes)
     save_json(DATA / "quotes.json", {"at": now_iso(), "q": quotes})
-    update_status("intraday", {"ok": len(quotes)})
+    update_status("intraday", {"ok": len(quotes), "fmpBars": len(done), "yahooBars": len([t for t in rest if t in quotes])})
     print(f"Intraday saved for {len(quotes)} tickers")
 
 

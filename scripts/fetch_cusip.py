@@ -14,6 +14,7 @@ import datetime as dt
 import requests
 
 from common import DATA, save_json, load_json, now_iso
+import fmp
 
 UA = {"User-Agent": "DMWP-Research/1.0 (research tool)", "Content-Type": "application/json"}
 
@@ -82,8 +83,17 @@ def price_from_yield(cpn, ytm, years, freq=2):
 def main(raw):
     for cusip in [c.strip().upper() for c in re.split(r"[\s,;]+", raw) if c.strip()][:10]:
         out = {"cusip": cusip, "at": now_iso(), "ok": False, "valid": check_digit_ok(cusip)}
+        if fmp.on():
+            # stocks / ETFs / funds by CUSIP (FMP covers equities; bonds and Treasuries fall through to the sources below)
+            try:
+                hits = [h for h in (fmp.get("search-cusip", cusip=cusip) or []) if h.get("symbol")]
+                us = [h for h in hits if "." not in h["symbol"]] or hits
+                if us:
+                    out.update({"ok": True, "name": us[0].get("companyName"), "ticker": us[0]["symbol"], "equity": True, "src": "FMP"})
+            except Exception as e:  # noqa
+                out["fmpErr"] = str(e)[:160]
         try:
-            figi = openfigi(cusip)
+            figi = openfigi(cusip) if not out.get("equity") else None
             if figi:
                 f = figi[0]
                 out.update({"name": f.get("name"), "ticker": f.get("ticker"), "sector": f.get("marketSector"),

@@ -42,8 +42,15 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_holdings.py
         continue-on-error: true
-      - name: Treasury yields (FRED)
+      - name: Treasury yields (FMP; FRED fallback)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_macro.py
+        continue-on-error: true
+      - name: Market-wide data (sectors, economy, index members, screener, Congress/insiders)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fetch_market.py daily
         continue-on-error: true
       - name: Company research + calendars (FMP)
         env:

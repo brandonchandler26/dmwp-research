@@ -15,6 +15,14 @@ from fetch_prices import from_tiingo, from_fmp, yf_batch, meta_for, actions_for,
 
 
 def intraday(t):
+    if fmp.on():
+        try:
+            sym = fmp.fut_symbol(t)
+            b = fmp.intraday_bars(sym) if sym else None
+            if b and b["ts"]:
+                return {"t": t, **b, "src": "FMP"}
+        except Exception as e:  # noqa
+            print(f"fmp intraday fail {t}: {e}")
     import yfinance as yf
     df = yf.download(t, period="10d", interval="5m", auto_adjust=False, progress=False, prepost=False)
     if df is None or df.empty:

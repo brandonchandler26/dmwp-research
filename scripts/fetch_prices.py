@@ -27,6 +27,7 @@ FMP_BASE = "https://financialmodelingprep.com/stable/historical-price-eod/"
 
 
 def _fmp_rows(kind, t):
+    t = fmp.fut_symbol(t) or t
     r = requests.get(FMP_BASE + kind, params={"symbol": t, "from": START, "apikey": FMP}, timeout=90)
     if r.status_code != 200:
         return []
@@ -39,13 +40,14 @@ def _fmp_rows(kind, t):
 def from_fmp(t):
     """Split-adjusted OHLCV from FMP 'full' + dividend-adjusted close from FMP 'dividend-adjusted'.
     Without the dividend-adjusted series total returns would be wrong, so then we return None (fallback)."""
-    if "=" in t or t.endswith(".NYB"):
+    if ("=" in t or t.endswith(".NYB")) and not fmp.fut_symbol(t):
         return None
     rows = sorted(_fmp_rows("full", t), key=lambda x: x["date"])
     if not rows:
         return None
-    adj = {x["date"][:10]: x.get("adjClose") for x in _fmp_rows("dividend-adjusted", t) if x.get("adjClose") is not None}
-    if t.startswith("^"):      # indexes: no dividends, total return = price
+    nodiv = t.startswith("^") or "=" in t or t.endswith(".NYB")
+    adj = {} if nodiv else {x["date"][:10]: x.get("adjClose") for x in _fmp_rows("dividend-adjusted", t) if x.get("adjClose") is not None}
+    if nodiv:                  # indexes / futures / currency: no dividends, total return = price
         adj = adj or {x["date"][:10]: x["close"] for x in rows}
     if not adj:
         return None
@@ -222,6 +224,53 @@ def meta_for(t):
     return m
 
 
+def bulk_fill(tickers, got):
+    """Safety net: if every source failed for a ticker, append the latest day from FMP's all-market end-of-day file
+    to the history already on file (one call covers every US ticker). The next normal run replaces it."""
+    import csv, io
+    want = {}
+    for t in tickers:
+        old = load_json(DATA / "prices" / f"{safe_name(t)}.json", None)
+        if old and old.get("d"):
+            want[fmp.fut_symbol(t) or t] = (t, old)
+    if not want:
+        return []
+    d, rows = dt.date.today(), None
+    for _ in range(6):
+        if d.weekday() < 5:
+            try:
+                r = requests.get(fmp.BASE + "eod-bulk", params={"date": d.isoformat(), "apikey": fmp.KEY}, timeout=120)
+                if r.status_code == 200 and r.text.count("\n") > 1000:
+                    rows = list(csv.DictReader(io.StringIO(r.text))); break
+            except Exception as e:  # noqa
+                print("  eod-bulk fail", e)
+        d -= dt.timedelta(days=1)
+    filled = []
+    for row in rows or []:
+        sym = row.get("symbol")
+        if sym not in want:
+            continue
+        t, old = want[sym]
+        try:
+            day, c = row["date"][:10], float(row["close"])
+        except (KeyError, ValueError):
+            continue
+        if day <= old["d"][-1] or c <= 0:
+            continue
+        a = load_json(DATA / "actions" / f"{safe_name(t)}.json", {}) or {}
+        div = sum(x[1] for x in a.get("divs", []) if x[0] == day)
+        new = {k: list(old.get(k, [])) for k in ("d", "o", "h", "l", "c", "ac", "v")}
+        new["d"].append(day); new["c"].append(c)
+        for k, f in (("o", "open"), ("h", "high"), ("l", "low")):
+            new[k].append(float(row.get(f) or c))
+        new["v"].append(int(float(row.get("volume") or 0)))
+        new["ac"].append(round(old["ac"][-1] * (c + div) / old["c"][-1], 6) if old.get("ac") else c)
+        new["src"] = (old.get("src") or "") + "+FMP bulk"
+        got[t] = new; filled.append(t)
+    print(f"bulk end-of-day filled: {filled}")
+    return filled
+
+
 def main():
     tickers = universe()
     print(f"Universe: {len(tickers)} tickers")
@@ -267,6 +316,7 @@ def main():
         except Exception as e:  # noqa
             print(f"  retry fail {t}: {e}")
         time.sleep(1)
+    bulk = bulk_fill([t for t in tickers if t not in got], got) if fmp.on() and any(t not in got for t in tickers) else []
     missing = [t for t in tickers if t not in got]
     guarded = []
     for t in list(got):
@@ -327,7 +377,22 @@ def main():
         except Exception as e:  # noqa
             print(f"  actions fail {t}: {e}")
     print(f"actions saved for {n_act} tickers")
-    update_status("prices", {"ok": len(got), "missing": missing, "guarded": guarded, "fmpRejected": fmp_rejected,
+    # trailing-12-month distribution yield from FMP's dividend history (replaces Yahoo's 'yield' where we have it)
+    cut = (dt.date.today() - dt.timedelta(days=365)).isoformat()
+    ny = 0
+    for t in got:
+        a = load_json(DATA / "actions" / f"{safe_name(t)}.json", None)
+        if not a or a.get("src") != "FMP" or not got[t]["c"]:
+            continue
+        tot = sum(d[1] for d in a.get("divs", []) if d[0] > cut)
+        m = meta.setdefault(t, {})
+        if m.get("type") in ("ETF", "MUTUALFUND", "EQUITY"):
+            m["yield"] = round(tot / got[t]["c"][-1], 5) if tot else 0
+            m["yieldSrc"] = "TTM distributions / price (FMP)"; ny += 1
+    if ny:
+        save_json(DATA / "meta.json", meta)
+    print(f"TTM yields computed for {ny} tickers")
+    update_status("prices", {"ok": len(got), "missing": missing, "guarded": guarded, "fmpRejected": fmp_rejected, "bulkFilled": bulk,
                              "sources": {k: sum(1 for v in got.values() if v.get("src") == k) for k in ("FMP", "Tiingo", "Yahoo")}})
     print(f"Saved {len(got)}; missing {missing}")
 

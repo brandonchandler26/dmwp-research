@@ -49,7 +49,7 @@ def test_profile_and_adapter_order(monkeypatch, tmp_path):
     js = json.loads((tmp_path / "funds" / "VXUS.json").read_text())
     assert js["country"]["United States"] == 95.5 and js["sector"]["Technology"] == 30
     assert fh.pick_adapters("SCHG", {"adapter": "auto"}, {}) == ["fmp", "top10"]
-    assert fh.pick_adapters("VOO", {"adapter": "auto"}, {"VOO": {"family": "Vanguard"}}) == ["vanguard", "fmp", "top10"]
+    assert fh.pick_adapters("VOO", {"adapter": "auto"}, {"VOO": {"family": "Vanguard"}}) == ["fmp", "vanguard", "top10"]
 
 
 def test_model_funds():

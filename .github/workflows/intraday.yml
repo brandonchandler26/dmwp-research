@@ -5,7 +5,7 @@ on:
     - cron: "*/15 * * * *"       # every day; the gate below decides what runs (Hyperliquid is 24/7)
   workflow_dispatch:
   push:
-    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py", "scripts/fetch_overnight.py", "scripts/fetch_hyperliquid.py", "scripts/fmp.py"]
+    paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py", "scripts/fetch_overnight.py", "scripts/fetch_hyperliquid.py", "scripts/fmp.py", "scripts/fetch_market.py"]
 
 concurrency:
   group: robot-intraday
@@ -50,7 +50,15 @@ jobs:
         run: python scripts/fetch_intraday.py
       - name: Futures board
         if: steps.gate.outputs.fut == '1'
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_overnight.py
+      - name: Market pulse (movers, sectors, commodities, FX, crypto, world indexes)
+        if: steps.gate.outputs.stock == '1' || steps.gate.outputs.fut == '1'
+        continue-on-error: true
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fetch_market.py fast
       - name: Price / big-move alerts
         if: steps.gate.outputs.stock == '1'
         continue-on-error: true
