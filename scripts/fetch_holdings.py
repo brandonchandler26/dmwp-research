@@ -127,6 +127,23 @@ def a_invesco(t, cfg):
     return normalize_table(rows_from_bytes(get(url).content, "csv")), True
 
 
+def a_invesco_api(t, cfg):
+    url = f"https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/{t}/holdings/fund?idType=ticker"
+    js = get(url).json()
+    rows = js.get("holdings") or []
+    out = []
+    for e in rows:
+        w = _num(e.get("percentageOfTotalNetAssets") or e.get("weight"))
+        if w is None:
+            continue
+        out.append({"tk": str(e.get("ticker") or "").upper(), "nm": e.get("issuerName") or e.get("name") or "",
+                    "w": w, "sh": _num(e.get("units") or e.get("shares")), "id": e.get("cusip") or "",
+                    "sec": e.get("gicsSectorDescription") or e.get("sector") or "", "mv": _num(e.get("marketValueBase"))})
+    if not out:
+        raise ValueError("invesco api returned no holdings")
+    return out, True
+
+
 def a_vanguard(t, cfg):
     url = f"https://investor.vanguard.com/investment-products/etfs/profile/api/{t}/portfolio-holding/stock"
     js = get(url).json()
@@ -168,7 +185,7 @@ def a_top10(t, cfg):
              "sh": None, "id": "", "sec": ""} for i, r in th.iterrows()], False
 
 
-ADAPTERS = {"ssga": a_ssga, "invesco": a_invesco, "vanguard": a_vanguard, "ishares": a_ishares,
+ADAPTERS = {"ssga": a_ssga, "invesco": a_invesco, "invesco_api": a_invesco_api, "vanguard": a_vanguard, "ishares": a_ishares,
             "url": a_url, "top10": a_top10}
 
 FAMILY_GUESS = [("state street", "ssga"), ("spdr", "ssga"), ("invesco", "invesco"), ("vanguard", "vanguard")]
@@ -176,6 +193,8 @@ FAMILY_GUESS = [("state street", "ssga"), ("spdr", "ssga"), ("invesco", "invesco
 
 def pick_adapters(t, cfg, meta):
     a = cfg.get("adapter", "auto")
+    if a == "invesco":
+        return ["invesco", "invesco_api", "top10"]
     if a != "auto":
         return [a] + (["top10"] if a != "top10" else [])
     fam = _norm((meta.get(t) or {}).get("family"))
@@ -252,8 +271,8 @@ def main():
         save_json(folder / "changes.json", ch)
         index[t] = {"asOf": today, "source": used, "complete": complete, "n": len(holdings),
                     "events": len(events), "flow": flow}
-        log.append({"t": t, "ok": True, "src": used, "n": len(holdings), "events": len(events)})
-        print(f"{t}: {used} n={len(holdings)} complete={complete} events={len(events)} flow={flow}")
+        log.append({"t": t, "ok": True, "src": used, "n": len(holdings), "events": len(events), "err": err})
+        print(f"{t}: {used} n={len(holdings)} complete={complete} events={len(events)} flow={flow} {('ERR ' + ' | '.join(err)) if err else ''}")
 
     save_json(DATA / "holdings" / "index.json", index)
     # Aggregate feed (last 30 days)

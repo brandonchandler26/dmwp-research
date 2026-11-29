@@ -141,6 +141,14 @@ def main():
     rest = [t for t in tickers if t not in got]
     for i in range(0, len(rest), 40):
         got.update(yf_batch(rest[i:i + 40]))
+    # retry stragglers one at a time (yfinance's threaded cache can lock)
+    for t in [t for t in tickers if t not in got]:
+        try:
+            import yfinance as yf
+            got.update(yf_batch([t]))
+        except Exception as e:  # noqa
+            print(f"  retry fail {t}: {e}")
+        time.sleep(1)
     missing = [t for t in tickers if t not in got]
     for t, s in got.items():
         save_json(DATA / "prices" / f"{safe_name(t)}.json", {"t": t, **s})
