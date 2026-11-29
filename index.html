@@ -3373,6 +3373,7 @@ const WCOLS = [
   { id: 'credit', g: 'Holdings', l: 'Avg credit', k: 'txt', desc: 'Weighted average credit quality of the bonds held', get: x => { const b = x.m.bondRatings; if (!b) return null; let w = 0, s = 0; CREDIT.forEach(([k], i) => { const v = b[k]; if (v > 0) { w += v; s += v * (i + 1); } }); if (!w) return null; return CREDIT[Math.min(CREDIT.length - 1, Math.round(s / w) - 1)][1]; } },
   { id: 'ig', g: 'Holdings', l: '% Inv grade', k: 'w', desc: 'Share of bonds rated BBB or better', get: x => { const b = x.m.bondRatings; if (!b) return null; const tot = CREDIT.reduce((a, [k]) => a + Math.max(0, b[k] || 0), 0); return tot ? CREDIT.slice(0, 4).reduce((a, [k]) => a + Math.max(0, b[k] || 0), 0) / tot * 100 : null; } },
   // My inputs
+  { id: 'mw', g: 'My inputs', l: 'Model weight', k: 'w', desc: 'Target weight in the model (model watchlists only)', get: x => isNum(x.mw) ? x.mw : null },
   { id: 'note', g: 'My inputs', l: 'Note', k: 'note', desc: 'Your own note for the ticker (tap the cell to edit)', get: x => x.note.note || '' },
   { id: 'target', g: 'My inputs', l: 'Target', k: 'target', desc: 'Your target / alert price (tap to edit)', get: x => x.note.target ?? null },
   { id: 'totgt', g: 'My inputs', l: 'To target', k: 'pct', c: 1, desc: '% move needed to reach your target price', get: x => isNum(x.note.target) ? x.note.target / x.L.price - 1 : null },
@@ -3427,15 +3428,28 @@ function wlCell(col, v, x) {
 const isNumCol = c => !['txt', 'date', 'spark', 'cross', 'macd', 'note'].includes(c.k);
 
 /* ---- the page ---- */
+/* Every model is also a watchlist group: its current holdings (composites looked through), kept in step with
+   the model automatically. View choice, notes and targets for these lists are kept per device. */
+function modelWatchlists() {
+  return (WS.models || []).map(m => {
+    const H = (m.holdings || []).filter(h => h && h.t && String(h.t).toUpperCase() !== 'CASH' && +h.w !== 0);
+    const P = LS.get('dmwp:mwl:' + m.id, {});
+    return { id: 'm:' + m.id, name: m.name, model: m, virtual: true, tickers: [...new Set(H.map(h => String(h.t).toUpperCase()))],
+      weights: Object.fromEntries(H.map(h => [String(h.t).toUpperCase(), +h.w])), view: P.view || 'v_over', notes: P.notes || {} };
+  }).filter(w => w.tickers.length);
+}
 async function vWatch() {
+  const MW = modelWatchlists(), ALL = [...WS.watchlists, ...MW];
   let cur = LS.get('dmwp:wl', WS.watchlists[0] && WS.watchlists[0].id);
-  if (!WS.watchlists.find(w => w.id === cur)) cur = WS.watchlists[0] && WS.watchlists[0].id;
-  const wl = WS.watchlists.find(w => w.id === cur);
+  if (!ALL.find(w => w.id === cur)) cur = ALL[0] && ALL[0].id;
+  const wl = ALL.find(w => w.id === cur);
+  const persist = () => wl && wl.virtual ? LS.set('dmwp:mwl:' + wl.model.id, { view: wl.view, notes: wl.notes }) : saveWS();
   const view = WV.get(wl && wl.view || 'v_over');
   const bench = WS.settings.wlBench || 'SPY';
   const route = location.hash;
-  main().innerHTML = `<div class="row between"><h1>Watchlists</h1><div class="row"><button class="btn sm" id="wlNew">+ New list</button>${wl ? `<button class="btn sm" id="wlRen">Rename</button><button class="btn sm danger" id="wlDel">Delete</button>` : ''}</div></div>
-  <div class="row" style="margin-bottom:10px">${WS.watchlists.map(w => `<span class="chip ${w.id === cur ? 'on' : ''}" data-id="${w.id}">${esc(w.name)} <span class="muted">${w.tickers.length}</span></span>`).join('')}</div>
+  main().innerHTML = `<div class="row between"><h1>Watchlists</h1><div class="row"><button class="btn sm" id="wlNew">+ New list</button>${wl && !wl.virtual ? `<button class="btn sm" id="wlRen">Rename</button><button class="btn sm danger" id="wlDel">Delete</button>` : ''}${wl && wl.virtual ? '<button class="btn sm" id="wlCopy">Copy as my own list</button>' : ''}</div></div>
+  <div class="row" style="margin-bottom:6px">${WS.watchlists.map(w => `<span class="chip ${w.id === cur ? 'on' : ''}" data-id="${w.id}">${esc(w.name)} <span class="muted">${w.tickers.length}</span></span>`).join('')}</div>
+  ${MW.length ? `<div class="row" style="margin-bottom:10px;align-items:center"><span class="tiny muted" style="margin-right:2px">Models</span>${MW.map(w => `<span class="chip ${w.id === cur ? 'on' : ''}" data-id="${esc(w.id)}">◧ ${esc(w.name)} <span class="muted">${w.tickers.length}</span></span>`).join('')}</div>` : ''}
   ${wl ? `<div class="card">
     <div class="row wl-bar">
       <label class="small muted">View</label><select class="in sm" id="wlView">${WV.all().map(v => `<option value="${esc(v.id)}" ${v.id === view.id ? 'selected' : ''}>${esc(v.name)}${v.builtin && (WS.wlViews || []).some(m => m.id === v.id) ? ' (edited)' : ''}</option>`).join('')}</select>
@@ -3444,28 +3458,29 @@ async function vWatch() {
       <label class="small"><input type="checkbox" id="wlHeat" ${view.heat ? 'checked' : ''}> Heat map</label>
       <span class="spacer"></span><button class="btn sm" id="wlCsv">⤓ CSV</button>
     </div>
-    <div class="row" style="margin:8px 0"><input class="in" id="wlAdd" placeholder="Add tickers: AAPL, VTI, FXAIX" style="flex:1;min-width:180px;text-transform:uppercase"><button class="btn pri" id="wlAddBtn">Add</button></div>
+    ${wl && wl.virtual ? `<p class="small" style="margin:8px 0">Holdings of the model <a href="#/models/${esc(wl.model.id)}"><b>${esc(wl.model.name)}</b></a>${wl.model.comp && wl.model.comp.length ? ' (looked through to the underlying funds)' : ''}, updated automatically when the model changes. Edit holdings in the model; the Model weight column shows each target weight.</p>` : `<div class="row" style="margin:8px 0"><input class="in" id="wlAdd" placeholder="Add tickers: AAPL, VTI, FXAIX" style="flex:1;min-width:180px;text-transform:uppercase"><button class="btn pri" id="wlAddBtn">Add</button></div>`}
     <div class="tbl-wrap wl-wrap"><table class="t wl" id="wlT"><tr><td class="muted">Calculating…</td></tr></table></div>
     <div class="tiny muted" style="margin-top:8px" id="wlNote"></div></div>` : '<p>No watchlists yet.</p>'}`;
   $$('.chip[data-id]').forEach(c => c.onclick = () => { LS.set('dmwp:wl', c.dataset.id); vWatch(); });
   $('#wlNew').onclick = async () => { const n = await ask('New watchlist name'); if (!n) return; const w = { id: uid(), name: n, tickers: [], view: wl ? wl.view : 'v_over' }; WS.watchlists.push(w); saveWS(); LS.set('dmwp:wl', w.id); vWatch(); };
   if (!wl) return;
-  $('#wlRen').onclick = async () => { const n = await ask('Rename watchlist', wl.name); if (n) { wl.name = n; saveWS(); vWatch(); } };
-  $('#wlDel').onclick = async () => { if (await sure(`Delete "${wl.name}"?`)) { WS.watchlists = WS.watchlists.filter(w => w !== wl); saveWS(); vWatch(); } };
+  if (wl.virtual) $('#wlCopy').onclick = async () => { const n = await ask('Name for the copy', wl.name); if (!n) return; const w = { id: uid(), name: n, tickers: [...wl.tickers], view: wl.view, notes: JSON.parse(JSON.stringify(wl.notes || {})) }; WS.watchlists.push(w); saveWS(); LS.set('dmwp:wl', w.id); vWatch(); };
+  if (!wl.virtual) $('#wlRen').onclick = async () => { const n = await ask('Rename watchlist', wl.name); if (n) { wl.name = n; saveWS(); vWatch(); } };
+  if (!wl.virtual) $('#wlDel').onclick = async () => { if (await sure(`Delete "${wl.name}"?`)) { WS.watchlists = WS.watchlists.filter(w => w !== wl); saveWS(); vWatch(); } };
   const add = async () => {
     const ts = $('#wlAdd').value.toUpperCase().split(/[\s,;]+/).filter(Boolean); wl.notes = wl.notes || {};
     for (const t of ts) if (!wl.tickers.includes(t)) { wl.tickers.push(t); const q = await Q.get(t).catch(() => null); if (q && isNum(q.p)) wl.notes[t] = { ...(wl.notes[t] || {}), addP: q.p, addD: wd.etToday() }; }
     saveWS(); vWatch();
   };
-  $('#wlAddBtn').onclick = add; $('#wlAdd').onkeydown = e => { if (e.key === 'Enter') add(); };
-  $('#wlView').onchange = e => { wl.view = e.target.value; saveWS(); vWatch(); };
+  if (!wl.virtual) $('#wlAddBtn').onclick = add; if (!wl.virtual) $('#wlAdd').onkeydown = e => { if (e.key === 'Enter') add(); };
+  $('#wlView').onchange = e => { wl.view = e.target.value; persist(); vWatch(); };
   $('#wlCols').onclick = () => wlColumns(wl, view);
   $$('#wlRet button').forEach(b => b.onclick = () => { view.ret = b.dataset.r; WV.save(view); vWatch(); });
   $('#wlHeat').onchange = e => { view.heat = e.target.checked; WV.save(view); draw(); };
 
   // load everything once, then redraw cheaply (sort / live ticks)
   const missing = wl.tickers.filter(pending);
-  const cols = view.cols.map(id => WCOL[id]).filter(Boolean);
+  const cols = (wl.virtual && !view.cols.includes('mw') ? ['mw', ...view.cols] : view.cols).map(id => WCOL[id]).filter(Boolean);
   const needB = cols.some(c => /^rel|beta3|corr3|r2|te3|upcap|dncap/.test(c.id) || c.g === 'Returns' || c.g === 'Calendar years');
   const benchCalc = needB ? await wlCalc(bench, null) : null;
   const rows = [];
@@ -3481,7 +3496,7 @@ async function vWatch() {
     for (const { t, o } of rows) {
       if (!o) { data.push({ t, vals: null }); continue; }
       const q = await Q.get(t).catch(() => null);
-      const x = { t, o, q, m: metaOf(t), L: wlLive(o, q), tr, B, note: (wl.notes || {})[t] || {} };
+      const x = { t, o, q, m: metaOf(t), L: wlLive(o, q), tr, B, note: (wl.notes || {})[t] || {}, mw: wl.weights ? wl.weights[t] : null };
       data.push({ t, x, vals: cols.map(c => { try { const v = c.get(x); return isNum(v) && !isFinite(v) ? null : v; } catch (e) { return null; } }) });
     }
     if (sort.k !== null && sort.k !== undefined) {
@@ -3510,11 +3525,12 @@ async function vWatch() {
     $$('#wlT tr.click').forEach(tr => tr.onclick = async e => {
       const ed = e.target.closest('[data-edit]'); const t = tr.dataset.t;
       if (ed) { wl.notes = wl.notes || {}; const nt = wl.notes[t] = wl.notes[t] || {};
-        if (ed.dataset.edit === 'note') { const v = await ask(`Note for ${t}`, nt.note || ''); if (v !== null) { nt.note = v; saveWS(); draw(); } }
-        else { const v = await ask(`Target price for ${t}`, nt.target ?? ''); if (v !== null) { nt.target = v === '' ? null : +String(v).replace(/[$,]/g, ''); saveWS(); draw(); } }
+        if (ed.dataset.edit === 'note') { const v = await ask(`Note for ${t}`, nt.note || ''); if (v !== null) { nt.note = v; persist(); draw(); } }
+        else { const v = await ask(`Target price for ${t}`, nt.target ?? ''); if (v !== null) { nt.target = v === '' ? null : +String(v).replace(/[$,]/g, ''); persist(); draw(); } }
         return; }
       if (e.target.dataset.rm || e.target.closest('a')) return; nav('#/chart/' + encodeURIComponent(t));
     });
+    if (wl.virtual) $$('#wlT [data-rm]').forEach(b => b.remove());
     $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });
     WL_LAST = { cols, data, label, bench };
   }
