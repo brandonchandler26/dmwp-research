@@ -1,11 +1,11 @@
 {
  "prices": {
-  "at": "2026-11-29T00:07:59Z",
+  "at": "2026-11-29T00:09:47Z",
   "ok": 49,
   "missing": []
  },
  "holdings": {
-  "at": "2026-11-29T00:08:05Z",
+  "at": "2026-11-29T00:10:03Z",
   "log": [
    {
     "t": "SPY",
@@ -64,32 +64,26 @@
    {
     "t": "VOO",
     "ok": true,
-    "src": "top10",
-    "n": 10,
+    "src": "vanguard",
+    "n": 503,
     "events": 0,
-    "err": [
-     "vanguard: 404 Client Error: Not Found for url: https://investor.vanguard.com/investment-products/etfs/profile/api/VOO/portfolio-ho"
-    ]
+    "err": []
    },
    {
     "t": "VTI",
     "ok": true,
-    "src": "top10",
-    "n": 10,
+    "src": "vanguard",
+    "n": 3475,
     "events": 0,
-    "err": [
-     "vanguard: 404 Client Error: Not Found for url: https://investor.vanguard.com/investment-products/etfs/profile/api/VTI/portfolio-ho"
-    ]
+    "err": []
    },
    {
     "t": "IEMG",
     "ok": true,
-    "src": "top10",
-    "n": 10,
+    "src": "ishares",
+    "n": 2828,
     "events": 0,
-    "err": [
-     "ishares: could not find a header row with name/ticker + weight"
-    ]
+    "err": []
    },
    {
     "t": "DYNF",
@@ -166,7 +160,7 @@
   ]
  },
  "macro": {
-  "at": "2026-11-29T00:08:11Z",
+  "at": "2026-11-29T00:10:04Z",
   "ok": 11
  }
 }
