@@ -181,8 +181,13 @@ FUT_SPOT = {"6E=F": "EUR/USD spot", "BTC=F": "Bitcoin spot", "ETH=F": "Ether spo
 _FUT_CACHE = {}
 
 
+SYM_ALIAS = {"^SP400": "^MID"}          # same index, different symbol at FMP (^SP600 has no FMP equivalent)
+
+
 def fut_symbol(t):
-    """FMP symbol for a Yahoo futures ticker, or None if FMP doesn't carry it."""
+    """FMP symbol for a Yahoo futures ticker (or an index FMP lists under another symbol), or None if FMP doesn't carry it."""
+    if t in SYM_ALIAS:
+        return SYM_ALIAS[t]
     if t not in FUT_MAP:
         return t if not ("=" in t) else None
     if "list" not in _FUT_CACHE:

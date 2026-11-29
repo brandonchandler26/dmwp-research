@@ -243,6 +243,12 @@ function fundResearch(t, R, body) {
   const ctry = (R.countries || []).map(x => [esc(x.country), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate)],
     ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', fmt.p(q.price)], ['Avg volume', fmt.big(i.avgVolume ?? q.volume)], ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
+  { const M = metaOf(t), A = M.assets || {};
+    if (isNum(M.pe)) kv.push(['P/E (holdings)', fmt.x(M.pe, 1)], ['P/B', fmt.x(M.pb, 2)], ['P/S', fmt.x(M.ps, 2)], ['Wtd mkt cap', usdB(M.wMcap)], ['Median mkt cap', usdB(M.medMcap)], ['ROE', frac(M.roe)], ['Stats coverage', fmt.w(M.statsCov, 0)]);
+    if (Object.keys(A).length) kv.push(['Stocks / bonds / cash', `${fmt.w(A.stockPosition || 0, 1)} / ${fmt.w(A.bondPosition || 0, 1)} / ${fmt.w(A.cashPosition || 0, 1)}`]);
+    if (M.fiIssuers) kv.push(['Bond issuers', Object.entries(M.fiIssuers).slice(0, 3).map(([k, v]) => `${esc(k)} ${v.toFixed(0)}%`).join(', ')]);
+    if (isNum(M.beta3y)) kv.push(['Beta (3Y vs SPY)', fmt.x(M.beta3y, 2)]);
+    if (M.category) kv.push(['Category', esc(M.category)]); }
   body.innerHTML = `<div class="card" style="margin-top:12px"><h2>Fund facts</h2><div class="kv">${kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>${i.website ? `<p class="small" style="margin-top:8px"><a href="${esc(i.website)}" target="_blank" rel="noopener">${esc(i.website)}</a></p>` : ''}</div>
   <div class="card chartcard"><h2>Price, 1 year</h2><div class="chartbox" id="coPx" style="height:240px"></div></div>
   <div class="grid g2"><div class="card"><h2>Sectors</h2>${secs.length ? hbars(secs, v => fmt.w(v, 1)) : '<p class="muted small">Not reported.</p>'}</div><div class="card"><h2>Countries</h2>${ctry.length ? hbars(ctry, v => fmt.w(v, 1)) : '<p class="muted small">Not reported.</p>'}</div></div>

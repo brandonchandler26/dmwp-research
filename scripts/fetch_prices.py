@@ -93,7 +93,7 @@ def actions_for(t):
     return out
 
 
-def agrees(new, old, tol=0.005):
+def agrees(new, old, tol=0.005, levels=True):
     """New provider's closes must match what's on file (median gap over the last 60 shared days under 0.5%)
     and its total-return path must match too (daily returns, so differently-scaled adjusted series still compare)."""
     if not old or not old.get("d"):
@@ -106,7 +106,8 @@ def agrees(new, old, tol=0.005):
     med = gaps[len(gaps) // 2]
     rgap = sorted(abs((new["ac"][b] / new["ac"][a]) - (om[new["d"][b]][1] / om[new["d"][a]][1])) for a, b in zip(shared, shared[1:]))
     rmed = rgap[len(rgap) // 2]
-    ok = med < tol and rmed < 0.002
+    # futures: continuous-contract providers roll on different days, so price levels differ a little; daily moves must still match
+    ok = (med < tol or not levels) and rmed < 0.002
     return ok, f"median close gap {med * 100:.3f}%, return gap {rmed * 100:.3f}%"
 
 
@@ -295,7 +296,7 @@ def main():
                 r = from_fmp(t)
                 if not r:
                     continue
-                ok, why = agrees(r, load_json(DATA / "prices" / f"{safe_name(t)}.json", None))
+                ok, why = agrees(r, load_json(DATA / "prices" / f"{safe_name(t)}.json", None), levels="=" not in t)
                 if ok:
                     got[t] = r
                 else:

@@ -42,6 +42,11 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_holdings.py
         continue-on-error: true
+      - name: Fund statistics from FMP (valuation of holdings, N-PORT asset mix, 3Y beta, forward P/E)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fetch_fundstats.py
+        continue-on-error: true
       - name: Treasury yields (FMP; FRED fallback)
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}

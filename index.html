@@ -2316,7 +2316,7 @@ async function exposures(holdings, depth = 0) {
       else { const fh = await holdingsOf(t); if (fh && fh.holdings.some(x => x.sec)) { const cv = fh.holdings.reduce((a, x) => a + x.w, 0) || 100; fh.holdings.forEach(x => add(E.sector, normSector(x.sec), w * eq * x.w / cv)); } else add(E.sector, 'Unclassified', w * eq); }
       const st = styleOf(t); if (st) add(E.style, st.join(' '), w * eq);
       Object.entries(regionOf(t)).forEach(([k, v]) => add(E.region, k, w * eq * v));
-      const pe = m.eq && (m.eq['Price/Earnings'] ?? m.eq['Price/Earnings Ratio']); if (isNum(pe) && pe > 0) { E.pe += pe * w * eq; E.peW += w * eq; }
+      const pe = isNum(m.pe) && isFund(t) ? 1 / m.pe : m.eq && (m.eq['Price/Earnings'] ?? m.eq['Price/Earnings Ratio']); if (isNum(pe) && pe > 0) { E.pe += pe * w * eq; E.peW += w * eq; }   /* earnings yield, harmonic */
     }
     if (bd > 0) {
       // Yahoo reports "us_government" as an overlapping share, so it's left out of the rating mix
@@ -3272,9 +3272,16 @@ const WCOLS = [
   { id: 'ttmyld', g: 'Details', l: 'TTM dist. yld', k: 'pctn', desc: 'Distributions paid over the last 12 months ÷ price — computed from total vs price return, so it works for every fund', get: x => x.o.ttmYld },
   { id: 'netyld', g: 'Details', l: 'Yield − ER', k: 'pctn', desc: 'TTM distribution yield minus expense ratio', get: x => { const e = x.m.erPct ?? x.m.erNet; return isNum(x.o.ttmYld) && isNum(e) ? x.o.ttmYld - e / 100 : null; } },
   { id: 'aum', g: 'Details', l: 'AUM / Mkt cap', k: 'big$', desc: 'Fund assets, or market cap for stocks', get: x => x.m.aum ?? x.m.mcap },
-  { id: 'pe', g: 'Details', l: 'P/E', k: 'x1', desc: 'Price ÷ trailing earnings (stocks and equity funds)', get: x => x.m.pe ?? (x.m.eq && x.m.eq['Price/Earnings'] ? 1 / x.m.eq['Price/Earnings'] : null) },
+  { id: 'pe', g: 'Details', l: 'P/E', k: 'x1', desc: 'Price ÷ trailing earnings. Funds: harmonic average of the holdings (FMP holdings × TTM ratios, Morningstar method)', get: x => x.m.pe ?? (x.m.eq && x.m.eq['Price/Earnings'] ? 1 / x.m.eq['Price/Earnings'] : null) },
   { id: 'fpe', g: 'Details', l: 'Fwd P/E', k: 'x1', desc: 'Price ÷ next-year estimated earnings (stocks)', get: x => x.m.fpe },
-  { id: 'pb', g: 'Details', l: 'P/B', k: 'x1', desc: 'Price ÷ book value (equity funds)', get: x => x.m.eq && x.m.eq['Price/Book'] ? 1 / x.m.eq['Price/Book'] : x.m.pb },
+  { id: 'pb', g: 'Details', l: 'P/B', k: 'x1', desc: 'Price ÷ book value (funds: harmonic average of the holdings, FMP)', get: x => x.m.pb ?? (x.m.eq && x.m.eq['Price/Book'] ? 1 / x.m.eq['Price/Book'] : null) },
+  { id: 'ps', g: 'Details', l: 'P/S', k: 'x1', desc: 'Price ÷ sales (funds: harmonic average of the holdings, FMP)', get: x => x.m.ps ?? null },
+  { id: 'pcf', g: 'Details', l: 'P/CF', k: 'x1', desc: 'Price ÷ operating cash flow (funds: harmonic average of the holdings, FMP)', get: x => x.m.pcf ?? null },
+  { id: 'wmcap', g: 'Details', l: 'Wtd mkt cap', k: 'big$', desc: 'Weighted average market cap of the holdings (FMP)', get: x => x.m.wMcap ?? null },
+  { id: 'medmcap', g: 'Details', l: 'Median mkt cap', k: 'big$', desc: 'Weight-median market cap of the holdings (FMP)', get: x => x.m.medMcap ?? null },
+  { id: 'roe', g: 'Details', l: 'ROE', k: 'pctn', desc: 'Weighted return on equity of the holdings (FMP)', get: x => x.m.roe ?? null },
+  { id: 'nmgn', g: 'Details', l: 'Net margin', k: 'pctn', desc: 'Weighted net profit margin of the holdings (FMP)', get: x => x.m.netMargin ?? null },
+  { id: 'scov', g: 'Details', l: 'Stats coverage', k: 'w', desc: 'Share of the fund the P/E etc. are based on (holdings matched to FMP ratios)', get: x => x.m.statsCov ?? null },
   { id: 'epsg', g: 'Details', l: 'EPS gr 3Y', k: 'w', desc: '3-year earnings growth of the holdings (equity funds)', get: x => x.m.eq ? x.m.eq['3 Year Earnings Growth'] : null },
   { id: 'incep', g: 'Details', l: 'Inception', k: 'date', desc: 'Fund inception date (or start of price history)', get: x => x.m.incepDate || (x.m.inception ? new Date(x.m.inception * 1000).toISOString().slice(0, 10) : x.o.s.d[0]) },
   { id: 'age', g: 'Details', l: 'Age (yrs)', k: 'x1', desc: 'Years since inception', get: x => wd.years(x.m.incepDate || (x.m.inception ? new Date(x.m.inception * 1000).toISOString().slice(0, 10) : x.o.s.d[0]), x.L.asOf) },
@@ -3286,9 +3293,12 @@ const WCOLS = [
   { id: 'top10', g: 'Holdings', l: 'Top 10 %', k: 'w', desc: 'Weight in the 10 largest holdings (concentration)', get: x => x.m.top && x.m.top.length ? x.m.top.slice(0, 10).reduce((a, h) => a + (h.w || 0), 0) : null },
   { id: 'top1', g: 'Holdings', l: 'Top holding', k: 'txt', desc: 'Largest holding and its weight', get: x => x.m.top && x.m.top[0] ? `${x.m.top[0].tk || x.m.top[0].nm} ${(+x.m.top[0].w).toFixed(1)}%` : null },
   { id: 'chgev', g: 'Holdings', l: 'Holding chgs', k: 'int', desc: 'Buys/sells detected in the latest holdings file', get: x => (D.hindex && D.hindex[x.t] && D.hindex[x.t].events) ?? null },
-  { id: 'eqpct', g: 'Holdings', l: '% Stocks', k: 'w', desc: 'Share in stocks', get: x => x.m.assets ? x.m.assets.stockPosition : null },
+  { id: 'eqpct', g: 'Holdings', l: '% Stocks', k: 'w', desc: 'Share in stocks (SEC N-PORT via FMP; Yahoo where no filing)', get: x => x.m.assets ? x.m.assets.stockPosition : null },
   { id: 'bdpct', g: 'Holdings', l: '% Bonds', k: 'w', desc: 'Share in bonds', get: x => x.m.assets ? x.m.assets.bondPosition : null },
   { id: 'cashpct', g: 'Holdings', l: '% Cash', k: 'w', desc: 'Share in cash', get: x => x.m.assets ? x.m.assets.cashPosition : null },
+  { id: 'prefpct', g: 'Holdings', l: '% Preferred', k: 'w', desc: 'Share in preferred stock (SEC N-PORT)', get: x => x.m.assets ? x.m.assets.preferredPosition ?? null : null },
+  { id: 'tsypct', g: 'Holdings', l: '% Treasuries', k: 'w', desc: 'Share of the bonds that are U.S. Treasuries (SEC N-PORT)', get: x => x.m.fiIssuers ? x.m.fiIssuers['U.S. Treasury'] ?? 0 : null },
+  { id: 'corppct', g: 'Holdings', l: '% Corporate bonds', k: 'w', desc: 'Share of the bonds that are corporate (SEC N-PORT)', get: x => x.m.fiIssuers ? x.m.fiIssuers['Corporate'] ?? 0 : null },
   { id: 'topsec', g: 'Holdings', l: 'Top sector', k: 'txt', desc: 'Largest sector and its weight', get: x => { const s = x.m.sectors; if (!s) return x.m.sector || null; const [k, v] = Object.entries(s).sort((a, b) => b[1] - a[1])[0] || []; return k ? `${SECTOR_NM[k] || k} ${(+v).toFixed(0)}%` : null; } },
   { id: 'techpct', g: 'Holdings', l: '% Tech', k: 'w', desc: 'Technology sector weight', get: x => x.m.sectors ? x.m.sectors.technology : null },
   { id: 'credit', g: 'Holdings', l: 'Avg credit', k: 'txt', desc: 'Weighted average credit quality of the bonds held', get: x => { const b = x.m.bondRatings; if (!b) return null; let w = 0, s = 0; CREDIT.forEach(([k], i) => { const v = b[k]; if (v > 0) { w += v; s += v * (i + 1); } }); if (!w) return null; return CREDIT[Math.min(CREDIT.length - 1, Math.round(s / w) - 1)][1]; } },
@@ -4397,6 +4407,12 @@ function fundResearch(t, R, body) {
   const ctry = (R.countries || []).map(x => [esc(x.country), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate)],
     ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', fmt.p(q.price)], ['Avg volume', fmt.big(i.avgVolume ?? q.volume)], ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
+  { const M = metaOf(t), A = M.assets || {};
+    if (isNum(M.pe)) kv.push(['P/E (holdings)', fmt.x(M.pe, 1)], ['P/B', fmt.x(M.pb, 2)], ['P/S', fmt.x(M.ps, 2)], ['Wtd mkt cap', usdB(M.wMcap)], ['Median mkt cap', usdB(M.medMcap)], ['ROE', frac(M.roe)], ['Stats coverage', fmt.w(M.statsCov, 0)]);
+    if (Object.keys(A).length) kv.push(['Stocks / bonds / cash', `${fmt.w(A.stockPosition || 0, 1)} / ${fmt.w(A.bondPosition || 0, 1)} / ${fmt.w(A.cashPosition || 0, 1)}`]);
+    if (M.fiIssuers) kv.push(['Bond issuers', Object.entries(M.fiIssuers).slice(0, 3).map(([k, v]) => `${esc(k)} ${v.toFixed(0)}%`).join(', ')]);
+    if (isNum(M.beta3y)) kv.push(['Beta (3Y vs SPY)', fmt.x(M.beta3y, 2)]);
+    if (M.category) kv.push(['Category', esc(M.category)]); }
   body.innerHTML = `<div class="card" style="margin-top:12px"><h2>Fund facts</h2><div class="kv">${kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>${i.website ? `<p class="small" style="margin-top:8px"><a href="${esc(i.website)}" target="_blank" rel="noopener">${esc(i.website)}</a></p>` : ''}</div>
   <div class="card chartcard"><h2>Price, 1 year</h2><div class="chartbox" id="coPx" style="height:240px"></div></div>
   <div class="grid g2"><div class="card"><h2>Sectors</h2>${secs.length ? hbars(secs, v => fmt.w(v, 1)) : '<p class="muted small">Not reported.</p>'}</div><div class="card"><h2>Countries</h2>${ctry.length ? hbars(ctry, v => fmt.w(v, 1)) : '<p class="muted small">Not reported.</p>'}</div></div>

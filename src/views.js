@@ -492,7 +492,7 @@ async function exposures(holdings, depth = 0) {
       else { const fh = await holdingsOf(t); if (fh && fh.holdings.some(x => x.sec)) { const cv = fh.holdings.reduce((a, x) => a + x.w, 0) || 100; fh.holdings.forEach(x => add(E.sector, normSector(x.sec), w * eq * x.w / cv)); } else add(E.sector, 'Unclassified', w * eq); }
       const st = styleOf(t); if (st) add(E.style, st.join(' '), w * eq);
       Object.entries(regionOf(t)).forEach(([k, v]) => add(E.region, k, w * eq * v));
-      const pe = m.eq && (m.eq['Price/Earnings'] ?? m.eq['Price/Earnings Ratio']); if (isNum(pe) && pe > 0) { E.pe += pe * w * eq; E.peW += w * eq; }
+      const pe = isNum(m.pe) && isFund(t) ? 1 / m.pe : m.eq && (m.eq['Price/Earnings'] ?? m.eq['Price/Earnings Ratio']); if (isNum(pe) && pe > 0) { E.pe += pe * w * eq; E.peW += w * eq; }   /* earnings yield, harmonic */
     }
     if (bd > 0) {
       // Yahoo reports "us_government" as an overlapping share, so it's left out of the rating mix
