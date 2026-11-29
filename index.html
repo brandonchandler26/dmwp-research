@@ -976,12 +976,37 @@ function backtest(targets, al, i0, i1, reb) {
   return { r, c, val, dates, hr, wd, tw, ew: { ...w }, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches };
 }
 /* Advisory fee: deducted daily ((1 − fee)^(1/252) per trading day) */
-function applyFee(bt, feePct) {
+/* Advisory fee, net of which the model is shown.
+   method: 'D' daily accrual (fee/252 of value each day) · 'M' monthly, 'Q' quarterly, 'A' annually in arrears
+   (fee/k of the period-end value, charged at the last close of each period) · 'QA' quarterly in advance
+   (fee/4 of the value at the first close of each quarter). A period cut off by the start or end of the date range
+   is charged pro rata by calendar days (in arrears, the final partial period is accrued so short ranges stay comparable). */
+const FEE_METHODS = [['D', 'Daily accrual'], ['M', 'Monthly, in arrears'], ['Q', 'Quarterly, in arrears'], ['QA', 'Quarterly, in advance'], ['A', 'Annually, in arrears']];
+function applyFee(bt, feePct, method = 'D') {
   if (!feePct) return bt;
-  const d = Math.pow(1 - feePct / 100, 1 / 252) - 1;
-  const r2 = bt.r.map(x => (1 + x) * (1 + d) - 1), val = [1];
+  const f = feePct / 100, n = bt.r.length, D = bt.dates;   // D[i+1] = date of return r[i]
+  const charge = new Array(n).fill(0);
+  if (method === 'D' || !method) charge.fill(f / 252);
+  else {
+    const fr = method === 'QA' ? 'Q' : method, k = fr === 'M' ? 12 : fr === 'Q' ? 4 : 1;
+    const key = d => periodKey(d, fr);
+    const bounds = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); const m0 = fr === 'M' ? m : fr === 'Q' ? m - (m - 1) % 3 : 1, len = fr === 'M' ? 1 : fr === 'Q' ? 3 : 12;
+      return [Date.UTC(y, m0 - 1, 1), Date.UTC(y, m0 - 1 + len, 1)]; };
+    const dayMs = d => Date.parse(d + 'T00:00:00Z');
+    for (let i = 0; i < n; i++) {
+      const d = D[i + 1], first = i === 0 || key(D[i]) !== key(d), last = i === n - 1 || key(D[i + 2]) !== key(d);
+      const [p0, p1] = bounds(d), span = p1 - p0;
+      if (method === 'QA') {
+        if (first) { const from = i === 0 ? dayMs(D[0]) : p0; charge[i] = f / k * Math.min(1, (p1 - Math.max(from, p0)) / span); }
+      } else if (last) {
+        const from = Math.max(p0, dayMs(D[0])), to = i === n - 1 ? Math.min(p1, dayMs(d) + 864e5) : p1;
+        charge[i] = f / k * Math.min(1, Math.max(0, (to - from) / span));
+      }
+    }
+  }
+  const r2 = bt.r.map((x, i) => (1 + x) * (1 - charge[i]) - 1), val = [1];
   r2.forEach(x => val.push(val[val.length - 1] * (1 + x)));
-  return { ...bt, gross: bt.r, r: r2, val, feeDaily: r2.map((x, i) => x - bt.r[i]) };
+  return { ...bt, gross: bt.r, r: r2, val, feeDaily: r2.map((x, i) => x - bt.r[i]), feeMethod: method };
 }
 const tgOf = hs => { const g = {}; (hs || []).filter(h => h.t && h.w > 0).forEach(h => g[h.t] = (g[h.t] || 0) + h.w); return g; };
 /* allocation schedule: past versions (effective dates) + current weights */
@@ -999,7 +1024,7 @@ async function modelSeries(ref) {
   try {
     const al = await alignSeries(tickersOf(m), proxiesOf([m]));
     if (al.dates.length < 2) return null;
-    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee);
+    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee, m.feeFreq);
     const ac = bt.val.map(v => v * 100);
     return { t: ref, d: bt.dates, o: ac, h: ac, l: ac, c: ac, ac, v: ac.map(() => 0), src: 'model', _prep: true };
   } finally { MODEL_STACK.delete(m.id); }
@@ -1056,7 +1081,7 @@ async function runModel(model, period, toDate) {
   const al = await alignSeries(all, proxiesOf([model]));
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
-  const bt = applyFee(backtest(scheduleOf(model), al, i0, i1, model.rebalance || 'Q'), model.fee);
+  const bt = applyFee(backtest(scheduleOf(model), al, i0, i1, model.rebalance || 'Q'), model.fee, model.feeFreq);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bb = backtest(bg, al, i0, i1, 'M');
   const { rf, src } = await riskFree(al, i0, i1);
@@ -1143,7 +1168,7 @@ async function stressTable(entries, al) {
     if (!al.dates.length || al.dates[0] > a || al.dates[al.dates.length - 1] < b) return { name, a, b, res: entries.map(() => null) };
     let i0 = 0; while (i0 + 1 < al.dates.length && al.dates[i0 + 1] <= a) i0++;
     let i1 = i0; while (i1 + 1 < al.dates.length && al.dates[i1 + 1] <= b) i1++;
-    return { name, a, b, res: entries.map(e => { const bt = applyFee(backtest(e.targets, al, i0, i1, e.rebalance || 'Q'), e.fee); let pk = 1, dd = 0; bt.val.forEach(v => { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }); return { R: bt.val[bt.val.length - 1] - 1, dd }; }) };
+    return { name, a, b, res: entries.map(e => { const bt = applyFee(backtest(e.targets, al, i0, i1, e.rebalance || 'Q'), e.fee, e.feeFreq); let pk = 1, dd = 0; bt.val.forEach(v => { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }); return { R: bt.val[bt.val.length - 1] - 1, dd }; }) };
   });
 }
 /* least squares y = a + b1*x1 + ... ; returns {b:[...], r2} */
@@ -1193,7 +1218,7 @@ async function runSet(models, benchStr, period) {
   const { rf, src } = await riskFree(al, i0, i1);
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bb = backtest(bg, al, i0, i1, 'M');
-  const res = models.map(m => { const tg = scheduleOf(m); const bt = applyFee(backtest(tg, al, i0, i1, m.rebalance || 'Q'), m.fee); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
+  const res = models.map(m => { const tg = scheduleOf(m); const bt = applyFee(backtest(tg, al, i0, i1, m.rebalance || 'Q'), m.fee, m.feeFreq); return { m, tg, bt, s: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
   return { al, i0, i1, rf, rfSrc: src, bb, sb: perfStats(bb, null, rf), calB: calendarYears(bb), res, bench };
 }
 const PROXY_HINT = [[/tech/i, 'XLK'], [/large growth/i, 'QQQ'], [/large value/i, 'IWD'], [/large blend/i, 'SPY'], [/mid/i, 'IJH'], [/small/i, 'IWM'], [/foreign large|developed|eafe/i, 'EFA'], [/emerging/i, 'EEM'], [/high yield/i, 'HYG'], [/long gov|long-term/i, 'TLT'], [/short/i, 'SHY'], [/bond|core/i, 'AGG'], [/health/i, 'XLV'], [/financ/i, 'XLF'], [/energy|natural res/i, 'XLE'], [/real estate/i, 'VNQ'], [/utilit/i, 'XLU'], [/communica/i, 'VOX'], [/consumer cyc|discret/i, 'XLY'], [/consumer def|staples/i, 'XLP'], [/semicond/i, 'SMH'], [/industr/i, 'XLI'], [/dividend/i, 'DVY']];
@@ -1842,6 +1867,7 @@ async function vModels(arg) {
     <div><label class="small muted">Rebalance</label><br><select class="in" id="mReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never (drift)']].map(([k, l]) => `<option value="${k}" ${m.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
     <div class="row" style="margin-top:10px;gap:14px"><label class="small muted">Initial value $<br><input class="in num" id="mInit" type="number" step="1000" min="0" value="${esc(m.initial || 10000)}" style="width:130px"></label>
       <label class="small muted">Advisory fee % / yr<br><input class="in num" id="mFee" type="number" step="0.05" min="0" value="${esc(m.fee || 0)}" style="width:110px"></label>
+      <label class="small muted">Fee collection<br><select class="in" id="mFeeF">${FEE_METHODS.map(([k, l]) => `<option value="${k}" ${(m.feeFreq || 'D') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <span class="tiny muted" style="align-self:flex-end;max-width:360px">Benchmark can be a ticker, a blend, or another model (e.g. <b>@Balanced 60/40 (sample)</b>). Currency: USD.</span></div>
     <div id="mEd" style="margin-top:12px"></div>
     <div class="card" style="margin-top:10px;background:var(--panel2)"><label class="small"><input type="checkbox" id="mVerOn"> Record this change as a new allocation effective <input class="in" type="date" id="mVerDate" value="${ymd(new Date())}" style="padding:3px 6px"></label>
@@ -1865,7 +1891,7 @@ async function vModels(arg) {
       m.versions = m.versions.filter(x => x.from !== d); m.versions.push({ from: d, holdings: nh });
     } else if (m.versions && m.versions.length) { const last = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0]; last.holdings = nh; }
     const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = nh;
-    m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0;
+    m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value;
     saveWS(); toast('Model saved'); vModels(m.id);
   };
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
@@ -2122,7 +2148,7 @@ async function analyzeLegacy(m, tabOverride) {
       <tr><td class="txt muted">Benchmark (${esc(m.benchmark)})</td><td></td><td class="hide-sm"></td><td class="muted">${fmt.pct(r.sb.R)}</td><td></td><td></td></tr></table></div>
       <div class="notice" style="margin-top:12px"><b>How to read this.</b> <i>Contribution</i> is each holding's share of the model's return, in percentage points; the column adds up exactly to the model's return${m.fee ? ' (the advisory fee is its own row)' : ''}. <i>vs benchmark</i> shows how much each holding added to or took away from the model's lead over ${esc(m.benchmark)}: each day, weight × (holding return − benchmark return), adding up exactly to the excess return. Daily figures are linked with the Carino method, using each day's drifted weights.</div>`;
   } else if (tab === 'Stress & factors') {
-    const st = await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al);
+    const st = await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al);
     out.innerHTML = `${miss}${limitNote}<h3>Historical stress tests</h3>${stressHtml(st, ['Model', 'Benchmark'])}<div style="margin-top:16px">${await factorHtml(r.bt)}</div>
     <p class="tiny muted">Stress tests replay each period with the model's allocation (including any dated allocation changes) and rebalancing rule; the period selector doesn't apply. Hypothetical; not indicative of future results.</p>`;
   } else if (tab === 'Correlation') {
@@ -2236,7 +2262,7 @@ async function vTest(id) {
   $$('#tPer button').forEach(b => b.onclick = () => { LS.set('dmwp:tper', b.textContent); $$('#tPer button').forEach(x => x.classList.toggle('on', x === b)); go(); });
   const go = async () => {
     const out = $('#tOut'); prop.holdings = ed.get(); LS.set(key, prop);
-    const P = { name: 'Proposed', holdings: prop.holdings, rebalance: prop.rebalance, fee: m.fee };
+    const P = { name: 'Proposed', holdings: prop.holdings, rebalance: prop.rebalance, fee: m.fee, feeFreq: m.feeFreq };
     const bench = $('#tBench').value.toUpperCase().trim() || 'SPY';
     const need = [...m.holdings, ...P.holdings].flatMap(h => [h.t, h.proxy]).filter(Boolean).concat(parseBlend(bench).map(b => b.t)).filter(pending);
     if (need.length) return loadPanel(out, [...new Set(need)], go);
@@ -2248,7 +2274,7 @@ async function vTest(id) {
     const rows = [['Total return', 'R', 'pct'], ['Annualized return', 'ann', 'pct'], ['Volatility', 'vol', 'pct', 1], [`Sharpe (rf: ${R.rfSrc})`, 'sharpe', 'x'], ['Max drawdown', 'mdd', 'pct'], ['Beta vs benchmark', 'beta', 'x', 1], ['Upside capture', 'upCap', 'cap'], ['Downside capture', 'dnCap', 'cap', 1], ['Tracking error', 'te', 'pct', 1], ['Information ratio', 'ir', 'x']];
     const f = (v, k) => k === 'pct' ? fmt.pct(v) : k === 'cap' ? (isNum(v) ? (v * 100).toFixed(0) + '%' : '—') : fmt.x(v);
     const d = (a, b, k, inv) => { if (!isNum(a) || !isNum(b)) return ''; const x = b - a; const good = inv ? x < 0 : x > 0; return `<span class="${Math.abs(x) < 1e-9 ? '' : good ? 'up' : 'down'}">${k === 'pct' ? fmt.pct(x) : k === 'cap' ? (x > 0 ? '+' : '') + (x * 100).toFixed(0) + ' pts' : (x > 0 ? '+' : '') + x.toFixed(2)}</span>`; };
-    const st = await stressTable([{ targets: c.tg, rebalance: m.rebalance, fee: m.fee }, { targets: p.tg, rebalance: P.rebalance, fee: m.fee }, { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al);
+    const st = await stressTable([{ targets: c.tg, rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: p.tg, rebalance: P.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al);
     const yrs = Object.keys(c.cal).sort().reverse().slice(0, 10);
     const allT = [...new Set([...m.holdings.map(h => h.t), ...P.holdings.map(h => h.t)])];
     const wOf = (hs, t) => hs.filter(h => h.t === t).reduce((a, h) => a + h.w, 0);
@@ -2447,7 +2473,7 @@ async function vReport(id) {
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
-    const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
+    const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
     const lt = cfg.on.top ? await (async () => { const box = document.createElement('div'); await holdingsMatrix(m, box); return (box._rows || []).slice(0, 15); })() : [];
     const S = {
       stats: () => sec('Key statistics', `<div class="kv">${[['Period', `${r.bt.dates[0]} – ${r.bt.dates[r.bt.dates.length - 1]}`], ['Total return', fmt.pct(r.sp.R)], ['Annualized return', fmt.pct(r.sp.ann)], ['Benchmark annualized', fmt.pct(r.sb.ann)], ['Volatility', fmt.pct(r.sp.vol, 2, false)], ['Sharpe ratio', fmt.x(r.sp.sharpe)], ['Max drawdown', fmt.pct(r.sp.mdd)], ['Beta', fmt.x(k.beta)], ['Weighted expense ratio', isNum(wavg(E, 'er', 'erCov')) ? wavg(E, 'er', 'erCov').toFixed(3) + '%' : '—'], ['Advisory fee', m.fee ? (+m.fee).toFixed(2) + '%' : 'not deducted'], ['Rebalancing', ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[m.rebalance || 'Q']], ['Benchmark', esc(m.benchmark)]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')}</div>`),
@@ -3319,7 +3345,7 @@ async function tabReturns(m, out) {
     const bar = (v, mm) => `<span class="cbar"><i class="${v >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(v) / mm * 100}%"></i></span>`;
     out.innerHTML = `${s.html}${short}<div class="row between" style="margin:6px 0">${span}${csvBtn('raC')}</div><div class="tbl-wrap"><table class="t ra" id="raC"><tr><th class="l">Ticker</th><th class="l">Name</th><th>Start Weight</th><th>Return</th><th>End Weight</th><th class="l" style="min-width:170px">Contribution</th><th class="l hide-sm" style="min-width:150px">vs ${esc(benchName(m))}</th></tr>
       <tr class="tot"><td class="txt">TOTAL</td><td></td><td></td><td></td><td></td><td class="l"><b class="${cls(r.sp.R)}">${pc2(r.sp.R)}</b></td><td class="l hide-sm"><b class="${cls(r.sp.R - r.sb.R)}">${bps(r.sp.R - r.sb.R)}</b> <span class="tiny muted">(${esc(benchName(m))} ${pc2(r.sb.R)})</span></td></tr>
-      ${rows.map(x => `<tr><td>${x.t === 'FEE' ? '—' : tkCell(x.t)}</td><td class="txt l small">${x.t === 'FEE' ? `<i>Advisor fees</i> <span class="muted tiny">${(+m.fee).toFixed(2)}%/yr</span>` : esc(nm(x.t).slice(0, 38))}</td><td>${x.sw === null ? '' : pc2(x.sw)}</td><td class="${cls(x.ret)}">${x.t === 'FEE' ? '' : pc2(x.ret)}</td><td>${x.ew === null ? '' : pc2(x.ew)}</td><td class="l">${bar(x.ct, mx)} <span class="${cls(x.ct)}">${bps(x.ct)}</span></td><td class="l hide-sm">${bar(x.act, mxa)} <span class="${cls(x.act)}">${bps(x.act)}</span></td></tr>`).join('')}</table></div>
+      ${rows.map(x => `<tr><td>${x.t === 'FEE' ? '—' : tkCell(x.t)}</td><td class="txt l small">${x.t === 'FEE' ? `<i>Advisor fees</i> <span class="muted tiny">${(+m.fee).toFixed(2)}%/yr · ${esc((FEE_METHODS.find(x => x[0] === (m.feeFreq || 'D')) || [])[1] || '')}</span>` : esc(nm(x.t).slice(0, 38))}</td><td>${x.sw === null ? '' : pc2(x.sw)}</td><td class="${cls(x.ret)}">${x.t === 'FEE' ? '' : pc2(x.ret)}</td><td>${x.ew === null ? '' : pc2(x.ew)}</td><td class="l">${bar(x.ct, mx)} <span class="${cls(x.ct)}">${bps(x.ct)}</span></td><td class="l hide-sm">${bar(x.act, mxa)} <span class="${cls(x.act)}">${bps(x.act)}</span></td></tr>`).join('')}</table></div>
       <div class="tiny muted" style="margin-top:6px">Contribution = each holding's share of the model's return (1 bp = 0.01%); the rows add up exactly to the total. "vs ${esc(benchName(m))}" = how much each holding added to or subtracted from the lead over the benchmark (also adds up exactly). Daily drifted weights, Carino-linked. Start/End weight = weight at the start and end of the range, after drift.</div>`;
   } else {
     const ckey = Object.keys(CLASSIFY).includes(LS.get('dmwp:attcls', 'Category')) ? LS.get('dmwp:attcls', 'Category') : 'Category';

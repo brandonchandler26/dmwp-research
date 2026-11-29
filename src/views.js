@@ -346,6 +346,7 @@ async function vModels(arg) {
     <div><label class="small muted">Rebalance</label><br><select class="in" id="mReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never (drift)']].map(([k, l]) => `<option value="${k}" ${m.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
     <div class="row" style="margin-top:10px;gap:14px"><label class="small muted">Initial value $<br><input class="in num" id="mInit" type="number" step="1000" min="0" value="${esc(m.initial || 10000)}" style="width:130px"></label>
       <label class="small muted">Advisory fee % / yr<br><input class="in num" id="mFee" type="number" step="0.05" min="0" value="${esc(m.fee || 0)}" style="width:110px"></label>
+      <label class="small muted">Fee collection<br><select class="in" id="mFeeF">${FEE_METHODS.map(([k, l]) => `<option value="${k}" ${(m.feeFreq || 'D') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <span class="tiny muted" style="align-self:flex-end;max-width:360px">Benchmark can be a ticker, a blend, or another model (e.g. <b>@Balanced 60/40 (sample)</b>). Currency: USD.</span></div>
     <div id="mEd" style="margin-top:12px"></div>
     <div class="card" style="margin-top:10px;background:var(--panel2)"><label class="small"><input type="checkbox" id="mVerOn"> Record this change as a new allocation effective <input class="in" type="date" id="mVerDate" value="${ymd(new Date())}" style="padding:3px 6px"></label>
@@ -369,7 +370,7 @@ async function vModels(arg) {
       m.versions = m.versions.filter(x => x.from !== d); m.versions.push({ from: d, holdings: nh });
     } else if (m.versions && m.versions.length) { const last = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0]; last.holdings = nh; }
     const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; m.rebalance = $('#mReb').value; m.holdings = nh;
-    m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0;
+    m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value;
     saveWS(); toast('Model saved'); vModels(m.id);
   };
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
@@ -626,7 +627,7 @@ async function analyzeLegacy(m, tabOverride) {
       <tr><td class="txt muted">Benchmark (${esc(m.benchmark)})</td><td></td><td class="hide-sm"></td><td class="muted">${fmt.pct(r.sb.R)}</td><td></td><td></td></tr></table></div>
       <div class="notice" style="margin-top:12px"><b>How to read this.</b> <i>Contribution</i> is each holding's share of the model's return, in percentage points; the column adds up exactly to the model's return${m.fee ? ' (the advisory fee is its own row)' : ''}. <i>vs benchmark</i> shows how much each holding added to or took away from the model's lead over ${esc(m.benchmark)}: each day, weight × (holding return − benchmark return), adding up exactly to the excess return. Daily figures are linked with the Carino method, using each day's drifted weights.</div>`;
   } else if (tab === 'Stress & factors') {
-    const st = await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al);
+    const st = await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al);
     out.innerHTML = `${miss}${limitNote}<h3>Historical stress tests</h3>${stressHtml(st, ['Model', 'Benchmark'])}<div style="margin-top:16px">${await factorHtml(r.bt)}</div>
     <p class="tiny muted">Stress tests replay each period with the model's allocation (including any dated allocation changes) and rebalancing rule; the period selector doesn't apply. Hypothetical; not indicative of future results.</p>`;
   } else if (tab === 'Correlation') {
@@ -740,7 +741,7 @@ async function vTest(id) {
   $$('#tPer button').forEach(b => b.onclick = () => { LS.set('dmwp:tper', b.textContent); $$('#tPer button').forEach(x => x.classList.toggle('on', x === b)); go(); });
   const go = async () => {
     const out = $('#tOut'); prop.holdings = ed.get(); LS.set(key, prop);
-    const P = { name: 'Proposed', holdings: prop.holdings, rebalance: prop.rebalance, fee: m.fee };
+    const P = { name: 'Proposed', holdings: prop.holdings, rebalance: prop.rebalance, fee: m.fee, feeFreq: m.feeFreq };
     const bench = $('#tBench').value.toUpperCase().trim() || 'SPY';
     const need = [...m.holdings, ...P.holdings].flatMap(h => [h.t, h.proxy]).filter(Boolean).concat(parseBlend(bench).map(b => b.t)).filter(pending);
     if (need.length) return loadPanel(out, [...new Set(need)], go);
@@ -752,7 +753,7 @@ async function vTest(id) {
     const rows = [['Total return', 'R', 'pct'], ['Annualized return', 'ann', 'pct'], ['Volatility', 'vol', 'pct', 1], [`Sharpe (rf: ${R.rfSrc})`, 'sharpe', 'x'], ['Max drawdown', 'mdd', 'pct'], ['Beta vs benchmark', 'beta', 'x', 1], ['Upside capture', 'upCap', 'cap'], ['Downside capture', 'dnCap', 'cap', 1], ['Tracking error', 'te', 'pct', 1], ['Information ratio', 'ir', 'x']];
     const f = (v, k) => k === 'pct' ? fmt.pct(v) : k === 'cap' ? (isNum(v) ? (v * 100).toFixed(0) + '%' : '—') : fmt.x(v);
     const d = (a, b, k, inv) => { if (!isNum(a) || !isNum(b)) return ''; const x = b - a; const good = inv ? x < 0 : x > 0; return `<span class="${Math.abs(x) < 1e-9 ? '' : good ? 'up' : 'down'}">${k === 'pct' ? fmt.pct(x) : k === 'cap' ? (x > 0 ? '+' : '') + (x * 100).toFixed(0) + ' pts' : (x > 0 ? '+' : '') + x.toFixed(2)}</span>`; };
-    const st = await stressTable([{ targets: c.tg, rebalance: m.rebalance, fee: m.fee }, { targets: p.tg, rebalance: P.rebalance, fee: m.fee }, { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al);
+    const st = await stressTable([{ targets: c.tg, rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: p.tg, rebalance: P.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al);
     const yrs = Object.keys(c.cal).sort().reverse().slice(0, 10);
     const allT = [...new Set([...m.holdings.map(h => h.t), ...P.holdings.map(h => h.t)])];
     const wOf = (hs, t) => hs.filter(h => h.t === t).reduce((a, h) => a + h.w, 0);
@@ -951,7 +952,7 @@ async function vReport(id) {
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
-    const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
+    const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
     const lt = cfg.on.top ? await (async () => { const box = document.createElement('div'); await holdingsMatrix(m, box); return (box._rows || []).slice(0, 15); })() : [];
     const S = {
       stats: () => sec('Key statistics', `<div class="kv">${[['Period', `${r.bt.dates[0]} – ${r.bt.dates[r.bt.dates.length - 1]}`], ['Total return', fmt.pct(r.sp.R)], ['Annualized return', fmt.pct(r.sp.ann)], ['Benchmark annualized', fmt.pct(r.sb.ann)], ['Volatility', fmt.pct(r.sp.vol, 2, false)], ['Sharpe ratio', fmt.x(r.sp.sharpe)], ['Max drawdown', fmt.pct(r.sp.mdd)], ['Beta', fmt.x(k.beta)], ['Weighted expense ratio', isNum(wavg(E, 'er', 'erCov')) ? wavg(E, 'er', 'erCov').toFixed(3) + '%' : '—'], ['Advisory fee', m.fee ? (+m.fee).toFixed(2) + '%' : 'not deducted'], ['Rebalancing', ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[m.rebalance || 'Q']], ['Benchmark', esc(m.benchmark)]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')}</div>`),

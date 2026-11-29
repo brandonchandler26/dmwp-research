@@ -85,4 +85,16 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const i=ctx.API.periodStart(d,'y1'); ok(d[i]<=(+d[e].slice(0,4)-1)+d[e].slice(4) && d[i+1]>(+d[e].slice(0,4)-1)+d[e].slice(4),'1Y anchors on the close on/before the same date last year');
     const y=ctx.API.periodStart(d,'ytd'); ok(d[y].slice(0,4)===String(+d[e].slice(0,4)-1)&&d[y+1].slice(0,4)===d[e].slice(0,4),'YTD anchors on prior year-end close');
     const q=ctx.API.periodStart(d,'mtd'); ok(d[q].slice(0,7)!==d[e].slice(0,7)&&d[q+1].slice(0,7)===d[e].slice(0,7),'MTD anchors on prior month-end close'); }
+
+  // ---- fee collection methods ----
+  for (const fm of ['D','M','Q','QA','A']) {
+    const m={holdings:[{t:'VOO',w:60},{t:'BND',w:40}],benchmark:'SPY',rebalance:'Q',fee:1,feeFreq:fm};
+    const r=await runModel(m,'y1'); const sumC=r.contrib.reduce((x,y)=>x+y.ct,0);
+    ok(Math.abs(sumC-r.sp.R)<1e-9,`fee ${fm}: contributions incl. fee still sum to return`);
+    const g=r.bt.gross.reduce((a,x)=>a*(1+x),1)-1, drag=g-r.sp.R;
+    ok(drag>0.009&&drag<0.0125,`fee ${fm}: 1%/yr costs about 1% over a year (gross-net ${(drag*100).toFixed(3)}%)`);
+    const nCharges=r.bt.feeDaily.filter(x=>Math.abs(x)>1e-12).length;
+    if(fm==='Q') ok(nCharges>=4&&nCharges<=5,`fee Q: charged at quarter ends (${nCharges} charges)`);
+    if(fm==='M') ok(nCharges>=12&&nCharges<=13,`fee M: charged at month ends (${nCharges})`);
+  }
 })();
