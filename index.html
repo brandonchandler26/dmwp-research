@@ -1473,12 +1473,13 @@ async function vMarkets() {
   drawSec(per);
   // scoreboard
   const cols = [['w1', '1W'], ['m1', '1M'], ['m3', '3M'], ['ytd', 'YTD'], ['y1', '1Y'], ['y3', '3Y ann.'], ['y5', '5Y ann.']];
-  let html = `<tr><th class="l">Asset</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th class="hide-sm">vs 200D</th></tr>`;
+  let html = `<tr><th class="l">Asset</th><th>Last</th><th>Chg</th><th>Day</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th class="hide-sm">vs 200D</th></tr>`;
   for (const [t, n] of ASSETS) {
     const st = await tickerStats(t); if (!st) continue;
-    html += `<tr class="click" onclick="nav('#/chart/${t}')"><td>${tkLink(t)} <span class="muted small">${n}</span></td>${cols.map(([k]) => `<td><span class="heat" style="${heat(st[k], k === 'w1' ? .03 : k === 'm1' ? .06 : .2)}">${fmt.pct(st[k], 1)}</span></td>`).join('')}<td class="hide-sm ${cls(st.last / st.sma200 - 1)}">${fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)}</td></tr>`;
+    html += `<tr class="click" onclick="nav('#/chart/${t}')"><td>${tkLink(t)} <span class="muted small">${n}</span></td><td class="num"><b>${qspan(t, 'p')}</b></td><td class="num">${qspan(t, 'chg')}</td><td class="num">${qspan(t, 'pct')}</td>${cols.map(([k]) => `<td><span class="heat" style="${heat(st[k], k === 'w1' ? .03 : k === 'm1' ? .06 : .2)}">${fmt.pct(st[k], 1)}</span></td>`).join('')}<td class="hide-sm ${cls(st.last / st.sma200 - 1)}">${fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)}</td></tr>`;
   }
   $('#acTbl').innerHTML = html;
+  QW.watch(ASSETS.map(a => a[0]));   // live price / change in the scoreboard
   const y = await yields(); $('#yc').innerHTML = y ? yieldCurveSVG(y) : '<p class="muted small">Yield data loads after the first daily data run.</p>';
   const st = await tickerStats('SPY');
   $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily data through ${esc(st ? st.lastDate : '—')} · quotes ${WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`;
