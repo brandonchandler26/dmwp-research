@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-30T03:16:00.474Z",
+ "savedAt": "2026-11-30T11:27:01.513Z",
  "models": [
   {
    "id": "m1",
@@ -500,6 +500,36 @@
      "addD": "2026-11-29"
     }
    }
+  },
+  {
+   "id": "y3yx4dr",
+   "name": "Stocks",
+   "tickers": [
+    "AAPL",
+    "NVDA",
+    "MSFT",
+    "CRWV"
+   ],
+   "view": "v_over",
+   "u": 1796038017190,
+   "notes": {
+    "AAPL": {
+     "addP": 358.54,
+     "addD": "2026-11-30"
+    },
+    "NVDA": {
+     "addP": 150.49,
+     "addD": "2026-11-30"
+    },
+    "MSFT": {
+     "addP": 492.85,
+     "addD": "2026-11-30"
+    },
+    "CRWV": {
+     "addP": 44.15,
+     "addD": "2026-11-30"
+    }
+   }
   }
  ],
  "holdingsTrack": [
@@ -510,6 +540,7 @@
    "id": "v_over",
    "name": "Overview",
    "cols": [
+    "ext",
     "last",
     "chg",
     "d1",
@@ -525,8 +556,10 @@
     "spark3m"
    ],
    "heat": false,
-   "u": 1795977605742,
-   "ret": "pr"
+   "u": 1796036705953,
+   "ret": "pr",
+   "labels": {},
+   "sum": true
   }
  ],
  "alerts": [
