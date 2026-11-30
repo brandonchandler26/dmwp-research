@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-29T18:41:15.749Z",
+ "savedAt": "2026-11-30T03:00:00.112Z",
  "models": [
   {
    "id": "m1",
@@ -228,6 +228,13 @@
     "^TNX"
    ],
    "u": 1795955559954
+  },
+  {
+   "id": "vd9xyki",
+   "name": "Equity benchmark",
+   "tickers": [],
+   "view": "v_cal",
+   "u": 1796007595817
   }
  ],
  "holdingsTrack": [
