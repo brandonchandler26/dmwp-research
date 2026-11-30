@@ -130,7 +130,7 @@
     "weight_pct_pts": 0.1,
     "share_change_pct": 1.0
   },
-  "_rev": 14,
+  "_rev": 15,
   "futures": [
     "ES=F",
     "NQ=F",

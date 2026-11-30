@@ -17,7 +17,7 @@ import requests
 from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series
 import fmp
 
-START = "2000-01-01"
+START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
 TIINGO = os.environ.get("TIINGO_API_KEY", "").strip()
 # Free Tiingo tier = 50 requests/hour. Cap per run (raise to 9999 on Power). Mutual funds go first
 # because Yahoo is weakest on NAVs; everything over the cap falls back to Yahoo.
@@ -36,8 +36,8 @@ def _fmp_rows(kind, t):
         b = min(today, dt.date(a.year + 9, 12, 31))
         r = requests.get(FMP_BASE + kind, params={"symbol": t, "from": a.isoformat(), "to": b.isoformat(), "apikey": FMP}, timeout=90)
         if r.status_code != 200:
-            if a == start:
-                a = b + dt.timedelta(days=1); continue      # no data that far back is normal; a later window can still work
+            if not out:
+                a = b + dt.timedelta(days=1); continue      # no data that far back (before inception) is normal; a later window can still work
             return []
         js = r.json()
         if isinstance(js, dict):

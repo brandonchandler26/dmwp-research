@@ -1068,6 +1068,45 @@ async function vOvernight() {
 }
 
 /* ---------- Funds ---------- */
+/* Calendar-year returns since the first price on file, against a benchmark (SPY for stock funds, AGG for bond funds by default) */
+function calYears(s, b) {
+  const at = (S, d) => { if (!S) return null; let lo = 0, hi = S.d.length - 1, r = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (S.d[mid] <= d) { r = mid; lo = mid + 1; } else hi = mid - 1; } return r; };
+  const y0 = +s.d[0].slice(0, 4), y1 = +s.d[s.d.length - 1].slice(0, 4), out = [];
+  for (let y = y0; y <= y1; y++) {
+    const e = at(s, y + '-12-31'), st = at(s, (y - 1) + '-12-31'), partStart = st < 0, i0 = partStart ? 0 : st;
+    if (e < 0 || e <= i0) continue;
+    let pk = s.ac[i0], mdd = 0; for (let i = i0; i <= e; i++) { if (s.ac[i] > pk) pk = s.ac[i]; const dd = s.ac[i] / pk - 1; if (dd < mdd) mdd = dd; }
+    const r = { y, from: s.d[i0], to: s.d[e], tr: s.ac[e] / s.ac[i0] - 1, pr: s.c[e] / s.c[i0] - 1, mdd, partial: partStart ? 'start' : (y === y1 && s.d[e] < y + '-12-31' ? 'ytd' : null) };
+    if (b) { const be = at(b, s.d[e]), bs = at(b, s.d[i0]); if (be >= 0 && bs >= 0 && b.d[bs] === s.d[i0]) r.b = b.ac[be] / b.ac[bs] - 1; else if (be >= 0 && bs >= 0 && !partStart) r.b = b.ac[be] / b.ac[bs] - 1; }
+    out.push(r);
+  }
+  return out;
+}
+async function fundCalYears(t, m) {
+  const box = $('#fCY'); if (!box) return;
+  const bm = (LS.get('dmwp:fcybm', {})[t]) || fundDefaultBench(t, m);
+  $('#fCyB').value = bm;
+  const go = () => { const v = $('#fCyB').value.trim().toUpperCase(); if (!v) return; LS.set('dmwp:fcybm', { ...LS.get('dmwp:fcybm', {}), [t]: v }); FS_CTX = null; fundCalYears(t, m); fundSecsRender(t, m); };
+  $('#fCyGo').onclick = go; $('#fCyB').onkeydown = e => e.key === 'Enter' && go();
+  const [s, b] = await Promise.all([prices(t), bm === t ? null : prices(bm).catch(() => null)]);
+  if (!$('#fCY')) return;
+  if (!s || s.d.length < 30) { box.innerHTML = '<p class="muted small">Not enough price history yet.</p>'; return; }
+  const Y = calYears(s, b);
+  const full = Y.filter(r => !r.partial), trs = full.map(r => r.tr);
+  const best = full.reduce((a, r) => !a || r.tr > a.tr ? r : a, null), worst = full.reduce((a, r) => !a || r.tr < a.tr ? r : a, null);
+  const avg = trs.length ? trs.reduce((a, v) => a + v, 0) / trs.length : null, med = trs.length ? [...trs].sort((a, c) => a - c)[trs.length >> 1] : null;
+  const withB = full.filter(r => isNum(r.b)), beat = withB.filter(r => r.tr > r.b).length;
+  const yrs = (Date.parse(s.d[s.d.length - 1]) - Date.parse(s.d[0])) / (365.25 * 864e5), cum = s.ac[s.ac.length - 1] / s.ac[0] - 1, ann = yrs > 1 ? Math.pow(1 + cum, 1 / yrs) - 1 : null;
+  const mx = Math.max(0.01, ...Y.map(r => Math.abs(r.tr)), ...Y.filter(r => isNum(r.b)).map(r => Math.abs(r.b)));
+  const bar = v => isNum(v) ? `<div style="position:relative;height:10px;width:110px;background:#F1F2F4;border-radius:2px"><div style="position:absolute;top:0;bottom:0;${v >= 0 ? 'left:50%' : `right:50%`};width:${Math.abs(v) / mx * 50}%;background:${v >= 0 ? '#1F8A4C' : '#C0392B'}"></div><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#999"></div></div>` : '';
+  const lab = r => r.partial === 'start' ? `${r.y} <span class="tiny muted">from ${esc(r.from.slice(5))}</span>` : r.partial === 'ytd' ? `${r.y} <span class="tiny muted">YTD</span>` : String(r.y);
+  box.innerHTML = `<div class="kv"><div>Years on record<b>${full.length}${Y.some(r => r.partial === 'start') ? ' + partial' : ''}</b></div><div>Up years<b>${full.filter(r => r.tr > 0).length} of ${full.length} (${mxNum(full.length ? full.filter(r => r.tr > 0).length / full.length * 100 : null, 0)}%)</b></div>
+      <div>Best year<b class="up">${best ? fmt.pct(best.tr, 1) + ' (' + best.y + ')' : '—'}</b></div><div>Worst year<b class="down">${worst ? fmt.pct(worst.tr, 1) + ' (' + worst.y + ')' : '—'}</b></div>
+      <div>Average / median year<b>${fmt.pct(avg, 1)} / ${fmt.pct(med, 1)}</b></div><div>Beat ${esc(bm)}<b>${withB.length ? `${beat} of ${withB.length} years` : '—'}</b></div>
+      <div>Since ${esc(s.d[0])}<b class="${cls(cum)}">${fmt.pct(cum, 0)} · ${fmt.pct(ann, 1)}/yr</b></div></div>
+    ${tbl(['*Year', 'Total return', '', 'Price only', esc(bm), `vs ${esc(bm)}`, 'Worst dip in year'], Y.slice().reverse().map(r => tr([lab(r), `<b class="${cls(r.tr)}">${fmt.pct(r.tr, 2)}</b>`, { l: 1, h: bar(r.tr) }, `<span class="${cls(r.pr)}">${fmt.pct(r.pr, 2)}</span>`, isNum(r.b) ? `<span class="${cls(r.b)}">${fmt.pct(r.b, 2)}</span>` : '<span class="muted">—</span>', isNum(r.b) ? `<b class="${cls(r.tr - r.b)}">${(r.tr - r.b > 0 ? '+' : '') + ((r.tr - r.b) * 100).toFixed(2)} pts</b>` : '—', `<span class="down">${fmt.pct(r.mdd, 1)}</span>`])))}
+    <p class="tiny muted">Total return reinvests distributions; "price only" leaves them out (the gap is roughly the year's yield). Years run from the last trading day of the prior year. Price history on file starts ${esc(s.d[0])}; the first year is partial when the fund started mid-year. Worst dip = largest peak-to-trough decline inside the year.</p>`;
+}
 async function vFunds(t) {
   if (/^compare(\/|$)/i.test(t || '')) return vFundCompare(t.replace(/^compare\/?/i, ''));
   const tracked = trackedFunds();
@@ -1088,14 +1127,18 @@ async function vFunds(t) {
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
-    <div class="row noprint"><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a><a class="btn sm" href="#/company/${encodeURIComponent(t)}">◎ Research</a><a class="btn sm" href="#/funds/compare/${encodeURIComponent([t, ...LS.get('dmwp:fcmp', []).filter(x => x !== t)].slice(0, 6).join(','))}">⇄ Compare</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" id="fAlert" title="Get an alert when this fund buys or sells">🔔 Holdings alert</button><button class="btn sm" onclick="window.print()">Print</button></div></div>
-  <div class="card" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
-  <div class="grid g2"><div class="card"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
-  <div class="card"><h2>Sector mix</h2><div id="fSec"></div></div></div>
-  <div class="card"><h2>Concentration &amp; countries</h2><div id="fDeep"><p class="muted small">Loading…</p></div></div>
-  <div class="card"><div class="row between"><h2 id="fHTitle">Holdings</h2><div class="row"><input class="in" id="fFilter" placeholder="Filter" style="width:140px;padding:4px 8px"><input class="in" id="fOv" placeholder="Overlap vs…" style="width:120px;padding:4px 8px;text-transform:uppercase"></div></div><div id="fOvOut"></div><div class="tbl-wrap" style="max-height:520px;overflow:auto" id="fH"></div></div>
-  <div class="card"><h2>Holdings changes</h2><div id="fChg"></div></div>`;
+    <div class="row noprint"><button class="btn sm pri" id="fCust">☰ Customize page</button><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a><a class="btn sm" href="#/company/${encodeURIComponent(t)}">◎ Research</a><a class="btn sm" href="#/funds/compare/${encodeURIComponent([t, ...LS.get('dmwp:fcmp', []).filter(x => x !== t)].slice(0, 6).join(','))}">⇄ Compare</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" id="fAlert" title="Get an alert when this fund buys or sells">🔔 Holdings alert</button><button class="btn sm" onclick="window.print()">Print</button></div></div>
+  <div class="card" data-fsec="facts" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
+  <div class="grid g2" data-fgrid><div class="card" data-fsec="trail"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
+  <div class="card" data-fsec="sector"><h2>Sector mix</h2><div id="fSec"></div></div></div>
+  <div class="card" data-fsec="cal"><div class="row between" style="flex-wrap:wrap;gap:6px"><h2>Calendar-year returns <span class="tiny muted">every year on record</span></h2><div class="row"><span class="tiny muted">vs</span><input class="in" id="fCyB" style="width:110px;padding:4px 8px;text-transform:uppercase" placeholder="Benchmark"><button class="btn sm" id="fCyGo">Compare</button></div></div><div id="fCY"><p class="muted small">Loading…</p></div></div>
+  ${fundSecHTML()}
+  <div class="card" data-fsec="deep"><h2>Concentration &amp; countries</h2><div id="fDeep"><p class="muted small">Loading…</p></div></div>
+  <div class="card" data-fsec="hold"><div class="row between"><h2 id="fHTitle">Holdings</h2><div class="row"><input class="in" id="fFilter" placeholder="Filter" style="width:140px;padding:4px 8px"><input class="in" id="fOv" placeholder="Overlap vs…" style="width:120px;padding:4px 8px;text-transform:uppercase"></div></div><div id="fOvOut"></div><div class="tbl-wrap" style="max-height:520px;overflow:auto" id="fH"></div></div>
+  <div class="card" data-fsec="chg"><h2>Holdings changes</h2><div id="fChg"></div></div>`;
   QW.watch([t]);
+  FS_CTX = null; $('#fCust').onclick = () => fundCustomize(t, m); fundApplySecs(t, m);
+  fundCalYears(t, m);
   if ($('#fTrack')) $('#fTrack').onclick = () => { WS.holdingsTrack.push(t); saveWS(); toast(GH.ok() ? 'Tracking — holdings arrive after the next morning run' : 'Added. Turn on GitHub sync in Settings so the data robot picks it up.'); vFunds(t); };
   const s = await prices(t);
   if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(-1260), series: [{ name: t, y: s.ac.slice(-1260), type: 'area' }], yfmt: v => v.toFixed(0) });

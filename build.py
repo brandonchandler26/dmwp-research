@@ -6,7 +6,7 @@ from pathlib import Path
 src = Path(__file__).parent / "src"
 html = (src / "template.html").read_text()
 css = (src / "style.css").read_text()
-js = "\n".join((src / f).read_text() for f in ["core.js", "fmpx.js", "chart.js", "views.js", "watch.js", "models2.js", "extras.js", "history.js", "research.js", "importer.js", "composite.js", "fundcompare.js", "gamma.js", "mechanics.js", "tablekit.js", "main.js"])
+js = "\n".join((src / f).read_text() for f in ["core.js", "fmpx.js", "chart.js", "views.js", "watch.js", "models2.js", "extras.js", "history.js", "research.js", "importer.js", "composite.js", "fundcompare.js", "fundpage.js", "gamma.js", "mechanics.js", "tablekit.js", "main.js"])
 import json
 spec = json.loads((Path(__file__).parent / "config" / "fmp_research.json").read_text())
 js = js.replace("/*FMPSPEC*/null", json.dumps(spec, separators=(",", ":")))
