@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-30T11:34:05.301Z",
+ "savedAt": "2026-11-30T11:37:00.607Z",
  "models": [
   {
    "id": "m1",
@@ -508,10 +508,11 @@
     "AAPL",
     "NVDA",
     "MSFT",
-    "CRWV"
+    "CRWV",
+    "INTC"
    ],
    "view": "u27qxb6u",
-   "u": 1796038252820,
+   "u": 1796038490904,
    "notes": {
     "AAPL": {
      "addP": 358.54,
@@ -527,6 +528,10 @@
     },
     "CRWV": {
      "addP": 44.15,
+     "addD": "2026-11-30"
+    },
+    "INTC": {
+     "addP": 57.4,
      "addD": "2026-11-30"
     }
    }
@@ -566,14 +571,14 @@
    "name": "Pre/Post Market",
    "cols": [
     "name",
-    "ext",
     "extp",
     "last",
     "extchg",
+    "ext",
     "extwhen"
    ],
    "labels": {},
-   "u": 1796038441044,
+   "u": 1796038462015,
    "sum": true
   }
  ],
