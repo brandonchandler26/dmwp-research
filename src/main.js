@@ -1,8 +1,18 @@
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, more: vMore };
+const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, setup: vSetup, more: vMore };
+/* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
+const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];
+function editionNav() {
+  if (EDITION !== 'free') return;
+  const hide = FMPX.on() ? [] : FREE_HIDE;
+  $$('nav a[data-v]').forEach(a => { a.style.display = hide.includes(a.dataset.v) ? 'none' : ''; });
+  if (!$('nav.side a[data-v="setup"]')) { const s = $('nav.side a[data-v="settings"]'); if (s) s.insertAdjacentHTML('beforebegin', '<a href="#/setup" data-v="setup"><span class="ic">✚</span>Setup guide</a>'); }
+}
 async function route() {
+  editionNav();
   const parts = location.hash.replace(/^#\/?/, '').split('/');
-  const view = VIEWS[parts[0]] ? parts[0] : 'markets';
+  const blocked = EDITION === 'free' && !FMPX.on() && FREE_HIDE.includes(parts[0]);
+  const view = VIEWS[parts[0]] && !blocked ? parts[0] : 'markets';
   $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'report' ? 'models' : view === 'pulse' ? 'markets' : view)));
   QW.clear();
   window.scrollTo(0, 0);

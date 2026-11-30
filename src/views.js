@@ -49,6 +49,7 @@ const ASSETS = [['SPY', 'US Large Cap'], ['QQQ', 'Nasdaq 100'], ['RSP', 'S&P Equ
 async function vMarkets() {
   main().innerHTML = `<div class="row between"><h1>Markets</h1><div class="row"><span class="small muted" id="puAt"></span><button class="btn sm" id="puRef">↻ Refresh</button><a class="btn sm" href="#/overnight">◐ Overnight &amp; 24/7 →</a></div></div>
   <div class="small muted" id="fresh" style="margin:-4px 0 8px"></div>
+  ${EDITION === 'free' && D.mode !== 'live' ? '<a href="#/setup" style="display:block;text-decoration:none;color:var(--ink);margin:0 0 10px"><div class="notice warn" style="margin:0"><b>Free edition — not set up yet.</b> You\'re looking at demo data. <span class="small">Open the setup guide (about 15 minutes) →</span></div></a>' : ''}
   <a id="mxChip" href="#/mechanics" class="hide" style="display:block;text-decoration:none;color:var(--ink);margin:0 0 10px"></a>
   <div class="tiles" id="tiles">${MKT_TILES.map(([t, n]) => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(n)}</b><span class="tiny muted">${esc(t.replace('^', '').replace('=F', '').replace('-Y.NYB', ''))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk"></div></div>`).join('')}</div>
   <div class="card" style="margin-top:14px"><div class="row between"><h2>U.S. indexes &amp; benchmarks</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>

@@ -511,6 +511,8 @@ def build_breadth(today):
     mem = [r["symbol"] for r in cons]
     info = {r["symbol"]: (r.get("name") or "", r.get("sector") or "") for r in cons}
     start = (today - dt.timedelta(days=int(365 * 2.6))).isoformat()
+    if hasattr(fmp, "prefetch"):
+        fmp.prefetch(mem, start)
     H = fmp.pmap(lambda t: eod(t, start), mem, workers=12)
     H = {t: v for t, v in H.items() if v and len(v) > 60}
     dates = sorted({r["d"] for v in H.values() for r in v})
@@ -750,8 +752,11 @@ def core_history(spx, ratio, rv21, vix_by_date):
 
 
 def main():
-    if not fmp.on():
-        print("no FMP key"); return
+    global fmp
+    if not fmp.on():      # free edition: same calculations from free sources (Yahoo, CFTC, Finnhub free) via the stand-in client
+        import free_shim
+        fmp = free_shim
+        print("no FMP key: using free sources")
     today = dt.date.today()
     t0 = time.time()
     M = {"at": now_iso()}

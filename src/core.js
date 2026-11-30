@@ -266,7 +266,18 @@ GH.autoPush = debounce(() => { syncDot(); if (GH.ok() && WS.settings.gh.auto) GH
 
 /* ---------- Data layer ---------- */
 const D = { mode: null, meta: {}, universe: new Set(), cache: {}, intra: {}, quotes: {}, qboard: null, hold: {}, chg: {}, feed: null, status: {}, yields: null, hindex: {} };
-async function getJSON(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }
+const EDITION = /*EDITION*/'full';
+/* Free edition: each person's robot writes data into their OWN (private) GitHub repo with their own API keys, and the app
+   reads it from there with their GitHub token. The shared app page carries no data at all. */
+const dataRepo = () => { const g = (WS.settings || {}).gh || {}; return EDITION === 'free' && g.owner && g.repo && g.token ? g : null; };
+async function getJSON(url) {
+  const g = dataRepo();
+  if (g && /^data\//.test(url)) {
+    const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${url}?ref=${encodeURIComponent(g.branch || 'main')}`, { cache: 'no-cache', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github.raw+json' } });
+    if (!r.ok) throw new Error(r.status + ' ' + url); return r.json();
+  }
+  const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + url); return r.json();
+}
 
 async function initData() {
   try {

@@ -245,3 +245,6 @@ table.t th.tksort:hover{color:var(--ink)}
 table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-dir);color:var(--accent)}
 .chartcard .tkb{color:#5B6474;border-color:#E2E5EA}
 @media print{.tkbar{display:none}}
+
+/* tables whose cells should wrap (long text, e.g. setup guide) */
+.wrapt td,.wrapt th,table.wrapt td{white-space:normal!important;min-width:90px}
