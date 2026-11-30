@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30T14:49:53Z",
+ "at": "2026-11-30T15:01:22Z",
  "earnings": [
   {
    "symbol": "RBRK",
@@ -570,9 +570,9 @@
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 166.1,
+   "previous": -94,
    "unit": "K"
   },
   {
@@ -584,16 +584,16 @@
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": -94,
+   "previous": 63.1,
    "unit": "K"
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
-   "previous": 63.1,
+   "previous": 166.1,
    "unit": "K"
   },
   {
@@ -641,13 +641,8 @@
    "date": "2026-11-30 20:30:00",
    "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": 63.1,
+   "previous": 166.1,
    "unit": "K"
-  },
-  {
-   "date": "2026-12-01 15:00:00",
-   "event": "Fed Bowman Speech",
-   "impact": "Medium"
   },
   {
    "date": "2026-12-01 15:00:00",
@@ -677,6 +672,11 @@
    "estimate": 55
   },
   {
+   "date": "2026-12-01 15:00:00",
+   "event": "Fed Bowman Speech",
+   "impact": "Medium"
+  },
+  {
    "date": "2026-12-01 21:30:00",
    "event": "API Crude Oil Stock Change (Nov/27)",
    "impact": "Medium",
@@ -699,15 +699,23 @@
   },
   {
    "date": "2026-12-02 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Nov/27)",
+   "impact": "Medium",
+   "previous": 1.733
+  },
+  {
+   "date": "2026-12-02 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Nov/27)",
    "impact": "Medium",
    "previous": 1.11
   },
   {
-   "date": "2026-12-02 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Nov/27)",
-   "impact": "Medium",
-   "previous": 1.733
+   "date": "2026-12-03 13:30:00",
+   "event": "Jobless Claims 4-Week Average (Nov/28)",
+   "impact": "High",
+   "previous": 196,
+   "estimate": 197,
+   "unit": "K"
   },
   {
    "date": "2026-12-03 13:30:00",
@@ -750,18 +758,10 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Nonfarm Payrolls Private (Nov)",
-   "impact": "High",
-   "previous": 159,
-   "estimate": 86,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-04 13:30:00",
-   "event": "Average Hourly Earnings MoM (Nov)",
+   "event": "Participation Rate (Nov)",
    "impact": "Medium",
-   "previous": 0.4,
-   "estimate": 0.3,
+   "previous": 61.9,
+   "estimate": 61.9,
    "unit": "%"
   },
   {
@@ -774,6 +774,14 @@
   },
   {
    "date": "2026-12-04 13:30:00",
+   "event": "Average Hourly Earnings MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.4,
+   "estimate": 0.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
    "event": "Unemployment Rate (Nov)",
    "impact": "High",
    "previous": 4.1,
@@ -782,10 +790,26 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Participation Rate (Nov)",
+   "event": "Average Hourly Earnings YoY (Nov)",
    "impact": "Medium",
-   "previous": 61.9,
-   "estimate": 61.9,
+   "previous": 3.1,
+   "estimate": 3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
+   "event": "Nonfarm Payrolls Private (Nov)",
+   "impact": "High",
+   "previous": 159,
+   "estimate": 86,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
+   "event": "U-6 Unemployment Rate (Nov)",
+   "impact": "High",
+   "previous": 7.9,
+   "estimate": 7.9,
    "unit": "%"
   },
   {
@@ -866,6 +890,13 @@
   },
   {
    "date": "2026-12-09 19:00:00",
+   "event": "Interest Rate Projection - Current",
+   "impact": "Medium",
+   "previous": 4.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
    "event": "Interest Rate Projection - Longer",
    "impact": "Medium",
    "previous": 3.2,
@@ -873,12 +904,14 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "FOMC Statement",
-   "impact": "High"
+   "event": "Interest Rate Projection - 2nd Yr",
+   "impact": "Medium",
+   "previous": 3.9,
+   "unit": "%"
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - Current",
+   "event": "Interest Rate Projection - 1st Yr",
    "impact": "Medium",
    "previous": 4.1,
    "unit": "%"
@@ -906,7 +939,7 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "FOMC Economic Projections",
+   "event": "FOMC Statement",
    "impact": "High"
   },
   {
@@ -917,9 +950,28 @@
    "unit": "%"
   },
   {
+   "date": "2026-12-09 19:00:00",
+   "event": "FOMC Economic Projections",
+   "impact": "High"
+  },
+  {
    "date": "2026-12-09 19:30:00",
    "event": "Press Conference",
    "impact": "High"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Inflation Rate YoY (Nov)",
+   "impact": "High",
+   "previous": 3.7,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Inflation Rate MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "unit": "%"
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -943,21 +995,9 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "CPI s.a (Nov)",
+   "event": "Jobless Claims 4-Week Average (Dec/05)",
    "impact": "High",
-   "previous": 337.476
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Continuing Jobless Claims (Nov/28)",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate YoY (Nov)",
-   "impact": "High",
-   "previous": 3.7,
-   "unit": "%"
+   "unit": "K"
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -965,12 +1005,6 @@
    "impact": "High",
    "previous": 0.4,
    "unit": "%"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/05)",
-   "impact": "High",
-   "unit": "K"
   },
   {
    "date": "2026-12-10 19:00:00",
@@ -2500,280 +2534,280 @@
    "date": "2026-11-30",
    "epsEstimated": 0.08218,
    "revenueEstimated": 430428600,
-   "mcap": 23735119589
+   "mcap": 23670283595
   },
   {
    "symbol": "MRVL",
    "date": "2026-12-01",
    "epsEstimated": 1.1,
    "revenueEstimated": 3154115000,
-   "mcap": 127312967364
+   "mcap": 126824114547
   },
   {
    "symbol": "OKTA",
    "date": "2026-12-01",
    "epsEstimated": 0.934,
    "revenueEstimated": 815988600,
-   "mcap": 35467892134
+   "mcap": 35889368459
   },
   {
    "symbol": "NTAP",
    "date": "2026-12-01",
    "epsEstimated": 2.61,
    "revenueEstimated": 2107804000,
-   "mcap": 34500997350
+   "mcap": 34374307095
   },
   {
    "symbol": "CPRT",
    "date": "2026-12-01",
    "epsEstimated": 0.3923,
    "revenueEstimated": 1190126000,
-   "mcap": 30236977920
+   "mcap": 30181395240
   },
   {
    "symbol": "TCOM",
    "date": "2026-12-01",
    "epsEstimated": 1.23,
    "revenueEstimated": 2819047000,
-   "mcap": 26828640407
+   "mcap": 26879762623
   },
   {
    "symbol": "MDB",
    "date": "2026-12-01",
    "epsEstimated": 1.61,
    "revenueEstimated": 762472800,
-   "mcap": 26152843224
+   "mcap": 26334620183
   },
   {
    "symbol": "CRDO",
    "date": "2026-12-01",
    "epsEstimated": 1.29,
    "revenueEstimated": 531839800,
-   "mcap": 22846570573
+   "mcap": 23036326830
   },
   {
    "symbol": "CRM",
    "date": "2026-12-02",
    "epsEstimated": 3.45,
    "revenueEstimated": 11463730000,
-   "mcap": 161966400000
+   "mcap": 161414990000
   },
   {
    "symbol": "BMO",
    "date": "2026-12-02",
    "epsEstimated": 2.66,
    "revenueEstimated": 7063423000,
-   "mcap": 111124395929
+   "mcap": 111513647582
   },
   {
    "symbol": "BNS",
    "date": "2026-12-02",
    "epsEstimated": 1.54,
    "revenueEstimated": 7374839000,
-   "mcap": 103600550000
+   "mcap": 103771186200
   },
   {
    "symbol": "SNOW",
    "date": "2026-12-02",
    "epsEstimated": 0.598,
    "revenueEstimated": 1654756000,
-   "mcap": 100332795528
+   "mcap": 100548000000
   },
   {
    "symbol": "FIVE",
    "date": "2026-12-02",
    "epsEstimated": 1.2,
    "revenueEstimated": 1239557000,
-   "mcap": 11943795816
+   "mcap": 12043880401
   },
   {
    "symbol": "NTSK",
    "date": "2026-12-02",
    "epsEstimated": -0.03301,
    "revenueEstimated": 228206500,
-   "mcap": 11606706730
+   "mcap": 11669265597
   },
   {
    "symbol": "RY",
    "date": "2026-12-03",
    "epsEstimated": 2.94,
    "revenueEstimated": 13201750000,
-   "mcap": 262490313000
+   "mcap": 262372452000
   },
   {
    "symbol": "TD",
    "date": "2026-12-03",
    "epsEstimated": 1.76,
    "revenueEstimated": 10947130000,
-   "mcap": 198043190000
+   "mcap": 197992505000
   },
   {
    "symbol": "CM",
    "date": "2026-12-03",
    "epsEstimated": 1.73,
    "revenueEstimated": 5945734000,
-   "mcap": 94863242880
+   "mcap": 95081152320
   },
   {
    "symbol": "VEEV",
    "date": "2026-12-03",
    "epsEstimated": 2.34,
    "revenueEstimated": 935257500,
-   "mcap": 43401326540
+   "mcap": 43231322090
   },
   {
    "symbol": "KR",
    "date": "2026-12-03",
    "epsEstimated": 1.16,
    "revenueEstimated": 34580730000,
-   "mcap": 40106898990
+   "mcap": 40044887145
   },
   {
    "symbol": "DG",
    "date": "2026-12-03",
    "epsEstimated": 1.41,
    "revenueEstimated": 11138120000,
-   "mcap": 30445117020
+   "mcap": 30654702971
   },
   {
    "symbol": "ULTA",
    "date": "2026-12-03",
    "epsEstimated": 5.65,
    "revenueEstimated": 3002779000,
-   "mcap": 27699163650
+   "mcap": 27626903475
   },
   {
    "symbol": "IOT",
    "date": "2026-12-03",
    "epsEstimated": 0.1882,
    "revenueEstimated": 515222800,
-   "mcap": 23374267509
+   "mcap": 23330511088
   },
   {
    "symbol": "DOCU",
    "date": "2026-12-03",
    "epsEstimated": 1.18,
    "revenueEstimated": 889021900,
-   "mcap": 14644741626
+   "mcap": 14583063817
   },
   {
    "symbol": "BF-B",
    "date": "2026-12-03",
    "epsEstimated": 0.4624,
    "revenueEstimated": 1040983000,
-   "mcap": 13435351405
-  },
-  {
-   "symbol": "GWRE",
-   "date": "2026-12-03",
-   "epsEstimated": 0.742,
-   "revenueEstimated": 376348700,
-   "mcap": 12331053230
+   "mcap": 13384319338
   },
   {
    "symbol": "HRL",
    "date": "2026-12-03",
    "epsEstimated": 0.3722,
    "revenueEstimated": 3128066000,
-   "mcap": 12294836872
+   "mcap": 12286581610
+  },
+  {
+   "symbol": "GWRE",
+   "date": "2026-12-03",
+   "epsEstimated": 0.742,
+   "revenueEstimated": 376348700,
+   "mcap": 12279821889
   },
   {
    "symbol": "COO",
    "date": "2026-12-03",
    "epsEstimated": 1.07,
    "revenueEstimated": 1068036000,
-   "mcap": 11554786440
+   "mcap": 11587664290
   },
   {
    "symbol": "TOL",
    "date": "2026-12-07",
    "epsEstimated": 4.87,
    "revenueEstimated": 3518510000,
-   "mcap": 14072689840
+   "mcap": 14034909570
   },
   {
    "symbol": "SNPS",
    "date": "2026-12-08",
    "epsEstimated": 4.12,
    "revenueEstimated": 2558427000,
-   "mcap": 81802018712
+   "mcap": 81140872283
   },
   {
    "symbol": "AZO",
    "date": "2026-12-08",
    "epsEstimated": 35.43,
    "revenueEstimated": 4941713000,
-   "mcap": 53996514055
+   "mcap": 53693778535
   },
   {
    "symbol": "SUNB",
    "date": "2026-12-08",
    "epsEstimated": 1.25,
    "revenueEstimated": 3231931000,
-   "mcap": 31916588061
+   "mcap": 32043615180
   },
   {
    "symbol": "CASY",
    "date": "2026-12-08",
    "epsEstimated": 5.83,
    "revenueEstimated": 5567524000,
-   "mcap": 26153776724
+   "mcap": 26003348710
   },
   {
    "symbol": "SAIL",
    "date": "2026-12-08",
    "epsEstimated": 0.07954,
    "revenueEstimated": 327661200,
-   "mcap": 13516332130
+   "mcap": 13536314036
   },
   {
    "symbol": "GME",
    "date": "2026-12-08",
    "epsEstimated": 0.295,
    "revenueEstimated": 771616700,
-   "mcap": 13041350592
+   "mcap": 13061530631
   },
   {
    "symbol": "LULU",
    "date": "2026-12-08",
    "epsEstimated": 1.01,
    "revenueEstimated": 2313245000,
-   "mcap": 12099170811
+   "mcap": 12122347590
   },
   {
    "symbol": "AVGO",
    "date": "2026-12-09",
    "epsEstimated": 3.83,
    "revenueEstimated": 34896660000,
-   "mcap": 1559210722805
+   "mcap": 1554962192225
   },
   {
    "symbol": "ADBE",
    "date": "2026-12-09",
    "epsEstimated": 6.33,
    "revenueEstimated": 6829085000,
-   "mcap": 89442052000
+   "mcap": 89119016000
   },
   {
    "symbol": "COST",
    "date": "2026-12-10",
    "epsEstimated": 4.92,
    "revenueEstimated": 74417670000,
-   "mcap": 481743640472
+   "mcap": 481828721307
   },
   {
    "symbol": "CIEN",
    "date": "2026-12-10",
    "epsEstimated": 2.08,
    "revenueEstimated": 1758101000,
-   "mcap": 39018615654
+   "mcap": 39029960336
   },
   {
    "symbol": "ORCL",
    "date": "2026-12-14",
    "epsEstimated": 1.89,
    "revenueEstimated": 21325490000,
-   "mcap": 345233329300
+   "mcap": 343759533473
   }
  ]
 }
