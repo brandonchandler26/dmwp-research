@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-30T11:30:15.778Z",
+ "savedAt": "2026-11-30T11:33:38.917Z",
  "models": [
   {
    "id": "m1",
@@ -510,8 +510,8 @@
     "MSFT",
     "CRWV"
    ],
-   "view": "v_perf",
-   "u": 1796038211767,
+   "view": "u27qxb6u",
+   "u": 1796038252820,
    "notes": {
     "AAPL": {
      "addP": 358.54,
@@ -559,6 +559,20 @@
    "u": 1796036705953,
    "ret": "pr",
    "labels": {},
+   "sum": true
+  },
+  {
+   "id": "u27qxb6u",
+   "name": "Pre/Post Market",
+   "cols": [
+    "name",
+    "ext",
+    "extp",
+    "extchg",
+    "extwhen"
+   ],
+   "labels": {},
+   "u": 1796038414904,
    "sum": true
   }
  ],
