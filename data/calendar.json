@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30T03:07:21Z",
+ "at": "2026-11-30T03:16:05Z",
  "earnings": [
   {
    "symbol": "RBRK",
@@ -35,6 +35,7 @@
    "mine": false,
    "via": [
     "ARKW 1.9%",
+    "IWR 0.1%",
     "BALI 0.0%",
     "VTI 0.0%"
    ]
@@ -75,7 +76,7 @@
     "CGMM 1.7%",
     "JEPQ 0.3%",
     "IMCG 0.2%",
-    "RSP 0.2%"
+    "IWR 0.2%"
    ]
   },
   {
@@ -164,7 +165,7 @@
     "BLCV 1.4%",
     "VOE 0.5%",
     "FMDE 0.3%",
-    "RSP 0.2%"
+    "IWR 0.2%"
    ]
   },
   {
@@ -175,6 +176,7 @@
    "mine": false,
    "via": [
     "BPAY 3.2%",
+    "IWM 0.0%",
     "VTI 0.0%"
    ]
   },
@@ -188,7 +190,7 @@
     "ARKX 5.1%",
     "ARKQ 2.9%",
     "JMEE 0.0%",
-    "SCHV 0.0%"
+    "IWR 0.0%"
    ]
   },
   {
@@ -199,6 +201,7 @@
    "mine": false,
    "via": [
     "FDCF 2.0%",
+    "IWM 0.2%",
     "FESM 0.1%",
     "VTI 0.0%"
    ]
@@ -317,7 +320,7 @@
     "FMAG 1.3%",
     "IMCG 0.3%",
     "FMDE 0.2%",
-    "ILCG 0.1%"
+    "IWR 0.1%"
    ]
   },
   {
@@ -369,7 +372,7 @@
     "CGDG 1.3%",
     "SCHD 0.9%",
     "CGGE 0.5%",
-    "BALI 0.3%"
+    "IWR 0.3%"
    ]
   },
   {
@@ -394,8 +397,8 @@
    "via": [
     "ARKX 1.0%",
     "FESM 0.4%",
-    "JMEE 0.1%",
-    "VTI 0.0%"
+    "IWM 0.1%",
+    "JMEE 0.1%"
    ]
   },
   {
@@ -408,7 +411,7 @@
     "ARKF 1.5%",
     "ARKK 1.3%",
     "ARKW 1.2%",
-    "VTI 0.0%"
+    "IWR 0.1%"
    ]
   },
   {
@@ -521,15 +524,6 @@
   },
   {
    "date": "2026-11-27 13:30:00",
-   "event": "Wholesale Inventories MoM (Oct)",
-   "impact": "Medium",
-   "previous": 0.8,
-   "estimate": 0.5,
-   "actual": 0.9,
-   "unit": "%"
-  },
-  {
-   "date": "2026-11-27 13:30:00",
    "event": "Retail Inventories Ex Autos MoM (Oct)",
    "impact": "Medium",
    "previous": 0.7,
@@ -538,10 +532,19 @@
    "unit": "%"
   },
   {
-   "date": "2026-11-27 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "date": "2026-11-27 13:30:00",
+   "event": "Wholesale Inventories MoM (Oct)",
    "impact": "Medium",
-   "previous": -94,
+   "previous": 0.8,
+   "estimate": 0.5,
+   "actual": 0.9,
+   "unit": "%"
+  },
+  {
+   "date": "2026-11-27 20:30:00",
+   "event": "CFTC Gold Speculative net positions",
+   "impact": "Medium",
+   "previous": 166.1,
    "unit": "K"
   },
   {
@@ -553,16 +556,16 @@
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": 166.1,
+   "previous": 4.3,
    "unit": "K"
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 4.3,
+   "previous": -94,
    "unit": "K"
   },
   {
@@ -586,9 +589,9 @@
   },
   {
    "date": "2026-11-30 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 4.3,
+   "previous": -94,
    "unit": "K"
   },
   {
@@ -607,26 +610,26 @@
   },
   {
    "date": "2026-11-30 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": -94,
+   "previous": 4.3,
    "unit": "K"
   },
   {
    "date": "2026-12-01 15:00:00",
-   "event": "ISM Manufacturing Employment (Nov)",
-   "impact": "Medium",
-   "previous": 52.4,
-   "estimate": 52.3
-  },
-  {
-   "date": "2026-12-01 15:00:00",
-   "event": "Fed Bowman Speech",
-   "impact": "Medium"
+   "event": "ISM Manufacturing PMI (Nov)",
+   "impact": "High",
+   "previous": 55.5,
+   "estimate": 55
   },
   {
    "date": "2026-12-01 15:00:00",
    "event": "Fed Bowman Testimony",
+   "impact": "Medium"
+  },
+  {
+   "date": "2026-12-01 15:00:00",
+   "event": "Fed Bowman Speech",
    "impact": "Medium"
   },
   {
@@ -639,10 +642,10 @@
   },
   {
    "date": "2026-12-01 15:00:00",
-   "event": "ISM Manufacturing PMI (Nov)",
-   "impact": "High",
-   "previous": 55.5,
-   "estimate": 55
+   "event": "ISM Manufacturing Employment (Nov)",
+   "impact": "Medium",
+   "previous": 52.4,
+   "estimate": 52.3
   },
   {
    "date": "2026-12-01 21:30:00",
@@ -667,22 +670,22 @@
   },
   {
    "date": "2026-12-02 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Nov/27)",
-   "impact": "Medium",
-   "previous": 1.733
-  },
-  {
-   "date": "2026-12-02 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Nov/27)",
    "impact": "Medium",
    "previous": 1.11
   },
   {
+   "date": "2026-12-02 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Nov/27)",
+   "impact": "Medium",
+   "previous": 1.733
+  },
+  {
    "date": "2026-12-03 13:30:00",
-   "event": "Initial Jobless Claims (Nov/28)",
+   "event": "Jobless Claims 4-Week Average (Nov/28)",
    "impact": "High",
-   "previous": 189,
-   "estimate": 195,
+   "previous": 196,
+   "estimate": 197,
    "unit": "K"
   },
   {
@@ -695,10 +698,10 @@
   },
   {
    "date": "2026-12-03 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Nov/28)",
+   "event": "Initial Jobless Claims (Nov/28)",
    "impact": "High",
-   "previous": 196,
-   "estimate": 197,
+   "previous": 189,
+   "estimate": 195,
    "unit": "K"
   },
   {
@@ -718,18 +721,18 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Average Hourly Earnings MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.4,
-   "estimate": 0.3,
-   "unit": "%"
+   "event": "Non Farm Payrolls (Nov)",
+   "impact": "High",
+   "previous": 165,
+   "estimate": 90,
+   "unit": "K"
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Average Hourly Earnings YoY (Nov)",
-   "impact": "Medium",
-   "previous": 3.1,
-   "estimate": 3.1,
+   "event": "Unemployment Rate (Nov)",
+   "impact": "High",
+   "previous": 4.1,
+   "estimate": 4.1,
    "unit": "%"
   },
   {
@@ -742,19 +745,19 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Unemployment Rate (Nov)",
-   "impact": "High",
-   "previous": 4.1,
-   "estimate": 4.1,
+   "event": "Average Hourly Earnings YoY (Nov)",
+   "impact": "Medium",
+   "previous": 3.1,
+   "estimate": 3.1,
    "unit": "%"
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Non Farm Payrolls (Nov)",
-   "impact": "High",
-   "previous": 165,
-   "estimate": 90,
-   "unit": "K"
+   "event": "Average Hourly Earnings MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.4,
+   "estimate": 0.3,
+   "unit": "%"
   },
   {
    "date": "2026-12-04 13:30:00",
@@ -781,12 +784,6 @@
   },
   {
    "date": "2026-12-08 13:30:00",
-   "event": "Exports (Oct)",
-   "impact": "Medium",
-   "previous": 321.5
-  },
-  {
-   "date": "2026-12-08 13:30:00",
    "event": "Imports (Oct)",
    "impact": "Medium"
   },
@@ -796,6 +793,12 @@
    "impact": "Medium",
    "previous": -105,
    "unit": "B"
+  },
+  {
+   "date": "2026-12-08 13:30:00",
+   "event": "Exports (Oct)",
+   "impact": "Medium",
+   "previous": 321.5
   },
   {
    "date": "2026-12-08 21:30:00",
@@ -834,10 +837,27 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - Current",
+   "event": "Interest Rate Projection - 1st Yr",
    "impact": "Medium",
    "previous": 4.1,
    "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "Interest Rate Projection - 3rd Yr",
+   "impact": "Medium",
+   "previous": 3.6,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "FOMC Statement",
+   "impact": "High"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "FOMC Economic Projections",
+   "impact": "High"
   },
   {
    "date": "2026-12-09 19:00:00",
@@ -855,52 +875,22 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "FOMC Economic Projections",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "FOMC Statement",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 3rd Yr",
-   "impact": "Medium",
-   "previous": 3.6,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 1st Yr",
-   "impact": "Medium",
-   "previous": 4.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
    "event": "Fed Interest Rate Decision",
    "impact": "High",
    "previous": 4,
    "unit": "%"
   },
   {
+   "date": "2026-12-09 19:00:00",
+   "event": "Interest Rate Projection - Current",
+   "impact": "Medium",
+   "previous": 4.1,
+   "unit": "%"
+  },
+  {
    "date": "2026-12-09 19:30:00",
    "event": "Press Conference",
    "impact": "High"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "CPI s.a (Nov)",
-   "impact": "High",
-   "previous": 337.476
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate YoY (Nov)",
-   "impact": "High",
-   "previous": 3.7,
-   "unit": "%"
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -917,15 +907,24 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate MoM (Nov)",
+   "event": "Inflation Rate YoY (Nov)",
    "impact": "High",
-   "previous": 0.4,
+   "previous": 3.7,
    "unit": "%"
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Continuing Jobless Claims (Nov/28)",
-   "impact": "High"
+   "event": "Core Inflation Rate MoM (Nov)",
+   "impact": "High",
+   "previous": 0.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Inflation Rate MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "unit": "%"
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -935,10 +934,14 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Core Inflation Rate MoM (Nov)",
+   "event": "CPI s.a (Nov)",
    "impact": "High",
-   "previous": 0.3,
-   "unit": "%"
+   "previous": 337.476
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Continuing Jobless Claims (Nov/28)",
+   "impact": "High"
   },
   {
    "date": "2026-12-10 19:00:00",
