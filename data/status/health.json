@@ -1,5 +1,13 @@
 {
- "at": "2026-11-29T16:32:08Z",
- "ok": true,
- "problems": []
+ "at": "2026-11-30T15:15:03Z",
+ "ok": false,
+ "problems": [
+  "Futures board is more than an hour old",
+  "Hyperliquid snapshot is more than an hour old",
+  "Intraday quotes are more than an hour old",
+  "Market pulse (movers, commodities, FX) is more than an hour old"
+ ],
+ "healed": {
+  "intraday.yml": "2026-11-30T15:15:05Z"
+ }
 }
