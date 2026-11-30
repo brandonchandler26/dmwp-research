@@ -1,10 +1,10 @@
 {
- "at": "2026-11-30T11:54:03Z",
+ "at": "2026-11-30T12:48:46Z",
  "ok": 107,
  "missing": [],
  "guarded": [],
  "fmpRejected": [
-  "BTC=F: median close gap 0.314%, return gap 0.430%"
+  "BTC=F: median close gap 0.315%, return gap 0.430%"
  ],
  "bulkFilled": [],
  "sources": {
