@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30T01:44:38Z",
+ "at": "2026-11-30T03:04:04Z",
  "earnings": [
   {
    "symbol": "RBRK",
@@ -824,12 +824,12 @@
   },
   {
    "date": "2026-12-09 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Dec/04)",
+   "event": "EIA Gasoline Stocks Change (Dec/04)",
    "impact": "Medium"
   },
   {
    "date": "2026-12-09 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/04)",
+   "event": "EIA Crude Oil Stocks Change (Dec/04)",
    "impact": "Medium"
   },
   {
@@ -841,9 +841,9 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 3rd Yr",
+   "event": "Interest Rate Projection - Longer",
    "impact": "Medium",
-   "previous": 3.6,
+   "previous": 3.2,
    "unit": "%"
   },
   {
@@ -851,13 +851,6 @@
    "event": "Interest Rate Projection - 2nd Yr",
    "impact": "Medium",
    "previous": 3.9,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - Longer",
-   "impact": "Medium",
-   "previous": 3.2,
    "unit": "%"
   },
   {
@@ -872,9 +865,9 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "Fed Interest Rate Decision",
-   "impact": "High",
-   "previous": 4,
+   "event": "Interest Rate Projection - 3rd Yr",
+   "impact": "Medium",
+   "previous": 3.6,
    "unit": "%"
   },
   {
@@ -885,9 +878,22 @@
    "unit": "%"
   },
   {
+   "date": "2026-12-09 19:00:00",
+   "event": "Fed Interest Rate Decision",
+   "impact": "High",
+   "previous": 4,
+   "unit": "%"
+  },
+  {
    "date": "2026-12-09 19:30:00",
    "event": "Press Conference",
    "impact": "High"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "CPI s.a (Nov)",
+   "impact": "High",
+   "previous": 337.476
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -905,27 +911,9 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Initial Jobless Claims (Dec/05)",
+   "event": "Jobless Claims 4-Week Average (Dec/05)",
    "impact": "High",
    "unit": "K"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "CPI s.a (Nov)",
-   "impact": "High",
-   "previous": 337.476
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Continuing Jobless Claims (Nov/28)",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Core Inflation Rate MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "unit": "%"
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -936,9 +924,21 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/05)",
+   "event": "Continuing Jobless Claims (Nov/28)",
+   "impact": "High"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Initial Jobless Claims (Dec/05)",
    "impact": "High",
    "unit": "K"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Core Inflation Rate MoM (Nov)",
+   "impact": "High",
+   "previous": 0.3,
+   "unit": "%"
   },
   {
    "date": "2026-12-10 19:00:00",
@@ -968,14 +968,6 @@
    "marketCap": 1292888
   },
   {
-   "symbol": "BRRK",
-   "date": "2026-11-16",
-   "company": "Bluerock Acquisition Corp. Ii",
-   "exchange": "NASDAQ",
-   "actions": "Priced",
-   "marketCap": 169740000
-  },
-  {
    "symbol": "HCOP",
    "date": "2026-11-16",
    "company": "Hartford Hybrid and Credit Opportunities ETF",
@@ -983,32 +975,12 @@
    "actions": "Priced"
   },
   {
-   "symbol": "DRAC",
-   "date": "2026-11-17",
-   "company": "GraniteShares Autocallable DRAM ETF",
+   "symbol": "BRRK",
+   "date": "2026-11-16",
+   "company": "Bluerock Acquisition Corp. Ii",
    "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "MEA",
-   "date": "2026-11-17",
-   "company": "GraniteShares Autocallable META ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "GM",
-   "date": "2026-11-17",
-   "company": "General Motors Company",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "NTCR",
-   "date": "2026-11-17",
-   "company": "Nuveen Technology & Infrastructure Credit ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
+   "actions": "Priced",
+   "marketCap": 169740000
   },
   {
    "symbol": "DAU",
@@ -1018,9 +990,9 @@
    "actions": "Priced"
   },
   {
-   "symbol": "CWPG",
+   "symbol": "DRAC",
    "date": "2026-11-17",
-   "company": "CWP Premium Growth ETF",
+   "company": "GraniteShares Autocallable DRAM ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1039,6 +1011,27 @@
    "actions": "Priced"
   },
   {
+   "symbol": "NTCR",
+   "date": "2026-11-17",
+   "company": "Nuveen Technology & Infrastructure Credit ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "GM",
+   "date": "2026-11-17",
+   "company": "General Motors Company",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "MEA",
+   "date": "2026-11-17",
+   "company": "GraniteShares Autocallable META ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
    "symbol": "PIVT",
    "date": "2026-11-17",
    "company": "VanEck Pivotal Trends ETF",
@@ -1046,23 +1039,23 @@
    "actions": "Priced"
   },
   {
-   "symbol": "GMIX",
+   "symbol": "CWPG",
+   "date": "2026-11-17",
+   "company": "CWP Premium Growth ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "CCHP",
    "date": "2026-11-18",
-   "company": "iShares Macro AlphaBeta Active ETF",
-   "exchange": "NYSE",
+   "company": "Global X China Semiconductor ETF",
+   "exchange": "NASDAQ",
    "actions": "Priced"
   },
   {
    "symbol": "SDC",
    "date": "2026-11-18",
    "company": "KICK Space Data Center & Infrastructure Index ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "IQQI",
-   "date": "2026-11-18",
-   "company": "IncomeQ Nasdaq-100 Premium Income ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1074,9 +1067,17 @@
    "actions": "Expected"
   },
   {
-   "symbol": "CCHP",
+   "symbol": "ZOAR",
    "date": "2026-11-18",
-   "company": "Global X China Semiconductor ETF",
+   "company": "Zoar Limited",
+   "exchange": "NYSE",
+   "actions": "Priced",
+   "marketCap": 54596582
+  },
+  {
+   "symbol": "IQQI",
+   "date": "2026-11-18",
+   "company": "IncomeQ Nasdaq-100 Premium Income ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1088,12 +1089,19 @@
    "actions": "Priced"
   },
   {
-   "symbol": "ZOAR",
+   "symbol": "GMIX",
    "date": "2026-11-18",
-   "company": "Zoar Limited",
+   "company": "iShares Macro AlphaBeta Active ETF",
    "exchange": "NYSE",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ANT",
+   "date": "2026-11-19",
+   "company": "Anthropic PBC",
+   "exchange": "NASDAQ",
    "actions": "Priced",
-   "marketCap": 54596582
+   "shares": 980000000
   },
   {
    "symbol": "ENVXW",
@@ -1111,12 +1119,19 @@
    "actions": "Expected"
   },
   {
-   "symbol": "ANT",
-   "date": "2026-11-19",
-   "company": "Anthropic PBC",
+   "symbol": "FBLLU",
+   "date": "2026-11-20",
+   "company": "Football Manager SPAC Inc. Units",
    "exchange": "NASDAQ",
    "actions": "Priced",
-   "shares": 980000000
+   "shares": 10000000
+  },
+  {
+   "symbol": "ISMH",
+   "date": "2026-11-20",
+   "company": "xETFs International Semiconductor Index ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
   },
   {
    "symbol": "CZZL",
@@ -1127,73 +1142,9 @@
    "marketCap": 983953778
   },
   {
-   "symbol": "ISMH",
-   "date": "2026-11-20",
-   "company": "xETFs International Semiconductor Index ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
    "symbol": "AAUD",
    "date": "2026-11-20",
    "company": "Alpha Architect US Equity 5 ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "FBLLU",
-   "date": "2026-11-20",
-   "company": "Football Manager SPAC Inc. Units",
-   "exchange": "NASDAQ",
-   "actions": "Priced",
-   "shares": 10000000
-  },
-  {
-   "symbol": "ANTU",
-   "date": "2026-11-23",
-   "company": "Proshares Ultra Anthropic",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "ANTD",
-   "date": "2026-11-23",
-   "company": "Direxion Daily Anthropic Bear 2X ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "ANTY",
-   "date": "2026-11-23",
-   "company": "Proshares Ultrashort Anthropic",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "ENHV",
-   "date": "2026-11-23",
-   "company": "iShares Enhanced Large Cap Value Active ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "CLYD",
-   "date": "2026-11-23",
-   "company": "Clywedog Therapeutics Holdings Inc.",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "ANTQ",
-   "date": "2026-11-23",
-   "company": "Defiance 2X ANT Short Daily ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "ANTO",
-   "date": "2026-11-23",
-   "company": "Direxion Daily Anthropic Bull 2X ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1212,9 +1163,51 @@
    "actions": "Priced"
   },
   {
-   "symbol": "AIL",
+   "symbol": "ANTD",
    "date": "2026-11-23",
-   "company": "GraniteShares 2x Long Anthropic Daily ETF",
+   "company": "Direxion Daily Anthropic Bear 2X ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ANTY",
+   "date": "2026-11-23",
+   "company": "Proshares Ultrashort Anthropic",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "CLYD",
+   "date": "2026-11-23",
+   "company": "Clywedog Therapeutics Holdings Inc.",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "ANTO",
+   "date": "2026-11-23",
+   "company": "Direxion Daily Anthropic Bull 2X ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ANTU",
+   "date": "2026-11-23",
+   "company": "Proshares Ultra Anthropic",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ANTQ",
+   "date": "2026-11-23",
+   "company": "Defiance 2X ANT Short Daily ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ENHV",
+   "date": "2026-11-23",
+   "company": "iShares Enhanced Large Cap Value Active ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1223,6 +1216,13 @@
    "date": "2026-11-23",
    "company": "2X ZCSH ETF",
    "exchange": "NYSE",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "AIL",
+   "date": "2026-11-23",
+   "company": "GraniteShares 2x Long Anthropic Daily ETF",
+   "exchange": "NASDAQ",
    "actions": "Priced"
   },
   {
