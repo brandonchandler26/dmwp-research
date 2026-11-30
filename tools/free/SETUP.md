@@ -1,105 +1,59 @@
-# DMWP Research — Free edition: setup guide
+# Research Terminal — setup guide
 
-About 15 minutes, once. When you're done you'll have your own copy of the research tool, fed by your own free data
-keys, that works on your phone and your computer. Nothing is shared with anyone: your copy, your keys and your data
-all live in your own accounts.
+About 15 minutes, once. The app walks you through every step on its **Start here** screen; this page is the same
+guide in print. The app shows no data at all until your own keys are in.
 
-> **App link:** https://brandonchandler26.github.io/dmwp-research-free/
-> The app has the same guide built in: open the link and tap **Setup guide** (it also checks each step for you).
+**App:** https://brandonchandler26.github.io/dmwp-research-free/
 
----
+## 1. Create your free accounts
 
-## What you'll need
-
-| Account / key | Cost | What it powers | Where to get it |
+| Account | What it powers | Sign up | Your key |
 |---|---|---|---|
-| **GitHub** account | Free | Your private copy of the tool and its data robot | https://github.com/signup |
-| **Tiingo** API key | Free (required) | Daily prices and total returns for stocks, ETFs and mutual funds | Sign up at https://www.tiingo.com → **Account → API → Token** (https://www.tiingo.com/account/api/token) |
-| **Finnhub** API key | Free (recommended) | Real-time quotes, ticker search, earnings calendar | https://finnhub.io/register → the key is on your dashboard |
-| FRED, U.S. Treasury, CFTC, Cboe, SEC, Yahoo Finance | Free, no key | Economy, yields, futures positioning, put/call, indexes, futures, VIX | Nothing to do |
+| **GitHub** | Your private copy of the app and the robot that collects your data | https://github.com/signup | — |
+| **Tiingo** | Daily prices and total returns for stocks, ETFs and mutual funds | https://www.tiingo.com | https://www.tiingo.com/account/api/token |
+| **Finnhub** | Real-time quotes, ticker search, earnings calendar | https://finnhub.io/register | https://finnhub.io/dashboard |
 
-Optional later: an **FMP** key (paid — fund holdings, company research, screener, 13F/Congress/insiders) or a
-**Massive** options key (dealer gamma). Both are entered in the app's Settings.
+All free. Economy, yields, futures positioning and put/call data come from public sources and need no key.
 
-Free data plans are licensed for **your own personal use**. Use your own keys and don't share them.
+## 2. Make your private copy
 
----
+Signed in to GitHub, open https://github.com/brandonchandler26/dmwp-research-free/generate
+Name: `research-terminal` · Visibility: **Private** · **Create repository**.
 
-## Step 1 — Make your own copy
+## 3. Create an access token for the app
 
-1. Sign in to GitHub (create a free account if needed).
-2. Open https://github.com/brandonchandler26/dmwp-research-free
-3. Click the green **Use this template** button → **Create a new repository**.
-4. Repository name: `dmwp-research` · Visibility: **Private** · click **Create repository**.
+Open https://github.com/settings/personal-access-tokens/new and set:
 
-## Step 2 — Get your free API keys
+* Token name: `Research Terminal` · Expiration: **1 year**
+* Repository access: **Only select repositories** → your `research-terminal` copy
+* Repository permissions → **Read and write** for: **Actions**, **Contents**, **Secrets**
+* **Generate token** and copy it (starts with `github_pat_`)
 
-* **Tiingo:** sign up at tiingo.com, then go to https://www.tiingo.com/account/api/token and copy your token.
-* **Finnhub:** sign up at https://finnhub.io/register and copy the API key shown on your dashboard.
+## 4. Paste your keys into the app
 
-## Step 3 — Give the keys to your robot
+Open the app link. On **Start here → step 4** enter your GitHub username, the repo name, the token, your Tiingo
+token and your Finnhub key, then tap **Save keys & start**. The app:
 
-In **your new repo** on GitHub: **Settings → Secrets and variables → Actions → New repository secret**.
-Add these, spelled exactly as shown:
+1. checks your copy exists and is private, and that your Finnhub key works;
+2. encrypts your Tiingo and Finnhub keys in your browser and saves them as secrets in **your** copy;
+3. starts your robot, and shows its progress until your first data is in (about 10–20 minutes).
 
-| Name | Secret |
-|---|---|
-| `TIINGO_API_KEY` | your Tiingo token |
-| `FINNHUB_API_KEY` | your Finnhub key |
+The app opens automatically when your data is ready.
 
-## Step 4 — Turn the robot on
+## Your phone and your other computer
 
-1. In your repo, open the **Actions** tab.
-2. Click **"I understand my workflows, go ahead and enable them."**
-3. Click **Daily data** (left side) → **Run workflow** → **Run workflow**.
-4. Do the same for **Market mechanics**.
-
-The first run takes about 10–20 minutes. After that the robot runs by itself every weekday after the close
-(and hourly during market hours for quotes). It stays inside GitHub's free allowance for private repos.
-
-## Step 5 — Create a GitHub token for the app
-
-1. Open https://github.com/settings/personal-access-tokens/new (GitHub → Settings → Developer settings →
-   Personal access tokens → **Fine-grained tokens** → **Generate new token**).
-2. Token name: `DMWP Research` · Expiration: 1 year.
-3. Repository access: **Only select repositories** → choose your `dmwp-research` copy.
-4. Permissions → Repository permissions → **Contents: Read and write**.
-5. **Generate token** and copy it (it starts with `github_pat_`). You'll only see it once.
-
-## Step 6 — Connect the app (on each device)
-
-1. Open https://brandonchandler26.github.io/dmwp-research-free/ (bookmark it / Add to Home Screen on your phone).
-2. Tap **Setup guide** (menu) → step 6: enter your GitHub username, the repo name (`dmwp-research`) and the token →
-   **Connect**.
-3. Step 7: paste your Finnhub key for live quotes → **Save**.
-
-The guide's status box should now show green checks. Repeat step 6–7 on your phone and your work computer; your
-models and watchlists sync between them through your repo.
-
----
-
-## Using it
-
-* **Add tickers:** type any ticker in the search box. New tickers are fetched by your robot within a minute or two.
-* **Models and watchlists** you create are saved to your repo, so the robot keeps their prices up to date.
-* **Market mechanics** updates every weekday evening.
+Open the app link on the other device and tap **Start here** → fill in step 4 again, ticking **"I already finished
+setup on another device"** (no Tiingo key needed). Your models and watchlists sync through your copy.
 
 ## Troubleshooting
 
-| Symptom | Fix |
+| What you see | Fix |
 |---|---|
-| App shows "demo data" | Step 6 not done on this device, or the first robot run hasn't finished — check the Actions tab. |
-| Setup guide says the robot doesn't see a key | Re-check the secret name in step 3 (exact spelling, no spaces), then re-run **Daily data**. |
-| A workflow run is red in Actions | Open it to see which step failed; most often a missing/typo'd key. Re-run after fixing. |
-| "Can't reach repo with this token" | Token expired or wasn't given access to your copy — make a new one (step 5). |
-| Some prices missing | Tiingo's free plan covers 500 different tickers a month; the robot falls back to Yahoo for the rest. |
+| "can't find your repo with this token" | Check the username and repo name, and that the token was given access to that repo (step 3). |
+| "your copy is public" | In your repo: Settings → General → Danger zone → Change visibility → Private. |
+| "couldn't start your robot" | Open your repo's Actions tab, enable workflows if GitHub asks, then tap Save again. The token needs Actions: Read and write. |
+| "Finnhub didn't accept that key" | Copy the key again from your Finnhub dashboard. |
+| The daily run fails | Usually a mistyped Tiingo token. Menu → Setup & keys → Change keys, re-enter, save. |
+| Some prices missing | Tiingo's free plan covers 500 different tickers a month; the robot uses Yahoo for the rest. |
 
-## Getting updates
-
-When the free edition is updated, your copy doesn't change automatically (it's yours). To update: open
-https://github.com/brandonchandler26/dmwp-research-free, download the new `index.html`, `src/` and `scripts/`
-folders, or simply keep using the shared app link above, which always runs the latest version against your data.
-
----
-
-*Internal research tool. Not for client distribution. Follow your firm's compliance policies on data sources.*
+Free data plans are licensed for your own personal use. Use your own keys and don't share them or your data.

@@ -6,7 +6,7 @@ function editionNav() {
   if (EDITION !== 'free') return;
   const hide = FMPX.on() ? [] : FREE_HIDE;
   $$('nav a[data-v]').forEach(a => { a.style.display = hide.includes(a.dataset.v) ? 'none' : ''; });
-  if (!$('nav.side a[data-v="setup"]')) { const s = $('nav.side a[data-v="settings"]'); if (s) s.insertAdjacentHTML('beforebegin', '<a href="#/setup" data-v="setup"><span class="ic">✚</span>Setup guide</a>'); }
+  if (!$('nav.side a[data-v="setup"]')) { const s = $('nav.side a[data-v="settings"]'); if (s) s.insertAdjacentHTML('beforebegin', '<a href="#/setup" data-v="setup"><span class="ic">✚</span>Setup &amp; keys</a>'); }
 }
 async function route() {
   editionNav();
@@ -44,6 +44,7 @@ function setupSearch() {
   applyTheme();
   setupSearch();
   await initData();
+  if (EDITION === 'free' && (!freeConfigured() || D.mode !== 'live')) { freeGate(freeConfigured() ? 'wait' : undefined); return; }   // no sample data in the free edition
   if (GH.ok()) await GH.pull(true);
   syncDot();
   // re-sync when the app comes back to the foreground (picks up edits made on the other device)
