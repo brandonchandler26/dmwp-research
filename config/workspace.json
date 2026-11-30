@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-30T12:59:07.850Z",
+ "savedAt": "2026-11-30T13:15:07.671Z",
  "models": [
   {
    "id": "m1",
@@ -427,6 +427,1765 @@
      ]
     }
    ]
+  },
+  {
+   "id": "zzobzbd",
+   "name": "DMWP 100/0",
+   "benchmark": "SPY 100",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FVAL",
+     "w": 11.8803,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 11.8803
+    },
+    {
+     "t": "SCHG",
+     "w": 11.8803
+    },
+    {
+     "t": "QQQ",
+     "w": 11.8803
+    },
+    {
+     "t": "FNDF",
+     "w": 11.8803,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 7.4227,
+     "proxy": "EEM"
+    },
+    {
+     "t": "DYNF",
+     "w": 5.9402,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 5.9402,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 4.9451
+    },
+    {
+     "t": "IMCG",
+     "w": 4.9451
+    },
+    {
+     "t": "WINN",
+     "w": 4.4476,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "SMH",
+     "w": 2.9651
+    },
+    {
+     "t": "BAI",
+     "w": 2.9651,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 1.0273
+    }
+   ],
+   "notes": "Composite: 99.5% 100 equity nonual + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 99.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.284Z",
+     "note": "Auto-updated from 100 equity nonual + CASH",
+     "changes": [
+      "Added FVAL 11.8803%",
+      "Added SCHV 11.8803%",
+      "Added SCHG 11.8803%",
+      "Added QQQ 11.8803%",
+      "Added FNDF 11.8803%",
+      "Added AVEM 7.4227%",
+      "Added DYNF 5.9402%",
+      "Added FESM 5.9402%",
+      "Added VOE 4.9451%",
+      "Added IMCG 4.9451%",
+      "Added WINN 4.4476%",
+      "Added SMH 2.9651%",
+      "Added BAI 2.9651%",
+      "Added CASH 1.0273%",
+      "Benchmark: SPY → SPY 100"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 11.8803,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 11.8803
+      },
+      {
+       "t": "SCHG",
+       "w": 11.8803
+      },
+      {
+       "t": "QQQ",
+       "w": 11.8803
+      },
+      {
+       "t": "FNDF",
+       "w": 11.8803,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7.4227,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 5.9402,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 5.9402,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 4.9451
+      },
+      {
+       "t": "IMCG",
+       "w": 4.9451
+      },
+      {
+       "t": "WINN",
+       "w": 4.4476,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 2.9651
+      },
+      {
+       "t": "BAI",
+       "w": 2.9651,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 1.0273
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "lnbeehv",
+   "name": "DMWP 90/10",
+   "benchmark": "SPY 90, AGG 10",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FVAL",
+     "w": 10.746,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 10.746
+    },
+    {
+     "t": "SCHG",
+     "w": 10.746
+    },
+    {
+     "t": "QQQ",
+     "w": 10.746
+    },
+    {
+     "t": "FNDF",
+     "w": 10.746,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 6.714,
+     "proxy": "EEM"
+    },
+    {
+     "t": "DYNF",
+     "w": 5.373,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 5.373,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 4.473
+    },
+    {
+     "t": "IMCG",
+     "w": 4.473
+    },
+    {
+     "t": "WINN",
+     "w": 4.023,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "ESIIX",
+     "w": 2.85
+    },
+    {
+     "t": "SMH",
+     "w": 2.682
+    },
+    {
+     "t": "BAI",
+     "w": 2.682,
+     "proxy": "XLK"
+    },
+    {
+     "t": "ICSH",
+     "w": 1.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 1.9
+    },
+    {
+     "t": "FBND",
+     "w": 1.425
+    },
+    {
+     "t": "HABDX",
+     "w": 1.425
+    },
+    {
+     "t": "CASH",
+     "w": 0.977
+    }
+   ],
+   "notes": "Composite: 90% 100 equity nonual + 9.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 90
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 9.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.284Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added FVAL 10.746%",
+      "Added SCHV 10.746%",
+      "Added SCHG 10.746%",
+      "Added QQQ 10.746%",
+      "Added FNDF 10.746%",
+      "Added AVEM 6.714%",
+      "Added DYNF 5.373%",
+      "Added FESM 5.373%",
+      "Added VOE 4.473%",
+      "Added IMCG 4.473%",
+      "Added WINN 4.023%",
+      "Added ESIIX 2.85%",
+      "Added SMH 2.682%",
+      "Added BAI 2.682%",
+      "Added ICSH 1.9%",
+      "Added PSDYX 1.9%",
+      "Added FBND 1.425%",
+      "Added HABDX 1.425%",
+      "Added CASH 0.977%",
+      "Benchmark: SPY → SPY 90, AGG 10"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 10.746,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 10.746
+      },
+      {
+       "t": "SCHG",
+       "w": 10.746
+      },
+      {
+       "t": "QQQ",
+       "w": 10.746
+      },
+      {
+       "t": "FNDF",
+       "w": 10.746,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 6.714,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 5.373,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 5.373,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 4.473
+      },
+      {
+       "t": "IMCG",
+       "w": 4.473
+      },
+      {
+       "t": "WINN",
+       "w": 4.023,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.85
+      },
+      {
+       "t": "SMH",
+       "w": 2.682
+      },
+      {
+       "t": "BAI",
+       "w": 2.682,
+       "proxy": "XLK"
+      },
+      {
+       "t": "ICSH",
+       "w": 1.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 1.9
+      },
+      {
+       "t": "FBND",
+       "w": 1.425
+      },
+      {
+       "t": "HABDX",
+       "w": 1.425
+      },
+      {
+       "t": "CASH",
+       "w": 0.977
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "2sdx8ow",
+   "name": "DMWP 80/20",
+   "benchmark": "SPY 80, AGG 20",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FVAL",
+     "w": 9.552,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 9.552
+    },
+    {
+     "t": "SCHG",
+     "w": 9.552
+    },
+    {
+     "t": "QQQ",
+     "w": 9.552
+    },
+    {
+     "t": "FNDF",
+     "w": 9.552,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 5.968,
+     "proxy": "EEM"
+    },
+    {
+     "t": "ESIIX",
+     "w": 5.85
+    },
+    {
+     "t": "DYNF",
+     "w": 4.776,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 4.776,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 3.976
+    },
+    {
+     "t": "IMCG",
+     "w": 3.976
+    },
+    {
+     "t": "ICSH",
+     "w": 3.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 3.9
+    },
+    {
+     "t": "WINN",
+     "w": 3.576,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "FBND",
+     "w": 2.925
+    },
+    {
+     "t": "HABDX",
+     "w": 2.925
+    },
+    {
+     "t": "SMH",
+     "w": 2.384
+    },
+    {
+     "t": "BAI",
+     "w": 2.384,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 0.924
+    }
+   ],
+   "notes": "Composite: 80% 100 equity nonual + 19.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 80
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 19.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.284Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added FVAL 9.552%",
+      "Added SCHV 9.552%",
+      "Added SCHG 9.552%",
+      "Added QQQ 9.552%",
+      "Added FNDF 9.552%",
+      "Added AVEM 5.968%",
+      "Added ESIIX 5.85%",
+      "Added DYNF 4.776%",
+      "Added FESM 4.776%",
+      "Added VOE 3.976%",
+      "Added IMCG 3.976%",
+      "Added ICSH 3.9%",
+      "Added PSDYX 3.9%",
+      "Added WINN 3.576%",
+      "Added FBND 2.925%",
+      "Added HABDX 2.925%",
+      "Added SMH 2.384%",
+      "Added BAI 2.384%",
+      "Added CASH 0.924%",
+      "Benchmark: SPY → SPY 80, AGG 20"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 9.552,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 9.552
+      },
+      {
+       "t": "SCHG",
+       "w": 9.552
+      },
+      {
+       "t": "QQQ",
+       "w": 9.552
+      },
+      {
+       "t": "FNDF",
+       "w": 9.552,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 5.968,
+       "proxy": "EEM"
+      },
+      {
+       "t": "ESIIX",
+       "w": 5.85
+      },
+      {
+       "t": "DYNF",
+       "w": 4.776,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 4.776,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 3.976
+      },
+      {
+       "t": "IMCG",
+       "w": 3.976
+      },
+      {
+       "t": "ICSH",
+       "w": 3.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 3.9
+      },
+      {
+       "t": "WINN",
+       "w": 3.576,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "FBND",
+       "w": 2.925
+      },
+      {
+       "t": "HABDX",
+       "w": 2.925
+      },
+      {
+       "t": "SMH",
+       "w": 2.384
+      },
+      {
+       "t": "BAI",
+       "w": 2.384,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.924
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "07x9bll",
+   "name": "DMWP 70/30",
+   "benchmark": "SPY 70, AGG 30",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "ESIIX",
+     "w": 8.85
+    },
+    {
+     "t": "FVAL",
+     "w": 8.358,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 8.358
+    },
+    {
+     "t": "SCHG",
+     "w": 8.358
+    },
+    {
+     "t": "QQQ",
+     "w": 8.358
+    },
+    {
+     "t": "FNDF",
+     "w": 8.358,
+     "proxy": "VEA"
+    },
+    {
+     "t": "ICSH",
+     "w": 5.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 5.9
+    },
+    {
+     "t": "AVEM",
+     "w": 5.222,
+     "proxy": "EEM"
+    },
+    {
+     "t": "FBND",
+     "w": 4.425
+    },
+    {
+     "t": "HABDX",
+     "w": 4.425
+    },
+    {
+     "t": "DYNF",
+     "w": 4.179,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 4.179,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 3.479
+    },
+    {
+     "t": "IMCG",
+     "w": 3.479
+    },
+    {
+     "t": "WINN",
+     "w": 3.129,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "SMH",
+     "w": 2.086
+    },
+    {
+     "t": "BAI",
+     "w": 2.086,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 0.871
+    }
+   ],
+   "notes": "Composite: 70% 100 equity nonual + 29.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 70
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 29.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.285Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added ESIIX 8.85%",
+      "Added FVAL 8.358%",
+      "Added SCHV 8.358%",
+      "Added SCHG 8.358%",
+      "Added QQQ 8.358%",
+      "Added FNDF 8.358%",
+      "Added ICSH 5.9%",
+      "Added PSDYX 5.9%",
+      "Added AVEM 5.222%",
+      "Added FBND 4.425%",
+      "Added HABDX 4.425%",
+      "Added DYNF 4.179%",
+      "Added FESM 4.179%",
+      "Added VOE 3.479%",
+      "Added IMCG 3.479%",
+      "Added WINN 3.129%",
+      "Added SMH 2.086%",
+      "Added BAI 2.086%",
+      "Added CASH 0.871%",
+      "Benchmark: SPY → SPY 70, AGG 30"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 8.85
+      },
+      {
+       "t": "FVAL",
+       "w": 8.358,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 8.358
+      },
+      {
+       "t": "SCHG",
+       "w": 8.358
+      },
+      {
+       "t": "QQQ",
+       "w": 8.358
+      },
+      {
+       "t": "FNDF",
+       "w": 8.358,
+       "proxy": "VEA"
+      },
+      {
+       "t": "ICSH",
+       "w": 5.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 5.9
+      },
+      {
+       "t": "AVEM",
+       "w": 5.222,
+       "proxy": "EEM"
+      },
+      {
+       "t": "FBND",
+       "w": 4.425
+      },
+      {
+       "t": "HABDX",
+       "w": 4.425
+      },
+      {
+       "t": "DYNF",
+       "w": 4.179,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 4.179,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 3.479
+      },
+      {
+       "t": "IMCG",
+       "w": 3.479
+      },
+      {
+       "t": "WINN",
+       "w": 3.129,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 2.086
+      },
+      {
+       "t": "BAI",
+       "w": 2.086,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.871
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "eypw6tf",
+   "name": "DMWP 60/40",
+   "benchmark": "SPY 60, AGG 40",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "ESIIX",
+     "w": 11.85
+    },
+    {
+     "t": "ICSH",
+     "w": 7.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 7.9
+    },
+    {
+     "t": "FVAL",
+     "w": 7.164,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 7.164
+    },
+    {
+     "t": "SCHG",
+     "w": 7.164
+    },
+    {
+     "t": "QQQ",
+     "w": 7.164
+    },
+    {
+     "t": "FNDF",
+     "w": 7.164,
+     "proxy": "VEA"
+    },
+    {
+     "t": "FBND",
+     "w": 5.925
+    },
+    {
+     "t": "HABDX",
+     "w": 5.925
+    },
+    {
+     "t": "AVEM",
+     "w": 4.476,
+     "proxy": "EEM"
+    },
+    {
+     "t": "DYNF",
+     "w": 3.582,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 3.582,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 2.982
+    },
+    {
+     "t": "IMCG",
+     "w": 2.982
+    },
+    {
+     "t": "WINN",
+     "w": 2.682,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "SMH",
+     "w": 1.788
+    },
+    {
+     "t": "BAI",
+     "w": 1.788,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 0.818
+    }
+   ],
+   "notes": "Composite: 60% 100 equity nonual + 39.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 60
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 39.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.285Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added ESIIX 11.85%",
+      "Added ICSH 7.9%",
+      "Added PSDYX 7.9%",
+      "Added FVAL 7.164%",
+      "Added SCHV 7.164%",
+      "Added SCHG 7.164%",
+      "Added QQQ 7.164%",
+      "Added FNDF 7.164%",
+      "Added FBND 5.925%",
+      "Added HABDX 5.925%",
+      "Added AVEM 4.476%",
+      "Added DYNF 3.582%",
+      "Added FESM 3.582%",
+      "Added VOE 2.982%",
+      "Added IMCG 2.982%",
+      "Added WINN 2.682%",
+      "Added SMH 1.788%",
+      "Added BAI 1.788%",
+      "Added CASH 0.818%",
+      "Benchmark: SPY → SPY 60, AGG 40"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 11.85
+      },
+      {
+       "t": "ICSH",
+       "w": 7.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 7.9
+      },
+      {
+       "t": "FVAL",
+       "w": 7.164,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 7.164
+      },
+      {
+       "t": "SCHG",
+       "w": 7.164
+      },
+      {
+       "t": "QQQ",
+       "w": 7.164
+      },
+      {
+       "t": "FNDF",
+       "w": 7.164,
+       "proxy": "VEA"
+      },
+      {
+       "t": "FBND",
+       "w": 5.925
+      },
+      {
+       "t": "HABDX",
+       "w": 5.925
+      },
+      {
+       "t": "AVEM",
+       "w": 4.476,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 3.582,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 3.582,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 2.982
+      },
+      {
+       "t": "IMCG",
+       "w": 2.982
+      },
+      {
+       "t": "WINN",
+       "w": 2.682,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.788
+      },
+      {
+       "t": "BAI",
+       "w": 1.788,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.818
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "uazi3zd",
+   "name": "DMWP 50/50",
+   "benchmark": "SPY 50, AGG 50",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "ESIIX",
+     "w": 14.85
+    },
+    {
+     "t": "ICSH",
+     "w": 9.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 9.9
+    },
+    {
+     "t": "FBND",
+     "w": 7.425
+    },
+    {
+     "t": "HABDX",
+     "w": 7.425
+    },
+    {
+     "t": "FVAL",
+     "w": 5.97,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 5.97
+    },
+    {
+     "t": "SCHG",
+     "w": 5.97
+    },
+    {
+     "t": "QQQ",
+     "w": 5.97
+    },
+    {
+     "t": "FNDF",
+     "w": 5.97,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 3.73,
+     "proxy": "EEM"
+    },
+    {
+     "t": "DYNF",
+     "w": 2.985,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 2.985,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 2.485
+    },
+    {
+     "t": "IMCG",
+     "w": 2.485
+    },
+    {
+     "t": "WINN",
+     "w": 2.235,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "SMH",
+     "w": 1.49
+    },
+    {
+     "t": "BAI",
+     "w": 1.49,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 0.765
+    }
+   ],
+   "notes": "Composite: 50% 100 equity nonual + 49.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 50
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 49.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.285Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added ESIIX 14.85%",
+      "Added ICSH 9.9%",
+      "Added PSDYX 9.9%",
+      "Added FBND 7.425%",
+      "Added HABDX 7.425%",
+      "Added FVAL 5.97%",
+      "Added SCHV 5.97%",
+      "Added SCHG 5.97%",
+      "Added QQQ 5.97%",
+      "Added FNDF 5.97%",
+      "Added AVEM 3.73%",
+      "Added DYNF 2.985%",
+      "Added FESM 2.985%",
+      "Added VOE 2.485%",
+      "Added IMCG 2.485%",
+      "Added WINN 2.235%",
+      "Added SMH 1.49%",
+      "Added BAI 1.49%",
+      "Added CASH 0.765%",
+      "Benchmark: SPY → SPY 50, AGG 50"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 14.85
+      },
+      {
+       "t": "ICSH",
+       "w": 9.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 9.9
+      },
+      {
+       "t": "FBND",
+       "w": 7.425
+      },
+      {
+       "t": "HABDX",
+       "w": 7.425
+      },
+      {
+       "t": "FVAL",
+       "w": 5.97,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 5.97
+      },
+      {
+       "t": "SCHG",
+       "w": 5.97
+      },
+      {
+       "t": "QQQ",
+       "w": 5.97
+      },
+      {
+       "t": "FNDF",
+       "w": 5.97,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 3.73,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 2.985,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 2.985,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 2.485
+      },
+      {
+       "t": "IMCG",
+       "w": 2.485
+      },
+      {
+       "t": "WINN",
+       "w": 2.235,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.49
+      },
+      {
+       "t": "BAI",
+       "w": 1.49,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.765
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "zfaiyqw",
+   "name": "DMWP 40/60",
+   "benchmark": "AGG 60, SPY 40",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "ESIIX",
+     "w": 17.85
+    },
+    {
+     "t": "ICSH",
+     "w": 11.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 11.9
+    },
+    {
+     "t": "FBND",
+     "w": 8.925
+    },
+    {
+     "t": "HABDX",
+     "w": 8.925
+    },
+    {
+     "t": "FVAL",
+     "w": 4.776,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 4.776
+    },
+    {
+     "t": "SCHG",
+     "w": 4.776
+    },
+    {
+     "t": "QQQ",
+     "w": 4.776
+    },
+    {
+     "t": "FNDF",
+     "w": 4.776,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 2.984,
+     "proxy": "EEM"
+    },
+    {
+     "t": "DYNF",
+     "w": 2.388,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 2.388,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 1.988
+    },
+    {
+     "t": "IMCG",
+     "w": 1.988
+    },
+    {
+     "t": "WINN",
+     "w": 1.788,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "SMH",
+     "w": 1.192
+    },
+    {
+     "t": "BAI",
+     "w": 1.192,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 0.712
+    }
+   ],
+   "notes": "Composite: 40% 100 equity nonual + 59.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 40
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 59.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.285Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added ESIIX 17.85%",
+      "Added ICSH 11.9%",
+      "Added PSDYX 11.9%",
+      "Added FBND 8.925%",
+      "Added HABDX 8.925%",
+      "Added FVAL 4.776%",
+      "Added SCHV 4.776%",
+      "Added SCHG 4.776%",
+      "Added QQQ 4.776%",
+      "Added FNDF 4.776%",
+      "Added AVEM 2.984%",
+      "Added DYNF 2.388%",
+      "Added FESM 2.388%",
+      "Added VOE 1.988%",
+      "Added IMCG 1.988%",
+      "Added WINN 1.788%",
+      "Added SMH 1.192%",
+      "Added BAI 1.192%",
+      "Added CASH 0.712%",
+      "Benchmark: SPY → AGG 60, SPY 40"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 17.85
+      },
+      {
+       "t": "ICSH",
+       "w": 11.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 11.9
+      },
+      {
+       "t": "FBND",
+       "w": 8.925
+      },
+      {
+       "t": "HABDX",
+       "w": 8.925
+      },
+      {
+       "t": "FVAL",
+       "w": 4.776,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 4.776
+      },
+      {
+       "t": "SCHG",
+       "w": 4.776
+      },
+      {
+       "t": "QQQ",
+       "w": 4.776
+      },
+      {
+       "t": "FNDF",
+       "w": 4.776,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 2.984,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 2.388,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 2.388,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 1.988
+      },
+      {
+       "t": "IMCG",
+       "w": 1.988
+      },
+      {
+       "t": "WINN",
+       "w": 1.788,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.192
+      },
+      {
+       "t": "BAI",
+       "w": 1.192,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.712
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
+  },
+  {
+   "id": "6r0oahb",
+   "name": "DMWP 30/70",
+   "benchmark": "AGG 70, SPY 30",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "ESIIX",
+     "w": 20.85
+    },
+    {
+     "t": "ICSH",
+     "w": 13.9
+    },
+    {
+     "t": "PSDYX",
+     "w": 13.9
+    },
+    {
+     "t": "FBND",
+     "w": 10.425
+    },
+    {
+     "t": "HABDX",
+     "w": 10.425
+    },
+    {
+     "t": "FVAL",
+     "w": 3.582,
+     "proxy": "IVE"
+    },
+    {
+     "t": "SCHV",
+     "w": 3.582
+    },
+    {
+     "t": "SCHG",
+     "w": 3.582
+    },
+    {
+     "t": "QQQ",
+     "w": 3.582
+    },
+    {
+     "t": "FNDF",
+     "w": 3.582,
+     "proxy": "VEA"
+    },
+    {
+     "t": "AVEM",
+     "w": 2.238,
+     "proxy": "EEM"
+    },
+    {
+     "t": "DYNF",
+     "w": 1.791,
+     "proxy": "SPY"
+    },
+    {
+     "t": "FESM",
+     "w": 1.791,
+     "proxy": "IWM"
+    },
+    {
+     "t": "VOE",
+     "w": 1.491
+    },
+    {
+     "t": "IMCG",
+     "w": 1.491
+    },
+    {
+     "t": "WINN",
+     "w": 1.341,
+     "proxy": "SCHG"
+    },
+    {
+     "t": "SMH",
+     "w": 0.894
+    },
+    {
+     "t": "BAI",
+     "w": 0.894,
+     "proxy": "XLK"
+    },
+    {
+     "t": "CASH",
+     "w": 0.659
+    }
+   ],
+   "notes": "Composite: 30% 100 equity nonual + 69.5% Fixed income + 0.5% cash.",
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "s5kxwzq",
+     "w": 30
+    },
+    {
+     "ref": "0zjaurx",
+     "w": 69.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-11-30T13:15:03.285Z",
+     "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
+     "changes": [
+      "Added ESIIX 20.85%",
+      "Added ICSH 13.9%",
+      "Added PSDYX 13.9%",
+      "Added FBND 10.425%",
+      "Added HABDX 10.425%",
+      "Added FVAL 3.582%",
+      "Added SCHV 3.582%",
+      "Added SCHG 3.582%",
+      "Added QQQ 3.582%",
+      "Added FNDF 3.582%",
+      "Added AVEM 2.238%",
+      "Added DYNF 1.791%",
+      "Added FESM 1.791%",
+      "Added VOE 1.491%",
+      "Added IMCG 1.491%",
+      "Added WINN 1.341%",
+      "Added SMH 0.894%",
+      "Added BAI 0.894%",
+      "Added CASH 0.659%",
+      "Benchmark: SPY → AGG 70, SPY 30"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 20.85
+      },
+      {
+       "t": "ICSH",
+       "w": 13.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 13.9
+      },
+      {
+       "t": "FBND",
+       "w": 10.425
+      },
+      {
+       "t": "HABDX",
+       "w": 10.425
+      },
+      {
+       "t": "FVAL",
+       "w": 3.582,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 3.582
+      },
+      {
+       "t": "SCHG",
+       "w": 3.582
+      },
+      {
+       "t": "QQQ",
+       "w": 3.582
+      },
+      {
+       "t": "FNDF",
+       "w": 3.582,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 2.238,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 1.791,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 1.791,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 1.491
+      },
+      {
+       "t": "IMCG",
+       "w": 1.491
+      },
+      {
+       "t": "WINN",
+       "w": 1.341,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 0.894
+      },
+      {
+       "t": "BAI",
+       "w": 0.894,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.659
+      }
+     ]
+    }
+   ],
+   "u": 1796044503285
   }
  ],
  "watchlists": [
