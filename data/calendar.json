@@ -1,5 +1,5 @@
 {
- "at": "2026-11-30T11:38:38Z",
+ "at": "2026-11-30T11:43:05Z",
  "earnings": [
   {
    "symbol": "RBRK",
@@ -263,7 +263,7 @@
    "date": "2026-12-09",
    "epsEstimated": 3.83,
    "revenueEstimated": 34896660000,
-   "mine": false,
+   "mine": true,
    "via": [
     "CGGG 8.3%",
     "TEK 7.1%",
@@ -510,18 +510,19 @@
    "dividend": 0.25,
    "yield": 0.505017,
    "frequency": "Quarterly"
+  },
+  {
+   "symbol": "GOOG",
+   "date": "2026-12-07",
+   "recordDate": "2026-12-07",
+   "paymentDate": "2026-12-14",
+   "declarationDate": "2026-10-22",
+   "dividend": 0.22,
+   "yield": 0.319336,
+   "frequency": "Quarterly"
   }
  ],
  "economic": [
-  {
-   "date": "2026-11-27 13:30:00",
-   "event": "Retail Inventories Ex Autos MoM (Oct)",
-   "impact": "Medium",
-   "previous": 0.7,
-   "estimate": 0.4,
-   "actual": 0.6,
-   "unit": "%"
-  },
   {
    "date": "2026-11-27 13:30:00",
    "event": "Wholesale Inventories MoM (Oct)",
@@ -541,18 +542,13 @@
    "unit": "B"
   },
   {
-   "date": "2026-11-27 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "date": "2026-11-27 13:30:00",
+   "event": "Retail Inventories Ex Autos MoM (Oct)",
    "impact": "Medium",
-   "previous": 4.3,
-   "unit": "K"
-  },
-  {
-   "date": "2026-11-27 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 63.1,
-   "unit": "K"
+   "previous": 0.7,
+   "estimate": 0.4,
+   "actual": 0.6,
+   "unit": "%"
   },
   {
    "date": "2026-11-27 20:30:00",
@@ -563,16 +559,23 @@
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
+   "impact": "Medium",
+   "previous": 4.3,
+   "unit": "K"
+  },
+  {
+   "date": "2026-11-27 20:30:00",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
    "previous": 166.1,
    "unit": "K"
   },
   {
    "date": "2026-11-27 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": 4.3,
+   "previous": 63.1,
    "unit": "K"
   },
   {
@@ -596,7 +599,21 @@
   },
   {
    "date": "2026-11-30 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
+   "impact": "Medium",
+   "previous": -94,
+   "unit": "K"
+  },
+  {
+   "date": "2026-11-30 20:30:00",
+   "event": "CFTC Nasdaq 100 speculative net positions",
+   "impact": "Medium",
+   "previous": 4.3,
+   "unit": "K"
+  },
+  {
+   "date": "2026-11-30 20:30:00",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
    "previous": -94,
    "unit": "K"
@@ -609,18 +626,16 @@
    "unit": "K"
   },
   {
-   "date": "2026-11-30 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
-   "impact": "Medium",
-   "previous": -94,
-   "unit": "K"
+   "date": "2026-12-01 15:00:00",
+   "event": "Fed Bowman Speech",
+   "impact": "Medium"
   },
   {
-   "date": "2026-11-30 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
-   "impact": "Medium",
-   "previous": 63.1,
-   "unit": "K"
+   "date": "2026-12-01 15:00:00",
+   "event": "ISM Manufacturing PMI (Nov)",
+   "impact": "High",
+   "previous": 55.5,
+   "estimate": 55
   },
   {
    "date": "2026-12-01 15:00:00",
@@ -636,15 +651,11 @@
   },
   {
    "date": "2026-12-01 15:00:00",
-   "event": "Fed Bowman Testimony",
-   "impact": "Medium"
-  },
-  {
-   "date": "2026-12-01 15:00:00",
-   "event": "ISM Manufacturing PMI (Nov)",
+   "event": "JOLTs Job Openings (Oct)",
    "impact": "High",
-   "previous": 55.5,
-   "estimate": 55
+   "previous": 7.523,
+   "estimate": 7.46,
+   "unit": "M"
   },
   {
    "date": "2026-12-01 15:00:00",
@@ -677,15 +688,15 @@
   },
   {
    "date": "2026-12-02 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Nov/27)",
-   "impact": "Medium",
-   "previous": 1.733
-  },
-  {
-   "date": "2026-12-02 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Nov/27)",
    "impact": "Medium",
    "previous": 1.11
+  },
+  {
+   "date": "2026-12-02 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Nov/27)",
+   "impact": "Medium",
+   "previous": 1.733
   },
   {
    "date": "2026-12-03 13:30:00",
@@ -705,18 +716,18 @@
   },
   {
    "date": "2026-12-03 13:30:00",
-   "event": "Initial Jobless Claims (Nov/28)",
-   "impact": "High",
-   "previous": 189,
-   "estimate": 195,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-03 13:30:00",
    "event": "Continuing Jobless Claims (Nov/21)",
    "impact": "High",
    "previous": 1697,
    "estimate": 1705,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-03 13:30:00",
+   "event": "Initial Jobless Claims (Nov/28)",
+   "impact": "High",
+   "previous": 189,
+   "estimate": 195,
    "unit": "K"
   },
   {
@@ -736,11 +747,11 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Nonfarm Payrolls Private (Nov)",
-   "impact": "High",
-   "previous": 159,
-   "estimate": 85,
-   "unit": "K"
+   "event": "Average Hourly Earnings MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.4,
+   "estimate": 0.3,
+   "unit": "%"
   },
   {
    "date": "2026-12-04 13:30:00",
@@ -754,25 +765,25 @@
    "date": "2026-12-04 13:30:00",
    "event": "Average Hourly Earnings YoY (Nov)",
    "impact": "Medium",
-   "previous": 3.1,
-   "estimate": 3.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-04 13:30:00",
-   "event": "Average Hourly Earnings MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.4,
-   "estimate": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-04 13:30:00",
-   "event": "Participation Rate (Nov)",
-   "impact": "Medium",
    "previous": 61.9,
    "estimate": 61.9,
    "unit": "%"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
+   "event": "U-6 Unemployment Rate (Nov)",
+   "impact": "High",
+   "previous": 7.9,
+   "estimate": 7.9,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
+   "event": "Nonfarm Payrolls Private (Nov)",
+   "impact": "High",
+   "previous": 159,
+   "estimate": 85,
+   "unit": "K"
   },
   {
    "date": "2026-12-04 13:30:00",
@@ -807,6 +818,11 @@
   },
   {
    "date": "2026-12-08 13:30:00",
+   "event": "Imports (Oct)",
+   "impact": "Medium"
+  },
+  {
+   "date": "2026-12-08 13:30:00",
    "event": "Balance of Trade (Oct)",
    "impact": "Medium",
    "previous": -105,
@@ -817,11 +833,6 @@
    "event": "Exports (Oct)",
    "impact": "Medium",
    "previous": 321.5
-  },
-  {
-   "date": "2026-12-08 13:30:00",
-   "event": "Imports (Oct)",
-   "impact": "Medium"
   },
   {
    "date": "2026-12-08 21:30:00",
@@ -855,22 +866,13 @@
   },
   {
    "date": "2026-12-09 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/04)",
+   "event": "EIA Crude Oil Stocks Change (Dec/04)",
    "impact": "Medium"
   },
   {
-   "date": "2026-12-09 19:00:00",
-   "event": "Fed Interest Rate Decision",
-   "impact": "High",
-   "previous": 4,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 1st Yr",
-   "impact": "Medium",
-   "previous": 4.1,
-   "unit": "%"
+   "date": "2026-12-09 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/04)",
+   "impact": "Medium"
   },
   {
    "date": "2026-12-09 19:00:00",
@@ -888,19 +890,16 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "FOMC Economic Projections",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "FOMC Statement",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 3rd Yr",
+   "event": "Interest Rate Projection - 2nd Yr",
    "impact": "Medium",
-   "previous": 3.6,
+   "previous": 3.9,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "Fed Interest Rate Decision",
+   "impact": "High",
+   "previous": 4,
    "unit": "%"
   },
   {
@@ -909,6 +908,23 @@
    "impact": "Medium",
    "previous": 3.2,
    "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "Interest Rate Projection - 1st Yr",
+   "impact": "Medium",
+   "previous": 4.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "FOMC Statement",
+   "impact": "High"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "FOMC Economic Projections",
+   "impact": "High"
   },
   {
    "date": "2026-12-09 19:30:00",
@@ -923,27 +939,9 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/05)",
+   "event": "CPI s.a (Nov)",
    "impact": "High",
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Initial Jobless Claims (Dec/05)",
-   "impact": "High",
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Continuing Jobless Claims (Nov/28)",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Core Inflation Rate MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "unit": "%"
+   "previous": 337.476
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -954,10 +952,9 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "CPI s.a (Nov)",
+   "event": "Jobless Claims 4-Week Average (Dec/05)",
    "impact": "High",
-   "previous": 3.7,
-   "unit": "%"
+   "unit": "K"
   },
   {
    "date": "2026-12-10 13:30:00",
@@ -976,6 +973,13 @@
    "event": "Inflation Rate MoM (Nov)",
    "impact": "High",
    "previous": 0.4,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Core Inflation Rate MoM (Nov)",
+   "impact": "High",
+   "previous": 0.3,
    "unit": "%"
   },
   {

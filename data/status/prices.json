@@ -1,14 +1,14 @@
 {
- "at": "2026-11-30T11:36:17Z",
- "ok": 92,
+ "at": "2026-11-30T11:41:43Z",
+ "ok": 95,
  "missing": [],
  "guarded": [],
  "fmpRejected": [
-  "BTC=F: median close gap 0.315%, return gap 0.430%"
+  "BTC=F: median close gap 0.314%, return gap 0.430%"
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 87,
+  "FMP": 90,
   "Tiingo": 3,
   "Yahoo": 2
  }
