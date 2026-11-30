@@ -591,21 +591,22 @@ function mgrDetail(M, el) {
 /* ======================= INSIDERS & CONGRESS ======================= */
 async function vSmart() {
   main().innerHTML = `<h1>Smart money</h1><p class="small muted" style="margin:-6px 0 10px">Active ETF managers (daily), insiders (Form 4), Congress (STOCK Act) and 13F filers (quarterly)</p><div id="smBody"><p class="muted small">Loading…</p></div>`;
-  const [M, BY, MG, AF] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json'), dataFile('data/market/managers.json'), dataFile('data/market/active_flows.json')]);
+  const [M, BY, MG, AF, SH] = await Promise.all([dataFile('data/market/smart.json'), dataFile('data/holdings/by_stock.json'), dataFile('data/market/managers.json'), dataFile('data/market/active_flows.json'), dataFile('data/market/smart_heat.json')]);
   if (!$('#smBody')) return;
   if (!M) { $('#smBody').innerHTML = '<div class="notice">This page fills in after the next daily robot run with your FMP key.</div>'; return; }
   const mine = new Set([...D.universe, ...(WS.watchlists || []).flatMap(w => w.tickers || [])]);
   const inFunds = new Set(Object.keys((BY && BY.map) || {}));
-  const F = Object.assign({ tab: 'af', who: 'all', side: 'all', q: '' }, LS.get('dmwp:smart', {}));
-  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['af', 'Active ETF flows'], ['congress', 'Congress'], ['ins', 'Insiders'], ['mgr', '13F managers'], ['f13', 'Latest 13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
+  const F = Object.assign({ tab: 'heat', who: 'all', side: 'all', q: '' }, LS.get('dmwp:smart', {}));
+  $('#smBody').innerHTML = `<div class="card"><div class="row between">${segHTML('smTab', [['heat', 'Heat map'], ['af', 'Active ETF flows'], ['congress', 'Congress'], ['ins', 'Insiders'], ['mgr', '13F managers'], ['f13', 'Latest 13F filings']], F.tab)}<span class="tiny muted">Updated ${esc(new Date(M.at).toLocaleString())}</span></div>
     <div class="row" style="margin-top:10px">${segHTML('smWho', [['all', 'All'], ['mine', 'My tickers'], ['funds', 'Held by my funds']], F.who)}${segHTML('smSide', [['all', 'Buys + sells'], ['buy', 'Buys'], ['sell', 'Sells']], F.side)}<input class="in" id="smQ" placeholder="Ticker / name" value="${esc(F.q)}" style="width:160px"></div><div id="smOut" style="margin-top:10px"></div></div>
     <p class="tiny muted">Congress members must disclose trades within 45 days, so "traded" can be weeks before "disclosed". Insider trades come from SEC Form 4 (P = open-market buy, S = sale; awards and option exercises are usually routine).</p>`;
   const keep = sym => F.who === 'all' || (F.who === 'mine' ? mine.has(sym) : inFunds.has(sym) || mine.has(sym));
   const qok = (...xs) => !F.q || xs.join(' ').toLowerCase().includes(F.q.toLowerCase());
   const run = () => {
     LS.set('dmwp:smart', F); const out = $('#smOut');
-    $('#smSide').style.display = /f13|mgr|af/.test(F.tab) ? 'none' : ''; $('#smWho').style.display = /f13|mgr|af/.test(F.tab) ? 'none' : '';
+    $('#smSide').style.display = /f13|mgr|af|heat/.test(F.tab) ? 'none' : ''; $('#smWho').style.display = /f13|mgr|af/.test(F.tab) ? 'none' : '';
     if (F.tab === 'af') return activeFlows(out, AF, F.q);
+    if (F.tab === 'heat') return smartHeat(out, SH, M, keep, F.q);
     if (F.tab === 'congress') {
       const rows = [...(M.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(M.house || []).map(x => ({ ...x, ch: 'House' }))]
         .filter(x => keep(x.symbol) && (F.side === 'all' || (F.side === 'buy' ? /Purchase/i.test(x.type) : /Sale/i.test(x.type))) && qok(x.symbol, x.firstName, x.lastName, x.office, x.assetDescription))
@@ -641,6 +642,77 @@ function vMore() {
   const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]);
   main().innerHTML = `<h1>All pages</h1><div class="tiles">${items.map(([h, l]) => `<a class="tile" href="${h}" style="text-decoration:none;color:var(--ink);font-weight:600;display:flex;gap:8px;align-items:center">${l}</a>`).join('')}</div>`;
 }
+
+/* ======================= INSIDER + CONGRESS HEAT MAP ======================= */
+function smartHeat(out, SH, M, keep, q = '') {
+  if (!SH || !SH.w) { out.innerHTML = '<div class="notice">The heat map appears after the next daily robot run (it pulls 90 days of insider buys and sales).</div>'; return; }
+  const S = Object.assign({ w: 'd30', src: 'ins', view: 'map', met: 'net', open: '' }, LS.get('dmwp:sheat', {}));
+  const save = () => LS.set('dmwp:sheat', S);
+  const IC = SH.cols.ins, CC = SH.cols.cong, TC = SH.cols.trade;
+  const obj = (cols, r) => Object.fromEntries(cols.map((c, i) => [c, r[i]]));
+  const W = SH.w[S.w] || {};
+  const qok = r => !q || `${r.t} ${r.nm || ''} ${r.sec || ''}`.toLowerCase().includes(q.toLowerCase());
+  const ins = (W.ins || []).map(r => obj(IC, r)).filter(r => keep(r.t) && qok(r)), cong = (W.cong || []).map(r => obj(CC, r)).filter(r => keep(r.t) && qok(r));
+  const rows = S.src === 'ins' ? ins : cong;
+  const metOpts = S.src === 'ins' ? [['net', 'Net $'], ['adv', '% of avg volume'], ['n', '# of insiders'], ['score', 'Signal']] : [['net', 'Net $ (midpoint)'], ['n', '# of members']];
+  if (!metOpts.some(m => m[0] === S.met)) S.met = 'net';
+  const mv = r => S.met === 'net' ? r.net : S.met === 'adv' ? r.advPct : S.met === 'score' ? r.score : (r.nB - r.nS);
+  const fmtM = (r, v = mv(r)) => !isNum(v) ? '—' : S.met === 'net' ? (v < 0 ? '−$' : '$') + fmt.big(Math.abs(v)) : S.met === 'adv' ? (v > 0 ? '+' : '') + v.toFixed(1) + '% ADV' : S.met === 'score' ? (v > 0 ? '+' : '') + v.toFixed(1) : (v > 0 ? '+' : '') + v;
+  out.innerHTML = `<p class="small" style="margin:0 0 8px">Where insiders and members of Congress are putting money in or taking it out. Open-market buys and sales only (awards and option exercises left out). Size is judged against each stock's normal trading: insider shares as a share of the 3-month <b>average daily volume</b>.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${segHTML('shW', [['d7', '7 days'], ['d30', '30 days'], ['d90', '90 days']], S.w)}${segHTML('shSrc', [['ins', 'Insiders'], ['cong', 'Congress']], S.src)}
+      ${segHTML('shView', [['map', 'Heat map'], ['buy', 'Top buyers'], ['sell', 'Top sellers'], ...(S.src === 'ins' ? [['big', 'Unusual size']] : [])], S.view)}</div>
+    ${S.view === 'map' ? `<div class="row" style="gap:6px;margin-bottom:8px"><span class="tiny muted">Color by</span>${segHTML('shMet', metOpts, S.met)}</div>` : ''}
+    <div id="shBody"></div><div id="shDet"></div>
+    <p class="tiny muted" style="margin-top:8px">Insiders: SEC Form 4 via FMP. Sales are common for routine reasons (taxes, diversification, pre-set 10b5-1 plans), so buys — especially several insiders at once ("cluster") or a CEO/CFO buying — carry more signal. Signal score = size vs average volume + number of insiders + C-suite involvement; sales count half. Congress amounts are ranges (midpoint used) and trades can be disclosed up to 45 days late. Updated ${esc(new Date(SH.at).toLocaleString())}.</p>`;
+  const body = $('#shBody');
+  const insCols = ['*Stock', 'Net $', 'Bought', 'Sold', 'Buyers', 'Sellers', 'Net shares', '% of avg volume', '% of shares out', 'Biggest trade (% ADV)', '*Who', 'Last'];
+  const insRow = r => tr([`<a href="#/company/${encodeURIComponent(r.t)}"><b>${esc(r.t)}</b></a><div class="tiny muted" style="max-width:160px;white-space:normal">${esc(r.nm || '')}</div>`, `<b class="${cls(r.net)}">${mxUsd(r.net)}</b>`, mxUsd(r.bUsd), mxUsd(r.sUsd), `<span class="up">${r.nB}</span>${r.cluster ? ' <span class="tiny up">cluster</span>' : ''}`, `<span class="down">${r.nS}</span>`,
+    `<span class="${cls(r.bSh - r.sSh)}">${fmt.big(r.bSh - r.sSh)}</span>`, isNum(r.advPct) ? `<b class="${cls(r.advPct)}">${r.advPct.toFixed(1)}%</b>` : '—', isNum(r.outPct) ? r.outPct.toFixed(3) + '%' : '—', r.maxTradeAdv ? r.maxTradeAdv.toFixed(1) + '%' : '—', { l: 1, h: `<span class="tiny">${esc((r.roles || []).join(', '))}</span>` }, dshort(r.last)]);
+  const congRow = r => tr([`<a href="#/company/${encodeURIComponent(r.t)}"><b>${esc(r.t)}</b></a><div class="tiny muted" style="max-width:160px;white-space:normal">${esc(r.nm || '')}</div>`, `<b class="${cls(r.net)}">${mxUsd(r.net)}</b>`, mxUsd(r.bUsd), mxUsd(r.sUsd), `<span class="up">${r.nB}</span>`, `<span class="down">${r.nS}</span>`, { l: 1, h: `<span class="tiny">${esc((r.members || []).join(', '))}</span>` }, dshort(r.last)]);
+  const congCols = ['*Stock', 'Net $ (midpoint)', 'Bought', 'Sold', 'Members buying', 'Members selling', '*Members', 'Last trade'];
+  if (S.view === 'map') {
+    const top = rows.filter(r => isNum(mv(r)) && mv(r) !== 0).sort((a, b) => Math.abs(mv(b)) - Math.abs(mv(a))).slice(0, 80);
+    const mx = Math.max(1e-9, ...top.map(r => Math.abs(mv(r))));
+    // sector strip (net $)
+    const secs = {}; rows.forEach(r => { const k = r.sec || 'Other'; secs[k] = (secs[k] || 0) + (r.net || 0); });
+    const smx = Math.max(1, ...Object.values(secs).map(Math.abs));
+    body.innerHTML = `<div class="row" style="gap:4px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(secs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="chip" style="${heat(v / smx * 0.1, 0.1)}">${esc(k)} <b>${mxUsd(v)}</b></span>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px">${top.map(r => { const v = mv(r), a = Math.sqrt(Math.abs(v) / mx), sz = a;
+        return `<div class="shT" data-t="${esc(r.t)}" style="cursor:pointer;border-radius:6px;padding:6px 7px;min-height:${52 + sz * 26}px;background:${v >= 0 ? `rgba(31,138,76,${0.12 + a * 0.75})` : `rgba(192,57,43,${0.12 + a * 0.75})`};color:${a > 0.45 ? '#fff' : 'var(--ink)'}">
+          <div style="font-weight:700;font-size:${13 + sz * 5}px">${esc(r.t)}</div><div style="font-size:11px;font-family:var(--mono)">${fmtM(r)}</div>
+          <div style="font-size:10px;opacity:.85">${S.src === 'ins' ? `${r.nB}↑ ${r.nS}↓${isNum(r.advPct) && Math.abs(r.advPct) >= 5 ? ` · ${Math.abs(r.advPct).toFixed(0)}% ADV` : ''}${r.cluster ? ' · cluster' : ''}${(r.roles || []).includes('C-suite') ? ' · CEO/CFO' : ''}` : `${r.nB}↑ ${r.nS}↓ members`}</div></div>`; }).join('') || '<p class="muted small">Nothing in this window.</p>'}</div>
+      <p class="tiny muted" style="margin-top:6px">Green = net buying, red = net selling; darker and bigger = larger by the chosen measure. Tap a tile for the individual trades. Top ${top.length} shown.</p>`;
+    $$('.shT').forEach(el => el.onclick = () => { S.open = el.dataset.t; save(); shDetail(S.open); });
+  } else if (S.view === 'big') {
+    const T = (SH.unusual || []).map(r => obj(TC, r)).filter(r => keep(r.t) && (!q || r.t.toLowerCase().includes(q.toLowerCase()) || r.who.toLowerCase().includes(q.toLowerCase())) && r.d >= ymd(new Date(Date.now() - WSPAN[S.w] * 864e5)));
+    body.innerHTML = tbl(['Date', 'Ticker', '*Insider', '*Role', '*Side', 'Shares', '% of avg daily volume', 'Price', 'Value'], T.map(r => tr([dshort(r.d), coLink(r.t), L(esc(r.who)), L(`<span class="tiny">${esc(r.role)}</span>`), L(`<b class="${r.side === 'B' ? 'up' : 'down'}">${r.side === 'B' ? 'Buy' : 'Sell'}</b>`), fmt.big(r.sh), isNum(r.advPct) ? `<b>${r.advPct.toFixed(1)}%</b>` : '—', fmt.p(r.px), mxUsd(r.usd)])), 'No unusually large insider trades in this window.') +
+      '<p class="tiny muted">Single trades of at least 5% of the stock\'s average daily volume, or $1M+. Large relative to normal trading = more likely to matter.</p>';
+  } else {
+    const sel = rows.filter(r => S.view === 'buy' ? r.net > 0 : r.net < 0).sort((a, b) => S.src === 'ins' ? (S.view === 'buy' ? b.score - a.score || b.net - a.net : a.net - b.net) : (S.view === 'buy' ? b.net - a.net : a.net - b.net)).slice(0, 150);
+    body.innerHTML = S.src === 'ins' ? tbl(insCols, sel.map(insRow), 'None in this window.') : tbl(congCols, sel.map(congRow), 'None in this window.');
+  }
+  function shDetail(t) {
+    const box = $('#shDet'); if (!box || !t) return;
+    const days = WSPAN[S.w], from = ymd(new Date(Date.now() - days * 864e5));
+    if (S.src === 'ins') {
+      const T = (SH.trades || []).map(r => obj(TC, r)).filter(r => r.t === t && r.d >= from);
+      const r = ins.find(x => x.t === t);
+      box.innerHTML = `<div class="card" style="margin-top:10px"><div class="row between"><h2>${esc(t)} insider trades <span class="tiny muted">${esc((r && r.nm) || '')}, last ${days} days</span></h2><button class="btn sm" id="shX">Close ✕</button></div>${r ? tbl(insCols, [insRow(r)]) : ''}
+        ${tbl(['Date', '*Insider', '*Role', '*Side', 'Shares', '% ADV', 'Price', 'Value'], T.map(x => tr([dshort(x.d), L(esc(x.who)), L(`<span class="tiny">${esc(x.role)}</span>`), L(`<b class="${x.side === 'B' ? 'up' : 'down'}">${x.side === 'B' ? 'Buy' : 'Sell'}</b>`), fmt.big(x.sh), isNum(x.advPct) ? x.advPct.toFixed(1) + '%' : '—', fmt.p(x.px), mxUsd(x.usd)])))}
+        <p class="small"><a href="#/company/${encodeURIComponent(t)}">Full research page →</a></p></div>`;
+    } else {
+      const T = [...(M.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(M.house || []).map(x => ({ ...x, ch: 'House' }))].filter(x => x.symbol === t && String(x.transactionDate) >= from);
+      box.innerHTML = `<div class="card" style="margin-top:10px"><div class="row between"><h2>${esc(t)} Congress trades <span class="tiny muted">last ${days} days</span></h2><button class="btn sm" id="shX">Close ✕</button></div>
+        ${tbl(['Traded', 'Disclosed', '*Member', '*Chamber', '*Owner', '*Type', '*Amount'], T.map(x => tr([dshort(x.transactionDate), dshort(x.disclosureDate), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(`${x.firstName || ''} ${x.lastName || ''}`.trim() || x.office)}</a>` : esc(x.office)), L(x.ch), L(esc(x.owner || '')), L(`<span class="${/Purchase/i.test(x.type) ? 'up' : 'down'}">${esc(x.type || '')}</span>`), L(esc(x.amount || ''))])))}</div>`;
+    }
+    $('#shX').onclick = () => { S.open = ''; save(); box.innerHTML = ''; };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const re = () => smartHeat(out, SH, M, keep, q);
+  wireSeg('shW', k => { S.w = k; save(); re(); }); wireSeg('shSrc', k => { S.src = k; if (k === 'cong' && S.view === 'big') S.view = 'map'; save(); re(); }); wireSeg('shView', k => { S.view = k; save(); re(); });
+  if ($('#shMet')) wireSeg('shMet', k => { S.met = k; save(); re(); });
+}
+const WSPAN = { d7: 7, d30: 30, d90: 90 };
 
 /* ======================= ACTIVE ETF FLOWS ("Blue Horseshoe" idea, Eric Balchunas) ======================= */
 function activeFlows(out, AF, q = '') {

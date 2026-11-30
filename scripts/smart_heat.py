@@ -134,7 +134,7 @@ def fetch_insiders(fmp, today, days=95):
     """Open-market purchases and sales, newest first, until the window is covered."""
     cut = (today - dt.timedelta(days=days)).isoformat()
     rows, seen = [], set()
-    for tt, pages in (("P-Purchase", 40), ("S-Sale", 80)):
+    for tt, pages in (("P-Purchase", 60), ("S-Sale", 160)):
         for p in range(pages):
             try:
                 got = fmp.get("insider-trading/search", transactionType=tt, page=p, limit=100) or []
