@@ -1,1 +1,1 @@
-{"etf":"IMCG","days":[{"d":"2026-11-30","from":"2026-11-29","flow":0.0,"ev":[]}]}
+{"etf":"IMCG","days":[{"d":"2026-11-30","from":"2026-11-29","flow":0.0,"ev":[{"type":"ADD","k":"IMCG","tk":"IMCG","nm":"BLK CSH FND TREASURY SL AGENCY","sec":null,"w0":0.2232,"w1":0.225,"dw":0.0017,"sh0":8649891,"sh1":8883542,"shChg":2.701,"relChg":2.701,"tradeSh":233651.0,"px":0.6292,"tradeUsd":147016}]}]}
