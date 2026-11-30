@@ -69,7 +69,52 @@ def research(t, kind):
                 out[k] = v
             if err:
                 out.setdefault("err", []).append(err)
+    if kind == "EQUITY":
+        try:
+            h, hh = inst_history(t, y, q)
+            if h:
+                out["instHist"] = h
+            if hh:
+                out["instHold"] = hh
+        except Exception as ex:  # noqa
+            out.setdefault("err", []).append(f"instHist: {str(ex)[:80]}")
     return out
+
+
+def prev_quarters(y, q, n):
+    out = []
+    for _ in range(n):
+        out.append((y, q))
+        y, q = (y - 1, 4) if q == 1 else (y, q - 1)
+    return out[::-1]          # oldest first
+
+
+def inst_history(t, y, q, nq=8, nh=6):
+    """13F share counts over the last nq quarters (whole market) and the share count of each large holder over the
+    last nh quarters. Share counts, not dollar values: a value change mixes price moves with real buying/selling.
+    The app adjusts older quarters for stock splits."""
+    from concurrent.futures import ThreadPoolExecutor
+    Q = prev_quarters(y, q, nq)
+    def summ(yq):
+        r = fmp.one("institutional-ownership/symbol-positions-summary", symbol=t, year=str(yq[0]), quarter=str(yq[1])) or {}
+        if not r.get("numberOf13Fshares"):
+            return None
+        return {"p": f"{yq[0]}Q{yq[1]}", "d": str(r.get("date", ""))[:10], "sh": r.get("numberOf13Fshares"), "inv": r.get("investorsHolding"),
+                "inc": r.get("increasedPositions"), "red": r.get("reducedPositions"), "nw": r.get("newPositions"), "cl": r.get("closedPositions"),
+                "own": r.get("ownershipPercent"), "calls": r.get("totalCalls"), "puts": r.get("totalPuts")}
+    def hold(yq):
+        rows = fmp.get("institutional-ownership/extract-analytics/holder", symbol=t, year=str(yq[0]), quarter=str(yq[1]), limit=60) or []
+        return {str(r.get("cik")): (r.get("investorName"), r.get("sharesNumber")) for r in rows if r.get("cik")}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        S = list(ex.map(summ, Q))
+        HQ = Q[-nh:]
+        H = list(ex.map(hold, HQ))
+    hist = [x for x in S if x]
+    if not H or not H[-1]:
+        return hist, None
+    top = sorted(H[-1].items(), key=lambda kv: -(kv[1][1] or 0))[:40]
+    rows = [{"cik": c, "nm": nm, "sh": [(h.get(c) or (None, None))[1] for h in H]} for c, (nm, _) in top]
+    return hist, {"qs": [f"{a}Q{b}" for a, b in HQ], "rows": rows}
 
 
 def transcript(t, dates):

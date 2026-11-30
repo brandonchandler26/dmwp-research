@@ -41,6 +41,19 @@ const FMPX = {
     };
     // 6 at a time keeps the browser responsive; the plan allows far more
     const queue = spec.slice(); await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await run(queue.shift()); }));
+    if (kind === 'stock') { try { Object.assign(out, await this.instHist(t, y, q)); } catch (e) { } }
+    return out;
+  },
+  /* 13F share counts over 8 quarters + each large holder's shares over 6 quarters (same as the robot's inst_history) */
+  async instHist(t, y, q, nq = 8, nh = 6) {
+    const Q = []; let a = y, b = q; for (let i = 0; i < nq; i++) { Q.unshift([a, b]); [a, b] = b === 1 ? [a - 1, 4] : [a, b - 1]; }
+    const S = await Promise.all(Q.map(async ([yy, qq]) => { const r = await this.one('institutional-ownership/symbol-positions-summary', { symbol: t, year: yy, quarter: qq }, 6 * 3600e3); return r && r.numberOf13Fshares ? { p: `${yy}Q${qq}`, d: String(r.date || '').slice(0, 10), sh: r.numberOf13Fshares, inv: r.investorsHolding, inc: r.increasedPositions, red: r.reducedPositions, nw: r.newPositions, cl: r.closedPositions, own: r.ownershipPercent, calls: r.totalCalls, puts: r.totalPuts } : null; }));
+    const HQ = Q.slice(-nh);
+    const H = await Promise.all(HQ.map(async ([yy, qq]) => { const rows = await this.get('institutional-ownership/extract-analytics/holder', { symbol: t, year: yy, quarter: qq, limit: 60 }, 6 * 3600e3) || []; return Object.fromEntries(rows.filter(r => r && r.cik).map(r => [String(r.cik), [r.investorName, r.sharesNumber]])); }));
+    const out = {}; const hist = S.filter(Boolean); if (hist.length) out.instHist = hist;
+    const last = H[H.length - 1] || {};
+    const top = Object.entries(last).sort((x, z) => (z[1][1] || 0) - (x[1][1] || 0)).slice(0, 40);
+    if (top.length) out.instHold = { qs: HQ.map(([yy, qq]) => `${yy}Q${qq}`), rows: top.map(([c, [nm]]) => ({ cik: c, nm, sh: H.map(h => (h[c] || [])[1] ?? null) })) };
     return out;
   },
   async search(q) {

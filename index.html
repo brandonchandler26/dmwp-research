@@ -1515,6 +1515,19 @@ const FMPX = {
     };
     // 6 at a time keeps the browser responsive; the plan allows far more
     const queue = spec.slice(); await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await run(queue.shift()); }));
+    if (kind === 'stock') { try { Object.assign(out, await this.instHist(t, y, q)); } catch (e) { } }
+    return out;
+  },
+  /* 13F share counts over 8 quarters + each large holder's shares over 6 quarters (same as the robot's inst_history) */
+  async instHist(t, y, q, nq = 8, nh = 6) {
+    const Q = []; let a = y, b = q; for (let i = 0; i < nq; i++) { Q.unshift([a, b]); [a, b] = b === 1 ? [a - 1, 4] : [a, b - 1]; }
+    const S = await Promise.all(Q.map(async ([yy, qq]) => { const r = await this.one('institutional-ownership/symbol-positions-summary', { symbol: t, year: yy, quarter: qq }, 6 * 3600e3); return r && r.numberOf13Fshares ? { p: `${yy}Q${qq}`, d: String(r.date || '').slice(0, 10), sh: r.numberOf13Fshares, inv: r.investorsHolding, inc: r.increasedPositions, red: r.reducedPositions, nw: r.newPositions, cl: r.closedPositions, own: r.ownershipPercent, calls: r.totalCalls, puts: r.totalPuts } : null; }));
+    const HQ = Q.slice(-nh);
+    const H = await Promise.all(HQ.map(async ([yy, qq]) => { const rows = await this.get('institutional-ownership/extract-analytics/holder', { symbol: t, year: yy, quarter: qq, limit: 60 }, 6 * 3600e3) || []; return Object.fromEntries(rows.filter(r => r && r.cik).map(r => [String(r.cik), [r.investorName, r.sharesNumber]])); }));
+    const out = {}; const hist = S.filter(Boolean); if (hist.length) out.instHist = hist;
+    const last = H[H.length - 1] || {};
+    const top = Object.entries(last).sort((x, z) => (z[1][1] || 0) - (x[1][1] || 0)).slice(0, 40);
+    if (top.length) out.instHold = { qs: HQ.map(([yy, qq]) => `${yy}Q${qq}`), rows: top.map(([c, [nm]]) => ({ cik: c, nm, sh: H.map(h => (h[c] || [])[1] ?? null) })) };
     return out;
   },
   async search(q) {
@@ -4512,12 +4525,58 @@ function coOwnership(t, R, el) {
   const buys = ins.filter(x => /^P/.test(x.transactionType || '')), sells = ins.filter(x => /^S/.test(x.transactionType || ''));
   el.innerHTML = `<div class="card"><h2>Institutional ownership (13F) <span class="tiny muted">${esc(R.q13f || '')} filings · changes vs the prior quarter</span></h2>
     <div class="kv">${INST_LBL.filter(([, k]) => s[k] != null).map(([l, k, c, fm]) => `<div>${l}<b>${f(s[k], fm)}${isNum(s[c]) && s[c] !== 0 ? ` <span class="tiny ${cls(s[c])}">${s[c] > 0 ? '+' : ''}${f(s[c], fm)}</span>` : ''}</b></div>`).join('') || '<p class="muted small">No 13F summary.</p>'}</div>
-    <h3 style="margin-top:14px">Largest holders</h3>${tbl(['*Institution', 'Shares', 'Change', 'Change %', 'Value', '% of their portfolio', '% of company'], (R.instTop || []).map(h => tr([esc(h.investorName) + (h.isNew ? ' <span class="tiny up">new</span>' : '') + (h.isSoldOut ? ' <span class="tiny down">sold out</span>' : ''), fmt.big(h.sharesNumber), `<span class="${cls(h.changeInSharesNumber)}">${fmt.big(h.changeInSharesNumber)}</span>`, `<span class="${cls(h.changeInSharesNumberPercentage)}">${pctS(h.changeInSharesNumberPercentage, 1)}</span>`, usdB(h.marketValue), fmt.w(h.weight), fmt.w(h.ownership)])))}</div>
+    <div id="instTrend"></div>
+    <h3 style="margin-top:14px">Largest holders <span class="tiny muted">share counts, split-adjusted</span></h3><div id="instHoldT">${tbl(['*Institution', 'Shares', 'Change', 'Change %', 'Value', '% of their portfolio', '% of company'], (R.instTop || []).map(h => tr([esc(h.investorName) + (h.isNew ? ' <span class="tiny up">new</span>' : '') + (h.isSoldOut ? ' <span class="tiny down">sold out</span>' : ''), fmt.big(h.sharesNumber), `<span class="${cls(h.changeInSharesNumber)}">${fmt.big(h.changeInSharesNumber)}</span>`, `<span class="${cls(h.changeInSharesNumberPercentage)}">${pctS(h.changeInSharesNumberPercentage, 1)}</span>`, usdB(h.marketValue), fmt.w(h.weight), fmt.w(h.ownership)])))}</div></div>
   <div class="card"><div class="row between"><h2>ETFs that hold ${esc(t)}</h2><label class="small"><input type="checkbox" id="etfUs" checked> U.S.-listed only</label></div><div id="etfTbl"></div></div>
   <div class="card"><h2>Insider trades <span class="tiny muted">${buys.length} buys · ${sells.length} sells in the last ${ins.length}</span></h2>${tbl(['Date', '*Insider', '*Role', '*Type', 'Shares', 'Price', 'Value', 'Owned after'], ins.map(x => tr([dshort(x.transactionDate), L(esc(x.reportingName)), L(esc(x.typeOfOwner || '')), L(`<span class="${/^P/.test(x.transactionType) ? 'up' : /^S/.test(x.transactionType) ? 'down' : 'muted'}">${esc(x.transactionType || x.acquisitionOrDisposition || '')}</span>`), fmt.big(x.securitiesTransacted), fmt.p(x.price), x.price ? usdB(x.price * x.securitiesTransacted) : '—', fmt.big(x.securitiesOwned)])), 'No insider filings.')}</div>
   <div class="card"><h2>Congress trades</h2>${tbl(['Traded', 'Disclosed', '*Member', '*Chamber', '*Owner', '*Type', '*Amount'], congress.map(x => tr([dshort(x.transactionDate), dshort(x.disclosureDate), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(`${x.firstName || ''} ${x.lastName || ''}`.trim() || x.office)}</a>` : esc(x.office)), L(x.ch), L(esc(x.owner || '')), L(`<span class="${/Purchase/i.test(x.type) ? 'up' : /Sale/i.test(x.type) ? 'down' : ''}">${esc(x.type || '')}</span>`), L(esc(x.amount || ''))])), 'No disclosed trades by members of Congress.')}</div>${srcLine(R)}`;
   const drawEtf = () => { const us = $('#etfUs').checked; const rows = etfs.filter(x => !us || !/[.\-]/.test(x.symbol)).slice(0, 40); $('#etfTbl').innerHTML = tbl(['ETF', '*Name', 'Weight', 'Shares', 'Value'], rows.map(x => tr([coLink(x.symbol), L(esc(nameOf(x.symbol) || '')), fmt.w(x.weightPercentage), fmt.big(x.sharesNumber), usdB(x.marketValue)])), 'No ETF holdings found.'); };
   $('#etfUs').onchange = drawEtf; drawEtf();
+  instTrend(t, R);
+}
+/* 13F share-count trend: share counts (split-adjusted) rather than dollar values, which move with the price */
+async function splitsOf(t) {
+  const A = await actionsOf(t).catch(() => null); if (A && A.splits) return A.splits;
+  if (FMPX.on()) { const r = await FMPX.get('splits', { symbol: t }, 24 * 3600e3); return (r || []).filter(x => x.numerator && x.denominator).map(x => [String(x.date).slice(0, 10), x.numerator / x.denominator]); }
+  return [];
+}
+const qEnd = p => { const y = +p.slice(0, 4), q = +p.slice(5); return `${y}-${['03-31', '06-30', '09-30', '12-31'][q - 1]}`; };
+function shareStreak(sh) {   // consecutive quarters (ending latest) of adding (+) or trimming (−); moves under 0.5% count as holding
+  let n = 0, dir = 0;
+  for (let i = sh.length - 1; i > 0; i--) {
+    const a = sh[i], b = sh[i - 1]; if (!isNum(a) || !isNum(b) || !b) break;
+    const ch = a / b - 1, d = ch > 0.005 ? 1 : ch < -0.005 ? -1 : 0;
+    if (!d) break; if (!dir) dir = d; if (d !== dir) break; n++;
+  }
+  return dir * n;
+}
+async function instTrend(t, R) {
+  const el = $('#instTrend'); if (!el) return;
+  const H = R.instHist || [], HH = R.instHold;
+  if (!H.length) { el.innerHTML = '<p class="tiny muted">Share-count history appears after the next research run (or live with your FMP key).</p>'; return; }
+  const spl = await splitsOf(t), today = ymd(new Date());
+  const adj = d => spl.filter(([sd]) => sd > d && sd <= today).reduce((a, [, r]) => a * r, 1);   // older quarters -> today's share basis
+  const rows = H.map(h => ({ ...h, sa: isNum(h.sh) ? h.sh * adj(h.d || qEnd(h.p)) : null }));
+  rows.forEach((r, i) => { const p = rows[i - 1]; r.ch = p && isNum(p.sa) && isNum(r.sa) ? r.sa - p.sa : null; r.chp = p && p.sa ? r.sa / p.sa - 1 : null; });
+  const st = shareStreak(rows.map(r => r.sa)), last = rows[rows.length - 1];
+  const splitNote = spl.some(([sd]) => sd > (rows[0].d || qEnd(rows[0].p))) ? ' Earlier quarters are adjusted for the stock split(s) so they compare with today\'s shares.' : '';
+  if (!$('#instTrend')) return;
+  el.innerHTML = `<h3 style="margin-top:14px">Share-count trend <span class="tiny muted">13F shares held by all institutions</span></h3>
+    <div class="kv"><div>Net change, ${esc(last.p)}<b class="${cls(last.ch)}">${isNum(last.ch) ? (last.ch > 0 ? '+' : '') + fmt.big(last.ch) + ' sh' : '—'} <span class="tiny">${isNum(last.chp) ? fmt.pct(last.chp, 2) : ''}</span></b></div>
+      <div>Streak<b class="${cls(st)}">${st ? `${Math.abs(st)} quarter${Math.abs(st) > 1 ? 's' : ''} of net ${st > 0 ? 'buying' : 'selling'}` : 'mixed'}</b></div>
+      <div>Adding vs trimming (institutions)<b>${last.inc ?? '—'} vs ${last.red ?? '—'}</b></div><div>Over ${rows.length} quarters<b class="${cls(last.sa - rows[0].sa)}">${rows[0].sa ? fmt.pct(last.sa / rows[0].sa - 1, 1) : '—'} shares</b></div></div>
+    <div class="chartbox" id="instCh" style="height:200px;margin-top:6px"></div>
+    ${tbl(['*Quarter', 'Shares held', 'Net change', 'Change %', 'Institutions', 'Adding', 'Trimming', 'New', 'Sold out', 'Ownership'], rows.slice().reverse().map(r => tr([esc(r.p), fmt.big(r.sa), `<b class="${cls(r.ch)}">${isNum(r.ch) ? (r.ch > 0 ? '+' : '') + fmt.big(r.ch) : '—'}</b>`, `<span class="${cls(r.chp)}">${isNum(r.chp) ? fmt.pct(r.chp, 2) : '—'}</span>`, isNum(r.inv) ? r.inv.toLocaleString() : '—', `<span class="up">${r.inc ?? '—'}</span>`, `<span class="down">${r.red ?? '—'}</span>`, r.nw ?? '—', r.cl ?? '—', isNum(r.own) ? fmt.w(r.own) : '—'])))}
+    <p class="tiny muted">Counted in shares, not dollars: a holder's dollar value rises and falls with the stock price even when they don't trade, while the share count only changes when a manager actually buys or sells.${splitNote} The latest quarter fills in as 13F filings arrive (due 45 days after quarter end), so its count can be low early on.</p>`;
+  new Chart($('#instCh')).set({ x: rows.map(r => r.d || qEnd(r.p)), series: [{ name: '13F shares', y: rows.map(r => r.sa), type: 'area', color: RPAL[0] }], endLabels: true, yfmt: v => fmt.big(v) });
+  // largest holders: share history + streak
+  if (HH && HH.rows && HH.rows.length && $('#instHoldT')) {
+    const qa = HH.qs.map(p => adj(qEnd(p))), top = Object.fromEntries((R.instTop || []).map(h => [String(h.cik), h]));
+    const hr = HH.rows.map(r => { const sa = r.sh.map((v, i) => isNum(v) ? v * qa[i] : null), n = sa.length, ch = isNum(sa[n - 1]) && isNum(sa[n - 2]) ? sa[n - 1] - sa[n - 2] : null; return { ...r, sa, ch, chp: ch !== null && sa[n - 2] ? ch / sa[n - 2] : null, st: shareStreak(sa), x: top[r.cik] || {} }; });
+    $('#instHoldT').innerHTML = tbl(['*Institution', 'Shares', 'Δ shares (qtr)', 'Δ %', `Trend (${esc(HH.qs[0])}–${esc(HH.qs[HH.qs.length - 1])})`, 'Streak', 'Value', '% of their portfolio', '% of company'],
+      hr.map(h => tr([esc(h.nm || '') + (h.x.isNew ? ' <span class="tiny up">new</span>' : ''), fmt.big(h.sa[h.sa.length - 1]), `<b class="${cls(h.ch)}">${isNum(h.ch) ? (h.ch > 0 ? '+' : '') + fmt.big(h.ch) : '—'}</b>`, `<span class="${cls(h.chp)}">${isNum(h.chp) ? fmt.pct(h.chp, 1) : '—'}</span>`,
+        { l: 1, h: sparkSVG(h.sa.map(v => isNum(v) ? v : null).filter(isNum), 100, 22) }, `<span class="${cls(h.st)}">${h.st ? (h.st > 0 ? '▲ ' : '▼ ') + Math.abs(h.st) + 'q' : '—'}</span>`, usdB(h.x.marketValue), fmt.w(h.x.weight), fmt.w(h.x.ownership)])));
+  }
 }
 function coNews(t, R, el) {
   const item = n => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="tiny muted">${esc(n.publisher || n.site || '')} · ${esc(String(n.publishedDate || '').slice(0, 16))}</div>${n.text ? `<div class="small muted" style="margin-top:2px">${esc(n.text)}</div>` : ''}</div>`;
