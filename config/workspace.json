@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-11-30T03:08:49.080Z",
+ "savedAt": "2026-11-30T03:10:48.572Z",
  "models": [
   {
    "id": "m1",
@@ -98,7 +98,7 @@
   },
   {
    "id": "s5kxwzq",
-   "name": "100 equity test",
+   "name": "100 equity nonual",
    "benchmark": "SPY",
    "rebalance": "A",
    "holdings": [
@@ -167,9 +167,87 @@
     }
    ],
    "notes": "",
-   "u": 1795955807992,
+   "u": 1796008244562,
    "initial": 10000,
-   "fee": 1
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "log": [
+    {
+     "at": "2026-11-30T03:10:44.562Z",
+     "note": "",
+     "changes": [
+      "Fee collection: — → D",
+      "Accrue unbilled fee: — → false",
+      "Name: 100 equity test → 100 equity nonual"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 11.94,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 11.94
+      },
+      {
+       "t": "SCHG",
+       "w": 11.94
+      },
+      {
+       "t": "QQQ",
+       "w": 11.94
+      },
+      {
+       "t": "WINN",
+       "w": 4.47,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "DYNF",
+       "w": 5.97,
+       "proxy": "SPY"
+      },
+      {
+       "t": "VOE",
+       "w": 4.97
+      },
+      {
+       "t": "IMCG",
+       "w": 4.97
+      },
+      {
+       "t": "FESM",
+       "w": 5.97,
+       "proxy": "IWM"
+      },
+      {
+       "t": "SMH",
+       "w": 2.98
+      },
+      {
+       "t": "BAI",
+       "w": 2.98,
+       "proxy": "XLK"
+      },
+      {
+       "t": "FNDF",
+       "w": 11.94,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7.46,
+       "proxy": "EEM"
+      },
+      {
+       "t": "CASH",
+       "w": 0.53
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "owwv5qf",
