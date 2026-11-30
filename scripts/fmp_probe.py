@@ -60,6 +60,8 @@ PROBES = [
     ("eod-bulk", {"date": "2026-11-27"}), ("commodities-list", {}), ("cryptocurrency-list", {}), ("forex-list", {}), ("index-list", {}),
     ("stock-list", {}), ("etf-list", {}), ("profile-cusip", {"cusip": "037833100"}), ("search-name", {"query": "vanguard total"}),
     ("mutual-fund-holdings", {"symbol": "VFIAX"}),
+    # round 6: insider heat map
+    ("insider-trading/search", {"transactionType": "P-Purchase", "page": 0, "limit": 100}), ("insider-trading/search", {"transactionType": "S-Sale", "page": 5, "limit": 100}),
     # round 5: market mechanics page
     ("quote", {"symbol": "^VIX9D"}), ("quote", {"symbol": "^VIX3M"}), ("quote", {"symbol": "^VIX6M"}), ("quote", {"symbol": "^VVIX"}),
     ("quote", {"symbol": "^VIX1D"}), ("quote", {"symbol": "^SKEW"}), ("quote", {"symbol": "^VXN"}), ("quote", {"symbol": "^RVX"}),

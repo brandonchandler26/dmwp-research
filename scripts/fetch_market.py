@@ -331,9 +331,14 @@ def managers():
     print("managers:", [(m["label"], m["name"], m["n"], m["q"]) for m in out])
 
 
+def smart_heat():
+    import smart_heat as sh
+    sh.build(fmp)
+
+
 def daily():
     done = {}
-    for name, fn in (("returns", returns), ("sectors", sectors), ("econ", econ), ("indexes", indexes), ("screener", screener), ("smart", smart), ("managers", managers)):
+    for name, fn in (("returns", returns), ("sectors", sectors), ("econ", econ), ("indexes", indexes), ("screener", screener), ("smart", smart), ("smart_heat", smart_heat), ("managers", managers)):
         try:
             fn(); done[name] = True
         except Exception as e:  # noqa
