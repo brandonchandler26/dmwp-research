@@ -74,7 +74,7 @@ def main(raw):
         except Exception as e:  # noqa
             print(f"actions fail {t}: {e}")
         if keep is not old:
-            save_json(pf, {"t": t, **{k: v for k, v in s.items() if k != "t"}})
+            save_json(pf, {"t": t, **{k: v for k, v in s.items() if k not in ("t", "at")}, "at": now_iso()})
         try:
             m = meta_for(t)
         except Exception as e:  # noqa

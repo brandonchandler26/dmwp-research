@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -376,7 +376,7 @@ def main():
             got.pop(t); missing.append(t); continue
         got[t] = keep
         if keep is not old or old is not raw:
-            save_json(f, {"t": t, **{k: v for k, v in keep.items() if k != "t"}})
+            save_json(f, {"t": t, **{k: v for k, v in keep.items() if k not in ("t", "at")}, "at": now_iso()})
 
     # Metadata: refresh fully on Mondays or when missing; otherwise keep
     meta = load_json(DATA / "meta.json", {}) or {}

@@ -649,8 +649,12 @@ function prep(s) {
   // a daily bar for a session that hasn't closed (a robot run before/during market hours) is not a close: drop it so
   // live quotes fold in normally instead of freezing at the partial bar
   if (s.d && s.d.length > 1 && !/-USD$/.test(s.t || '')) {
-    const e = etParts(Date.now() / 1000), cut = /=F$/.test(s.t || '') ? 1050 : 990;
-    if (s.d[s.d.length - 1] >= e.date && e.min < cut) { const n = s.d.length; for (const k of Object.keys(s)) if (Array.isArray(s[k]) && s[k].length === n) s[k] = s[k].slice(0, -1); }
+    const e = etParts(Date.now() / 1000), cut = /=F$/.test(s.t || '') ? 1050 : 990, last = s.d[s.d.length - 1];
+    // today's bar counts as the close only once the session is over AND the robot saved the file after that (s.at).
+    // A bar saved mid-session is still a snapshot after 4:30 pm, until the evening run replaces it; without this the
+    // app showed a 10 am price as "At close" between the bell and the evening robot commit.
+    const savedAfter = !!s.at && Date.parse(s.at) >= etInstant(cut, last);
+    if (last >= e.date && (e.min < cut || !savedAfter)) { const n = s.d.length; for (const k of Object.keys(s)) if (Array.isArray(s[k]) && s[k].length === n) s[k] = s[k].slice(0, -1); }
   }
   return s;
 }
