@@ -429,6 +429,25 @@ async function metaFill(list) {
 }
 
 /* Quotes: Finnhub (real-time, free key) -> delayed board from intraday job -> last close */
+/* Extended hours. Pre-market 4:00–9:30 am ET on weekdays; "post" runs from the 4 pm close until 4 am the next
+   weekday, so the last after-hours trade stays on screen overnight and over the weekend. */
+function extKind() {
+  const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5;
+  if (wk && m >= 240 && m < 570) return 'pre';
+  if ((wk && m >= 960) || (wk && d !== 1 && m < 240) || d === 6 || d === 0 || (d === 1 && m < 240)) return 'post';
+  return null;
+}
+const extClosed = () => { const m = etParts(Date.now() / 1000).min; return m >= 1200 || m < 240; };   // after-hours trading over for the night
+/* a pre/post trade only counts if it happened in the current window: pre-market today, or after the latest close */
+function extFresh(e) {
+  if (!e || !isNum(e.p) || !e.ts) return false;
+  const k = extKind(); if (!k) return false;
+  const now = Date.now() / 1000, today = etParts(now).date;
+  if (k === 'pre') return e.ts * 1000 >= etInstant(240, today);
+  // latest weekday close at or before now
+  let day = today; for (let i = 0; i < 4; i++) { const ms = etInstant(earlyCloseMin(day) || 960, day), wd = new Date(day + 'T12:00:00Z').getUTCDay(); if (wd >= 1 && wd <= 5 && ms <= now * 1000) return e.ts * 1000 >= ms - 60e3; day = addDays(day, -1); }
+  return false;
+}
 const Q = {
   queue: [], busy: false, last: {},
   async board() {
@@ -471,7 +490,7 @@ const Q = {
       let e = null;
       if (FMPX.on() && ['EQUITY', 'ETF'].includes(typeOf(t))) e = await FMPX.ext(t);
       if (!e) { const b = await this.board(); e = b && b.q && b.q[t] && b.q[t].ext; }
-      if (e) q.ext = e;
+      if (e && extFresh(e)) q.ext = { ...e, kind: extKind() || e.kind };
     }
     if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; if (q.ext) { q.ext.chg = q.ext.p - q.p; q.ext.pct = q.ext.p / q.p - 1; } D.quotes[t] = q; }
     return q;

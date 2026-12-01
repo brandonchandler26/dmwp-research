@@ -96,10 +96,10 @@ const FMPX = {
     }
   },
   async ext(t) {
-    const n = nyNow(), m = n.getHours() * 60 + n.getMinutes(), d = n.getDay();
-    if (d < 1 || d > 5) return null;
-    const kind = m >= 240 && m < 570 ? 'pre' : m >= 960 && m < 1200 ? 'post' : null; if (!kind) return null;
-    const a = await this.one('aftermarket-trade', { symbol: t }, 30e3);
+    // pre-market 4:00–9:30 am ET; after-hours from the 4 pm close until 4 am the next weekday (the last after-hours
+    // trade stays up overnight and over the weekend, like other quote apps). Q.get drops a trade older than that window.
+    const kind = extKind(); if (!kind) return null;
+    const a = await this.one('aftermarket-trade', { symbol: t }, kind === 'post' && extClosed() ? 300e3 : 30e3);
     if (!a || !isNum(a.price)) return null;
     return { kind, p: a.price, ts: a.timestamp > 1e11 ? Math.round(a.timestamp / 1000) : a.timestamp };
   },
