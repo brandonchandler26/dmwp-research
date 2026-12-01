@@ -193,6 +193,7 @@ const WCOLS = [
   { id: 'macd', g: 'Technicals', l: 'MACD', k: 'macd', desc: 'MACD vs its signal line: bullish when above', get: x => x.o.macdHist },
   { id: 'pctb', g: 'Technicals', l: 'Boll %B', k: 'x', desc: 'Position within Bollinger Bands (0 = lower band, 1 = upper band)', get: x => x.o.bbU && x.o.bbL ? (x.L.price - x.o.bbL) / (x.o.bbU - x.o.bbL) : null },
   { id: 'atr', g: 'Technicals', l: 'ATR %', k: 'pct', sign: 0, desc: 'Average true range (14-day) as % of price — typical daily swing', get: x => x.o.atrPct },
+  { id: 'spark1d', g: 'Price & trading', l: 'Today', k: 'day', desc: "Today's price line vs. the prior close (dotted), green when up on the day, red when down — like the iOS Stocks app", get: x => x.t },
   { id: 'spark3m', g: 'Technicals', l: '3M trend', k: 'spark', desc: '3-month price sparkline', get: x => x.o.spark3m },
   { id: 'spark1y', g: 'Technicals', l: '1Y trend', k: 'spark', desc: '1-year price sparkline', get: x => x.o.spark1y },
   // Fund & company details
@@ -281,6 +282,7 @@ function wlCell(col, v, x) {
     case 'date': return `<td class="txt">${v ? esc(new Date(v + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit', timeZone: 'UTC' })) : '—'}</td>`;
     case 'txt': return `<td class="txt l wtxt" title="${esc(v || '')}">${esc(v || '—')}</td>`;
     case 'spark': return `<td>${sparkSVG(v, 84, 22)}</td>`;
+    case 'day': return `<td class="dspk" data-t="${esc(v)}">${DAYSPK[v + '|84'] || ''}</td>`;
     case 'bar': return `<td>${n ? `<span class="rbar" title="${(v * 100).toFixed(0)}% of range"><i style="left:${Math.max(0, Math.min(100, v * 100)).toFixed(0)}%"></i></span>` : '—'}</td>`;
     case 'cross': return `<td class="txt">${v === 1 ? '<span class="up">Golden</span>' : v === -1 ? '<span class="down">Death</span>' : '—'}${isNum(x.o.crossAge) ? ` <span class="muted tiny">${x.o.crossAge}d</span>` : ''}</td>`;
     case 'rsi': return `<td class="${v >= 70 ? 'down' : v <= 30 ? 'up' : ''}">${n ? v.toFixed(0) : '—'}</td>`;
@@ -290,7 +292,7 @@ function wlCell(col, v, x) {
   }
   return `<td>${esc(String(v ?? '—'))}</td>`;
 }
-const isNumCol = c => !['txt', 'date', 'spark', 'cross', 'macd', 'note'].includes(c.k);
+const isNumCol = c => !['txt', 'date', 'spark', 'day', 'cross', 'macd', 'note'].includes(c.k);
 
 /* ---- the page ---- */
 /* Every model is also a watchlist group: its current holdings (composites looked through), kept in step with
@@ -408,10 +410,11 @@ async function vWatch() {
     if (wl.virtual) $$('#wlT [data-rm]').forEach(b => b.remove());
     $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });
     WL_LAST = { cols, data, label, bench };
+    $$('#wlT td.dspk').forEach(td => { const t = td.dataset.t, x = data.find(r => r.t === t); daySpark(td, t, 84, 22, x && x.x && x.x.q); });
   }
   await draw();
   { const route0 = location.hash; metaFill(wl.tickers).then(n => { if (n && location.hash === route0) draw(); }); }   // names for tickers loaded on demand
-  $('#wlCsv').onclick = () => { const L = WL_LAST; if (!L) return; const lines = [['Ticker', 'Name', ...L.cols.map(L.label)].join(',')].concat(L.data.map(r => [r.t, '"' + (nameOf(r.t) || '').replace(/"/g, '""') + '"', ...L.cols.map((c, i) => { const v = r.vals ? r.vals[i] : ''; return c.k === 'spark' ? '' : isNum(v) ? (['pct', 'pctn'].includes(c.k) ? (v * 100).toFixed(4) : v) : '"' + String(v ?? '').replace(/"/g, '""') + '"'; })].join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `${wl.name} - ${view.name}.csv`; a.click(); };
+  $('#wlCsv').onclick = () => { const L = WL_LAST; if (!L) return; const lines = [['Ticker', 'Name', ...L.cols.map(L.label)].join(',')].concat(L.data.map(r => [r.t, '"' + (nameOf(r.t) || '').replace(/"/g, '""') + '"', ...L.cols.map((c, i) => { const v = r.vals ? r.vals[i] : ''; return c.k === 'spark' || c.k === 'day' ? '' : isNum(v) ? (['pct', 'pctn'].includes(c.k) ? (v * 100).toFixed(4) : v) : '"' + String(v ?? '').replace(/"/g, '""') + '"'; })].join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `${wl.name} - ${view.name}.csv`; a.click(); };
   const setNote = () => { const el = $('#wlNote'); if (el) el.innerHTML = `${tr ? 'Returns are total return (dividends reinvested)' : 'Returns are price only'}; 1Y and longer use the same calendar date, and 2Y+ are annualized. ${(() => { const st = FMPX.status(); return FMPX.key() || !WS.settings.finnhub ? (st.ok ? st.msg : `<b class="down">⚠ ${esc(st.msg)}</b>`) : 'Prices refresh every 20 seconds (Finnhub) and are folded into today\'s WTD/MTD/QTD/YTD.'; })()} Mutual funds show end-of-day NAV. Hover or long-press a column header to see what it means. Relative and beta columns use ${esc(bench)}.`; }; setNote();
   QW.watch(wl.tickers);
   clearInterval(window._wlT); window._wlT = setInterval(() => { if (location.hash !== route) return clearInterval(window._wlT); draw().then(setNote); }, 20000);

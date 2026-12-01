@@ -19,13 +19,54 @@ function loadPanel(el, tickers, redo) {
   });
 }
 
-/* Markets tile sparkline: 3 months of daily closes plus today's live price, colored by today's move (matches the % shown) */
-function tileSpark(el, t, q) {
-  const st = STATS[t]; if (!el || !st || !st.spark) return;
-  q = q || D.quotes[t]; let a = st.spark, dir = st.d1;
-  if (q && isNum(q.p)) { const qd = q.ts ? etParts(q.ts).date : null; if (qd && qd > st.lastDate) a = a.concat(q.p); if (isNum(q.pct)) dir = q.pct; }
-  el.innerHTML = sparkSVG(a, 130, 28, dir);
+/* ---------- Today sparklines (iOS Stocks style) ----------
+   The latest session's 5-minute line across the full session width (blank to the right while trading), a dotted
+   line at the prior close, green above it / red below it. Used by the Markets tiles and the watchlist "Today" column. */
+const DAYSPK = {};   // t -> last rendered svg, so 20-second redraws don't flicker
+async function dayLine(t, q) {
+  let s = await intraday(t).catch(() => null);
+  const nowS = Date.now() / 1000, lastTs = s && s.ts.length ? s.ts[s.ts.length - 1] : 0;
+  // robot file is behind during/after today's session: top up from FMP live bars (cached ~1 min)
+  if (FMPX.on() && nowS - lastTs > 900) {
+    const z = lastTs ? sessionOf(t, lastTs) : null, today = etParts(nowS).date;
+    const done = z && z.key >= today && z.rel >= z.close - 5;
+    if (!done) { const f = await intradayFMP(t).catch(() => null); if (f && f.ts.length && f.ts[f.ts.length - 1] > lastTs) s = f; }
+  }
+  if (!s || !s.ts.length || /-USD$|=X$/.test(t)) return null;
+  const ss = s.ts.map(ts => sessionOf(t, ts)), inS = i => ss[i].rel >= ss[i].open && ss[i].rel < ss[i].close;
+  let last = -1; for (let i = s.ts.length - 1; i >= 0; i--) if (inS(i)) { last = i; break; }
+  if (last < 0) return null;
+  const Z = ss[last], x = [], y = [];
+  for (let i = 0; i <= last; i++) if (ss[i].key === Z.key && inS(i)) { x.push(ss[i].rel + 5); y.push(s.c[i]); }   // bar close sits at the bar's end
+  x.unshift(Z.open); y.unshift(s.o[s.ts.findIndex((ts, i) => ss[i].key === Z.key && inS(i))]);
+  // live price on the end (the closing auction isn't in the 5-minute bars)
+  if (q && isNum(q.p) && q.ts) { const zq = sessionOf(t, q.ts); if (zq.key === Z.key && zq.rel > x[x.length - 1] - 5) { x.push(Math.min(zq.rel, Z.close)); y.push(q.p); } }
+  // prior close: the daily close before this session (falls back to the quote's)
+  let pc = null; const d = await prices(t).catch(() => null);
+  if (d && d.d.length) { let k = d.d.length - 1; while (k >= 0 && d.d[k] >= Z.key) k--; if (k >= 0) pc = d.c[k]; }
+  if (!isNum(pc) && q) pc = q.pc;
+  return { x, y, open: Z.open, close: Z.close, pc, key: Z.key };
 }
+function daySparkSVG(L, w, h, dir) {
+  if (!L || L.x.length < 2) return '';
+  const vals = isNum(L.pc) ? [...L.y, L.pc] : L.y, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+  const X = m => ((m - L.open) / (L.close - L.open) * w).toFixed(1), Y = v => (h - 2 - (v - mn) / rg * (h - 4)).toFixed(1);
+  const up = isNum(dir) ? dir >= 0 : !isNum(L.pc) || L.y[L.y.length - 1] >= L.pc;
+  const base = isNum(L.pc) ? `<line x1="0" x2="${w}" y1="${Y(L.pc)}" y2="${Y(L.pc)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1.5 2.5" opacity=".7"/>` : '';
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${base}<polyline fill="none" stroke="${up ? 'var(--up)' : 'var(--down)'}" stroke-width="1.5" stroke-linejoin="round" points="${L.x.map((m, i) => X(m) + ',' + Y(L.y[i])).join(' ')}"/></svg>`;
+}
+/* today's line for ticker t into element el (falls back to the 3-month line, still colored by today's move) */
+async function daySpark(el, t, w, h, q) {
+  if (!el) return;
+  q = q || D.quotes[t] || await Q.get(t).catch(() => null);
+  const L = await dayLine(t, q).catch(() => null);
+  // color by the quote's day move when it's for the session drawn (matches the % shown next to it)
+  const qd = q && q.ts ? sessionOf(t, q.ts).key : null, dir = q && isNum(q.pct) && (!L || qd === L.key) ? q.pct : null;
+  let svg = L ? daySparkSVG(L, w, h, dir) : '';
+  if (!svg) { const st = STATS[t] || await tickerStats(t).catch(() => null); if (st && st.spark) svg = sparkSVG(st.spark, w, h, isNum(dir) ? dir : st.d1); }
+  if (svg) { DAYSPK[t + '|' + w] = svg; if (el.isConnected !== false) el.innerHTML = svg; }
+}
+const tileSpark = (el, t, q) => daySpark(el, t, 130, 28, q);
 
 /* ---------- live quote updater ---------- */
 const QW = {

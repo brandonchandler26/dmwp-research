@@ -2069,13 +2069,54 @@ function loadPanel(el, tickers, redo) {
   });
 }
 
-/* Markets tile sparkline: 3 months of daily closes plus today's live price, colored by today's move (matches the % shown) */
-function tileSpark(el, t, q) {
-  const st = STATS[t]; if (!el || !st || !st.spark) return;
-  q = q || D.quotes[t]; let a = st.spark, dir = st.d1;
-  if (q && isNum(q.p)) { const qd = q.ts ? etParts(q.ts).date : null; if (qd && qd > st.lastDate) a = a.concat(q.p); if (isNum(q.pct)) dir = q.pct; }
-  el.innerHTML = sparkSVG(a, 130, 28, dir);
+/* ---------- Today sparklines (iOS Stocks style) ----------
+   The latest session's 5-minute line across the full session width (blank to the right while trading), a dotted
+   line at the prior close, green above it / red below it. Used by the Markets tiles and the watchlist "Today" column. */
+const DAYSPK = {};   // t -> last rendered svg, so 20-second redraws don't flicker
+async function dayLine(t, q) {
+  let s = await intraday(t).catch(() => null);
+  const nowS = Date.now() / 1000, lastTs = s && s.ts.length ? s.ts[s.ts.length - 1] : 0;
+  // robot file is behind during/after today's session: top up from FMP live bars (cached ~1 min)
+  if (FMPX.on() && nowS - lastTs > 900) {
+    const z = lastTs ? sessionOf(t, lastTs) : null, today = etParts(nowS).date;
+    const done = z && z.key >= today && z.rel >= z.close - 5;
+    if (!done) { const f = await intradayFMP(t).catch(() => null); if (f && f.ts.length && f.ts[f.ts.length - 1] > lastTs) s = f; }
+  }
+  if (!s || !s.ts.length || /-USD$|=X$/.test(t)) return null;
+  const ss = s.ts.map(ts => sessionOf(t, ts)), inS = i => ss[i].rel >= ss[i].open && ss[i].rel < ss[i].close;
+  let last = -1; for (let i = s.ts.length - 1; i >= 0; i--) if (inS(i)) { last = i; break; }
+  if (last < 0) return null;
+  const Z = ss[last], x = [], y = [];
+  for (let i = 0; i <= last; i++) if (ss[i].key === Z.key && inS(i)) { x.push(ss[i].rel + 5); y.push(s.c[i]); }   // bar close sits at the bar's end
+  x.unshift(Z.open); y.unshift(s.o[s.ts.findIndex((ts, i) => ss[i].key === Z.key && inS(i))]);
+  // live price on the end (the closing auction isn't in the 5-minute bars)
+  if (q && isNum(q.p) && q.ts) { const zq = sessionOf(t, q.ts); if (zq.key === Z.key && zq.rel > x[x.length - 1] - 5) { x.push(Math.min(zq.rel, Z.close)); y.push(q.p); } }
+  // prior close: the daily close before this session (falls back to the quote's)
+  let pc = null; const d = await prices(t).catch(() => null);
+  if (d && d.d.length) { let k = d.d.length - 1; while (k >= 0 && d.d[k] >= Z.key) k--; if (k >= 0) pc = d.c[k]; }
+  if (!isNum(pc) && q) pc = q.pc;
+  return { x, y, open: Z.open, close: Z.close, pc, key: Z.key };
 }
+function daySparkSVG(L, w, h, dir) {
+  if (!L || L.x.length < 2) return '';
+  const vals = isNum(L.pc) ? [...L.y, L.pc] : L.y, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+  const X = m => ((m - L.open) / (L.close - L.open) * w).toFixed(1), Y = v => (h - 2 - (v - mn) / rg * (h - 4)).toFixed(1);
+  const up = isNum(dir) ? dir >= 0 : !isNum(L.pc) || L.y[L.y.length - 1] >= L.pc;
+  const base = isNum(L.pc) ? `<line x1="0" x2="${w}" y1="${Y(L.pc)}" y2="${Y(L.pc)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1.5 2.5" opacity=".7"/>` : '';
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${base}<polyline fill="none" stroke="${up ? 'var(--up)' : 'var(--down)'}" stroke-width="1.5" stroke-linejoin="round" points="${L.x.map((m, i) => X(m) + ',' + Y(L.y[i])).join(' ')}"/></svg>`;
+}
+/* today's line for ticker t into element el (falls back to the 3-month line, still colored by today's move) */
+async function daySpark(el, t, w, h, q) {
+  if (!el) return;
+  q = q || D.quotes[t] || await Q.get(t).catch(() => null);
+  const L = await dayLine(t, q).catch(() => null);
+  // color by the quote's day move when it's for the session drawn (matches the % shown next to it)
+  const qd = q && q.ts ? sessionOf(t, q.ts).key : null, dir = q && isNum(q.pct) && (!L || qd === L.key) ? q.pct : null;
+  let svg = L ? daySparkSVG(L, w, h, dir) : '';
+  if (!svg) { const st = STATS[t] || await tickerStats(t).catch(() => null); if (st && st.spark) svg = sparkSVG(st.spark, w, h, isNum(dir) ? dir : st.d1); }
+  if (svg) { DAYSPK[t + '|' + w] = svg; if (el.isConnected !== false) el.innerHTML = svg; }
+}
+const tileSpark = (el, t, q) => daySpark(el, t, 130, 28, q);
 
 /* ---------- live quote updater ---------- */
 const QW = {
@@ -3600,6 +3641,7 @@ const WCOLS = [
   { id: 'macd', g: 'Technicals', l: 'MACD', k: 'macd', desc: 'MACD vs its signal line: bullish when above', get: x => x.o.macdHist },
   { id: 'pctb', g: 'Technicals', l: 'Boll %B', k: 'x', desc: 'Position within Bollinger Bands (0 = lower band, 1 = upper band)', get: x => x.o.bbU && x.o.bbL ? (x.L.price - x.o.bbL) / (x.o.bbU - x.o.bbL) : null },
   { id: 'atr', g: 'Technicals', l: 'ATR %', k: 'pct', sign: 0, desc: 'Average true range (14-day) as % of price — typical daily swing', get: x => x.o.atrPct },
+  { id: 'spark1d', g: 'Price & trading', l: 'Today', k: 'day', desc: "Today's price line vs. the prior close (dotted), green when up on the day, red when down — like the iOS Stocks app", get: x => x.t },
   { id: 'spark3m', g: 'Technicals', l: '3M trend', k: 'spark', desc: '3-month price sparkline', get: x => x.o.spark3m },
   { id: 'spark1y', g: 'Technicals', l: '1Y trend', k: 'spark', desc: '1-year price sparkline', get: x => x.o.spark1y },
   // Fund & company details
@@ -3688,6 +3730,7 @@ function wlCell(col, v, x) {
     case 'date': return `<td class="txt">${v ? esc(new Date(v + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit', timeZone: 'UTC' })) : '—'}</td>`;
     case 'txt': return `<td class="txt l wtxt" title="${esc(v || '')}">${esc(v || '—')}</td>`;
     case 'spark': return `<td>${sparkSVG(v, 84, 22)}</td>`;
+    case 'day': return `<td class="dspk" data-t="${esc(v)}">${DAYSPK[v + '|84'] || ''}</td>`;
     case 'bar': return `<td>${n ? `<span class="rbar" title="${(v * 100).toFixed(0)}% of range"><i style="left:${Math.max(0, Math.min(100, v * 100)).toFixed(0)}%"></i></span>` : '—'}</td>`;
     case 'cross': return `<td class="txt">${v === 1 ? '<span class="up">Golden</span>' : v === -1 ? '<span class="down">Death</span>' : '—'}${isNum(x.o.crossAge) ? ` <span class="muted tiny">${x.o.crossAge}d</span>` : ''}</td>`;
     case 'rsi': return `<td class="${v >= 70 ? 'down' : v <= 30 ? 'up' : ''}">${n ? v.toFixed(0) : '—'}</td>`;
@@ -3697,7 +3740,7 @@ function wlCell(col, v, x) {
   }
   return `<td>${esc(String(v ?? '—'))}</td>`;
 }
-const isNumCol = c => !['txt', 'date', 'spark', 'cross', 'macd', 'note'].includes(c.k);
+const isNumCol = c => !['txt', 'date', 'spark', 'day', 'cross', 'macd', 'note'].includes(c.k);
 
 /* ---- the page ---- */
 /* Every model is also a watchlist group: its current holdings (composites looked through), kept in step with
@@ -3815,10 +3858,11 @@ async function vWatch() {
     if (wl.virtual) $$('#wlT [data-rm]').forEach(b => b.remove());
     $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });
     WL_LAST = { cols, data, label, bench };
+    $$('#wlT td.dspk').forEach(td => { const t = td.dataset.t, x = data.find(r => r.t === t); daySpark(td, t, 84, 22, x && x.x && x.x.q); });
   }
   await draw();
   { const route0 = location.hash; metaFill(wl.tickers).then(n => { if (n && location.hash === route0) draw(); }); }   // names for tickers loaded on demand
-  $('#wlCsv').onclick = () => { const L = WL_LAST; if (!L) return; const lines = [['Ticker', 'Name', ...L.cols.map(L.label)].join(',')].concat(L.data.map(r => [r.t, '"' + (nameOf(r.t) || '').replace(/"/g, '""') + '"', ...L.cols.map((c, i) => { const v = r.vals ? r.vals[i] : ''; return c.k === 'spark' ? '' : isNum(v) ? (['pct', 'pctn'].includes(c.k) ? (v * 100).toFixed(4) : v) : '"' + String(v ?? '').replace(/"/g, '""') + '"'; })].join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `${wl.name} - ${view.name}.csv`; a.click(); };
+  $('#wlCsv').onclick = () => { const L = WL_LAST; if (!L) return; const lines = [['Ticker', 'Name', ...L.cols.map(L.label)].join(',')].concat(L.data.map(r => [r.t, '"' + (nameOf(r.t) || '').replace(/"/g, '""') + '"', ...L.cols.map((c, i) => { const v = r.vals ? r.vals[i] : ''; return c.k === 'spark' || c.k === 'day' ? '' : isNum(v) ? (['pct', 'pctn'].includes(c.k) ? (v * 100).toFixed(4) : v) : '"' + String(v ?? '').replace(/"/g, '""') + '"'; })].join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `${wl.name} - ${view.name}.csv`; a.click(); };
   const setNote = () => { const el = $('#wlNote'); if (el) el.innerHTML = `${tr ? 'Returns are total return (dividends reinvested)' : 'Returns are price only'}; 1Y and longer use the same calendar date, and 2Y+ are annualized. ${(() => { const st = FMPX.status(); return FMPX.key() || !WS.settings.finnhub ? (st.ok ? st.msg : `<b class="down">⚠ ${esc(st.msg)}</b>`) : 'Prices refresh every 20 seconds (Finnhub) and are folded into today\'s WTD/MTD/QTD/YTD.'; })()} Mutual funds show end-of-day NAV. Hover or long-press a column header to see what it means. Relative and beta columns use ${esc(bench)}.`; }; setNote();
   QW.watch(wl.tickers);
   clearInterval(window._wlT); window._wlT = setInterval(() => { if (location.hash !== route) return clearInterval(window._wlT); draw().then(setNote); }, 20000);
