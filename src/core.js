@@ -63,7 +63,9 @@ const choose = (title, opts) => dlg(`<h3>${esc(title)}</h3><select class="in" st
 const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
 const safeT = t => t.replace('^', '_').replace('/', '-');
 const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(); return d >= 1 && d <= 5 && m >= 570 && m < 960; }
+/* NYSE holidays / early closes from the robot (FMP holidays-by-exchange); D.hol = { 'YYYY-MM-DD': {closed, close} } */
+const isHoliday = ymd => !!(D.hol && D.hol[ymd] && D.hol[ymd].closed);
+function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(), e = etParts(Date.now() / 1000); return d >= 1 && d <= 5 && !isHoliday(e.date) && m >= 570 && m < (earlyCloseMin(e.date) || 960); }
 const ymd = d => d.toISOString().slice(0, 10);
 
 /* ---------- Workspace (models, watchlists, settings) ---------- */
@@ -334,6 +336,7 @@ async function initData() {
     (u.tickers || []).forEach(t => D.universe.add(t));
     const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), Promise.all(['prices', 'intraday', 'holdings', 'macro', 'health'].map(k => getJSON('data/status/' + k + '.json').then(v => [k, v]).catch(() => null))).then(async parts => { const st = await getJSON('data/status.json').catch(() => ({})); for (const p of parts) if (p) st[p[0]] = p[1]; return st; }), getJSON('data/holdings/index.json').catch(() => ({}))]);
     D.meta = meta; D.status = status; D.hindex = hidx;
+    getJSON('data/market/holidays.json').then(h => { D.hol = Object.fromEntries(((h && h.days) || []).map(r => [r.d, r])); }).catch(() => { });
   } catch (e) {
     D.mode = 'demo';
     Demo.init();
@@ -438,7 +441,8 @@ async function metaFill(list) {
 /* Extended hours. Pre-market 4:00–9:30 am ET on weekdays; "post" runs from the 4 pm close until 4 am the next
    weekday, so the last after-hours trade stays on screen overnight and over the weekend. */
 function extKind() {
-  const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5;
+  const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5 && !isHoliday(e.date);
+  if (d >= 1 && d <= 5 && !wk) return 'post';   // market holiday: the last after-hours trade stays up
   if (wk && m >= 240 && m < 570) return 'pre';
   if ((wk && m >= 960) || (wk && d !== 1 && m < 240) || d === 6 || d === 0 || (d === 1 && m < 240)) return 'post';
   return null;
@@ -451,7 +455,7 @@ function extFresh(e) {
   const now = Date.now() / 1000, today = etParts(now).date;
   if (k === 'pre') return e.ts * 1000 >= etInstant(240, today);
   // latest weekday close at or before now
-  let day = today; for (let i = 0; i < 4; i++) { const ms = etInstant(earlyCloseMin(day) || 960, day), wd = new Date(day + 'T12:00:00Z').getUTCDay(); if (wd >= 1 && wd <= 5 && ms <= now * 1000) return e.ts * 1000 >= ms - 60e3; day = addDays(day, -1); }
+  let day = today; for (let i = 0; i < 6; i++) { const ms = etInstant(earlyCloseMin(day) || 960, day), wd = new Date(day + 'T12:00:00Z').getUTCDay(); if (wd >= 1 && wd <= 5 && !isHoliday(day) && ms <= now * 1000) return e.ts * 1000 >= ms - 60e3; day = addDays(day, -1); }
   return false;
 }
 const Q = {

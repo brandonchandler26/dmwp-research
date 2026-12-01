@@ -49,7 +49,7 @@ const AIC_PICKS = {
 
 /* status: live = robot data drawn here · proxy = a stand-in for the real thing · partial = some of it · none = not wired */
 const AIC_SIGNALS = {
-  revisions: { t: 'Estimate revisions', status: 'proxy', live: aicRevisions, note: 'Proxy: price-target momentum (last month vs last quarter) across the stocks the robot researches. True EPS revision breadth comes from the data library once it has a few weeks of daily estimates.' },
+  revisions: { t: 'Estimate & rating revisions', status: 'live', live: aicRevisions, note: 'Analyst Buy/Strong Buy share now vs. 3 months ago (FMP grades-historical, monthly) for ~700 stocks: researched names and top holdings of tracked funds; fund rows are holdings-weighted. Earnings beats from FMP earnings-surprises-bulk. True EPS-estimate revision breadth builds in the data library.' },
   credit: { t: 'Credit spreads', status: 'proxy', live: aicCredit, note: 'Proxy: high-yield bonds (HYG) vs. Treasuries (IEF), total return. Actual BBB/CCC spreads need FRED (ICE BofA OAS series).' },
   liquidity: { t: 'Liquidity & financial conditions', status: 'partial', live: aicLiquidity, note: 'Partial: dollar, 10-year yield and credit over 3 months. Missing: Fed balance sheet, Treasury cash account, reverse repo and NFCI (FRED).' },
   insiders: { t: 'Insider buying clusters', status: 'live', live: aicInsiders, note: 'SEC Form 4 open-market purchases, last 30 days, via the robot (FMP).' },
@@ -65,7 +65,7 @@ const AIC_SIGNALS = {
   realyield: { t: 'Real yield vs. breakeven inflation', status: 'partial', live: aicTenYear, note: 'Partial: nominal 10-year only. The real-yield / breakeven split needs FRED (DFII10, T10YIE).' },
   correlation: { t: 'Correlation (implied & realized)', status: 'partial', live: aicCorrelation, note: 'Partial: realized 3-month correlation among QQQ, SCHG, SMH and BAI. Cboe implied correlation (COR3M) not wired.' },
   trend: { t: 'Cross-asset trend', status: 'live', live: aicTrend, note: '12-month total return minus cash (SHY). Gold stands in for commodities (no broad commodity fund in the robot yet).' },
-  valuation: { t: 'Valuation gap between sleeves', status: 'live', live: aicValuation, note: 'Holdings-weighted P/E and earnings yield (robot fund stats). History for "vs. their own past" builds in the data library.' },
+  valuation: { t: 'Valuation gap between sleeves', status: 'live', live: aicValuation, note: 'Fund P/Es from the robot\'s holdings math; sector P/E percentile vs. each sector\'s own 10 years (FMP historical-sector-pe, NYSE).' },
   supply: { t: 'Supply chain, commodities & inventories', status: 'proxy', live: aicCopperGold, note: 'Proxy: copper vs. gold (industrial demand vs. safety). Inventories and the futures curve (EIA, LME, deferred contracts) and vessel/port data aren\'t wired.' },
   nlp: { t: 'Transcript & filing text', status: 'partial', live: aicNlp, note: 'The robot already saves the latest earnings call per stock; tone scoring isn\'t built yet (Claude could score each new transcript).' },
   predict: { t: 'Prediction markets', status: 'none', need: 'Kalshi and Polymarket have free public APIs (Fed decisions, policy). Easy add to the robot.' },
@@ -156,14 +156,22 @@ const aicMx = async () => AIC_CACHE._mx || (AIC_CACHE._mx = await dataFile('data
 
 /* ---------- live readings ---------- */
 async function aicRevisions() {
-  const R = (await aicResearch()).map(r => ({ t: r.t, m: r.targetSum && r.targetSum.lastMonthAvgPriceTarget, q: r.targetSum && r.targetSum.lastQuarterAvgPriceTarget, n: r.targetSum && r.targetSum.lastMonthCount }))
-    .filter(x => isNum(x.m) && isNum(x.q) && x.q > 0 && x.n > 0).map(x => ({ ...x, ch: x.m / x.q - 1 }));
-  if (!R.length) return null;
-  const up = R.filter(x => x.ch > 0.01).length, dn = R.filter(x => x.ch < -0.01).length, br = up + dn ? up / (up + dn) : 0.5;
-  R.sort((a, b) => b.ch - a.ch);
-  const top = [...R.slice(0, 3), ...R.slice(-3).reverse()].filter((x, i, a) => a.indexOf(x) === i);
-  return { v: `${Math.round(br * 100)}% rising`, tone: br >= 0.6 ? 1 : br <= 0.4 ? -1 : 0, sub: `${up} stocks with targets rising, ${dn} falling (of ${R.length}).`,
-    rows: top.map(x => [`<a href="#/company/${esc(x.t)}">${esc(x.t)}</a>`, `<span class="${cls(x.ch)}">${fmt.pct(x.ch, 1)}</span>`]) };
+  const [RV, SU, IX] = await Promise.all([dataFile('data/market/revisions.json'), dataFile('data/market/surprises.json'), dataFile('data/market/indexes.json')]);
+  if (!RV || !RV.t) return null;
+  const ch = {};   // ticker -> change in Buy share (points) vs ~3 months ago
+  for (const [t, pts] of Object.entries(RV.t)) { if (pts.length < 2) continue; const now = pts[pts.length - 1], cut = addDays(now[0], -85); const old = [...pts].reverse().find(p => p[0] <= cut); if (old && now[1] >= 3) ch[t] = (now[2] - old[2]) * 100; }
+  const v = Object.values(ch); if (!v.length) return null;
+  const up = v.filter(x => x > 1).length, dn = v.filter(x => x < -1).length, br = up + dn ? up / (up + dn) : 0.5;
+  const rows = [];
+  for (const f of ['SPY', 'QQQ', 'SCHG', 'SMH', 'BAI', 'DGRO']) {
+    const h = await dataFile(`data/holdings/${f}/latest.json`); const H = h && h.holdings; if (!H) continue;
+    let w = 0, net = 0; H.forEach(x => { const c = ch[x.tk]; if (isNum(c) && isNum(x.w)) { w += x.w; net += x.w * Math.sign(Math.abs(c) > 1 ? c : 0); } });
+    if (w > 20) rows.push([`${esc(f)} holdings <span class="muted">(${w.toFixed(0)}% covered)</span>`, `<span class="${cls(net)}">${net > 0 ? '+' : ''}${(net / w * 100).toFixed(0)} net</span>`]);
+  }
+  const sp = new Set(((IX && IX.sp500) || []).map(r => r[0])), cut90 = addDays(new Date().toISOString().slice(0, 10), -90);
+  const rep = Object.entries((SU && SU.t) || {}).filter(([t, r]) => sp.has(t) && r[0] >= cut90 && isNum(r[1]) && isNum(r[2]));
+  if (rep.length >= 20) rows.push([`S&P 500 earnings beats, last 90 days <span class="muted">(${rep.length} reports)</span>`, `${Math.round(rep.filter(([, r]) => r[1] > r[2]).length / rep.length * 100)}%`]);
+  return { v: `${Math.round(br * 100)}% rising`, tone: br >= 0.6 ? 1 : br <= 0.4 ? -1 : 0, sub: `Of ${v.length} stocks, ${up} have a higher analyst Buy share than 3 months ago and ${dn} lower. Fund rows: holdings-weighted net % of names with rising ratings.`, rows };
 }
 async function aicCredit() {
   const r = await aicRatio('HYG', 'IEF'); if (!r || r.length < 70) return null;
@@ -296,6 +304,9 @@ async function aicValuation() {
   const F = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq-100 (growth)'], ['SCHG', 'U.S. large growth'], ['DGRO', 'Dividend growth (value tilt)'], ['EFA', 'International developed'], ['EEM', 'Emerging markets']];
   const rows = F.map(([t, l]) => { const m = D.meta[t]; return m && isNum(m.pe) && m.pe > 0 && m.pe < 80 ? [l, `${m.pe.toFixed(1)}× · ${(100 / m.pe).toFixed(1)}% yield`] : null; }).filter(Boolean);
   if (!rows.length) return null;
+  const PH = await dataFile('data/market/pe_hist.json'), cut10 = addDays(new Date().toISOString().slice(0, 10), -3653);
+  const sec = Object.entries((PH && PH.sectors) || {}).map(([k, by]) => { const pts = (by.NYSE || Object.values(by)[0] || []).filter(p => p[0] >= cut10); if (pts.length < 24) return null; const now = pts[pts.length - 1][1]; return [k, now, Math.round(pts.filter(p => p[1] <= now).length / pts.length * 100)]; }).filter(Boolean).sort((a, b) => b[2] - a[2]);
+  if (sec.length) { rows.push(['<b>Sector P/E vs. its own 10 years</b>', '']); sec.forEach(([k, pe, pct]) => rows.push([esc(k), `${pe.toFixed(1)}× · <span class="${pct >= 80 ? 'down' : pct <= 20 ? 'up' : ''}">${pct}th pct</span>`])); }
   const us = D.meta.SPY && D.meta.SPY.pe, intl = D.meta.EFA && D.meta.EFA.pe;
-  return { v: isNum(us) && isNum(intl) ? `${(us / intl - 1) * 100 > 0 ? '+' : ''}${((us / intl - 1) * 100).toFixed(0)}%` : '—', sub: 'U.S. P/E premium over international developed (holdings-weighted P/E; earnings yield = 1 ÷ P/E).', rows };
+  return { v: isNum(us) && isNum(intl) ? `${(us / intl - 1) * 100 > 0 ? '+' : ''}${((us / intl - 1) * 100).toFixed(0)}%` : '—', sub: 'U.S. P/E premium over international developed (holdings-weighted P/E; earnings yield = 1 ÷ P/E). Sector percentiles: 90th = pricier than 90% of the last 10 years.', rows };
 }

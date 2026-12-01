@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DATA, load_json, now_iso  # noqa: E402
 
 ET = ZoneInfo("America/New_York")
-PARTS = ["intraday", "research", "estimates", "funds", "mechanics", "sectors", "putcall", "etf_flows", "raw"]
+PARTS = ["intraday", "research", "estimates", "funds", "mechanics", "sectors", "putcall", "etf_flows", "market", "surprises", "revisions", "sector_pe", "raw"]
 
 
 # ---------- small CSV helpers ----------
@@ -254,11 +254,83 @@ def part_etf_flows(A, day):
     return f"{upsert(A / 'daily' / 'etf_flows.csv', rows, ['date', 'ticker'])} rows" if rows else "none"
 
 
+def _bulk(path):
+    import requests
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fmp
+    if not fmp.on():
+        raise RuntimeError("no FMP key")
+    r = requests.get(fmp.BASE + path, params={"apikey": fmp.KEY}, timeout=300)
+    r.raise_for_status()
+    return {row["symbol"]: row for row in csv.DictReader(io.StringIO(r.text)) if row.get("symbol")}
+
+
+def market_universe():
+    """S&P 500 + Nasdaq-100 + Dow + every stock the robot researches + top holdings of tracked funds (~800 names)."""
+    ix = load_json(DATA / "market" / "indexes.json", {}) or {}
+    u = {r[0] for k in ("sp500", "nasdaq100", "dow30") for r in ix.get(k) or []}
+    u |= {f.stem for f in (DATA / "research").glob("*.json")}
+    for f in (DATA / "holdings").glob("*/latest.json"):
+        h = load_json(f, {}) or {}
+        for r in sorted(h.get("holdings") or [], key=lambda r: -(r.get("w") or 0))[:25]:
+            if r.get("tk"):
+                u.add(r["tk"])
+    return {t for t in u if t and "." not in t}
+
+
+def part_market(A, day):
+    """Whole-market analyst and quality snapshot (FMP bulk endpoints, ~6 calls), kept for the market universe."""
+    U = market_universe()
+    src = {"pt_": ("price-target-summary-bulk", ("lastMonthCount", "lastMonthAvgPriceTarget", "lastQuarterCount", "lastQuarterAvgPriceTarget", "lastYearCount", "lastYearAvgPriceTarget")),
+           "cons_": ("upgrades-downgrades-consensus-bulk", ("strongBuy", "buy", "hold", "sell", "strongSell", "consensus")),
+           "fmp_": ("rating-bulk", ("rating", "discountedCashFlowScore", "returnOnEquityScore", "returnOnAssetsScore", "debtToEquityScore", "priceToEarningsScore", "priceToBookScore")),
+           "sc_": ("scores-bulk", ("altmanZScore", "piotroskiScore", "marketCap", "revenue", "ebit")),
+           "dcf_": ("dcf-bulk", ("dcf", "Stock Price"))}
+    rows, got = {}, []
+    for pre, (ep, cols) in src.items():
+        try:
+            b = _bulk(ep); got.append(ep)
+        except Exception as e:  # noqa
+            print(f"  {ep} fail: {e}"); continue
+        for t in U:
+            r = b.get(t)
+            if r:
+                row = rows.setdefault(t, {"date": day, "ticker": t})
+                for c in cols:
+                    v = r.get(c)
+                    row[pre + c.replace(" ", "")] = v
+    if not rows:
+        return "no bulk data"
+    upsert(A / "daily" / "market" / f"{day[:7]}.csv", list(rows.values()), ["date", "ticker"])
+    return f"{len(rows)} stocks from {len(got)} bulk files"
+
+
+def part_surprises(A, day):
+    s = load_json(DATA / "market" / "surprises.json", None)
+    t = (s or {}).get("t") or {}
+    rows = [{"date": v[0], "ticker": k, "eps_actual": v[1], "eps_estimated": v[2]} for k, v in t.items()]
+    return f"{upsert(A / 'daily' / 'earnings_surprises.csv', rows, ['date', 'ticker'])} reports" if rows else "none"
+
+
+def part_revisions(A, day):
+    s = load_json(DATA / "market" / "revisions.json", None)
+    rows = [{"date": p[0], "ticker": t, "analysts": p[1], "buy_share": p[2], "sell_share": p[3]} for t, pts in ((s or {}).get("t") or {}).items() for p in pts]
+    return f"{upsert(A / 'daily' / 'rating_counts.csv', rows, ['date', 'ticker'])} rows" if rows else "none"
+
+
+def part_sector_pe(A, day):
+    s = load_json(DATA / "market" / "pe_hist.json", None)
+    rows = [{"date": d, "sector": sec, "exchange": ex, "pe": v} for sec, by in ((s or {}).get("sectors") or {}).items() for ex, pts in by.items() for d, v in pts]
+    if (s or {}).get("industries"):
+        upsert(A / "daily" / "industry_pe_range.csv", [{"date": day, "industry": k, "exchange": ex, **v} for k, by in s["industries"].items() for ex, v in by.items()], ["date", "industry", "exchange"])
+    return f"{upsert(A / 'daily' / 'sector_pe.csv', rows, ['date', 'sector', 'exchange'])} rows" if rows else "none"
+
+
 def part_raw(A, day):
     out = A / "raw" / day[:4] / day[5:7] / day[8:]
     out.mkdir(parents=True, exist_ok=True)
     n = 0
-    for name in ("mechanics", "sectors", "pulse", "smart_heat", "active_flows", "indexes"):
+    for name in ("mechanics", "sectors", "pulse", "smart_heat", "active_flows", "indexes", "events", "holidays"):
         src = DATA / "market" / f"{name}.json"
         if src.exists():
             with open(src, "rb") as fi, gzip.open(out / f"{name}.json.gz", "wb", compresslevel=9) as fo:
@@ -294,8 +366,11 @@ or a filter on `ticker` gives a time series.
 | `daily/funds/<YYYY-MM>.csv` | funds: AUM, NAV, yield, expense ratio, 3Y beta, holdings P/E-P/B-P/S-P/CF, cap, ROE, sector and asset mix | daily |
 | `daily/mechanics.csv`, `daily/mechanics_parts.csv` | market-mechanics score/verdict and each signal's score and reasoning | daily |
 | `daily/sectors.csv`, `daily/industries.csv` | sector day change and P/E; industry P/E | daily |
+| `daily/market/<YYYY-MM>.csv` | ~800 stocks (S&P 500, Nasdaq-100, Dow, researched stocks, top fund holdings): price-target averages (`pt_`), analyst consensus counts (`cons_`), FMP rating scores (`fmp_`), Altman/Piotroski (`sc_`), DCF (`dcf_`) | daily, from FMP bulk files |
+| `daily/earnings_surprises.csv`, `daily/rating_counts.csv` | every U.S. earnings beat/miss; analyst Buy/Sell share history | merged daily |
+| `daily/sector_pe.csv`, `daily/industry_pe_range.csv` | sector P/E history by exchange (back to 2006); each industry's P/E vs. its 10-year range | merged daily |
 | `daily/putcall.csv`, `daily/etf_flows.csv` | Cboe put/call ratios; ETF shares outstanding / NAV / AUM | daily, merged from the source's rolling history |
-| `raw/<YYYY>/<MM>/<DD>/` | full gzipped copies: mechanics, sectors, pulse, smart-money heat, active flows, index members; whole-market screener on Fridays | daily |
+| `raw/<YYYY>/<MM>/<DD>/` | full gzipped copies: mechanics, sectors, pulse, smart-money heat, active flows, index members, filings & events, holidays; whole-market screener on Fridays | daily |
 
 `asof_utc` = when the robot fetched that source file. `date` = the trading day the snapshot is filed under (ET).
 Daily price history (OHLCV + total return, back to inception), dividends/splits and dated fund-holdings snapshots

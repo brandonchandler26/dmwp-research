@@ -233,7 +233,8 @@ function aggregateBars(x, o, h, l, c, v, i0, per) {
    evening before → 5:00 pm ET. Before the open, the last full session shows. While a session is live, empty slots run
    to the close so the day fills in left to right. Anything else (FX, crypto) keeps the calendar-day view. */
 function addDays(ymd, k) { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
-function earlyCloseMin(ymd) {   // NYSE 1:00 pm closes: day after Thanksgiving, Christmas Eve, July 3 (weekdays)
+function earlyCloseMin(ymd) {   // NYSE early close in ET minutes: the robot's exchange calendar (FMP) first, else the usual 1:00 pm days
+  if (D.hol && D.hol[ymd]) return D.hol[ymd].closed ? null : D.hol[ymd].close || null;
   const d = new Date(ymd + 'T12:00:00Z'), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate(), wd = d.getUTCDay();
   if (wd === 0 || wd === 6) return null;
   const nov1 = new Date(Date.UTC(y, 10, 1)).getUTCDay(), thanks = 1 + ((4 - nov1 + 7) % 7) + 21;

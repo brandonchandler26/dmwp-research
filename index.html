@@ -291,6 +291,7 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
     <a href="#/committee" data-v="committee"><span class="ic">◆</span>AI investment committee</a>
     <a href="#/economy" data-v="economy"><span class="ic">⌂</span>Economy</a>
     <a href="#/calendar" data-v="calendar"><span class="ic">▦</span>Calendars</a>
+    <a href="#/events" data-v="events"><span class="ic">§</span>Filings &amp; events</a>
     <a href="#/overnight" data-v="overnight"><span class="ic">◐</span>Overnight &amp; 24/7</a>
     <a href="#/watch" data-v="watch"><span class="ic">☰</span>Watchlists</a>
     <a href="#/chart" data-v="chart"><span class="ic">∿</span>Charts</a>
@@ -382,7 +383,9 @@ const choose = (title, opts) => dlg(`<h3>${esc(title)}</h3><select class="in" st
 const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
 const safeT = t => t.replace('^', '_').replace('/', '-');
 const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
-function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(); return d >= 1 && d <= 5 && m >= 570 && m < 960; }
+/* NYSE holidays / early closes from the robot (FMP holidays-by-exchange); D.hol = { 'YYYY-MM-DD': {closed, close} } */
+const isHoliday = ymd => !!(D.hol && D.hol[ymd] && D.hol[ymd].closed);
+function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(), e = etParts(Date.now() / 1000); return d >= 1 && d <= 5 && !isHoliday(e.date) && m >= 570 && m < (earlyCloseMin(e.date) || 960); }
 const ymd = d => d.toISOString().slice(0, 10);
 
 /* ---------- Workspace (models, watchlists, settings) ---------- */
@@ -653,6 +656,7 @@ async function initData() {
     (u.tickers || []).forEach(t => D.universe.add(t));
     const [meta, status, hidx] = await Promise.all([getJSON('data/meta.json').catch(() => ({})), Promise.all(['prices', 'intraday', 'holdings', 'macro', 'health'].map(k => getJSON('data/status/' + k + '.json').then(v => [k, v]).catch(() => null))).then(async parts => { const st = await getJSON('data/status.json').catch(() => ({})); for (const p of parts) if (p) st[p[0]] = p[1]; return st; }), getJSON('data/holdings/index.json').catch(() => ({}))]);
     D.meta = meta; D.status = status; D.hindex = hidx;
+    getJSON('data/market/holidays.json').then(h => { D.hol = Object.fromEntries(((h && h.days) || []).map(r => [r.d, r])); }).catch(() => { });
   } catch (e) {
     D.mode = 'demo';
     Demo.init();
@@ -757,7 +761,8 @@ async function metaFill(list) {
 /* Extended hours. Pre-market 4:00–9:30 am ET on weekdays; "post" runs from the 4 pm close until 4 am the next
    weekday, so the last after-hours trade stays on screen overnight and over the weekend. */
 function extKind() {
-  const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5;
+  const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5 && !isHoliday(e.date);
+  if (d >= 1 && d <= 5 && !wk) return 'post';   // market holiday: the last after-hours trade stays up
   if (wk && m >= 240 && m < 570) return 'pre';
   if ((wk && m >= 960) || (wk && d !== 1 && m < 240) || d === 6 || d === 0 || (d === 1 && m < 240)) return 'post';
   return null;
@@ -770,7 +775,7 @@ function extFresh(e) {
   const now = Date.now() / 1000, today = etParts(now).date;
   if (k === 'pre') return e.ts * 1000 >= etInstant(240, today);
   // latest weekday close at or before now
-  let day = today; for (let i = 0; i < 4; i++) { const ms = etInstant(earlyCloseMin(day) || 960, day), wd = new Date(day + 'T12:00:00Z').getUTCDay(); if (wd >= 1 && wd <= 5 && ms <= now * 1000) return e.ts * 1000 >= ms - 60e3; day = addDays(day, -1); }
+  let day = today; for (let i = 0; i < 6; i++) { const ms = etInstant(earlyCloseMin(day) || 960, day), wd = new Date(day + 'T12:00:00Z').getUTCDay(); if (wd >= 1 && wd <= 5 && !isHoliday(day) && ms <= now * 1000) return e.ts * 1000 >= ms - 60e3; day = addDays(day, -1); }
   return false;
 }
 const Q = {
@@ -1631,7 +1636,7 @@ function exDividendsNear(acts, ds, days = 45) {
 }
 
 /* ===== FMP in the browser: live quotes, search, research for any ticker (key stays in this browser only) ===== */
-const FMP_SPEC = {"_note":"What the company / fund research pages pull from FMP. Read by scripts/fetch_research.py (robot) and inlined into the app (live mode with a browser key). Placeholders: {t} ticker, {y}/{q} latest 13F quarter, {d0} today, {d-365} a year ago. m: one = first row, list = rows (n = max rows, sort = field to sort descending, keep = fields to keep, trunc = field: max characters).","stock":[{"k":"profile","ep":"profile","p":{"symbol":"{t}"},"m":"one","trunc":{"description":1200}},{"k":"quote","ep":"quote","p":{"symbol":"{t}"},"m":"one"},{"k":"ratios","ep":"ratios-ttm","p":{"symbol":"{t}"},"m":"one"},{"k":"metrics","ep":"key-metrics-ttm","p":{"symbol":"{t}"},"m":"one"},{"k":"scores","ep":"financial-scores","p":{"symbol":"{t}"},"m":"one"},{"k":"dcf","ep":"discounted-cash-flow","p":{"symbol":"{t}"},"m":"one"},{"k":"float","ep":"shares-float","p":{"symbol":"{t}"},"m":"one"},{"k":"peers","ep":"stock-peers","p":{"symbol":"{t}"},"m":"list","n":12},{"k":"target","ep":"price-target-consensus","p":{"symbol":"{t}"},"m":"one"},{"k":"targetSum","ep":"price-target-summary","p":{"symbol":"{t}"},"m":"one"},{"k":"gradesCons","ep":"grades-consensus","p":{"symbol":"{t}"},"m":"one"},{"k":"grades","ep":"grades","p":{"symbol":"{t}"},"m":"list","n":40},{"k":"ptNews","ep":"price-target-news","p":{"symbol":"{t}","limit":15},"m":"list","n":15,"keep":["publishedDate","newsTitle","newsURL","analystCompany","analystName","priceTarget","priceWhenPosted","newsPublisher"]},{"k":"gradesNews","ep":"grades-news","p":{"symbol":"{t}","limit":15},"m":"list","n":15,"keep":["publishedDate","newsTitle","newsURL","gradingCompany","newGrade","previousGrade","action","priceWhenPosted","newsPublisher"]},{"k":"estimates","ep":"analyst-estimates","p":{"symbol":"{t}","period":"annual","limit":8},"m":"list","n":8},{"k":"incA","ep":"income-statement","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"incQ","ep":"income-statement","p":{"symbol":"{t}","period":"quarter","limit":12},"m":"list","n":12},{"k":"balA","ep":"balance-sheet-statement","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"balQ","ep":"balance-sheet-statement","p":{"symbol":"{t}","period":"quarter","limit":12},"m":"list","n":12},{"k":"cfA","ep":"cash-flow-statement","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"cfQ","ep":"cash-flow-statement","p":{"symbol":"{t}","period":"quarter","limit":12},"m":"list","n":12},{"k":"growth","ep":"financial-growth","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"segP","ep":"revenue-product-segmentation","p":{"symbol":"{t}"},"m":"list","n":6},{"k":"segG","ep":"revenue-geographic-segmentation","p":{"symbol":"{t}"},"m":"list","n":6},{"k":"earnings","ep":"earnings","p":{"symbol":"{t}"},"m":"list","n":28},{"k":"tdates","ep":"earning-call-transcript-dates","p":{"symbol":"{t}"},"m":"list","n":16},{"k":"execs","ep":"key-executives","p":{"symbol":"{t}"},"m":"list","n":20},{"k":"comp","ep":"governance-executive-compensation","p":{"symbol":"{t}"},"m":"list","n":40,"sort":"year"},{"k":"instSum","ep":"institutional-ownership/symbol-positions-summary","p":{"symbol":"{t}","year":"{y}","quarter":"{q}"},"m":"one"},{"k":"instTop","ep":"institutional-ownership/extract-analytics/holder","p":{"symbol":"{t}","year":"{y}","quarter":"{q}","limit":30},"m":"list","n":30,"keep":["date","investorName","sharesNumber","lastSharesNumber","changeInSharesNumber","changeInSharesNumberPercentage","marketValue","ownership","weight","isNew","isSoldOut","holdingPeriod","firstAdded","avgPricePaid","cik"]},{"k":"etfs","ep":"etf/asset-exposure","p":{"symbol":"{t}"},"m":"list","n":60,"sort":"marketValue"},{"k":"insider","ep":"insider-trading/search","p":{"symbol":"{t}","limit":40},"m":"list","n":40,"keep":["transactionDate","filingDate","reportingName","typeOfOwner","transactionType","acquisitionOrDisposition","securitiesTransacted","price","securitiesOwned","url"]},{"k":"senate","ep":"senate-trades","p":{"symbol":"{t}"},"m":"list","n":30,"keep":["transactionDate","disclosureDate","firstName","lastName","office","owner","type","amount","assetType","link"]},{"k":"house","ep":"house-trades","p":{"symbol":"{t}"},"m":"list","n":30,"keep":["transactionDate","disclosureDate","firstName","lastName","office","district","owner","type","amount","assetType","link"]},{"k":"news","ep":"news/stock","p":{"symbols":"{t}","limit":20},"m":"list","n":20,"keep":["publishedDate","publisher","site","title","url","text"],"trunc":{"text":300}},{"k":"press","ep":"news/press-releases","p":{"symbols":"{t}","limit":12},"m":"list","n":12,"keep":["publishedDate","publisher","site","title","url","text"],"trunc":{"text":300}},{"k":"filings","ep":"sec-filings-search/symbol","p":{"symbol":"{t}","from":"{d-365}","to":"{d0}","limit":60},"m":"list","n":60,"keep":["filingDate","acceptedDate","formType","link","finalLink"]}],"fund":[{"k":"profile","ep":"profile","p":{"symbol":"{t}"},"m":"one","trunc":{"description":1200}},{"k":"quote","ep":"quote","p":{"symbol":"{t}"},"m":"one"},{"k":"info","ep":"etf/info","p":{"symbol":"{t}"},"m":"one","trunc":{"description":1200}},{"k":"sectors","ep":"etf/sector-weightings","p":{"symbol":"{t}"},"m":"list","n":20,"sort":"weightPercentage"},{"k":"countries","ep":"etf/country-weightings","p":{"symbol":"{t}"},"m":"list","n":40},{"k":"news","ep":"news/stock","p":{"symbols":"{t}","limit":12},"m":"list","n":12,"keep":["publishedDate","publisher","site","title","url","text"],"trunc":{"text":300}}]};
+const FMP_SPEC = {"_note":"What the company / fund research pages pull from FMP. Read by scripts/fetch_research.py (robot) and inlined into the app (live mode with a browser key). Placeholders: {t} ticker, {y}/{q} latest 13F quarter, {d0} today, {d-365} a year ago. m: one = first row, list = rows (n = max rows, sort = field to sort descending, keep = fields to keep, trunc = field: max characters).","stock":[{"k":"profile","ep":"profile","p":{"symbol":"{t}"},"m":"one","trunc":{"description":1200}},{"k":"quote","ep":"quote","p":{"symbol":"{t}"},"m":"one"},{"k":"ratios","ep":"ratios-ttm","p":{"symbol":"{t}"},"m":"one"},{"k":"metrics","ep":"key-metrics-ttm","p":{"symbol":"{t}"},"m":"one"},{"k":"scores","ep":"financial-scores","p":{"symbol":"{t}"},"m":"one"},{"k":"dcf","ep":"discounted-cash-flow","p":{"symbol":"{t}"},"m":"one"},{"k":"float","ep":"shares-float","p":{"symbol":"{t}"},"m":"one"},{"k":"peers","ep":"stock-peers","p":{"symbol":"{t}"},"m":"list","n":12},{"k":"target","ep":"price-target-consensus","p":{"symbol":"{t}"},"m":"one"},{"k":"targetSum","ep":"price-target-summary","p":{"symbol":"{t}"},"m":"one"},{"k":"gradesCons","ep":"grades-consensus","p":{"symbol":"{t}"},"m":"one"},{"k":"grades","ep":"grades","p":{"symbol":"{t}"},"m":"list","n":40},{"k":"ptNews","ep":"price-target-news","p":{"symbol":"{t}","limit":15},"m":"list","n":15,"keep":["publishedDate","newsTitle","newsURL","analystCompany","analystName","priceTarget","priceWhenPosted","newsPublisher"]},{"k":"gradesNews","ep":"grades-news","p":{"symbol":"{t}","limit":15},"m":"list","n":15,"keep":["publishedDate","newsTitle","newsURL","gradingCompany","newGrade","previousGrade","action","priceWhenPosted","newsPublisher"]},{"k":"estimates","ep":"analyst-estimates","p":{"symbol":"{t}","period":"annual","limit":8},"m":"list","n":8},{"k":"incA","ep":"income-statement","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"incQ","ep":"income-statement","p":{"symbol":"{t}","period":"quarter","limit":12},"m":"list","n":12},{"k":"balA","ep":"balance-sheet-statement","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"balQ","ep":"balance-sheet-statement","p":{"symbol":"{t}","period":"quarter","limit":12},"m":"list","n":12},{"k":"cfA","ep":"cash-flow-statement","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"cfQ","ep":"cash-flow-statement","p":{"symbol":"{t}","period":"quarter","limit":12},"m":"list","n":12},{"k":"growth","ep":"financial-growth","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"segP","ep":"revenue-product-segmentation","p":{"symbol":"{t}"},"m":"list","n":6},{"k":"segG","ep":"revenue-geographic-segmentation","p":{"symbol":"{t}"},"m":"list","n":6},{"k":"earnings","ep":"earnings","p":{"symbol":"{t}"},"m":"list","n":28},{"k":"tdates","ep":"earning-call-transcript-dates","p":{"symbol":"{t}"},"m":"list","n":16},{"k":"execs","ep":"key-executives","p":{"symbol":"{t}"},"m":"list","n":20},{"k":"comp","ep":"governance-executive-compensation","p":{"symbol":"{t}"},"m":"list","n":40,"sort":"year"},{"k":"instSum","ep":"institutional-ownership/symbol-positions-summary","p":{"symbol":"{t}","year":"{y}","quarter":"{q}"},"m":"one"},{"k":"instTop","ep":"institutional-ownership/extract-analytics/holder","p":{"symbol":"{t}","year":"{y}","quarter":"{q}","limit":30},"m":"list","n":30,"keep":["date","investorName","sharesNumber","lastSharesNumber","changeInSharesNumber","changeInSharesNumberPercentage","marketValue","ownership","weight","isNew","isSoldOut","holdingPeriod","firstAdded","avgPricePaid","cik"]},{"k":"etfs","ep":"etf/asset-exposure","p":{"symbol":"{t}"},"m":"list","n":60,"sort":"marketValue"},{"k":"insider","ep":"insider-trading/search","p":{"symbol":"{t}","limit":40},"m":"list","n":40,"keep":["transactionDate","filingDate","reportingName","typeOfOwner","transactionType","acquisitionOrDisposition","securitiesTransacted","price","securitiesOwned","url"]},{"k":"senate","ep":"senate-trades","p":{"symbol":"{t}"},"m":"list","n":30,"keep":["transactionDate","disclosureDate","firstName","lastName","office","owner","type","amount","assetType","link"]},{"k":"house","ep":"house-trades","p":{"symbol":"{t}"},"m":"list","n":30,"keep":["transactionDate","disclosureDate","firstName","lastName","office","district","owner","type","amount","assetType","link"]},{"k":"news","ep":"news/stock","p":{"symbols":"{t}","limit":20},"m":"list","n":20,"keep":["publishedDate","publisher","site","title","url","text"],"trunc":{"text":300}},{"k":"press","ep":"news/press-releases","p":{"symbols":"{t}","limit":12},"m":"list","n":12,"keep":["publishedDate","publisher","site","title","url","text"],"trunc":{"text":300}},{"k":"filings","ep":"sec-filings-search/symbol","p":{"symbol":"{t}","from":"{d-365}","to":"{d0}","limit":60},"m":"list","n":60,"keep":["filingDate","acceptedDate","formType","link","finalLink"]},{"k":"priceChg","ep":"stock-price-change","p":{"symbol":"{t}"},"m":"one"},{"k":"gradesHist","ep":"grades-historical","p":{"symbol":"{t}","limit":120},"m":"list","n":120},{"k":"ratingsHist","ep":"ratings-historical","p":{"symbol":"{t}","limit":30},"m":"list","n":30},{"k":"insStats","ep":"insider-trading/statistics","p":{"symbol":"{t}"},"m":"list","n":12},{"k":"stakes","ep":"acquisition-of-beneficial-ownership","p":{"symbol":"{t}"},"m":"list","n":25,"sort":"filingDate","keep":["filingDate","nameOfReportingPerson","typeOfReportingPerson","percentOfClass","amountBeneficiallyOwned","url"]},{"k":"kmA","ep":"key-metrics","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"evA","ep":"enterprise-values","p":{"symbol":"{t}","limit":10},"m":"list","n":10},{"k":"ownerEarn","ep":"owner-earnings","p":{"symbol":"{t}","limit":8},"m":"list","n":8},{"k":"employees","ep":"historical-employee-count","p":{"symbol":"{t}"},"m":"list","n":12,"sort":"periodOfReport","keep":["periodOfReport","employeeCount","formType"]},{"k":"esg","ep":"esg-ratings","p":{"symbol":"{t}"},"m":"list","n":3,"sort":"fiscalYear","keep":["fiscalYear","ESGRiskRating","industryRank","industry"]}],"fund":[{"k":"profile","ep":"profile","p":{"symbol":"{t}"},"m":"one","trunc":{"description":1200}},{"k":"quote","ep":"quote","p":{"symbol":"{t}"},"m":"one"},{"k":"info","ep":"etf/info","p":{"symbol":"{t}"},"m":"one","trunc":{"description":1200}},{"k":"sectors","ep":"etf/sector-weightings","p":{"symbol":"{t}"},"m":"list","n":20,"sort":"weightPercentage"},{"k":"countries","ep":"etf/country-weightings","p":{"symbol":"{t}"},"m":"list","n":40},{"k":"news","ep":"news/stock","p":{"symbols":"{t}","limit":12},"m":"list","n":12,"keep":["publishedDate","publisher","site","title","url","text"],"trunc":{"text":300}}]};
 const FMPX = {
   _c: new Map(), _inflight: new Map(),
   key() { return String(WS.settings.fmp || '').trim(); },
@@ -1673,7 +1678,7 @@ const FMPX = {
       let rows = await this.get(e.ep, Object.fromEntries(Object.entries(e.p || {}).map(([k, v]) => [k, fill(v)])), 600e3);
       if (rows && !Array.isArray(rows)) rows = [rows];
       rows = (rows || []).filter(r => r && typeof r === 'object');
-      if (e.sort) rows = rows.slice().sort((a, b) => (b[e.sort] ?? -Infinity) - (a[e.sort] ?? -Infinity));
+      if (e.sort) rows = rows.slice().sort((a, b) => { const x = a[e.sort], y = b[e.sort]; return x == null ? 1 : y == null ? -1 : typeof x === 'string' || typeof y === 'string' ? String(y).localeCompare(String(x)) : y - x; });
       if (e.keep) rows = rows.map(r => Object.fromEntries(e.keep.filter(k => r[k] != null).map(k => [k, r[k]])));
       for (const [f, n] of Object.entries(e.trunc || {})) rows = rows.map(r => typeof r[f] === 'string' && r[f].length > n ? { ...r, [f]: r[f].slice(0, n).replace(/\s\S*$/, '') + '…' } : r);
       const v = e.m === 'one' ? rows[0] || null : rows.slice(0, e.n || 50);
@@ -1727,11 +1732,25 @@ const FMPX = {
       chunk.forEach(s => { const r = by[s]; want.get(s).forEach(w => w.res(r && isNum(r.price) ? { p: r.price, pc: r.previousClose, ts: r.timestamp, o: r.open, h: r.dayHigh, l: r.dayLow, v: r.volume, src: 'real-time (FMP)' } : null)); });
     }
   },
+  _eWait: null, _eWant: new Map(),
+  async _eFlush(ttl) {
+    const want = this._eWant; this._eWant = new Map();
+    const syms = [...want.keys()];
+    for (let i = 0; i < syms.length; i += 100) {
+      const chunk = syms.slice(i, i + 100);
+      let rows = []; try { rows = await this.get('batch-aftermarket-trade', { symbols: chunk.join(',') }, ttl) || []; } catch (e) { }
+      const by = Object.fromEntries((Array.isArray(rows) ? rows : []).filter(r => r && r.symbol).map(r => [r.symbol, r]));
+      chunk.forEach(s => want.get(s).forEach(res => res(by[s] || null)));
+    }
+  },
   async ext(t) {
     // pre-market 4:00–9:30 am ET; after-hours from the 4 pm close until 4 am the next weekday (the last after-hours
     // trade stays up overnight and over the weekend, like other quote apps). Q.get drops a trade older than that window.
     const kind = extKind(); if (!kind) return null;
-    const a = await this.one('aftermarket-trade', { symbol: t }, kind === 'post' && extClosed() ? 300e3 : 30e3);
+    const a = await new Promise(res => {   // batched: every ext() within ~60 ms rides one batch-aftermarket-trade call
+      (this._eWant.get(t) || this._eWant.set(t, []).get(t)).push(res);
+      clearTimeout(this._eWait); this._eWait = setTimeout(() => this._eFlush(kind === 'post' && extClosed() ? 300e3 : 30e3), 60);
+    });
     if (!a || !isNum(a.price)) return null;
     return { kind, p: a.price, ts: a.timestamp > 1e11 ? Math.round(a.timestamp / 1000) : a.timestamp };
   },
@@ -2317,7 +2336,8 @@ function aggregateBars(x, o, h, l, c, v, i0, per) {
    evening before → 5:00 pm ET. Before the open, the last full session shows. While a session is live, empty slots run
    to the close so the day fills in left to right. Anything else (FX, crypto) keeps the calendar-day view. */
 function addDays(ymd, k) { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
-function earlyCloseMin(ymd) {   // NYSE 1:00 pm closes: day after Thanksgiving, Christmas Eve, July 3 (weekdays)
+function earlyCloseMin(ymd) {   // NYSE early close in ET minutes: the robot's exchange calendar (FMP) first, else the usual 1:00 pm days
+  if (D.hol && D.hol[ymd]) return D.hol[ymd].closed ? null : D.hol[ymd].close || null;
   const d = new Date(ymd + 'T12:00:00Z'), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate(), wd = d.getUTCDay();
   if (wd === 0 || wd === 6) return null;
   const nov1 = new Date(Date.UTC(y, 10, 1)).getUTCDay(), thanks = 1 + ((4 - nov1 + 7) % 7) + 21;
@@ -4765,7 +4785,10 @@ function coOverview(t, R, el) {
     ['Debt / equity', fmt.x(ra.debtToEquityRatioTTM)], ['Net debt / EBITDA', fmt.x(me.netDebtToEBITDATTM)], ['Current ratio', fmt.x(ra.currentRatioTTM)], ['Interest coverage', fmt.x(ra.interestCoverageRatioTTM, 1)],
     ['Altman Z', fmt.x(sc.altmanZScore) + zone(sc.altmanZScore)], ['Piotroski F', isNum(sc.piotroskiScore) ? sc.piotroskiScore + ' / 9' : '—'],
     ['DCF value', isNum(dcf) ? `${fmt.p(dcf)}${isNum(px) ? ` <span class="tiny ${cls(dcf / px - 1)}">${fmt.pct(dcf / px - 1, 0)}</span>` : ''}` : '—'],
-    ['Shares out', fmt.big(fl.outstandingShares)], ['Float', isNum(fl.freeFloat) ? fl.freeFloat.toFixed(1) + '%' : '—'], ['Employees', isNum(p.fullTimeEmployees) ? (+p.fullTimeEmployees).toLocaleString() : fmt.big(N(p.fullTimeEmployees))], ['CEO', esc(p.ceo || '—')], ['IPO', dshort(p.ipoDate)], ['Exchange', esc(p.exchange || '—')], ['Country', esc(p.country || '—')]];
+    ['Shares out', fmt.big(fl.outstandingShares)], ['Float', isNum(fl.freeFloat) ? fl.freeFloat.toFixed(1) + '%' : '—'], ['Employees', isNum(p.fullTimeEmployees) ? (+p.fullTimeEmployees).toLocaleString() : fmt.big(N(p.fullTimeEmployees))], ['Employees (10-K trend)', (() => { const e = (R.employees || []).filter(x => isNum(x.employeeCount)); return e.length > 1 ? `${(+e[0].employeeCount).toLocaleString()} <span class="tiny ${cls(e[0].employeeCount / e[1].employeeCount - 1)}">${fmt.pct(e[0].employeeCount / e[1].employeeCount - 1, 0)} vs prior</span>` : '—'; })()],
+    ['Return 1M / 1Y / 5Y', R.priceChg ? ['1M', '1Y', '5Y'].map(k => isNum(R.priceChg[k]) ? `<span class="${cls(R.priceChg[k])}">${fmt.pct(R.priceChg[k] / 100, 0)}</span>` : '—').join(' / ') : '—'],
+    ['ESG risk rating', (R.esg || [])[0] ? `${esc(R.esg[0].ESGRiskRating || '—')} <span class="tiny muted">${esc(R.esg[0].industryRank || '')} · FY${esc(R.esg[0].fiscalYear || '')}</span>` : '—'],
+    ['CEO', esc(p.ceo || '—')], ['IPO', dshort(p.ipoDate)], ['Exchange', esc(p.exchange || '—')], ['Country', esc(p.country || '—')]];
   const peers = (R.peers || []).filter(x => x.symbol && !/\.[A-Z]+$/.test(x.symbol));
   const execs = R.execs || [];
   const yrs = [...new Set((R.comp || []).map(c => c.year))].sort((a, b) => b - a), cy = yrs[0];
@@ -4805,11 +4828,25 @@ const perLbl = r => r.period && r.period !== 'FY' ? `${r.period} '${String(r.fis
 const pickV = (r, keys) => typeof keys === 'function' ? keys(r) : keys.map(k => r[k]).find(v => v !== undefined && v !== null);
 function coFinancials(t, R, el) {
   const S = LS.get('dmwp:cofin', { st: 'inc', per: 'A' });
-  el.innerHTML = `<div class="card"><div class="row between"><div class="row">${segHTML('finSt', [['inc', 'Income'], ['bal', 'Balance sheet'], ['cf', 'Cash flow'], ['gro', 'Growth'], ['seg', 'Segments']], S.st)}${segHTML('finPer', [['A', 'Annual'], ['Q', 'Quarterly']], S.per)}</div></div><div id="finOut" style="margin-top:10px"></div></div>${srcLine(R, ' · figures in reported currency')}`;
+  el.innerHTML = `<div class="card"><div class="row between"><div class="row">${segHTML('finSt', [['inc', 'Income'], ['bal', 'Balance sheet'], ['cf', 'Cash flow'], ['gro', 'Growth'], ['val', 'Valuation history'], ['seg', 'Segments']], S.st)}${segHTML('finPer', [['A', 'Annual'], ['Q', 'Quarterly']], S.per)}</div></div><div id="finOut" style="margin-top:10px"></div></div>${srcLine(R, ' · figures in reported currency')}`;
   const draw = () => {
     LS.set('dmwp:cofin', S);
     const out = $('#finOut');
     if (S.st === 'seg') return segView(R, out);
+    if (S.st === 'val') {   // annual key metrics + enterprise value + share count (FMP key-metrics, enterprise-values), owner earnings (quarterly)
+      const km = (R.kmA || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))), ev = Object.fromEntries((R.evA || []).map(r => [r.date, r]));
+      if (!km.length) { out.innerHTML = '<p class="muted small">No valuation history.</p>'; return; }
+      const lbl = r => 'FY' + String(r.fiscalYear || r.date).slice(-2), sh = r => (ev[r.date] || {}).numberOfShares;
+      const L2 = [['Market cap', r => fmt.big(r.marketCap)], ['Enterprise value', r => fmt.big(r.enterpriseValue)], ['Shares outstanding', r => fmt.big(sh(r))],
+        ['Share count change', (r, i) => { const a = sh(r), b = i ? sh(km[i - 1]) : null; return isNum(a) && isNum(b) ? `<span class="${cls(b / a - 1)}">${fmt.pct(a / b - 1, 1)}</span>` : '—'; }],
+        ['EV / EBITDA', r => fmt.x(r.evToEBITDA, 1)], ['EV / sales', r => fmt.x(r.evToSales, 1)], ['Earnings yield', r => frac(r.earningsYield)], ['FCF yield', r => frac(r.freeCashFlowYield)],
+        ['ROIC', r => frac(r.returnOnInvestedCapital)], ['ROE', r => frac(r.returnOnEquity)], ['Net debt / EBITDA', r => fmt.x(r.netDebtToEBITDA)], ['Capex / revenue', r => frac(r.capexToRevenue)], ['SBC / revenue', r => frac(r.stockBasedCompensationToRevenue)]];
+      const oe = (R.ownerEarn || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      out.innerHTML = colBars(km.map(lbl), [{ name: 'Earnings yield %', vals: km.map(r => r.earningsYield * 100), color: RPAL[0] }, { name: 'FCF yield %', vals: km.map(r => r.freeCashFlowYield * 100), color: RPAL[1] }], v => isNum(v) ? v.toFixed(1) + '%' : '—') +
+        tbl(['*Fiscal year', ...km.map(lbl)], L2.map(([l, f]) => tr([esc(l), ...km.map((r, i) => f(r, i))]))) +
+        (oe.length ? `<h3 style="margin-top:14px">Owner earnings <span class="tiny muted">Buffett's measure: cash earnings after maintenance capex</span></h3>` + tbl(['*Quarter', ...oe.map(r => `${r.period} ${String(r.fiscalYear).slice(-2)}`)], [tr(['Owner earnings', ...oe.map(r => fmt.big(r.ownersEarnings))]), tr(['Per share', ...oe.map(r => fmt.p(r.ownersEarningsPerShare))]), tr(['Maintenance capex', ...oe.map(r => fmt.big(r.maintenanceCapex))])]) : '');
+      return;
+    }
     if (S.st === 'gro') {
       const rows = (R.growth || []).slice().reverse();
       if (!rows.length) { out.innerHTML = '<p class="muted small">No growth data.</p>'; return; }
@@ -4856,6 +4893,11 @@ function coAnalysts(t, R, el) {
     ${tot ? `<div style="display:flex;height:16px;border-radius:4px;overflow:hidden;margin:10px 0">${seg(gc.strongBuy, '#166534', 'Strong buy')}${seg(gc.buy, '#22C55E', 'Buy')}${seg(gc.hold, '#94A3B8', 'Hold')}${seg(gc.sell, '#F87171', 'Sell')}${seg(gc.strongSell, '#B91C1C', 'Strong sell')}</div>
     <div class="tiny muted">Strong buy ${gc.strongBuy || 0} · Buy ${gc.buy || 0} · Hold ${gc.hold || 0} · Sell ${gc.sell || 0} · Strong sell ${gc.strongSell || 0}</div>` : '<p class="muted small">No ratings.</p>'}</div></div>
   <div class="card"><h2>Consensus estimates (annual)</h2>${tbl(['*Fiscal year end', 'Revenue (avg)', 'Low', 'High', 'EPS (avg)', 'Low', 'High', 'EBITDA (avg)', 'Net income (avg)', 'Analysts'], est.map(e => tr([dshort(e.date), fmt.big(e.revenueAvg), fmt.big(e.revenueLow), fmt.big(e.revenueHigh), `<b>${fmt.p(e.epsAvg)}</b>`, fmt.p(e.epsLow), fmt.p(e.epsHigh), fmt.big(e.ebitdaAvg), fmt.big(e.netIncomeAvg), e.numAnalystsEps ?? e.numAnalystsRevenue ?? '—'])))}</div>
+  ${(() => { const g = (R.gradesHist || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-18); if (g.length < 2) return '';
+    const n = r => ['analystRatingsStrongBuy', 'analystRatingsBuy', 'analystRatingsHold', 'analystRatingsSell', 'analystRatingsStrongSell'].reduce((a, k) => a + (r[k] || 0), 0), bs = r => n(r) ? ((r.analystRatingsStrongBuy || 0) + (r.analystRatingsBuy || 0)) / n(r) * 100 : null;
+    const now = bs(g[g.length - 1]), q = bs(g[Math.max(0, g.length - 4)]), rh = (R.ratingsHist || [])[0];
+    return `<div class="card"><h2>Analyst ratings over time <span class="tiny muted">share rating it Buy or Strong Buy, monthly · now ${isNum(now) ? now.toFixed(0) + '%' : '—'}${isNum(q) ? `, <span class="${cls(now - q)}">${now - q > 0 ? '+' : ''}${(now - q).toFixed(0)} pts</span> vs 3 months ago` : ''}${rh ? ` · FMP rating ${esc(rh.rating)} (${rh.overallScore}/5)` : ''}</span></h2>${colBars(g.map(r => String(r.date).slice(2, 7)), [{ name: 'Buy share %', vals: g.map(bs), color: RPAL[0] }], v => isNum(v) ? v.toFixed(0) + '%' : '—')}
+      ${tbl(['*Month', 'Strong Buy', 'Buy', 'Hold', 'Sell', 'Strong Sell', 'Analysts'], g.slice().reverse().slice(0, 6).map(r => tr([dshort(r.date), r.analystRatingsStrongBuy, r.analystRatingsBuy, r.analystRatingsHold, r.analystRatingsSell, r.analystRatingsStrongSell, n(r)])))}</div>`; })()}
   <div class="grid g2"><div class="card"><h2>Rating changes</h2>${tbl(['Date', '*Firm', '*Change', '*Action'], (R.grades || []).slice(0, 40).map(g => tr([dshort(g.date), L(esc(g.gradingCompany)), L(`${esc(g.previousGrade || '—')} → <b>${esc(g.newGrade || '')}</b>`), L(`<span class="${g.action === 'upgrade' ? 'up' : g.action === 'downgrade' ? 'down' : 'muted'}">${esc(g.action || '')}</span>`)])))}</div>
   <div class="card"><h2>Price target changes</h2>${(R.ptNews || []).map(n => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row between"><b class="num">${fmt.p(n.priceTarget)}</b><span class="tiny muted">${dshort(n.publishedDate)}</span></div><a class="small" href="${esc(n.newsURL)}" target="_blank" rel="noopener">${esc(n.newsTitle)}</a><div class="tiny muted">${esc(n.analystCompany || n.newsPublisher || '')}${isNum(n.priceWhenPosted) ? ' · price then ' + fmt.p(n.priceWhenPosted) : ''}</div></div>`).join('') || '<p class="muted small">None.</p>'}
   ${(R.gradesNews || []).length ? `<h3 style="margin-top:14px">Rating headlines</h3>${R.gradesNews.map(n => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><a class="small" href="${esc(n.newsURL)}" target="_blank" rel="noopener">${esc(n.newsTitle)}</a><div class="tiny muted">${dshort(n.publishedDate)} · ${esc(n.newsPublisher || '')}</div></div>`).join('')}` : ''}</div></div>${srcLine(R)}`;
@@ -4898,6 +4940,8 @@ function coOwnership(t, R, el) {
     <h3 style="margin-top:14px">Largest holders <span class="tiny muted">share counts, split-adjusted</span></h3><div id="instHoldT">${tbl(['*Institution', 'Shares', 'Change', 'Change %', 'Value', '% of their portfolio', '% of company'], (R.instTop || []).map(h => tr([esc(h.investorName) + (h.isNew ? ' <span class="tiny up">new</span>' : '') + (h.isSoldOut ? ' <span class="tiny down">sold out</span>' : ''), fmt.big(h.sharesNumber), `<span class="${cls(h.changeInSharesNumber)}">${fmt.big(h.changeInSharesNumber)}</span>`, `<span class="${cls(h.changeInSharesNumberPercentage)}">${pctS(h.changeInSharesNumberPercentage, 1)}</span>`, usdB(h.marketValue), fmt.w(h.weight), fmt.w(h.ownership)])))}</div></div>
   <div class="card"><div class="row between"><h2>ETFs that hold ${esc(t)}</h2><label class="small"><input type="checkbox" id="etfUs" checked> U.S.-listed only</label></div><div id="etfTbl"></div></div>
   <div class="card"><h2>Insider trades <span class="tiny muted">${buys.length} buys · ${sells.length} sells in the last ${ins.length}</span></h2>${tbl(['Date', '*Insider', '*Role', '*Type', 'Shares', 'Price', 'Value', 'Owned after'], ins.map(x => tr([dshort(x.transactionDate), L(esc(x.reportingName)), L(esc(x.typeOfOwner || '')), L(`<span class="${/^P/.test(x.transactionType) ? 'up' : /^S/.test(x.transactionType) ? 'down' : 'muted'}">${esc(x.transactionType || x.acquisitionOrDisposition || '')}</span>`), fmt.big(x.securitiesTransacted), fmt.p(x.price), x.price ? usdB(x.price * x.securitiesTransacted) : '—', fmt.big(x.securitiesOwned)])), 'No insider filings.')}</div>
+  <div class="grid g2"><div class="card"><h2>Insider activity by quarter <span class="tiny muted">open-market purchases vs. sales (Form 4)</span></h2>${tbl(['Quarter', 'Purchases', 'Sales', 'Acquired', 'Disposed', 'Buy/sell ratio'], (R.insStats || []).slice(0, 12).map(x => tr([`Q${x.quarter} ${x.year}`, `<span class="${x.totalPurchases ? 'up' : ''}">${x.totalPurchases ?? '—'}</span>`, x.totalSales ?? '—', fmt.big(x.totalAcquired), fmt.big(x.totalDisposed), fmt.x(x.acquiredDisposedRatio)])), 'No insider statistics.')}</div>
+  <div class="card"><h2>5%+ holders <span class="tiny muted">13D / 13G filings</span></h2>${tbl(['Filed', '*Holder', '*Type', '% of class', 'Shares'], (R.stakes || []).slice(0, 15).map(x => tr([dshort(x.filingDate), L(x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nameOfReportingPerson || '')}</a>` : esc(x.nameOfReportingPerson || '')), L(esc(x.typeOfReportingPerson || '')), fmt.w(N(x.percentOfClass)), fmt.big(N(x.amountBeneficiallyOwned))])), 'No 13D/13G filings.')}</div></div>
   <div class="card"><h2>Congress trades</h2>${tbl(['Traded', 'Disclosed', '*Member', '*Chamber', '*Owner', '*Type', '*Amount'], congress.map(x => tr([dshort(x.transactionDate), dshort(x.disclosureDate), L(x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(`${x.firstName || ''} ${x.lastName || ''}`.trim() || x.office)}</a>` : esc(x.office)), L(x.ch), L(esc(x.owner || '')), L(`<span class="${/Purchase/i.test(x.type) ? 'up' : /Sale/i.test(x.type) ? 'down' : ''}">${esc(x.type || '')}</span>`), L(esc(x.amount || ''))])), 'No disclosed trades by members of Congress.')}</div>${srcLine(R)}`;
   const drawEtf = () => { const us = $('#etfUs').checked; const rows = etfs.filter(x => !us || !/[.\-]/.test(x.symbol)).slice(0, 40); $('#etfTbl').innerHTML = tbl(['ETF', '*Name', 'Weight', 'Shares', 'Value'], rows.map(x => tr([coLink(x.symbol), L(esc(nameOf(x.symbol) || '')), fmt.w(x.weightPercentage), fmt.big(x.sharesNumber), usdB(x.marketValue)])), 'No ETF holdings found.'); };
   $('#etfUs').onchange = drawEtf; drawEtf();
@@ -6667,7 +6711,7 @@ const AIC_PICKS = {
 
 /* status: live = robot data drawn here · proxy = a stand-in for the real thing · partial = some of it · none = not wired */
 const AIC_SIGNALS = {
-  revisions: { t: 'Estimate revisions', status: 'proxy', live: aicRevisions, note: 'Proxy: price-target momentum (last month vs last quarter) across the stocks the robot researches. True EPS revision breadth comes from the data library once it has a few weeks of daily estimates.' },
+  revisions: { t: 'Estimate & rating revisions', status: 'live', live: aicRevisions, note: 'Analyst Buy/Strong Buy share now vs. 3 months ago (FMP grades-historical, monthly) for ~700 stocks: researched names and top holdings of tracked funds; fund rows are holdings-weighted. Earnings beats from FMP earnings-surprises-bulk. True EPS-estimate revision breadth builds in the data library.' },
   credit: { t: 'Credit spreads', status: 'proxy', live: aicCredit, note: 'Proxy: high-yield bonds (HYG) vs. Treasuries (IEF), total return. Actual BBB/CCC spreads need FRED (ICE BofA OAS series).' },
   liquidity: { t: 'Liquidity & financial conditions', status: 'partial', live: aicLiquidity, note: 'Partial: dollar, 10-year yield and credit over 3 months. Missing: Fed balance sheet, Treasury cash account, reverse repo and NFCI (FRED).' },
   insiders: { t: 'Insider buying clusters', status: 'live', live: aicInsiders, note: 'SEC Form 4 open-market purchases, last 30 days, via the robot (FMP).' },
@@ -6683,7 +6727,7 @@ const AIC_SIGNALS = {
   realyield: { t: 'Real yield vs. breakeven inflation', status: 'partial', live: aicTenYear, note: 'Partial: nominal 10-year only. The real-yield / breakeven split needs FRED (DFII10, T10YIE).' },
   correlation: { t: 'Correlation (implied & realized)', status: 'partial', live: aicCorrelation, note: 'Partial: realized 3-month correlation among QQQ, SCHG, SMH and BAI. Cboe implied correlation (COR3M) not wired.' },
   trend: { t: 'Cross-asset trend', status: 'live', live: aicTrend, note: '12-month total return minus cash (SHY). Gold stands in for commodities (no broad commodity fund in the robot yet).' },
-  valuation: { t: 'Valuation gap between sleeves', status: 'live', live: aicValuation, note: 'Holdings-weighted P/E and earnings yield (robot fund stats). History for "vs. their own past" builds in the data library.' },
+  valuation: { t: 'Valuation gap between sleeves', status: 'live', live: aicValuation, note: 'Fund P/Es from the robot\'s holdings math; sector P/E percentile vs. each sector\'s own 10 years (FMP historical-sector-pe, NYSE).' },
   supply: { t: 'Supply chain, commodities & inventories', status: 'proxy', live: aicCopperGold, note: 'Proxy: copper vs. gold (industrial demand vs. safety). Inventories and the futures curve (EIA, LME, deferred contracts) and vessel/port data aren\'t wired.' },
   nlp: { t: 'Transcript & filing text', status: 'partial', live: aicNlp, note: 'The robot already saves the latest earnings call per stock; tone scoring isn\'t built yet (Claude could score each new transcript).' },
   predict: { t: 'Prediction markets', status: 'none', need: 'Kalshi and Polymarket have free public APIs (Fed decisions, policy). Easy add to the robot.' },
@@ -6774,14 +6818,22 @@ const aicMx = async () => AIC_CACHE._mx || (AIC_CACHE._mx = await dataFile('data
 
 /* ---------- live readings ---------- */
 async function aicRevisions() {
-  const R = (await aicResearch()).map(r => ({ t: r.t, m: r.targetSum && r.targetSum.lastMonthAvgPriceTarget, q: r.targetSum && r.targetSum.lastQuarterAvgPriceTarget, n: r.targetSum && r.targetSum.lastMonthCount }))
-    .filter(x => isNum(x.m) && isNum(x.q) && x.q > 0 && x.n > 0).map(x => ({ ...x, ch: x.m / x.q - 1 }));
-  if (!R.length) return null;
-  const up = R.filter(x => x.ch > 0.01).length, dn = R.filter(x => x.ch < -0.01).length, br = up + dn ? up / (up + dn) : 0.5;
-  R.sort((a, b) => b.ch - a.ch);
-  const top = [...R.slice(0, 3), ...R.slice(-3).reverse()].filter((x, i, a) => a.indexOf(x) === i);
-  return { v: `${Math.round(br * 100)}% rising`, tone: br >= 0.6 ? 1 : br <= 0.4 ? -1 : 0, sub: `${up} stocks with targets rising, ${dn} falling (of ${R.length}).`,
-    rows: top.map(x => [`<a href="#/company/${esc(x.t)}">${esc(x.t)}</a>`, `<span class="${cls(x.ch)}">${fmt.pct(x.ch, 1)}</span>`]) };
+  const [RV, SU, IX] = await Promise.all([dataFile('data/market/revisions.json'), dataFile('data/market/surprises.json'), dataFile('data/market/indexes.json')]);
+  if (!RV || !RV.t) return null;
+  const ch = {};   // ticker -> change in Buy share (points) vs ~3 months ago
+  for (const [t, pts] of Object.entries(RV.t)) { if (pts.length < 2) continue; const now = pts[pts.length - 1], cut = addDays(now[0], -85); const old = [...pts].reverse().find(p => p[0] <= cut); if (old && now[1] >= 3) ch[t] = (now[2] - old[2]) * 100; }
+  const v = Object.values(ch); if (!v.length) return null;
+  const up = v.filter(x => x > 1).length, dn = v.filter(x => x < -1).length, br = up + dn ? up / (up + dn) : 0.5;
+  const rows = [];
+  for (const f of ['SPY', 'QQQ', 'SCHG', 'SMH', 'BAI', 'DGRO']) {
+    const h = await dataFile(`data/holdings/${f}/latest.json`); const H = h && h.holdings; if (!H) continue;
+    let w = 0, net = 0; H.forEach(x => { const c = ch[x.tk]; if (isNum(c) && isNum(x.w)) { w += x.w; net += x.w * Math.sign(Math.abs(c) > 1 ? c : 0); } });
+    if (w > 20) rows.push([`${esc(f)} holdings <span class="muted">(${w.toFixed(0)}% covered)</span>`, `<span class="${cls(net)}">${net > 0 ? '+' : ''}${(net / w * 100).toFixed(0)} net</span>`]);
+  }
+  const sp = new Set(((IX && IX.sp500) || []).map(r => r[0])), cut90 = addDays(new Date().toISOString().slice(0, 10), -90);
+  const rep = Object.entries((SU && SU.t) || {}).filter(([t, r]) => sp.has(t) && r[0] >= cut90 && isNum(r[1]) && isNum(r[2]));
+  if (rep.length >= 20) rows.push([`S&P 500 earnings beats, last 90 days <span class="muted">(${rep.length} reports)</span>`, `${Math.round(rep.filter(([, r]) => r[1] > r[2]).length / rep.length * 100)}%`]);
+  return { v: `${Math.round(br * 100)}% rising`, tone: br >= 0.6 ? 1 : br <= 0.4 ? -1 : 0, sub: `Of ${v.length} stocks, ${up} have a higher analyst Buy share than 3 months ago and ${dn} lower. Fund rows: holdings-weighted net % of names with rising ratings.`, rows };
 }
 async function aicCredit() {
   const r = await aicRatio('HYG', 'IEF'); if (!r || r.length < 70) return null;
@@ -6914,8 +6966,45 @@ async function aicValuation() {
   const F = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq-100 (growth)'], ['SCHG', 'U.S. large growth'], ['DGRO', 'Dividend growth (value tilt)'], ['EFA', 'International developed'], ['EEM', 'Emerging markets']];
   const rows = F.map(([t, l]) => { const m = D.meta[t]; return m && isNum(m.pe) && m.pe > 0 && m.pe < 80 ? [l, `${m.pe.toFixed(1)}× · ${(100 / m.pe).toFixed(1)}% yield`] : null; }).filter(Boolean);
   if (!rows.length) return null;
+  const PH = await dataFile('data/market/pe_hist.json'), cut10 = addDays(new Date().toISOString().slice(0, 10), -3653);
+  const sec = Object.entries((PH && PH.sectors) || {}).map(([k, by]) => { const pts = (by.NYSE || Object.values(by)[0] || []).filter(p => p[0] >= cut10); if (pts.length < 24) return null; const now = pts[pts.length - 1][1]; return [k, now, Math.round(pts.filter(p => p[1] <= now).length / pts.length * 100)]; }).filter(Boolean).sort((a, b) => b[2] - a[2]);
+  if (sec.length) { rows.push(['<b>Sector P/E vs. its own 10 years</b>', '']); sec.forEach(([k, pe, pct]) => rows.push([esc(k), `${pe.toFixed(1)}× · <span class="${pct >= 80 ? 'down' : pct <= 20 ? 'up' : ''}">${pct}th pct</span>`])); }
   const us = D.meta.SPY && D.meta.SPY.pe, intl = D.meta.EFA && D.meta.EFA.pe;
-  return { v: isNum(us) && isNum(intl) ? `${(us / intl - 1) * 100 > 0 ? '+' : ''}${((us / intl - 1) * 100).toFixed(0)}%` : '—', sub: 'U.S. P/E premium over international developed (holdings-weighted P/E; earnings yield = 1 ÷ P/E).', rows };
+  return { v: isNum(us) && isNum(intl) ? `${(us / intl - 1) * 100 > 0 ? '+' : ''}${((us / intl - 1) * 100).toFixed(0)}%` : '—', sub: 'U.S. P/E premium over international developed (holdings-weighted P/E; earnings yield = 1 ÷ P/E). Sector percentiles: 90th = pricier than 90% of the last 10 years.', rows };
+}
+
+/* ===== Filings & events =====
+   The robot's daily events file (FMP): 8-Ks and 13D/13G stakes in tracked names (watchlists, models, researched stocks,
+   top holdings of tracked funds), M&A, newest earnings-call transcripts, market news, index membership changes, and
+   ticker changes / delistings — with a warning when one of them hits something you track. */
+async function vEvents(tab) {
+  tab = ['filings', 'stakes', 'deals', 'transcripts', 'news', 'index', 'tickers'].includes(tab) ? tab : 'filings';
+  main().innerHTML = '<h1>Filings &amp; events</h1><p class="muted small">Loading…</p>';
+  const [E, IX] = await Promise.all([dataFile('data/market/events.json'), dataFile('data/market/indexes.json')]);
+  if (!E) { main().innerHTML = '<h1>Filings &amp; events</h1><div class="notice">The data robot hasn\'t built this yet — it runs with the daily data. Tap ↻ Fresh data after the close, or check back tomorrow.</div>'; return; }
+  const tk = t => t ? `<a class="tk" href="#/company/${encodeURIComponent(t)}">${esc(t)}</a>` : '—';
+  const lnk = (u, l) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>` : esc(l);
+  const star = r => r.tracked ? ' <span class="badge" style="color:#8A5A00;background:#FBF0D9">tracked</span>' : '';
+  const warn = (E.trackedChanged || []).length ? `<div class="notice warn"><b>Heads up:</b> ${E.trackedChanged.map(r => r.new ? `${esc(r.old)} changed its ticker to <b>${esc(r.new)}</b> (${esc(r.d)})` : `${esc(r.t)} delisted (${esc(r.d)})`).join('; ')}. Update any watchlist or model that uses the old symbol.</div>` : '';
+  const tabs = [['filings', '8-K filings'], ['stakes', '13D / 13G stakes'], ['deals', 'M&A'], ['transcripts', 'Call transcripts'], ['news', 'Market news'], ['index', 'Index changes'], ['tickers', 'Ticker changes']];
+  main().innerHTML = `<div class="row between"><h1>Filings &amp; events</h1><span class="small muted">FMP · updated ${esc(String(E.at || '').slice(0, 16).replace('T', ' '))} UTC · ${E.tracked || 0} tracked names</span></div>
+    ${warn}<div class="row" style="margin:6px 0 10px;flex-wrap:wrap">${segHTML('evTab', tabs, tab)}</div><div id="evBody"></div>`;
+  const draw = k => {
+    const B = $('#evBody');
+    if (k === 'filings') B.innerHTML = `<div class="card"><h2>8-K filings by tracked companies <span class="tiny muted">last 3 weeks · material events: earnings, deals, executive changes</span></h2>${tbl(['Filed', '*Ticker', '*Filing', 'Financials'], (E.eightK || []).map(r => tr([esc(r.d), L(tk(r.t)), L(lnk(r.url, 'Open 8-K')), r.fin ? 'yes' : ''])), 'No 8-Ks from tracked companies in the last 3 weeks.')}</div>`;
+    if (k === 'stakes') B.innerHTML = `<div class="card"><h2>5%+ ownership filings <span class="tiny muted">13D = activist intent · 13G = passive · last 3 weeks, market-wide</span></h2>${tbl(['Filed', '*Ticker', '*Form', '*Filing'], (E.stakes || []).map(r => tr([esc(r.d), L(tk(r.t) + star(r)), L(esc(r.form)), L(lnk(r.url, 'Open'))])), 'None.')}</div>`;
+    if (k === 'deals') B.innerHTML = `<div class="card"><h2>Mergers &amp; acquisitions <span class="tiny muted">latest SEC deal filings</span></h2>${tbl(['Date', '*Acquirer', '*Target', '*Filing'], (E.mna || []).map(r => tr([esc(r.d || ''), L(tk(r.t) + ' ' + esc(r.name || '') + star(r)), L(r.targetT ? tk(r.targetT) + ' ' + esc(r.target || '') : esc(r.target || '')), L(lnk(r.url, 'Open'))])), 'None.')}</div>`;
+    if (k === 'transcripts') B.innerHTML = `<div class="card"><h2>Newest earnings-call transcripts <span class="tiny muted">U.S. tickers; open a company to read it</span></h2>${tbl(['Date', '*Ticker', '*Quarter'], (E.transcripts || []).sort((a, b) => (b.tracked - a.tracked) || String(b.d).localeCompare(String(a.d))).map(r => tr([esc(r.d || ''), L(tk(r.t) + star(r)), L(esc(r.p))])), 'None.')}</div>`;
+    if (k === 'news') B.innerHTML = `<div class="card"><h2>Market news</h2>${(E.news || []).map(n => `<div style="padding:7px 0;border-bottom:1px solid var(--line)">${lnk(n.url, n.title || '')}<div class="tiny muted">${esc(n.site || '')} · ${esc(n.d || '')}</div></div>`).join('') || '<p class="muted small">None.</p>'}</div>`;
+    if (k === 'index') {
+      const ch = (rows, n) => tbl(['Date', '*Added', '*Removed', '*Reason'], (rows || []).slice(0, n).map(r => tr([esc(r.date), L(r.addedTicker ? tk(r.addedTicker) + ' <span class="tiny muted">' + esc(r.addedSecurity || '') + '</span>' : '—'), L(r.removedTicker ? esc(r.removedTicker) + ' <span class="tiny muted">' + esc(r.removedSecurity || '') + '</span>' : '—'), L('<span class="tiny">' + esc(String(r.reason || '').slice(0, 160)) + '</span>')])), 'None.');
+      B.innerHTML = `<div class="card"><h2>S&amp;P 500 changes</h2>${ch(IX && IX.sp500Changes, 40)}</div><div class="card"><h2>Nasdaq-100 changes</h2>${ch(E.nasdaq100Changes, 40)}</div><div class="card"><h2>Dow Jones changes</h2>${ch(E.dow30Changes, 40)}</div>`;
+    }
+    if (k === 'tickers') B.innerHTML = `<div class="grid g2"><div class="card"><h2>Ticker changes</h2>${tbl(['Date', '*Old', '*New', '*Company'], (E.symbolChanges || []).slice(0, 80).map(r => tr([esc(r.d || ''), L(esc(r.old) + star(r)), L(tk(r.new)), L(esc(r.name || ''))])), 'None.')}</div>
+      <div class="card"><h2>Delistings</h2>${tbl(['Date', '*Ticker', '*Company', '*Exchange'], (E.delisted || []).slice(0, 80).map(r => tr([esc(r.d || ''), L(esc(r.t) + star(r)), L(esc(r.name || '')), L(esc(r.ex || ''))])), 'None.')}</div></div>`;
+  };
+  wireSeg('evTab', k => { history.replaceState(null, '', '#/events/' + k); draw(k); });
+  draw(tab);
 }
 
 /* ===== Portfolio optimizer: mean-variance efficient frontier with weight constraints =====
@@ -7583,7 +7672,7 @@ const TK = {
 };
 
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, setup: vSetup, more: vMore };
+const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
 const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];
 function editionNav() {

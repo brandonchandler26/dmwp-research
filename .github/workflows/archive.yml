@@ -36,7 +36,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install requests
       - name: Archive today's data
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/archive.py archive-branch ${{ inputs.force && '--force' || '' }}
       - name: Commit to the archive branch
         working-directory: archive-branch

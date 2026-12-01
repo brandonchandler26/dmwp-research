@@ -68,8 +68,16 @@ def fmp_quotes(tickers, quotes):
     if kind and now.isoweekday() <= 5:
         meta = load_json(DATA / "meta.json", {}) or {}
         want = [t for t in syms if not t.startswith("^") and meta.get(t, {}).get("type") not in ("MUTUALFUND", "FUTURE") and t in quotes]
-        for t, a in fmp.pmap(lambda t: fmp.one("aftermarket-trade", symbol=t), want).items():
-            if a and a.get("price"):
+        got = {}
+        for i in range(0, len(want), 100):   # batch-aftermarket-trade: 100 symbols per call instead of one call each
+            try:
+                for a in fmp.get("batch-aftermarket-trade", symbols=",".join(want[i:i + 100])) or []:
+                    if a.get("symbol"):
+                        got[a["symbol"]] = a
+            except Exception as e:  # noqa
+                print(f"  batch-aftermarket-trade fail: {e}")
+        for t, a in got.items():
+            if t in quotes and a and a.get("price"):
                 ts = int(a["timestamp"] / 1000) if a.get("timestamp", 0) > 1e11 else a.get("timestamp")
                 quotes[t]["ext"] = {"kind": kind, "p": a["price"], "ts": ts, "base": quotes[t]["p"] if kind == "post" else quotes[t].get("pc")}
                 ne += 1

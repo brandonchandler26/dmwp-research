@@ -41,7 +41,7 @@ const FMPX = {
       let rows = await this.get(e.ep, Object.fromEntries(Object.entries(e.p || {}).map(([k, v]) => [k, fill(v)])), 600e3);
       if (rows && !Array.isArray(rows)) rows = [rows];
       rows = (rows || []).filter(r => r && typeof r === 'object');
-      if (e.sort) rows = rows.slice().sort((a, b) => (b[e.sort] ?? -Infinity) - (a[e.sort] ?? -Infinity));
+      if (e.sort) rows = rows.slice().sort((a, b) => { const x = a[e.sort], y = b[e.sort]; return x == null ? 1 : y == null ? -1 : typeof x === 'string' || typeof y === 'string' ? String(y).localeCompare(String(x)) : y - x; });
       if (e.keep) rows = rows.map(r => Object.fromEntries(e.keep.filter(k => r[k] != null).map(k => [k, r[k]])));
       for (const [f, n] of Object.entries(e.trunc || {})) rows = rows.map(r => typeof r[f] === 'string' && r[f].length > n ? { ...r, [f]: r[f].slice(0, n).replace(/\s\S*$/, '') + '…' } : r);
       const v = e.m === 'one' ? rows[0] || null : rows.slice(0, e.n || 50);
@@ -95,11 +95,25 @@ const FMPX = {
       chunk.forEach(s => { const r = by[s]; want.get(s).forEach(w => w.res(r && isNum(r.price) ? { p: r.price, pc: r.previousClose, ts: r.timestamp, o: r.open, h: r.dayHigh, l: r.dayLow, v: r.volume, src: 'real-time (FMP)' } : null)); });
     }
   },
+  _eWait: null, _eWant: new Map(),
+  async _eFlush(ttl) {
+    const want = this._eWant; this._eWant = new Map();
+    const syms = [...want.keys()];
+    for (let i = 0; i < syms.length; i += 100) {
+      const chunk = syms.slice(i, i + 100);
+      let rows = []; try { rows = await this.get('batch-aftermarket-trade', { symbols: chunk.join(',') }, ttl) || []; } catch (e) { }
+      const by = Object.fromEntries((Array.isArray(rows) ? rows : []).filter(r => r && r.symbol).map(r => [r.symbol, r]));
+      chunk.forEach(s => want.get(s).forEach(res => res(by[s] || null)));
+    }
+  },
   async ext(t) {
     // pre-market 4:00–9:30 am ET; after-hours from the 4 pm close until 4 am the next weekday (the last after-hours
     // trade stays up overnight and over the weekend, like other quote apps). Q.get drops a trade older than that window.
     const kind = extKind(); if (!kind) return null;
-    const a = await this.one('aftermarket-trade', { symbol: t }, kind === 'post' && extClosed() ? 300e3 : 30e3);
+    const a = await new Promise(res => {   // batched: every ext() within ~60 ms rides one batch-aftermarket-trade call
+      (this._eWant.get(t) || this._eWant.set(t, []).get(t)).push(res);
+      clearTimeout(this._eWait); this._eWait = setTimeout(() => this._eFlush(kind === 'post' && extClosed() ? 300e3 : 30e3), 60);
+    });
     if (!a || !isNum(a.price)) return null;
     return { kind, p: a.price, ts: a.timestamp > 1e11 ? Math.round(a.timestamp / 1000) : a.timestamp };
   },
