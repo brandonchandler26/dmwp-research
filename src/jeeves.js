@@ -17,10 +17,10 @@ const JV_METRICS = [
   // quote
   ['price', /\b(stock |share )?price\b|\btrading at\b|\bquote\b|\bwhere is .* trading\b/, JVS('quote', ['price', 'change', 'changePercentage', 'previousClose', 'timestamp']), 'Price'],
   ['mcap', /\bmarket cap(italization)?\b|\bmkt cap\b|\bhow big is\b|\bvaluation\b(?! ratio)/, JVS('quote', ['marketCap']), 'Market cap'],
-  ['range52', /52[- ]?(week|wk)|year(ly)? high|year(ly)? low|all[- ]time high/, JVS('quote', ['yearHigh', 'yearLow', 'price']), '52-week range'],
+  ['range52', /52[- ]?(week|wk)|year(ly)? high|year(ly)? low|all[- ]time high/, JVS('tooltech', null), '52-week range & technicals'],
   ['volume', /\bvolume\b/, JVS('quote', ['volume', 'price']), 'Volume'],
-  ['ma', /moving average|\b(50|200)[- ]?day\b|\bsma\b/, JVS('quote', ['price', 'priceAvg50', 'priceAvg200']), 'Moving averages'],
-  ['returns', /\breturns?\b|\bperformance\b|\bhow (much )?(has|is|did) .* (up|down|done|perform)|\bytd\b|year to date|\bup this year\b|\bdown this year\b/, JVS('stock-price-change', ['1D', '5D', '1M', '3M', '6M', 'ytd', '1Y', '3Y', '5Y', '10Y']), 'Price returns (%)'],
+  ['ma', /moving average|\b(50|200)[- ]?day\b|\bsma\b|\brsi\b|technicals?|overbought|oversold/, JVS('tooltech', null), 'Moving averages & technicals'],
+  ['returns', /\breturns?\b|\bperformance\b|\bhow (much )?(has|is|did) .* (up|down|done|perform)|\bytd\b|year to date|\bup this year\b|\bdown this year\b|\bcagr\b|annualized/, JVS('toolret', null), 'Returns'],
   // valuation TTM
   ['pe', /\bp\/?e\b|price[- ]to[- ]earnings|\bpe ratio\b|earnings multiple/, JVS('ratios-ttm', ['priceToEarningsRatioTTM']), 'P/E (TTM)'],
   ['fpe', /forward (p\/?e|pe|earnings multiple)/, JVS('fpe', ['forwardPE']), 'Forward P/E'],
@@ -212,6 +212,7 @@ async function jvIndexPlan(q) {
   for (const [k, , s, label] of hits.slice(0, 6)) {
     if (s.ep === 'filings') { steps.push({ ep: 'filings', p: { symbol: T[0] }, label: 'SEC filings', kind: 'link' }); continue; }
     if (s.ep === 'transcript') { const kw = (ql.match(/(?:about|on|regarding|mention(?:ed|s)?|say(?:ing)?|said)\s+["']?([a-z0-9 &\-]{2,40}?)["']?(?:\?|$| in | on the| during| last| this)/) || [])[1]; steps.push({ ep: 'transcript', p: { symbol: T[0] }, filter: { keyword: kw ? kw.replace(/^(about|on|regarding|the)\s+/, '').trim() : null, year: per.year, quarter: per.quarter }, label: `${T[0]} earnings call`, kind: 'transcript' }); continue; }
+    if (s.ep === 'toolret' || s.ep === 'tooltech') { for (const t of T) steps.push({ ep: s.ep, p: { symbol: t }, label: `${t} ${label.toLowerCase()}`, method: s.ep === 'toolret' ? 'ret.period' : 'sma' }); continue; }
     if (s.ep === 'fpe') { for (const t of T) steps.push({ ep: 'fpe', p: { symbol: t }, label: `${t} forward P/E`, fields: ['forwardPE', 'price', 'nextFyEps', 'fiscalYear'] }); continue; }
     if (s.st) {   // statements: one step per ticker
       const quarterly = per.per === 'quarter';
@@ -295,6 +296,7 @@ async function jvRun(plan) {
       if (s.ep === 'filings' || s.kind === 'link') { s.ok = true; s.rows = []; continue; }
       if (s.ep === 'transcript') { await jvTranscriptStep(s); continue; }
       if (s.ep === 'fpe') { await jvFpe(s); continue; }
+      if (s.ep === 'toolret' || s.ep === 'tooltech') { await jvTool(s); continue; }
       const p = jvFillDates(s.p);
       let syms = s.each || null, all = [];
       if (syms) { for (const t of syms) { const r = await jvFetch(s.ep, { ...p, symbol: t }); all.push(...r.rows); s.via = r.via; } }
@@ -322,6 +324,32 @@ function jvSegRows(rows, f) {   // FMP segmentation: [{date, fiscalYear, data:{s
   const out = [];
   for (const r of rows.slice(0, f.year ? 20 : (f.last || 3))) { if (f.year && +r.fiscalYear !== +f.year) continue; for (const [k, v] of Object.entries(r.data || {})) out.push({ fiscalYear: r.fiscalYear, date: r.date, segment: k, revenue: v }); }
   return out;
+}
+/* returns and technicals from the same engine as the chart and watchlists (tool math on FMP daily closes) */
+async function jvTool(s) {
+  const t = s.p.symbol, ser = await fcSeries(t).catch(() => null);
+  if (!ser) { s.ok = false; s.rows = []; s.err = FMPX.on() ? 'No price history for this ticker.' : 'Price history for tickers the robot doesn\'t track needs an FMP key in this browser.'; return; }
+  const wc = await wlCalc(t, null), q = await Q.get(t).catch(() => null), L = wlLive(wc, q), d = ser.d, c = ser.c;
+  s.via = 'Calculated by the tool from FMP daily closes' + (L.f !== 1 ? ' + live FMP price' : '');
+  if (s.ep === 'toolret') {
+    const y0 = L.asOf.slice(0, 4) + '-01-01', row = (period, tr, pr, i, ann) => ({ period, totalReturn: tr, priceReturn: pr, from: i >= 0 ? d[i] : null, startClose: i >= 0 ? c[i] : null, annualized: ann ? 'yes' : '' });
+    const back = (m, y) => wd.onOrBefore(d, wd.shift(L.asOf, m, y));
+    const n = d.length, i1 = L.asOf > wc.last ? n - 1 : n - 2;
+    s.rows = [row('1D', q && isNum(q.pct) ? null : null, null, i1), row('1M', L.retBack(1, 0, true), L.retBack(1, 0, false), back(1, 0)), row('3M', L.retBack(3, 0, true), L.retBack(3, 0, false), back(3, 0)), row('6M', L.retBack(6, 0, true), L.retBack(6, 0, false), back(6, 0)),
+      row('YTD', L.ret(y0, true), L.ret(y0, false), wd.before(d, y0)), row('1Y', L.retBack(0, 1, true), L.retBack(0, 1, false), back(0, 1)),
+      row('3Y', L.ann(3, true), L.ann(3, false), back(0, 3), 1), row('5Y', L.ann(5, true), L.ann(5, false), back(0, 5), 1), row('10Y', L.ann(10, true), L.ann(10, false), back(0, 10), 1)];
+    const r1 = s.rows[0]; r1.priceReturn = L.price / c[i1] - 1; r1.totalReturn = wc.s.ac[n - 1] * L.f / wc.s.ac[i1] - 1;
+    s.rows = s.rows.filter(r => isNum(r.totalReturn) || isNum(r.priceReturn));
+    s.fields = ['period', 'totalReturn', 'priceReturn', 'annualized', 'from', 'startClose'];
+    s.note = `Latest price ${fmt.p(L.price)} as of ${L.asOf}. 3Y+ are annualized (CAGR).`;
+  } else {
+    const st = await tickerStats(t), fq = FMPX.on() ? await FMPX.one('quote', { symbol: t }, 60e3) : null;
+    s.rows = [{ price: L.price, sma50: st.sma50, vsSma50: st.sma50 ? L.price / st.sma50 - 1 : null, sma200: st.sma200, vsSma200: st.sma200 ? L.price / st.sma200 - 1 : null, rsi14: st.rsi,
+      high52w: st.hi52, low52w: st.lo52, fromHigh52w: L.price / st.hi52 - 1, high52wClose: st.hi52c, low52wClose: st.lo52c, ...(fq ? { high52wFMPquote: fq.yearHigh, low52wFMPquote: fq.yearLow } : {}) }];
+    s.fields = Object.keys(s.rows[0]);
+    s.note = 'SMA = simple average of daily closes; RSI = Wilder 14-day; 52-week high/low from daily intraday highs/lows (closing range alongside); FMP\'s own quote range shown as a cross-check.';
+  }
+  s.ok = s.rows.length > 0;
 }
 async function jvFpe(s) {
   const t = s.p.symbol, [qt, est] = await Promise.all([jvFetch('quote', { symbol: t }), jvFetch('analyst-estimates', { symbol: t, period: 'annual', limit: 6 })]);
@@ -363,6 +391,8 @@ function jvFmt(k, v) {
   if (typeof v === 'boolean') return v ? 'yes' : 'no';
   if (!isNum(v)) return esc(JSON.stringify(v).slice(0, 120));
   if (k === 'timestamp') return esc(new Date(v > 1e11 ? v : v * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
+  if (/^(totalReturn|priceReturn|vsSma50|vsSma200|fromHigh52w)$/.test(k)) return `<span class="${cls(v)}">${fmt.pct(v, 2)}</span>`;
+  if (k === 'rsi14') return v.toFixed(1);
   if (/^(changePercentage|changesPercentage|averageChange|weightPercentage|percentOfClass|value|freeFloat|1D|5D|1M|3M|6M|ytd|1Y|3Y|5Y|10Y|max|year\d+|month\d+)$/.test(k)) return (k.match(/^(1D|5D|1M|3M|6M|ytd|1Y|3Y|5Y|10Y|max|changePercentage|changesPercentage|averageChange)$/) ? `<span class="${cls(v)}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>` : v.toFixed(2) + (k === 'value' ? '' : '%'));
   if (/Margin|Yield|Growth|returnOn|ROE|payoutRatio|PayoutRatio|ToRevenue/i.test(k) && Math.abs(v) < 5) return (v * 100).toFixed(1) + '%';
   if (/price|Price|eps|Eps|dcf|target|Target|dividend|nav|PerShare/i.test(k) && Math.abs(v) < 1e5) return fmt.p(v);
@@ -370,7 +400,7 @@ function jvFmt(k, v) {
   if (/Ratio|TTM|PE|beta|Score|ratio|forward/i.test(k)) return v.toFixed(2);
   return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(2);
 }
-const jvLbl = k => ({ priceToEarningsRatioTTM: 'P/E (TTM)', forwardPE: 'Forward P/E', nextFyEps: 'Next FY EPS (consensus)', changePercentage: 'Change %', changesPercentage: 'Change %', epsDiluted: 'EPS (diluted)', weightedAverageShsOutDil: 'Diluted shares', evToEBITDATTM: 'EV/EBITDA', targetConsensus: 'Consensus target', fiscalYear: 'Fiscal year', yearHigh: '52-wk high', yearLow: '52-wk low', priceAvg50: '50-day avg', priceAvg200: '200-day avg', ytd: 'YTD' })[k]
+const jvLbl = k => ({ totalReturn: 'Total return', priceReturn: 'Price return', startClose: 'Start close', from: 'From (close on)', sma50: 'SMA 50', sma200: 'SMA 200', vsSma50: 'vs SMA 50', vsSma200: 'vs SMA 200', rsi14: 'RSI 14', high52w: '52-wk high', low52w: '52-wk low', high52wClose: '52-wk closing high', low52wClose: '52-wk closing low', fromHigh52w: 'From 52-wk high', high52wFMPquote: 'FMP quote 52-wk high (check)', low52wFMPquote: 'FMP quote 52-wk low (check)', priceToEarningsRatioTTM: 'P/E (TTM)', forwardPE: 'Forward P/E', nextFyEps: 'Next FY EPS (consensus)', changePercentage: 'Change %', changesPercentage: 'Change %', epsDiluted: 'EPS (diluted)', weightedAverageShsOutDil: 'Diluted shares', evToEBITDATTM: 'EV/EBITDA', targetConsensus: 'Consensus target', fiscalYear: 'Fiscal year', yearHigh: '52-wk high', yearLow: '52-wk low', priceAvg50: '50-day avg', priceAvg200: '200-day avg', ytd: 'YTD' })[k]
   || k.replace(/TTM$/, ' (TTM)').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
 function jvStepHTML(s, i) {
   const head = `<h3 style="margin:0 0 6px">${esc(s.label || s.ep)}</h3>`;
@@ -381,7 +411,8 @@ function jvStepHTML(s, i) {
   const hasSrc = s.rows.some(r => r._src);
   const rows = s.rows.map(r => tr([...cols.map((k, j) => j === 0 ? jvFmt(k, r[k]) : typeof r[k] === 'string' && !/^https?:/.test(r[k]) ? L(jvFmt(k, r[k])) : jvFmt(k, r[k])), ...(hasSrc ? [r._src ? L(`<a href="${esc(r._src.url)}" target="_blank" rel="noopener">${esc(r._src.form)} ↗</a>`) : '—'] : [])]));
   const one = s.rows.length === 1 && cols.length <= 3;
-  const src = [`Source: ${esc(s.via || 'FMP')} · <code>${esc(s.ep)}</code>`, s.note ? esc(s.note) : '', s.p && s.p.symbol && !String(s.p.symbol).includes(',') && !/^\^/.test(s.p.symbol) ? `<a href="#/events/search/${encodeURIComponent(s.p.symbol)}">${esc(s.p.symbol)} filings</a> · <a href="https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(s.p.symbol)}" target="_blank" rel="noopener">EDGAR ↗</a>` : ''].filter(Boolean).join(' · ');
+  const MK = s.method || ({ 'ratios-ttm': 'fmp.ratios', 'key-metrics-ttm': 'fmp.ratios', 'key-metrics': 'fmp.ratios', 'income-statement': 'fmp.statements', 'balance-sheet-statement': 'fmp.statements', 'cash-flow-statement': 'fmp.statements', 'financial-growth': 'fmp.statements', 'analyst-estimates': 'fmp.estimates', 'price-target-consensus': 'fmp.estimates', 'grades-consensus': 'fmp.estimates', 'grades-historical': 'fmp.estimates', 'discounted-cash-flow': 'fmp.dcf', 'financial-scores': 'fmp.dcf', fpe: 'fpe', 'etf/info': 'fund.facts', quote: 'price.last', 'historical-employee-count': 'emp' })[s.ep];
+  const src = [`Source: ${esc(s.via || 'FMP')} · <code>${esc(/^tool/.test(s.ep) ? 'calculated' : s.ep)}</code>${MK ? ' ' + mi(MK) : ''}`, s.note ? esc(s.note) : '', s.p && s.p.symbol && !String(s.p.symbol).includes(',') && !/^\^/.test(s.p.symbol) ? `<a href="#/events/search/${encodeURIComponent(s.p.symbol)}">${esc(s.p.symbol)} filings</a> · <a href="https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(s.p.symbol)}" target="_blank" rel="noopener">EDGAR ↗</a>` : ''].filter(Boolean).join(' · ');
   return `<div class="card">${head}${one ? `<div class="kv">${cols.map(k => `<div>${esc(jvLbl(k))}<b>${jvFmt(k, s.rows[0][k])}</b></div>`).join('')}</div>` : tbl([...cols.map((k, j) => (j ? '' : '*') + esc(jvLbl(k))), ...(hasSrc ? ['*Primary source'] : [])], rows)}<p class="tiny muted" style="margin-top:6px">${src}</p></div>`;
 }
 /* deterministic one-line answer for simple results */

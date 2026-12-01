@@ -27,7 +27,7 @@ async function fcFacts(t) {
   return M;
 }
 function fcRisk(s, bench, years = 3) {
-  const n = s.d.length, start = ymd(new Date(Date.parse(s.d[n - 1]) - years * 365.25 * 864e5)), i0 = Math.max(1, s.d.findIndex(d => d >= start));
+  const n = s.d.length, start = wd.shift(s.d[n - 1], 0, years), i0 = Math.max(1, wd.onOrBefore(s.d, start) + 1);   // same calendar anchor as the return columns
   if (n - i0 < 200 || s.d[0] > start) return null;
   const r = []; for (let i = i0; i < n; i++) r.push(s.ac[i] / s.ac[i - 1] - 1);
   const mu = r.reduce((a, x) => a + x, 0) / r.length, vol = Math.sqrt(r.reduce((a, x) => a + (x - mu) ** 2, 0) / (r.length - 1) * 252);

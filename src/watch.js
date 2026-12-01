@@ -26,7 +26,8 @@ async function wlCalc(t, bench) {
   const o = { s, n, last };
   // returns series (daily, total return)
   const r = new Array(n).fill(null); for (let i = 1; i < n; i++) r[i] = ac[i] / ac[i - 1] - 1;
-  const from = (yrs) => { const i0 = wd.before(d, wd.shift(last, 0, yrs)) + 1; return d[0] <= wd.shift(last, 0, yrs) ? Math.max(1, i0) : null; };
+  // first return index of a trailing window; anchored on the close on/before the same date back (same rule as every return column)
+  const from = (yrs) => { const i0 = wd.onOrBefore(d, wd.shift(last, 0, yrs)) + 1; return d[0] <= wd.shift(last, 0, yrs) ? Math.max(1, i0) : null; };
   const std = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
   const vol = yrs => { const i0 = from(yrs); return i0 ? std(r.slice(i0)) * Math.sqrt(252) : null; };
   o.vol1 = vol(1); o.vol3 = vol(3); o.vol5 = vol(5);
@@ -79,7 +80,7 @@ async function wlCalc(t, bench) {
   // ATR 14 (Wilder) as % of price
   if (s.h && s.l) { let atr = null; for (let i = Math.max(1, n - 200); i < n; i++) { const tr = Math.max((s.h[i] ?? c[i]) - (s.l[i] ?? c[i]), Math.abs((s.h[i] ?? c[i]) - c[i - 1]), Math.abs((s.l[i] ?? c[i]) - c[i - 1])); atr = atr === null ? tr : (atr * 13 + tr) / 14; } o.atrPct = atr / c[n - 1]; }
   // 52-week range (intraday highs/lows where available)
-  const y0 = Math.max(0, wd.before(d, wd.shift(last, 0, 1)) + 1);
+  const y0 = Math.max(0, wd.onOrBefore(d, wd.shift(last, 0, 1)) + 1);   // same 52-week window as every other page
   const hh = (s.h || c).slice(y0).map((v, i) => v ?? c[y0 + i]), ll = (s.l || c).slice(y0).map((v, i) => v ?? c[y0 + i]);
   o.hi52 = Math.max(...hh); o.lo52 = Math.min(...ll);
   const v = s.v || []; const vv = v.slice(-63).filter(isNum); o.avgVol3m = vv.length ? vv.reduce((a, b) => a + b, 0) / vv.length : null; o.vol = v[n - 1];
@@ -136,8 +137,8 @@ const WCOLS = [
   { id: 'avgdvol', g: 'Price & trading', l: 'Avg $ vol 3M', k: 'big$', desc: 'Average daily dollar volume (shares × price), last 3 months — under $1M means thinly traded', get: x => isNum(x.o.avgVol3m) && isNum(x.L.price) ? x.o.avgVol3m * x.L.price : null },
   { id: 'relvol', g: 'Price & trading', l: 'Rel vol', k: 'x', desc: 'Last session volume ÷ 3-month average (above 1.5 = unusual activity)', get: x => x.o.vol && x.o.avgVol3m ? x.o.vol / x.o.avgVol3m : null },
   { id: 'dollarvol', g: 'Price & trading', l: '$ Vol 20D', k: 'big', desc: 'Average daily dollar volume, 20 days (liquidity)', get: x => x.o.dollarVol },
-  { id: 'hi52', g: 'Price & trading', l: '52W high', k: 'p', desc: '52-week high', get: x => x.o.hi52 },
-  { id: 'lo52', g: 'Price & trading', l: '52W low', k: 'p', desc: '52-week low', get: x => x.o.lo52 },
+  { id: 'hi52', g: 'Price & trading', l: '52W high', k: 'p', desc: '52-week high (intraday highs, from FMP daily bars)', get: x => x.o.hi52 },
+  { id: 'lo52', g: 'Price & trading', l: '52W low', k: 'p', desc: '52-week low (intraday lows, from FMP daily bars)', get: x => x.o.lo52 },
   { id: 'offhi', g: 'Price & trading', l: 'vs 52W hi', k: 'pct', c: 1, desc: '% below the 52-week high', get: x => x.L.price / x.o.hi52 - 1 },
   { id: 'offlo', g: 'Price & trading', l: 'vs 52W lo', k: 'pct', c: 1, desc: '% above the 52-week low', get: x => x.L.price / x.o.lo52 - 1 },
   { id: 'range52', g: 'Price & trading', l: '52W range', k: 'bar', desc: 'Where the price sits in its 52-week range', get: x => (x.L.price - x.o.lo52) / ((x.o.hi52 - x.o.lo52) || 1) },
@@ -415,7 +416,7 @@ async function vWatch() {
   await draw();
   { const route0 = location.hash; metaFill(wl.tickers).then(n => { if (n && location.hash === route0) draw(); }); }   // names for tickers loaded on demand
   $('#wlCsv').onclick = () => { const L = WL_LAST; if (!L) return; const lines = [['Ticker', 'Name', ...L.cols.map(L.label)].join(',')].concat(L.data.map(r => [r.t, '"' + (nameOf(r.t) || '').replace(/"/g, '""') + '"', ...L.cols.map((c, i) => { const v = r.vals ? r.vals[i] : ''; return c.k === 'spark' || c.k === 'day' ? '' : isNum(v) ? (['pct', 'pctn'].includes(c.k) ? (v * 100).toFixed(4) : v) : '"' + String(v ?? '').replace(/"/g, '""') + '"'; })].join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `${wl.name} - ${view.name}.csv`; a.click(); };
-  const setNote = () => { const el = $('#wlNote'); if (el) el.innerHTML = `${tr ? 'Returns are total return (dividends reinvested)' : 'Returns are price only'}; 1Y and longer use the same calendar date, and 2Y+ are annualized. ${(() => { const st = FMPX.status(); return FMPX.key() || !WS.settings.finnhub ? (st.ok ? st.msg : `<b class="down">⚠ ${esc(st.msg)}</b>`) : 'Prices refresh every 20 seconds (Finnhub) and are folded into today\'s WTD/MTD/QTD/YTD.'; })()} Mutual funds show end-of-day NAV. Hover or long-press a column header to see what it means. Relative and beta columns use ${esc(bench)}.`; }; setNote();
+  const setNote = () => { const el = $('#wlNote'); if (el) el.innerHTML = `${tr ? 'Returns are total return (dividends reinvested)' : 'Returns are price only'}; 1Y and longer use the same calendar date, and 2Y+ are annualized. How each column is calculated: returns ${mi('ret.period')} risk ${mi('vol')} technicals ${mi('sma')} 52-week ${mi('hi52.intra')} · <a href="#/methodology">all methods</a>. ${(() => { const st = FMPX.status(); return FMPX.key() || !WS.settings.finnhub ? (st.ok ? st.msg : `<b class="down">⚠ ${esc(st.msg)}</b>`) : 'Prices refresh every 20 seconds (Finnhub) and are folded into today\'s WTD/MTD/QTD/YTD.'; })()} Mutual funds show end-of-day NAV. Hover or long-press a column header to see what it means. Relative and beta columns use ${esc(bench)}.`; }; setNote();
   QW.watch(wl.tickers);
   clearInterval(window._wlT); window._wlT = setInterval(() => { if (location.hash !== route) return clearInterval(window._wlT); draw().then(setNote); }, 20000);
   if (missing.length) { $('#wlNote').insertAdjacentHTML('beforebegin', '<div id="wlLoad"></div>'); loadPanel($('#wlLoad'), missing, () => { for (const t of missing) for (const k of Object.keys(WLC)) if (k.startsWith(t + '|')) delete WLC[k]; vWatch(); }); }

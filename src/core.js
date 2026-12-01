@@ -896,11 +896,14 @@ async function tickerStats(t) {
   const n = s.c.length, y = new Date().getFullYear();
   const s50 = Ind.sma(s.c, 50), s200 = Ind.sma(s.c, 200), rsi = Ind.rsi(s.c, 14);
   const last = s.c[n - 1];
-  const yr = s.c.slice(Math.min(n - 1, periodStart(s.d, 'y1') + 1));   // 52 weeks = the calendar year back
+  // 52 weeks = the sessions after the close on/before the same date last year. Range = intraday highs/lows (what
+  // FactSet and brokerages show); the closing-price range is kept alongside (hi52c/lo52c).
+  const y0 = Math.min(n - 1, periodStart(s.d, 'y1') + 1), yr = s.c.slice(y0);
+  const hh = (s.h || s.c).slice(y0).map((v, i) => isNum(v) ? v : s.c[y0 + i]), ll = (s.l || s.c).slice(y0).map((v, i) => isNum(v) ? v : s.c[y0 + i]);
   return (STATS[t] = {
     last, prev: s.c[n - 2], d1: s.ac[n - 1] / s.ac[n - 2] - 1, w1: retFrom(s, 5), m1: retP(s, 'm1'), m3: retP(s, 'm3'), m6: retP(s, 'm6'),
     ytd: retSince(s, `${y - 1}-12-31`), y1: retP(s, 'y1'), y3: annRet(s, 3), y5: annRet(s, 5), y10: annRet(s, 10),
-    sma50: s50[n - 1], sma200: s200[n - 1], rsi: rsi[n - 1], hi52: Math.max(...yr), lo52: Math.min(...yr),
+    sma50: s50[n - 1], sma200: s200[n - 1], rsi: rsi[n - 1], hi52: Math.max(...hh), lo52: Math.min(...ll), hi52c: Math.max(...yr), lo52c: Math.min(...yr),
     avgVol: s.v.slice(-63).reduce((a, b) => a + b, 0) / Math.min(63, n), first: s.d[0], lastDate: s.d[n - 1], spark: s.c.slice(periodStart(s.d, 'm3'))
   });
 }

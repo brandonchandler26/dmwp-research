@@ -273,6 +273,10 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
 .iconbtn.fresh.spin .fic{animation:frspin 1s linear infinite}
 @keyframes frspin{to{transform:rotate(360deg)}}
 @media (max-width:760px){.iconbtn.fresh .flab{display:none}.iconbtn.fresh{padding:0 8px}}
+/* data transparency: ⓘ buttons and their popover */
+.mi{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px;line-height:1;vertical-align:baseline}
+.mi:hover{color:var(--navy,#00205B)}
+.mipop{position:absolute;z-index:60;background:var(--panel,#fff);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;font-family:var(--sans)}
 
 </style>
 </head>
@@ -305,6 +309,7 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
     <a href="#/bonds" data-v="bonds"><span class="ic">◇</span>Bonds &amp; CDs</a>
     <a href="#/history" data-v="history"><span class="ic">⌛</span>Historical prices</a>
     <a href="#/alerts" data-v="alerts"><span class="ic">🔔</span>Alerts</a>
+    <a href="#/methodology" data-v="methodology"><span class="ic">ⓘ</span>How numbers are calculated</a>
     <a href="#/settings" data-v="settings"><span class="ic">⚙</span>Settings</a>
     <div class="tiny muted" style="padding:16px 12px;line-height:1.5">Defining Moments Wealth Planners<br><i>Walking with you through life's defining moments</i><br><br>Internal research tool. Not for client distribution.</div>
   </nav>
@@ -1217,11 +1222,14 @@ async function tickerStats(t) {
   const n = s.c.length, y = new Date().getFullYear();
   const s50 = Ind.sma(s.c, 50), s200 = Ind.sma(s.c, 200), rsi = Ind.rsi(s.c, 14);
   const last = s.c[n - 1];
-  const yr = s.c.slice(Math.min(n - 1, periodStart(s.d, 'y1') + 1));   // 52 weeks = the calendar year back
+  // 52 weeks = the sessions after the close on/before the same date last year. Range = intraday highs/lows (what
+  // FactSet and brokerages show); the closing-price range is kept alongside (hi52c/lo52c).
+  const y0 = Math.min(n - 1, periodStart(s.d, 'y1') + 1), yr = s.c.slice(y0);
+  const hh = (s.h || s.c).slice(y0).map((v, i) => isNum(v) ? v : s.c[y0 + i]), ll = (s.l || s.c).slice(y0).map((v, i) => isNum(v) ? v : s.c[y0 + i]);
   return (STATS[t] = {
     last, prev: s.c[n - 2], d1: s.ac[n - 1] / s.ac[n - 2] - 1, w1: retFrom(s, 5), m1: retP(s, 'm1'), m3: retP(s, 'm3'), m6: retP(s, 'm6'),
     ytd: retSince(s, `${y - 1}-12-31`), y1: retP(s, 'y1'), y3: annRet(s, 3), y5: annRet(s, 5), y10: annRet(s, 10),
-    sma50: s50[n - 1], sma200: s200[n - 1], rsi: rsi[n - 1], hi52: Math.max(...yr), lo52: Math.min(...yr),
+    sma50: s50[n - 1], sma200: s200[n - 1], rsi: rsi[n - 1], hi52: Math.max(...hh), lo52: Math.min(...ll), hi52c: Math.max(...yr), lo52c: Math.min(...yr),
     avgVol: s.v.slice(-63).reduce((a, b) => a + b, 0) / Math.min(63, n), first: s.d[0], lastDate: s.d[n - 1], spark: s.c.slice(periodStart(s.d, 'm3'))
   });
 }
@@ -1634,6 +1642,93 @@ function exDividendsNear(acts, ds, days = 45) {
   // Reg. §20.2031-2(i): a dividend is a receivable when death falls on/after the ex-date but before payment.
   // FMP rows carry [ex, amount, pay, record, declared, paid]; older Yahoo rows have no pay date -> 'check'.
   return ((acts && acts.divs) || []).filter(([d]) => d > lo && d <= ds).map(([d, amt, pay, rec]) => ({ d, amt: amt * splitFactorAfter(acts, d), pay: pay || null, rec: rec || null, status: !pay ? 'check' : pay > ds ? 'receivable' : 'paid' }));
+}
+
+/* ===== Data transparency: where every number comes from and how it's calculated =====
+   METHOD[key] = { t: name, src: 'FMP …' | 'Calculated' | 'Robot', how: formula / rule, inputs, note }.
+   mi(key) renders a small ⓘ; tapping it opens a popover with the entry. #/methodology lists everything.
+   Standard: if the tool computes a number, say so and give the formula; if it shows FMP's own number, name the
+   FMP endpoint and field. Where two sources legitimately differ (closing vs intraday highs), show both, labeled. */
+const METHOD = {
+  // ---- prices
+  'price.last': { g: 'Prices', t: 'Last price', src: 'FMP batch-quote (live) · official close from FMP daily bars after the session', how: 'During the regular session (9:30–4:00 ET): the latest trade from FMP. After the close: the exchange\'s official closing price (the daily bar), so it matches the chart and statements. Pre-market / after-hours trades are shown separately.', inputs: 'FMP batch-quote; FMP historical-price-eod/full' },
+  'price.ext': { g: 'Prices', t: 'Pre-market / after-hours', src: 'FMP batch-aftermarket-trade', how: 'Latest extended-hours trade. Shown from 4:00 am to 9:30 am ET (pre) and from the close until 4:00 am the next weekday, weekends and holidays (after-hours). A trade older than the latest close is never shown. Change = extended price − regular-session price.', inputs: 'FMP batch-aftermarket-trade' },
+  'price.series': { g: 'Prices', t: 'Daily price history', src: 'FMP historical-price-eod/full and /dividend-adjusted (robot, nightly; live for untracked tickers)', how: 'Split-adjusted daily open/high/low/close/volume, plus a dividend-adjusted close (every dividend reinvested on its ex-date). A bar for a session that hasn\'t closed is never used as a close.', inputs: 'FMP' },
+  // ---- returns
+  'ret.period': { g: 'Returns', t: 'Period returns (1M, 3M, 6M, 1Y…)', src: 'Calculated', how: 'Return = latest price ÷ the close on or before the same calendar date back − 1 (1Y on Dec 1 starts from the Dec 1 close a year earlier, or the last close before it). Total return uses the dividend-adjusted close; price return uses the plain close. During the session the latest price is the live FMP price.', inputs: 'Daily closes (FMP)', note: 'Same convention as Koyfin and Morningstar. Platforms that count trading days (252 per year) can differ by a day\'s move.' },
+  'ret.todate': { g: 'Returns', t: 'MTD / QTD / YTD', src: 'Calculated', how: 'Measured from the last close of the prior month / quarter / year (YTD from the Dec 31 close).', inputs: 'Daily closes (FMP)' },
+  'ret.ann': { g: 'Returns', t: 'Annualized returns (CAGR)', src: 'Calculated', how: 'Annualized = (1 + cumulative return over the period)^(1 ÷ years) − 1. Applied to periods of 2 years and longer. Example: +219.7% over 3 years = 3.197^(1/3) − 1 = 47.3% a year.', inputs: 'Cumulative period return (above)' },
+  'ret.cal': { g: 'Returns', t: 'Calendar-year returns', src: 'Calculated', how: 'Dec 31 close of the year ÷ Dec 31 close of the prior year − 1.', inputs: 'Daily closes (FMP)' },
+  'ret.si': { g: 'Returns', t: 'Since inception', src: 'Calculated', how: 'From the first close on file; annualized when longer than one year.', inputs: 'Daily closes (FMP)' },
+  'ret.measure': { g: 'Returns', t: 'Chart press-and-drag', src: 'Calculated', how: '% change between the two closes you select (price or total return, matching the chart\'s switch).', inputs: 'Daily closes (FMP)' },
+  'ret.fmp': { g: 'Returns', t: 'FMP stock-price-change (not used for returns)', src: 'FMP stock-price-change', how: 'FMP\'s own 1D–10Y figures are cumulative price returns (not annualized, no dividends). The app no longer shows them as returns, so every page agrees with the chart.', inputs: '—' },
+  // ---- technicals
+  'sma': { g: 'Technicals', t: '50- / 200-day moving average', src: 'Calculated', how: 'Simple average of the last 50 (or 200) daily closes. "vs SMA" = latest price ÷ SMA − 1, using the live price during the session.', inputs: 'Daily closes (FMP)', note: 'FMP\'s quote also carries priceAvg50/200; values can differ by a day because FMP may include today\'s price.' },
+  'ema': { g: 'Technicals', t: 'EMA 20', src: 'Calculated', how: 'Exponential moving average, k = 2 ÷ (n + 1), seeded with the simple average of the first n closes.', inputs: 'Daily closes' },
+  'rsi': { g: 'Technicals', t: 'RSI 14', src: 'Calculated', how: 'Wilder\'s RSI: average gain and average loss over 14 days, smoothed as (prior × 13 + today) ÷ 14; RSI = 100 − 100 ÷ (1 + avg gain ÷ avg loss). Run over the full history, so it converges to the value other platforms show.', inputs: 'Daily closes' },
+  'macd': { g: 'Technicals', t: 'MACD 12, 26, 9', src: 'Calculated', how: 'MACD = EMA12 − EMA26 of closes; signal = EMA9 of MACD; histogram = MACD − signal.', inputs: 'Daily closes' },
+  'boll': { g: 'Technicals', t: 'Bollinger bands 20, 2', src: 'Calculated', how: '20-day simple average ± 2 standard deviations of the last 20 closes (population standard deviation).', inputs: 'Daily closes' },
+  'hi52.intra': { g: 'Technicals', t: '52-week high / low', src: 'Calculated from FMP daily bars', how: 'Highest daily high and lowest daily low over the sessions after the close on/before the same date last year (intraday range — the convention FactSet and brokerages use). "From 52-wk high" = latest price ÷ that high − 1. The same rule on every page (chart, watchlists, company page, Ask Jeeves).', inputs: 'FMP daily high/low', note: 'FMP\'s quote also reports yearHigh/yearLow; Ask Jeeves shows it beside ours as a cross-check.' },
+  'hi52.close': { g: 'Technicals', t: '52-week closing range', src: 'Calculated', how: 'Highest and lowest daily close over the same 52-week window — narrower than the intraday range because it ignores intraday spikes.', inputs: 'Daily closes' },
+  'avgvol': { g: 'Technicals', t: 'Average volume (3 months)', src: 'Calculated', how: 'Mean daily share volume over the last 63 sessions; dollar volume = shares × latest price. Under $1M/day is flagged as thinly traded.', inputs: 'FMP daily volume' },
+  // ---- risk
+  'vol': { g: 'Risk', t: 'Volatility (1Y / 3Y / 5Y)', src: 'Calculated', how: 'Standard deviation of daily total returns over the window (sample, n − 1) × √252.', inputs: 'Dividend-adjusted closes' },
+  'sharpe': { g: 'Risk', t: 'Sharpe ratio', src: 'Calculated', how: '(Annualized total return − average 13-week T-bill yield over the window) ÷ annualized volatility.', inputs: 'Dividend-adjusted closes; ^IRX (FMP)' },
+  'sortino': { g: 'Risk', t: 'Sortino ratio', src: 'Calculated', how: '(Annualized return − T-bill) ÷ downside deviation (daily returns below the daily T-bill rate, × √252).', inputs: 'Dividend-adjusted closes; ^IRX' },
+  'mdd': { g: 'Risk', t: 'Max drawdown', src: 'Calculated', how: 'Largest peak-to-trough fall in the dividend-adjusted price over the window.', inputs: 'Dividend-adjusted closes' },
+  'beta': { g: 'Risk', t: 'Beta / correlation / capture', src: 'Calculated', how: 'Beta = covariance ÷ variance of the benchmark\'s returns over 3 years. Fund pages use 36 monthly total returns vs SPY; watchlists use aligned daily returns vs the chosen benchmark. Up/down capture = average fund return ÷ average benchmark return in up / down months.', inputs: 'Dividend-adjusted closes' },
+  'calmar': { g: 'Risk', t: 'Calmar 3Y', src: 'Calculated', how: '3-year annualized return ÷ |3-year max drawdown|.', inputs: 'Dividend-adjusted closes' },
+  // ---- fundamentals
+  'fmp.ratios': { g: 'Fundamentals', t: 'Valuation & quality ratios (P/E, P/B, P/S, margins, ROE…)', src: 'FMP ratios-ttm / key-metrics-ttm', how: 'FMP\'s trailing-twelve-month figures, shown as FMP reports them: P/E = price ÷ TTM diluted EPS; margins = TTM profit ÷ TTM revenue; ROE = TTM net income ÷ average equity; EV = market cap + debt − cash.', inputs: 'FMP', note: 'Other providers can differ on adjustments (non-GAAP EPS, share counts, fiscal periods).' },
+  'fmp.mcap': { g: 'Fundamentals', t: 'Market cap', src: 'FMP quote / profile', how: 'Shares outstanding × price, as FMP reports it.', inputs: 'FMP' },
+  'fmp.statements': { g: 'Fundamentals', t: 'Financial statements', src: 'FMP income-statement / balance-sheet-statement / cash-flow-statement', how: 'As FMP standardizes them from the 10-K / 10-Q. Ask Jeeves links each row to the filing submitted that day.', inputs: 'SEC filings via FMP' },
+  'fpe': { g: 'Fundamentals', t: 'Forward P/E', src: 'Calculated', how: 'Latest price ÷ consensus EPS for the next fiscal year not yet reported (FMP analyst-estimates, average estimate).', inputs: 'Price; FMP analyst-estimates' },
+  'fmp.estimates': { g: 'Fundamentals', t: 'Estimates, targets, ratings', src: 'FMP analyst-estimates / price-target-consensus / grades-consensus / grades-historical', how: 'Shown as FMP reports them. Ratings over time are FMP\'s monthly counts of Strong Buy … Strong Sell.', inputs: 'FMP' },
+  'fmp.dcf': { g: 'Fundamentals', t: 'DCF value; Altman Z; Piotroski F', src: 'FMP discounted-cash-flow / financial-scores', how: 'FMP\'s own model outputs, shown unchanged.', inputs: 'FMP' },
+  'emp': { g: 'Fundamentals', t: 'Employees', src: 'FMP historical-employee-count', how: 'Headcount reported in each 10-K; change vs the prior filing.', inputs: 'SEC 10-K via FMP' },
+  // ---- funds
+  'fund.facts': { g: 'Funds', t: 'Expense ratio, AUM, NAV, holdings count', src: 'FMP etf/info (robot copies into meta.json)', how: 'As the issuer reports through FMP.', inputs: 'FMP' },
+  'fund.pe': { g: 'Funds', t: 'Fund P/E, P/B, P/S, P/CF', src: 'Calculated (robot)', how: 'Weighted harmonic mean of the holdings: 1 ÷ Σ(weight × earnings yield), Morningstar\'s method. Holdings from FMP etf/holdings or SEC N-PORT; per-stock TTM ratios from FMP bulk files. Published only when ≥ 50% of the fund matches. Market caps over $8T are dropped as bad data.', inputs: 'FMP holdings + ratios-ttm-bulk' },
+  'fund.mix': { g: 'Funds', t: 'Asset, bond-issuer and country mix', src: 'SEC N-PORT via FMP funds/disclosure', how: 'Latest N-PORT filing; cash = 100% − listed securities.', inputs: 'SEC N-PORT' },
+  // ---- market pages
+  'mkt.sectors': { g: 'Market pages', t: 'Sector returns', src: 'Calculated from SPDR sector ETFs; FMP sector-performance for 1D', how: '1D and the 10-day heat table use FMP\'s equal-weighted sector average. 1W–1Y use the sector ETFs (XLK, XLU…), because compounding an equal-weighted average over months gives misleading results.', inputs: 'FMP' },
+  'mkt.tiles': { g: 'Market pages', t: 'Markets tiles', src: 'FMP live quote; line from FMP 5-minute bars', how: '% = live price ÷ prior close − 1. The line is today\'s 5-minute closes across the full session with a dotted line at the prior close; green when up on the day, red when down.', inputs: 'FMP batch-quote, historical-chart/5min' },
+  'mkt.sectorpe': { g: 'Market pages', t: 'Sector P/E vs its own history', src: 'FMP historical-sector-pe (robot)', how: 'Percentile = share of the last 10 years of readings at or below today\'s P/E.', inputs: 'FMP' },
+  'mkt.revisions': { g: 'Market pages', t: 'Rating revisions breadth', src: 'Calculated from FMP grades-historical', how: 'For each stock: (Strong Buy + Buy) ÷ all ratings now vs ~3 months ago. Breadth = rising ÷ (rising + falling), counting moves over 1 point. Fund rows weight each holding by its fund weight.', inputs: 'FMP monthly rating counts; robot holdings' },
+};
+function mi(key, label) {
+  const m = METHOD[key]; if (!m) return '';
+  return `<button type="button" class="mi" data-mi="${esc(key)}" title="${esc(m.src)}" aria-label="How ${esc(label || m.t)} is calculated">ⓘ</button>`;
+}
+function miHTML(key) {
+  const m = METHOD[key]; if (!m) return '';
+  const calc = /^Calculated/.test(m.src);
+  return `<div class="row between" style="gap:8px"><b>${esc(m.t)}</b><span class="badge" style="${calc ? 'color:#1F4E8C;background:#E2ECF8' : 'color:#1F7A44;background:#E3F2E8'}">${calc ? 'Calculated by the tool' : 'Shown as reported'}</span></div>
+    <div class="small" style="margin-top:6px"><b>Source:</b> ${esc(m.src)}</div>
+    <div class="small" style="margin-top:4px"><b>How:</b> ${esc(m.how)}</div>
+    ${m.inputs ? `<div class="tiny muted" style="margin-top:4px">Inputs: ${esc(m.inputs)}</div>` : ''}${m.note ? `<div class="tiny muted" style="margin-top:4px">Note: ${esc(m.note)}</div>` : ''}
+    <div class="tiny" style="margin-top:6px"><a href="#/methodology">All calculation methods →</a></div>`;
+}
+/* one popover for the whole app */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.mi');
+  const pop = document.getElementById('miPop');
+  if (!b) { if (pop && !e.target.closest('#miPop')) pop.remove(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if (pop && pop.dataset.k === b.dataset.mi) { pop.remove(); return; }
+  if (pop) pop.remove();
+  const p = document.createElement('div'); p.id = 'miPop'; p.dataset.k = b.dataset.mi; p.className = 'mipop'; p.innerHTML = miHTML(b.dataset.mi);
+  document.body.appendChild(p);
+  const r = b.getBoundingClientRect(), w = Math.min(360, window.innerWidth - 16);
+  p.style.width = w + 'px'; p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + window.scrollX - w / 2)) + 'px'; p.style.top = (r.bottom + window.scrollY + 6) + 'px';
+}, true);
+function vMethodology() {
+  const groups = [...new Set(Object.values(METHOD).map(m => m.g))];
+  main().innerHTML = `<h1>How numbers are calculated</h1>
+    <p class="small">Full transparency: every figure in the app is either <b>shown as reported</b> by its source (named below with the exact FMP endpoint) or <b>calculated by the tool</b> (formula below). Tap the ⓘ next to a number anywhere in the app to see its entry. Raw prices and fundamentals come from Financial Modeling Prep; the robot copies them nightly and the browser pulls live with your FMP key.</p>
+    <div class="notice small"><b>Checking a number against FactSet or a brokerage screen?</b> The usual reasons two correct numbers differ, in order: price vs. total return · calendar-date vs. trading-day periods · annualized vs. cumulative · closing vs. intraday highs/lows · GAAP vs. adjusted EPS · the moment the price was taken. The chart's press-and-drag measure and every table's CSV export let you recompute any figure.</div>
+    ${groups.map(g => `<div class="card"><h2>${esc(g)}</h2>${Object.entries(METHOD).filter(([, m]) => m.g === g).map(([k, m]) => `<div id="m-${esc(k)}" style="padding:8px 0;border-bottom:1px solid var(--line)">${miHTML(k).replace(/<div class="tiny" style="margin-top:6px"><a href="#\/methodology">.*?<\/a><\/div>/, '')}</div>`).join('')}</div>`).join('')}
+    <p class="tiny muted">Full detail for models, back-tests, the optimizer, fund statistics and market mechanics: project doc "03-methodology".</p>`;
 }
 
 /* ===== FMP in the browser: live quotes, search, research for any ticker (key stays in this browser only) ===== */
@@ -2210,7 +2305,7 @@ async function vMarkets() {
   <div id="puBody"><p class="muted small">Loading…</p></div>`;
   $$('#tiles .tile').forEach(el => el.onclick = () => nav('#/chart/' + encodeURIComponent(el.dataset.t)));
   QW.watch(MKT_TILES.map(x => x[0]));
-  prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'}`; });
+  prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'} ${mi('mkt.tiles')} <a class="tiny" href="#/methodology">How numbers are calculated</a>`; });
   indexReturns($('#idxTbl'));
   dataFile('data/market/mechanics.json').then(M => { const el = $('#mxChip'), S = M && M.score; if (!el || !S) return; el.classList.remove('hide'); el.innerHTML = `<div class="notice" style="margin:0">⚡ <b>Market mechanics: <span class="${mxVerdictCls(S.verdict)}">${esc(S.verdict)}</span></b> <span class="small muted">(score ${S.total > 0 ? '+' : ''}${S.total} · ${S.parts.filter(p => p.s < 0).length} headwinds, ${S.parts.filter(p => p.s > 0).length} tailwinds${S.stretched ? ' · stretched setup' : ''})</span> <span class="small">Details →</span></div>`; });
   pulseSection();
@@ -2305,19 +2400,20 @@ async function vChart(t) {
   const st = await tickerStats(t);
   const kv = [];
   const wc = await wlCalc(t, null).catch(() => null);
+  let px = st ? st.last : null;   // latest price: live during the session, else the official close
   if (wc) {
-    const q = await Q.get(t).catch(() => null), Lv = wlLive(wc, q), y0 = Lv.asOf.slice(0, 4) + '-01-01';
+    const q = await Q.get(t).catch(() => null), Lv = wlLive(wc, q), y0 = Lv.asOf.slice(0, 4) + '-01-01'; px = Lv.price;
     const both = (a, b) => `<span class="${cls(a)}">${fmt.pct(a)}</span> <span class="muted">/</span> <span class="${cls(b)}" style="font-weight:500">${fmt.pct(b)}</span>`;
-    kv.push(['YTD <span class="muted tiny">total / price</span>', both(Lv.ret(y0, true), Lv.ret(y0, false))], ['1Y <span class="muted tiny">total / price</span>', both(Lv.retBack(0, 1, true), Lv.retBack(0, 1, false))], ['3Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(3, true), Lv.ann(3, false))], ['5Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(5, true), Lv.ann(5, false))], ['10Y ann. <span class="muted tiny">total / price</span>', both(Lv.ann(10, true), Lv.ann(10, false))], ['TTM dist. yield', isNum(wc.ttmYld) ? (wc.ttmYld * 100).toFixed(2) + '%' : '—']);
-    const yb = $('#ytdBoth'); if (yb) yb.innerHTML = `YTD <b class="${cls(Lv.ret(y0, true))}">${fmt.pct(Lv.ret(y0, true))}</b> total return · <b class="${cls(Lv.ret(y0, false))}">${fmt.pct(Lv.ret(y0, false))}</b> price <span class="muted tiny">(from Dec 31 close ${fmt.p(wc.s.c[wd.before(wc.s.d, y0)])})</span>`;
+    kv.push([`YTD <span class="muted tiny">total / price</span>${mi('ret.todate')}`, both(Lv.ret(y0, true), Lv.ret(y0, false))], [`1Y <span class="muted tiny">total / price</span>${mi('ret.period')}`, both(Lv.retBack(0, 1, true), Lv.retBack(0, 1, false))], [`3Y ann. <span class="muted tiny">total / price</span>${mi('ret.ann')}`, both(Lv.ann(3, true), Lv.ann(3, false))], [`5Y ann. <span class="muted tiny">total / price</span>${mi('ret.ann')}`, both(Lv.ann(5, true), Lv.ann(5, false))], [`10Y ann. <span class="muted tiny">total / price</span>${mi('ret.ann')}`, both(Lv.ann(10, true), Lv.ann(10, false))], ['TTM dist. yield', isNum(wc.ttmYld) ? (wc.ttmYld * 100).toFixed(2) + '%' : '—']);
+    const yb = $('#ytdBoth'); if (yb) yb.innerHTML = `YTD <b class="${cls(Lv.ret(y0, true))}">${fmt.pct(Lv.ret(y0, true))}</b> total return · <b class="${cls(Lv.ret(y0, false))}">${fmt.pct(Lv.ret(y0, false))}</b> price <span class="muted tiny">(from Dec 31 close ${fmt.p(wc.s.c[wd.before(wc.s.d, y0)])})</span>${mi('ret.todate')}`;
   }
-  if (st) kv.push(['52-wk range', `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)}`], ['From 52-wk high', fmt.pct(st.last / st.hi52 - 1, 1)], ['vs SMA 50', fmt.pct(st.sma50 ? st.last / st.sma50 - 1 : null, 1)], ['vs SMA 200', fmt.pct(st.sma200 ? st.last / st.sma200 - 1 : null, 1)], ['RSI 14', fmt.x(st.rsi, 1)], ['Avg vol (3M)', `${fmt.big(st.avgVol)} sh <span class="tiny muted">≈ $${fmt.big(st.avgVol * st.last)}/day</span>`], ['History from', st.first]);
-  if (m.erPct != null) kv.push(['Expense ratio', fmt.w(m.erPct)]);
-  if (m.aum) kv.push(['Assets', '$' + fmt.big(m.aum)]);
+  if (st) kv.push([`52-wk range${mi('hi52.intra')}`, `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)}`], [`52-wk closing range${mi('hi52.close')}`, `${fmt.p(st.lo52c)} – ${fmt.p(st.hi52c)}`], [`From 52-wk high${mi('hi52.intra')}`, fmt.pct(px / st.hi52 - 1, 1)], [`vs SMA 50${mi('sma')}`, fmt.pct(st.sma50 ? px / st.sma50 - 1 : null, 1) + (st.sma50 ? ` <span class="tiny muted">${fmt.p(st.sma50)}</span>` : '')], [`vs SMA 200${mi('sma')}`, fmt.pct(st.sma200 ? px / st.sma200 - 1 : null, 1) + (st.sma200 ? ` <span class="tiny muted">${fmt.p(st.sma200)}</span>` : '')], [`RSI 14${mi('rsi')}`, fmt.x(st.rsi, 1)], [`Avg vol (3M)${mi('avgvol')}`, `${fmt.big(st.avgVol)} sh <span class="tiny muted">≈ $${fmt.big(st.avgVol * px)}/day</span>`], ['History from', st.first]);
+  if (m.erPct != null) kv.push([`Expense ratio${mi('fund.facts')}`, fmt.w(m.erPct)]);
+  if (m.aum) kv.push([`Assets${mi('fund.facts')}`, '$' + fmt.big(m.aum)]);
   if (m.category) kv.push(['Category', esc(m.category)]);
   if (m.sector) kv.push(['Sector', esc(m.sector)]);
-  if (m.mcap) kv.push(['Market cap', '$' + fmt.big(m.mcap)]);
-  if (m.pe) kv.push(['P/E (ttm)', fmt.x(m.pe, 1)]);
+  if (m.mcap) kv.push([`Market cap${mi('fmp.mcap')}`, '$' + fmt.big(m.mcap)]);
+  if (m.pe) kv.push([`P/E (ttm)${mi(['ETF', 'MUTUALFUND'].includes(typeOf(t)) ? 'fund.pe' : 'fmp.ratios')}`, fmt.x(m.pe, 1)]);
   $('#kv').innerHTML = st ? kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('') : `<p class="muted small">Stats appear once the history loads.</p>`;
 }
 /* Daily bars -> weekly or monthly bars (absolute end indexes kept so daily indicators can be sampled) */
@@ -3353,7 +3449,7 @@ async function vFunds(t) {
     <div class="row"><span class="quote-big">${qspan(t, 'p')}</span>${qspan(t, 'both')}</div><div class="small">${qspan(t, 'ext')}</div><div class="small" id="ytdBoth"></div><div class="tiny muted">${qspan(t, 'src')}</div></div>
     <div class="row noprint"><button class="btn sm pri" id="fCust">☰ Customize page</button><a class="btn sm" href="#/chart/${encodeURIComponent(t)}">Chart</a><a class="btn sm" href="#/company/${encodeURIComponent(t)}">◎ Research</a><a class="btn sm" href="#/funds/compare/${encodeURIComponent([t, ...LS.get('dmwp:fcmp', []).filter(x => x !== t)].slice(0, 6).join(','))}">⇄ Compare</a>${isTracked ? '' : `<button class="btn sm pri" id="fTrack">Track holdings daily</button>`}<button class="btn sm" id="fAlert" title="Get an alert when this fund buys or sells">🔔 Holdings alert</button><button class="btn sm" onclick="window.print()">Print</button></div></div>
   <div class="card" data-fsec="facts" style="margin-top:10px"><div class="kv">${[['Type', esc(typeOf(t))], ['Family', esc(m.family || '—')], ['Category', esc(m.category || '—')], ['Expense ratio', m.erPct != null ? fmt.w(m.erPct) : '—'], ['Assets', m.aum ? '$' + fmt.big(m.aum) : '—'], ['Yield', m.yield != null ? fmt.w(m.yield > 1 ? m.yield : m.yield * 100) : '—'], ['Beta (3Y)', fmt.x(m.beta3y)], ['History from', st ? st.first : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div></div>
-  <div class="grid g2" data-fgrid><div class="card" data-fsec="trail"><h2>Trailing returns</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
+  <div class="grid g2" data-fgrid><div class="card" data-fsec="trail"><h2>Trailing returns ${mi('ret.period')}</h2><div class="tbl-wrap"><table class="t"><tr>${['1M', '3M', 'YTD', '1Y', '3Y*', '5Y*', '10Y*'].map(x => `<th>${x}</th>`).join('')}</tr><tr>${st ? ['m1', 'm3', 'ytd', 'y1', 'y3', 'y5', 'y10'].map(k => `<td class="${cls(st[k])}">${fmt.pct(st[k], 1)}</td>`).join('') : ''}</tr></table></div><div class="tiny muted">*annualized · total return</div><div id="fChart" style="height:220px;margin-top:10px"></div></div>
   <div class="card" data-fsec="sector"><h2>Sector mix</h2><div id="fSec"></div></div></div>
   <div class="card" data-fsec="cal"><div class="row between" style="flex-wrap:wrap;gap:6px"><h2>Calendar-year returns <span class="tiny muted">every year on record</span></h2><div class="row"><span class="tiny muted">vs</span><input class="in" id="fCyB" style="width:110px;padding:4px 8px;text-transform:uppercase" placeholder="Benchmark"><button class="btn sm" id="fCyGo">Compare</button></div></div><div id="fCY"><p class="muted small">Loading…</p></div></div>
   ${fundSecHTML()}
@@ -3530,7 +3626,8 @@ async function wlCalc(t, bench) {
   const o = { s, n, last };
   // returns series (daily, total return)
   const r = new Array(n).fill(null); for (let i = 1; i < n; i++) r[i] = ac[i] / ac[i - 1] - 1;
-  const from = (yrs) => { const i0 = wd.before(d, wd.shift(last, 0, yrs)) + 1; return d[0] <= wd.shift(last, 0, yrs) ? Math.max(1, i0) : null; };
+  // first return index of a trailing window; anchored on the close on/before the same date back (same rule as every return column)
+  const from = (yrs) => { const i0 = wd.onOrBefore(d, wd.shift(last, 0, yrs)) + 1; return d[0] <= wd.shift(last, 0, yrs) ? Math.max(1, i0) : null; };
   const std = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
   const vol = yrs => { const i0 = from(yrs); return i0 ? std(r.slice(i0)) * Math.sqrt(252) : null; };
   o.vol1 = vol(1); o.vol3 = vol(3); o.vol5 = vol(5);
@@ -3583,7 +3680,7 @@ async function wlCalc(t, bench) {
   // ATR 14 (Wilder) as % of price
   if (s.h && s.l) { let atr = null; for (let i = Math.max(1, n - 200); i < n; i++) { const tr = Math.max((s.h[i] ?? c[i]) - (s.l[i] ?? c[i]), Math.abs((s.h[i] ?? c[i]) - c[i - 1]), Math.abs((s.l[i] ?? c[i]) - c[i - 1])); atr = atr === null ? tr : (atr * 13 + tr) / 14; } o.atrPct = atr / c[n - 1]; }
   // 52-week range (intraday highs/lows where available)
-  const y0 = Math.max(0, wd.before(d, wd.shift(last, 0, 1)) + 1);
+  const y0 = Math.max(0, wd.onOrBefore(d, wd.shift(last, 0, 1)) + 1);   // same 52-week window as every other page
   const hh = (s.h || c).slice(y0).map((v, i) => v ?? c[y0 + i]), ll = (s.l || c).slice(y0).map((v, i) => v ?? c[y0 + i]);
   o.hi52 = Math.max(...hh); o.lo52 = Math.min(...ll);
   const v = s.v || []; const vv = v.slice(-63).filter(isNum); o.avgVol3m = vv.length ? vv.reduce((a, b) => a + b, 0) / vv.length : null; o.vol = v[n - 1];
@@ -3640,8 +3737,8 @@ const WCOLS = [
   { id: 'avgdvol', g: 'Price & trading', l: 'Avg $ vol 3M', k: 'big$', desc: 'Average daily dollar volume (shares × price), last 3 months — under $1M means thinly traded', get: x => isNum(x.o.avgVol3m) && isNum(x.L.price) ? x.o.avgVol3m * x.L.price : null },
   { id: 'relvol', g: 'Price & trading', l: 'Rel vol', k: 'x', desc: 'Last session volume ÷ 3-month average (above 1.5 = unusual activity)', get: x => x.o.vol && x.o.avgVol3m ? x.o.vol / x.o.avgVol3m : null },
   { id: 'dollarvol', g: 'Price & trading', l: '$ Vol 20D', k: 'big', desc: 'Average daily dollar volume, 20 days (liquidity)', get: x => x.o.dollarVol },
-  { id: 'hi52', g: 'Price & trading', l: '52W high', k: 'p', desc: '52-week high', get: x => x.o.hi52 },
-  { id: 'lo52', g: 'Price & trading', l: '52W low', k: 'p', desc: '52-week low', get: x => x.o.lo52 },
+  { id: 'hi52', g: 'Price & trading', l: '52W high', k: 'p', desc: '52-week high (intraday highs, from FMP daily bars)', get: x => x.o.hi52 },
+  { id: 'lo52', g: 'Price & trading', l: '52W low', k: 'p', desc: '52-week low (intraday lows, from FMP daily bars)', get: x => x.o.lo52 },
   { id: 'offhi', g: 'Price & trading', l: 'vs 52W hi', k: 'pct', c: 1, desc: '% below the 52-week high', get: x => x.L.price / x.o.hi52 - 1 },
   { id: 'offlo', g: 'Price & trading', l: 'vs 52W lo', k: 'pct', c: 1, desc: '% above the 52-week low', get: x => x.L.price / x.o.lo52 - 1 },
   { id: 'range52', g: 'Price & trading', l: '52W range', k: 'bar', desc: 'Where the price sits in its 52-week range', get: x => (x.L.price - x.o.lo52) / ((x.o.hi52 - x.o.lo52) || 1) },
@@ -3919,7 +4016,7 @@ async function vWatch() {
   await draw();
   { const route0 = location.hash; metaFill(wl.tickers).then(n => { if (n && location.hash === route0) draw(); }); }   // names for tickers loaded on demand
   $('#wlCsv').onclick = () => { const L = WL_LAST; if (!L) return; const lines = [['Ticker', 'Name', ...L.cols.map(L.label)].join(',')].concat(L.data.map(r => [r.t, '"' + (nameOf(r.t) || '').replace(/"/g, '""') + '"', ...L.cols.map((c, i) => { const v = r.vals ? r.vals[i] : ''; return c.k === 'spark' || c.k === 'day' ? '' : isNum(v) ? (['pct', 'pctn'].includes(c.k) ? (v * 100).toFixed(4) : v) : '"' + String(v ?? '').replace(/"/g, '""') + '"'; })].join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `${wl.name} - ${view.name}.csv`; a.click(); };
-  const setNote = () => { const el = $('#wlNote'); if (el) el.innerHTML = `${tr ? 'Returns are total return (dividends reinvested)' : 'Returns are price only'}; 1Y and longer use the same calendar date, and 2Y+ are annualized. ${(() => { const st = FMPX.status(); return FMPX.key() || !WS.settings.finnhub ? (st.ok ? st.msg : `<b class="down">⚠ ${esc(st.msg)}</b>`) : 'Prices refresh every 20 seconds (Finnhub) and are folded into today\'s WTD/MTD/QTD/YTD.'; })()} Mutual funds show end-of-day NAV. Hover or long-press a column header to see what it means. Relative and beta columns use ${esc(bench)}.`; }; setNote();
+  const setNote = () => { const el = $('#wlNote'); if (el) el.innerHTML = `${tr ? 'Returns are total return (dividends reinvested)' : 'Returns are price only'}; 1Y and longer use the same calendar date, and 2Y+ are annualized. How each column is calculated: returns ${mi('ret.period')} risk ${mi('vol')} technicals ${mi('sma')} 52-week ${mi('hi52.intra')} · <a href="#/methodology">all methods</a>. ${(() => { const st = FMPX.status(); return FMPX.key() || !WS.settings.finnhub ? (st.ok ? st.msg : `<b class="down">⚠ ${esc(st.msg)}</b>`) : 'Prices refresh every 20 seconds (Finnhub) and are folded into today\'s WTD/MTD/QTD/YTD.'; })()} Mutual funds show end-of-day NAV. Hover or long-press a column header to see what it means. Relative and beta columns use ${esc(bench)}.`; }; setNote();
   QW.watch(wl.tickers);
   clearInterval(window._wlT); window._wlT = setInterval(() => { if (location.hash !== route) return clearInterval(window._wlT); draw().then(setNote); }, 20000);
   if (missing.length) { $('#wlNote').insertAdjacentHTML('beforebegin', '<div id="wlLoad"></div>'); loadPanel($('#wlLoad'), missing, () => { for (const t of missing) for (const k of Object.keys(WLC)) if (k.startsWith(t + '|')) delete WLC[k]; vWatch(); }); }
@@ -4779,7 +4876,7 @@ function coOverview(t, R, el) {
   const p = R.profile || {}, q = R.quote || {}, ra = R.ratios || {}, me = R.metrics || {}, sc = R.scores || {}, dc = R.dcf || {}, fl = R.float || {};
   const px = q.price ?? p.price, dcf = N(dc.dcf);
   const kv = [['Sector', esc(p.sector || '—')], ['Industry', esc(p.industry || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['Enterprise value', usdB(me.enterpriseValueTTM)],
-    ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : esc(p.range || '—')], ['50D / 200D avg', isNum(q.priceAvg50) ? `${fmt.p(q.priceAvg50)} / ${fmt.p(q.priceAvg200)}` : '—'],
+    ['52-wk range' + mi('hi52.intra'), '<span id="coHi52">…</span>'], ['50D / 200D avg' + mi('sma'), '<span id="coSma">…</span>'],
     ['Beta', fmt.x(p.beta)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ['PEG', fmt.x(ra.priceToEarningsGrowthRatioTTM)], ['Fwd PEG', fmt.x(ra.forwardPriceToEarningsGrowthRatioTTM)],
     ['P/B', fmt.x(ra.priceToBookRatioTTM)], ['P/S', fmt.x(ra.priceToSalesRatioTTM)], ['P/FCF', fmt.x(ra.priceToFreeCashFlowRatioTTM, 1)], ['EV/EBITDA', fmt.x(me.evToEBITDATTM, 1)], ['EV/Sales', fmt.x(me.evToSalesTTM)],
     ['Earnings yield', frac(me.earningsYieldTTM)], ['FCF yield', frac(me.freeCashFlowYieldTTM)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Dividend / share', fmt.p(ra.dividendPerShareTTM)], ['Payout ratio', frac(ra.dividendPayoutRatioTTM)],
@@ -4788,9 +4885,11 @@ function coOverview(t, R, el) {
     ['Altman Z', fmt.x(sc.altmanZScore) + zone(sc.altmanZScore)], ['Piotroski F', isNum(sc.piotroskiScore) ? sc.piotroskiScore + ' / 9' : '—'],
     ['DCF value', isNum(dcf) ? `${fmt.p(dcf)}${isNum(px) ? ` <span class="tiny ${cls(dcf / px - 1)}">${fmt.pct(dcf / px - 1, 0)}</span>` : ''}` : '—'],
     ['Shares out', fmt.big(fl.outstandingShares)], ['Float', isNum(fl.freeFloat) ? fl.freeFloat.toFixed(1) + '%' : '—'], ['Employees', isNum(p.fullTimeEmployees) ? (+p.fullTimeEmployees).toLocaleString() : fmt.big(N(p.fullTimeEmployees))], ['Employees (10-K trend)', (() => { const e = (R.employees || []).filter(x => isNum(x.employeeCount)); return e.length > 1 ? `${(+e[0].employeeCount).toLocaleString()} <span class="tiny ${cls(e[0].employeeCount / e[1].employeeCount - 1)}">${fmt.pct(e[0].employeeCount / e[1].employeeCount - 1, 0)} vs prior</span>` : '—'; })()],
-    ['Return 1M / 1Y / 5Y', R.priceChg ? ['1M', '1Y', '5Y'].map(k => isNum(R.priceChg[k]) ? `<span class="${cls(R.priceChg[k])}">${fmt.pct(R.priceChg[k] / 100, 0)}</span>` : '—').join(' / ') : '—'],
+    ['Total return 1M / 1Y / 5Y ann.' + mi('ret.period'), '<span id="coRet">…</span>'],
     ['ESG risk rating', (R.esg || [])[0] ? `${esc(R.esg[0].ESGRiskRating || '—')} <span class="tiny muted">${esc(R.esg[0].industryRank || '')} · FY${esc(R.esg[0].fiscalYear || '')}</span>` : '—'],
     ['CEO', esc(p.ceo || '—')], ['IPO', dshort(p.ipoDate)], ['Exchange', esc(p.exchange || '—')], ['Country', esc(p.country || '—')]];
+  const MI = { 'Market cap': 'fmp.mcap', 'Enterprise value': 'fmp.ratios', 'Altman Z': 'fmp.dcf', 'Piotroski F': 'fmp.dcf', 'DCF value': 'fmp.dcf', 'Beta': 'fmp.ratios', 'Employees (10-K trend)': 'emp', 'ESG risk rating': 'fmp.estimates' };
+  kv.forEach(r => { const k = String(r[0]); if (/ⓘ|class="mi"/.test(k)) return; const key = MI[k] || (/P\/E|PEG|P\/B|P\/S|P\/FCF|EV\/|yield|margin|ROE|ROIC|ROA|Debt|debt|ratio|coverage|Dividend|Payout/i.test(k) ? 'fmp.ratios' : null); if (key) r[0] = k + mi(key); });
   const peers = (R.peers || []).filter(x => x.symbol && !/\.[A-Z]+$/.test(x.symbol));
   const execs = R.execs || [];
   const yrs = [...new Set((R.comp || []).map(c => c.year))].sort((a, b) => b - a), cy = yrs[0];
@@ -4804,6 +4903,16 @@ function coOverview(t, R, el) {
   <div class="card"><h2>Executive pay${cy ? ' · ' + cy : ''}</h2>${tbl(['*Name', 'Salary', 'Bonus + incentive', 'Stock', 'Total'], comp.slice(0, 10).map(c => tr([esc(String(c.nameAndPosition || '').slice(0, 60)), usdB(c.salary), usdB((c.bonus || 0) + (c.incentivePlanCompensation || 0)), usdB((c.stockAward || 0) + (c.optionAward || 0)), `<b>${usdB(c.total)}</b>`])), 'No proxy compensation data.')}</div></div>
   ${srcLine(R)}`;
   coPriceChart(t, $('#coPx'));
+  coToolStats(t);
+}
+/* returns, closing 52-week range and moving averages on the company page come from the same engine as the chart
+   and watchlists (tool math on FMP daily closes), so every page agrees */
+async function coToolStats(t) {
+  const s = await fcSeries(t).catch(() => null); if (!s) { ['#coHi52', '#coSma', '#coRet'].forEach(id => { if ($(id)) $(id).textContent = '—'; }); return; }
+  const st = await tickerStats(t), wc = await wlCalc(t, null).catch(() => null), q = await Q.get(t).catch(() => null), Lv = wc ? wlLive(wc, q) : null, px = Lv ? Lv.price : st && st.last;
+  if ($('#coHi52') && st) $('#coHi52').innerHTML = `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)} <span class="tiny muted">closing ${fmt.p(st.lo52c)} – ${fmt.p(st.hi52c)}</span>`;
+  if ($('#coSma') && st) $('#coSma').innerHTML = `${fmt.p(st.sma50)} / ${fmt.p(st.sma200)} <span class="tiny muted">price ${st.sma50 ? fmt.pct(px / st.sma50 - 1, 1) : '—'} / ${st.sma200 ? fmt.pct(px / st.sma200 - 1, 1) : '—'}</span>`;
+  if ($('#coRet') && Lv) $('#coRet').innerHTML = [Lv.retBack(1, 0, true), Lv.retBack(0, 1, true), Lv.ann(5, true)].map(v => `<span class="${cls(v)}">${fmt.pct(v, 1)}</span>`).join(' / ');
 }
 async function coPriceChart(t, box) {
   let x = [], y = [];
@@ -5813,7 +5922,7 @@ async function fcFacts(t) {
   return M;
 }
 function fcRisk(s, bench, years = 3) {
-  const n = s.d.length, start = ymd(new Date(Date.parse(s.d[n - 1]) - years * 365.25 * 864e5)), i0 = Math.max(1, s.d.findIndex(d => d >= start));
+  const n = s.d.length, start = wd.shift(s.d[n - 1], 0, years), i0 = Math.max(1, wd.onOrBefore(s.d, start) + 1);   // same calendar anchor as the return columns
   if (n - i0 < 200 || s.d[0] > start) return null;
   const r = []; for (let i = i0; i < n; i++) r.push(s.ac[i] / s.ac[i - 1] - 1);
   const mu = r.reduce((a, x) => a + x, 0) / r.length, vol = Math.sqrt(r.reduce((a, x) => a + (x - mu) ** 2, 0) / (r.length - 1) * 252);
@@ -6146,10 +6255,10 @@ const FS_RENDER = {
     const st = await tickerStats(t).catch(() => null), s = C.s, n = s.d.length;
     const v = (s.v || []).slice(-63).filter(isNum), av = fsMean(v), adv = av ? av * s.c[n - 1] : null;
     const mf = typeOf(t) === 'MUTUALFUND', p = q && q.p, nav = mf ? p : info && isNum(info.nav) ? info.nav : m.nav;
-    if (mf) { el.innerHTML = `<div class="kv"><div>NAV<b>${fmt.p(p)}</b></div><div>NAV date<b>${dshort(s.d[n - 1])}</b></div><div>52-week range (NAV)<b>${st ? fmt.p(st.lo52) + ' – ' + fmt.p(st.hi52) : '—'}</b></div><div>Holdings count<b>${info && info.holdingsCount ? info.holdingsCount.toLocaleString() : '—'}</b></div></div><p class="tiny muted">Mutual funds trade once a day at NAV: no premium/discount, bid/ask spread or intraday volume. Orders placed before the ${etClock(960)} cutoff get that day's NAV.</p>`; return; }
+    if (mf) { el.innerHTML = `<div class="kv"><div>NAV<b>${fmt.p(p)}</b></div><div>NAV date<b>${dshort(s.d[n - 1])}</b></div><div>52-week range (NAV)${mi('hi52.intra')}<b>${st ? fmt.p(st.lo52) + ' – ' + fmt.p(st.hi52) : '—'}</b></div><div>Holdings count<b>${info && info.holdingsCount ? info.holdingsCount.toLocaleString() : '—'}</b></div></div><p class="tiny muted">Mutual funds trade once a day at NAV: no premium/discount, bid/ask spread or intraday volume. Orders placed before the ${etClock(960)} cutoff get that day's NAV.</p>`; return; }
     el.innerHTML = `<div class="kv"><div>Price<b>${fmt.p(p)}</b></div><div>NAV<b>${fmt.p(nav)}</b></div><div>Premium / discount<b class="${cls(isNum(p) && nav ? p / nav - 1 : null)}">${isNum(p) && nav ? fmt.pct(p / nav - 1, 2) : '—'}</b></div>
       <div>Avg daily volume (3M)<b>${av ? Math.round(av).toLocaleString() + ' sh' : '—'}</b></div><div>Avg $ traded per day<b>${adv ? '$' + fmt.big(adv) : '—'}</b></div><div>Liquidity<b class="${adv && adv < 1e6 ? 'down' : 'up'}">${!adv ? '—' : adv < 1e6 ? 'Thin — use limit orders' : adv < 2e7 ? 'Moderate' : 'Deep'}</b></div>
-      <div>Today's range<b>${q && isNum(q.l) ? fmt.p(q.l) + ' – ' + fmt.p(q.h) : '—'}</b></div><div>52-week range (price)<b>${st ? fmt.p(st.lo52) + ' – ' + fmt.p(st.hi52) : '—'}</b></div><div>Holdings count<b>${info && info.holdingsCount ? info.holdingsCount.toLocaleString() : '—'}</b></div></div>
+      <div>Today's range<b>${q && isNum(q.l) ? fmt.p(q.l) + ' – ' + fmt.p(q.h) : '—'}</b></div><div>52-week range (price)${mi('hi52.intra')}<b>${st ? fmt.p(st.lo52) + ' – ' + fmt.p(st.hi52) : '—'}</b></div><div>Holdings count<b>${info && info.holdingsCount ? info.holdingsCount.toLocaleString() : '—'}</b></div></div>
       <p class="tiny muted">${typeOf(t) === 'MUTUALFUND' ? 'Mutual funds trade once a day at NAV, so there is no premium/discount or intraday volume.' : 'An ETF\'s price can drift from its NAV, especially in thinly traded or bond/international funds. For funds trading under ~$1M a day, use limit orders; the underlying holdings\' liquidity matters more than the ETF\'s own volume.'}</p>`;
   },
 };
@@ -7109,10 +7218,10 @@ const JV_METRICS = [
   // quote
   ['price', /\b(stock |share )?price\b|\btrading at\b|\bquote\b|\bwhere is .* trading\b/, JVS('quote', ['price', 'change', 'changePercentage', 'previousClose', 'timestamp']), 'Price'],
   ['mcap', /\bmarket cap(italization)?\b|\bmkt cap\b|\bhow big is\b|\bvaluation\b(?! ratio)/, JVS('quote', ['marketCap']), 'Market cap'],
-  ['range52', /52[- ]?(week|wk)|year(ly)? high|year(ly)? low|all[- ]time high/, JVS('quote', ['yearHigh', 'yearLow', 'price']), '52-week range'],
+  ['range52', /52[- ]?(week|wk)|year(ly)? high|year(ly)? low|all[- ]time high/, JVS('tooltech', null), '52-week range & technicals'],
   ['volume', /\bvolume\b/, JVS('quote', ['volume', 'price']), 'Volume'],
-  ['ma', /moving average|\b(50|200)[- ]?day\b|\bsma\b/, JVS('quote', ['price', 'priceAvg50', 'priceAvg200']), 'Moving averages'],
-  ['returns', /\breturns?\b|\bperformance\b|\bhow (much )?(has|is|did) .* (up|down|done|perform)|\bytd\b|year to date|\bup this year\b|\bdown this year\b/, JVS('stock-price-change', ['1D', '5D', '1M', '3M', '6M', 'ytd', '1Y', '3Y', '5Y', '10Y']), 'Price returns (%)'],
+  ['ma', /moving average|\b(50|200)[- ]?day\b|\bsma\b|\brsi\b|technicals?|overbought|oversold/, JVS('tooltech', null), 'Moving averages & technicals'],
+  ['returns', /\breturns?\b|\bperformance\b|\bhow (much )?(has|is|did) .* (up|down|done|perform)|\bytd\b|year to date|\bup this year\b|\bdown this year\b|\bcagr\b|annualized/, JVS('toolret', null), 'Returns'],
   // valuation TTM
   ['pe', /\bp\/?e\b|price[- ]to[- ]earnings|\bpe ratio\b|earnings multiple/, JVS('ratios-ttm', ['priceToEarningsRatioTTM']), 'P/E (TTM)'],
   ['fpe', /forward (p\/?e|pe|earnings multiple)/, JVS('fpe', ['forwardPE']), 'Forward P/E'],
@@ -7304,6 +7413,7 @@ async function jvIndexPlan(q) {
   for (const [k, , s, label] of hits.slice(0, 6)) {
     if (s.ep === 'filings') { steps.push({ ep: 'filings', p: { symbol: T[0] }, label: 'SEC filings', kind: 'link' }); continue; }
     if (s.ep === 'transcript') { const kw = (ql.match(/(?:about|on|regarding|mention(?:ed|s)?|say(?:ing)?|said)\s+["']?([a-z0-9 &\-]{2,40}?)["']?(?:\?|$| in | on the| during| last| this)/) || [])[1]; steps.push({ ep: 'transcript', p: { symbol: T[0] }, filter: { keyword: kw ? kw.replace(/^(about|on|regarding|the)\s+/, '').trim() : null, year: per.year, quarter: per.quarter }, label: `${T[0]} earnings call`, kind: 'transcript' }); continue; }
+    if (s.ep === 'toolret' || s.ep === 'tooltech') { for (const t of T) steps.push({ ep: s.ep, p: { symbol: t }, label: `${t} ${label.toLowerCase()}`, method: s.ep === 'toolret' ? 'ret.period' : 'sma' }); continue; }
     if (s.ep === 'fpe') { for (const t of T) steps.push({ ep: 'fpe', p: { symbol: t }, label: `${t} forward P/E`, fields: ['forwardPE', 'price', 'nextFyEps', 'fiscalYear'] }); continue; }
     if (s.st) {   // statements: one step per ticker
       const quarterly = per.per === 'quarter';
@@ -7387,6 +7497,7 @@ async function jvRun(plan) {
       if (s.ep === 'filings' || s.kind === 'link') { s.ok = true; s.rows = []; continue; }
       if (s.ep === 'transcript') { await jvTranscriptStep(s); continue; }
       if (s.ep === 'fpe') { await jvFpe(s); continue; }
+      if (s.ep === 'toolret' || s.ep === 'tooltech') { await jvTool(s); continue; }
       const p = jvFillDates(s.p);
       let syms = s.each || null, all = [];
       if (syms) { for (const t of syms) { const r = await jvFetch(s.ep, { ...p, symbol: t }); all.push(...r.rows); s.via = r.via; } }
@@ -7414,6 +7525,32 @@ function jvSegRows(rows, f) {   // FMP segmentation: [{date, fiscalYear, data:{s
   const out = [];
   for (const r of rows.slice(0, f.year ? 20 : (f.last || 3))) { if (f.year && +r.fiscalYear !== +f.year) continue; for (const [k, v] of Object.entries(r.data || {})) out.push({ fiscalYear: r.fiscalYear, date: r.date, segment: k, revenue: v }); }
   return out;
+}
+/* returns and technicals from the same engine as the chart and watchlists (tool math on FMP daily closes) */
+async function jvTool(s) {
+  const t = s.p.symbol, ser = await fcSeries(t).catch(() => null);
+  if (!ser) { s.ok = false; s.rows = []; s.err = FMPX.on() ? 'No price history for this ticker.' : 'Price history for tickers the robot doesn\'t track needs an FMP key in this browser.'; return; }
+  const wc = await wlCalc(t, null), q = await Q.get(t).catch(() => null), L = wlLive(wc, q), d = ser.d, c = ser.c;
+  s.via = 'Calculated by the tool from FMP daily closes' + (L.f !== 1 ? ' + live FMP price' : '');
+  if (s.ep === 'toolret') {
+    const y0 = L.asOf.slice(0, 4) + '-01-01', row = (period, tr, pr, i, ann) => ({ period, totalReturn: tr, priceReturn: pr, from: i >= 0 ? d[i] : null, startClose: i >= 0 ? c[i] : null, annualized: ann ? 'yes' : '' });
+    const back = (m, y) => wd.onOrBefore(d, wd.shift(L.asOf, m, y));
+    const n = d.length, i1 = L.asOf > wc.last ? n - 1 : n - 2;
+    s.rows = [row('1D', q && isNum(q.pct) ? null : null, null, i1), row('1M', L.retBack(1, 0, true), L.retBack(1, 0, false), back(1, 0)), row('3M', L.retBack(3, 0, true), L.retBack(3, 0, false), back(3, 0)), row('6M', L.retBack(6, 0, true), L.retBack(6, 0, false), back(6, 0)),
+      row('YTD', L.ret(y0, true), L.ret(y0, false), wd.before(d, y0)), row('1Y', L.retBack(0, 1, true), L.retBack(0, 1, false), back(0, 1)),
+      row('3Y', L.ann(3, true), L.ann(3, false), back(0, 3), 1), row('5Y', L.ann(5, true), L.ann(5, false), back(0, 5), 1), row('10Y', L.ann(10, true), L.ann(10, false), back(0, 10), 1)];
+    const r1 = s.rows[0]; r1.priceReturn = L.price / c[i1] - 1; r1.totalReturn = wc.s.ac[n - 1] * L.f / wc.s.ac[i1] - 1;
+    s.rows = s.rows.filter(r => isNum(r.totalReturn) || isNum(r.priceReturn));
+    s.fields = ['period', 'totalReturn', 'priceReturn', 'annualized', 'from', 'startClose'];
+    s.note = `Latest price ${fmt.p(L.price)} as of ${L.asOf}. 3Y+ are annualized (CAGR).`;
+  } else {
+    const st = await tickerStats(t), fq = FMPX.on() ? await FMPX.one('quote', { symbol: t }, 60e3) : null;
+    s.rows = [{ price: L.price, sma50: st.sma50, vsSma50: st.sma50 ? L.price / st.sma50 - 1 : null, sma200: st.sma200, vsSma200: st.sma200 ? L.price / st.sma200 - 1 : null, rsi14: st.rsi,
+      high52w: st.hi52, low52w: st.lo52, fromHigh52w: L.price / st.hi52 - 1, high52wClose: st.hi52c, low52wClose: st.lo52c, ...(fq ? { high52wFMPquote: fq.yearHigh, low52wFMPquote: fq.yearLow } : {}) }];
+    s.fields = Object.keys(s.rows[0]);
+    s.note = 'SMA = simple average of daily closes; RSI = Wilder 14-day; 52-week high/low from daily intraday highs/lows (closing range alongside); FMP\'s own quote range shown as a cross-check.';
+  }
+  s.ok = s.rows.length > 0;
 }
 async function jvFpe(s) {
   const t = s.p.symbol, [qt, est] = await Promise.all([jvFetch('quote', { symbol: t }), jvFetch('analyst-estimates', { symbol: t, period: 'annual', limit: 6 })]);
@@ -7455,6 +7592,8 @@ function jvFmt(k, v) {
   if (typeof v === 'boolean') return v ? 'yes' : 'no';
   if (!isNum(v)) return esc(JSON.stringify(v).slice(0, 120));
   if (k === 'timestamp') return esc(new Date(v > 1e11 ? v : v * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
+  if (/^(totalReturn|priceReturn|vsSma50|vsSma200|fromHigh52w)$/.test(k)) return `<span class="${cls(v)}">${fmt.pct(v, 2)}</span>`;
+  if (k === 'rsi14') return v.toFixed(1);
   if (/^(changePercentage|changesPercentage|averageChange|weightPercentage|percentOfClass|value|freeFloat|1D|5D|1M|3M|6M|ytd|1Y|3Y|5Y|10Y|max|year\d+|month\d+)$/.test(k)) return (k.match(/^(1D|5D|1M|3M|6M|ytd|1Y|3Y|5Y|10Y|max|changePercentage|changesPercentage|averageChange)$/) ? `<span class="${cls(v)}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>` : v.toFixed(2) + (k === 'value' ? '' : '%'));
   if (/Margin|Yield|Growth|returnOn|ROE|payoutRatio|PayoutRatio|ToRevenue/i.test(k) && Math.abs(v) < 5) return (v * 100).toFixed(1) + '%';
   if (/price|Price|eps|Eps|dcf|target|Target|dividend|nav|PerShare/i.test(k) && Math.abs(v) < 1e5) return fmt.p(v);
@@ -7462,7 +7601,7 @@ function jvFmt(k, v) {
   if (/Ratio|TTM|PE|beta|Score|ratio|forward/i.test(k)) return v.toFixed(2);
   return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(2);
 }
-const jvLbl = k => ({ priceToEarningsRatioTTM: 'P/E (TTM)', forwardPE: 'Forward P/E', nextFyEps: 'Next FY EPS (consensus)', changePercentage: 'Change %', changesPercentage: 'Change %', epsDiluted: 'EPS (diluted)', weightedAverageShsOutDil: 'Diluted shares', evToEBITDATTM: 'EV/EBITDA', targetConsensus: 'Consensus target', fiscalYear: 'Fiscal year', yearHigh: '52-wk high', yearLow: '52-wk low', priceAvg50: '50-day avg', priceAvg200: '200-day avg', ytd: 'YTD' })[k]
+const jvLbl = k => ({ totalReturn: 'Total return', priceReturn: 'Price return', startClose: 'Start close', from: 'From (close on)', sma50: 'SMA 50', sma200: 'SMA 200', vsSma50: 'vs SMA 50', vsSma200: 'vs SMA 200', rsi14: 'RSI 14', high52w: '52-wk high', low52w: '52-wk low', high52wClose: '52-wk closing high', low52wClose: '52-wk closing low', fromHigh52w: 'From 52-wk high', high52wFMPquote: 'FMP quote 52-wk high (check)', low52wFMPquote: 'FMP quote 52-wk low (check)', priceToEarningsRatioTTM: 'P/E (TTM)', forwardPE: 'Forward P/E', nextFyEps: 'Next FY EPS (consensus)', changePercentage: 'Change %', changesPercentage: 'Change %', epsDiluted: 'EPS (diluted)', weightedAverageShsOutDil: 'Diluted shares', evToEBITDATTM: 'EV/EBITDA', targetConsensus: 'Consensus target', fiscalYear: 'Fiscal year', yearHigh: '52-wk high', yearLow: '52-wk low', priceAvg50: '50-day avg', priceAvg200: '200-day avg', ytd: 'YTD' })[k]
   || k.replace(/TTM$/, ' (TTM)').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
 function jvStepHTML(s, i) {
   const head = `<h3 style="margin:0 0 6px">${esc(s.label || s.ep)}</h3>`;
@@ -7473,7 +7612,8 @@ function jvStepHTML(s, i) {
   const hasSrc = s.rows.some(r => r._src);
   const rows = s.rows.map(r => tr([...cols.map((k, j) => j === 0 ? jvFmt(k, r[k]) : typeof r[k] === 'string' && !/^https?:/.test(r[k]) ? L(jvFmt(k, r[k])) : jvFmt(k, r[k])), ...(hasSrc ? [r._src ? L(`<a href="${esc(r._src.url)}" target="_blank" rel="noopener">${esc(r._src.form)} ↗</a>`) : '—'] : [])]));
   const one = s.rows.length === 1 && cols.length <= 3;
-  const src = [`Source: ${esc(s.via || 'FMP')} · <code>${esc(s.ep)}</code>`, s.note ? esc(s.note) : '', s.p && s.p.symbol && !String(s.p.symbol).includes(',') && !/^\^/.test(s.p.symbol) ? `<a href="#/events/search/${encodeURIComponent(s.p.symbol)}">${esc(s.p.symbol)} filings</a> · <a href="https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(s.p.symbol)}" target="_blank" rel="noopener">EDGAR ↗</a>` : ''].filter(Boolean).join(' · ');
+  const MK = s.method || ({ 'ratios-ttm': 'fmp.ratios', 'key-metrics-ttm': 'fmp.ratios', 'key-metrics': 'fmp.ratios', 'income-statement': 'fmp.statements', 'balance-sheet-statement': 'fmp.statements', 'cash-flow-statement': 'fmp.statements', 'financial-growth': 'fmp.statements', 'analyst-estimates': 'fmp.estimates', 'price-target-consensus': 'fmp.estimates', 'grades-consensus': 'fmp.estimates', 'grades-historical': 'fmp.estimates', 'discounted-cash-flow': 'fmp.dcf', 'financial-scores': 'fmp.dcf', fpe: 'fpe', 'etf/info': 'fund.facts', quote: 'price.last', 'historical-employee-count': 'emp' })[s.ep];
+  const src = [`Source: ${esc(s.via || 'FMP')} · <code>${esc(/^tool/.test(s.ep) ? 'calculated' : s.ep)}</code>${MK ? ' ' + mi(MK) : ''}`, s.note ? esc(s.note) : '', s.p && s.p.symbol && !String(s.p.symbol).includes(',') && !/^\^/.test(s.p.symbol) ? `<a href="#/events/search/${encodeURIComponent(s.p.symbol)}">${esc(s.p.symbol)} filings</a> · <a href="https://www.sec.gov/edgar/browse/?CIK=${encodeURIComponent(s.p.symbol)}" target="_blank" rel="noopener">EDGAR ↗</a>` : ''].filter(Boolean).join(' · ');
   return `<div class="card">${head}${one ? `<div class="kv">${cols.map(k => `<div>${esc(jvLbl(k))}<b>${jvFmt(k, s.rows[0][k])}</b></div>`).join('')}</div>` : tbl([...cols.map((k, j) => (j ? '' : '*') + esc(jvLbl(k))), ...(hasSrc ? ['*Primary source'] : [])], rows)}<p class="tiny muted" style="margin-top:6px">${src}</p></div>`;
 }
 /* deterministic one-line answer for simple results */
@@ -8340,7 +8480,7 @@ const TK = {
 };
 
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, setup: vSetup, more: vMore };
+const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
 const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];
 function editionNav() {

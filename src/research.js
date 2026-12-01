@@ -83,7 +83,7 @@ function coOverview(t, R, el) {
   const p = R.profile || {}, q = R.quote || {}, ra = R.ratios || {}, me = R.metrics || {}, sc = R.scores || {}, dc = R.dcf || {}, fl = R.float || {};
   const px = q.price ?? p.price, dcf = N(dc.dcf);
   const kv = [['Sector', esc(p.sector || '—')], ['Industry', esc(p.industry || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['Enterprise value', usdB(me.enterpriseValueTTM)],
-    ['52-wk range', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : esc(p.range || '—')], ['50D / 200D avg', isNum(q.priceAvg50) ? `${fmt.p(q.priceAvg50)} / ${fmt.p(q.priceAvg200)}` : '—'],
+    ['52-wk range' + mi('hi52.intra'), '<span id="coHi52">…</span>'], ['50D / 200D avg' + mi('sma'), '<span id="coSma">…</span>'],
     ['Beta', fmt.x(p.beta)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ['PEG', fmt.x(ra.priceToEarningsGrowthRatioTTM)], ['Fwd PEG', fmt.x(ra.forwardPriceToEarningsGrowthRatioTTM)],
     ['P/B', fmt.x(ra.priceToBookRatioTTM)], ['P/S', fmt.x(ra.priceToSalesRatioTTM)], ['P/FCF', fmt.x(ra.priceToFreeCashFlowRatioTTM, 1)], ['EV/EBITDA', fmt.x(me.evToEBITDATTM, 1)], ['EV/Sales', fmt.x(me.evToSalesTTM)],
     ['Earnings yield', frac(me.earningsYieldTTM)], ['FCF yield', frac(me.freeCashFlowYieldTTM)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Dividend / share', fmt.p(ra.dividendPerShareTTM)], ['Payout ratio', frac(ra.dividendPayoutRatioTTM)],
@@ -92,9 +92,11 @@ function coOverview(t, R, el) {
     ['Altman Z', fmt.x(sc.altmanZScore) + zone(sc.altmanZScore)], ['Piotroski F', isNum(sc.piotroskiScore) ? sc.piotroskiScore + ' / 9' : '—'],
     ['DCF value', isNum(dcf) ? `${fmt.p(dcf)}${isNum(px) ? ` <span class="tiny ${cls(dcf / px - 1)}">${fmt.pct(dcf / px - 1, 0)}</span>` : ''}` : '—'],
     ['Shares out', fmt.big(fl.outstandingShares)], ['Float', isNum(fl.freeFloat) ? fl.freeFloat.toFixed(1) + '%' : '—'], ['Employees', isNum(p.fullTimeEmployees) ? (+p.fullTimeEmployees).toLocaleString() : fmt.big(N(p.fullTimeEmployees))], ['Employees (10-K trend)', (() => { const e = (R.employees || []).filter(x => isNum(x.employeeCount)); return e.length > 1 ? `${(+e[0].employeeCount).toLocaleString()} <span class="tiny ${cls(e[0].employeeCount / e[1].employeeCount - 1)}">${fmt.pct(e[0].employeeCount / e[1].employeeCount - 1, 0)} vs prior</span>` : '—'; })()],
-    ['Return 1M / 1Y / 5Y', R.priceChg ? ['1M', '1Y', '5Y'].map(k => isNum(R.priceChg[k]) ? `<span class="${cls(R.priceChg[k])}">${fmt.pct(R.priceChg[k] / 100, 0)}</span>` : '—').join(' / ') : '—'],
+    ['Total return 1M / 1Y / 5Y ann.' + mi('ret.period'), '<span id="coRet">…</span>'],
     ['ESG risk rating', (R.esg || [])[0] ? `${esc(R.esg[0].ESGRiskRating || '—')} <span class="tiny muted">${esc(R.esg[0].industryRank || '')} · FY${esc(R.esg[0].fiscalYear || '')}</span>` : '—'],
     ['CEO', esc(p.ceo || '—')], ['IPO', dshort(p.ipoDate)], ['Exchange', esc(p.exchange || '—')], ['Country', esc(p.country || '—')]];
+  const MI = { 'Market cap': 'fmp.mcap', 'Enterprise value': 'fmp.ratios', 'Altman Z': 'fmp.dcf', 'Piotroski F': 'fmp.dcf', 'DCF value': 'fmp.dcf', 'Beta': 'fmp.ratios', 'Employees (10-K trend)': 'emp', 'ESG risk rating': 'fmp.estimates' };
+  kv.forEach(r => { const k = String(r[0]); if (/ⓘ|class="mi"/.test(k)) return; const key = MI[k] || (/P\/E|PEG|P\/B|P\/S|P\/FCF|EV\/|yield|margin|ROE|ROIC|ROA|Debt|debt|ratio|coverage|Dividend|Payout/i.test(k) ? 'fmp.ratios' : null); if (key) r[0] = k + mi(key); });
   const peers = (R.peers || []).filter(x => x.symbol && !/\.[A-Z]+$/.test(x.symbol));
   const execs = R.execs || [];
   const yrs = [...new Set((R.comp || []).map(c => c.year))].sort((a, b) => b - a), cy = yrs[0];
@@ -108,6 +110,16 @@ function coOverview(t, R, el) {
   <div class="card"><h2>Executive pay${cy ? ' · ' + cy : ''}</h2>${tbl(['*Name', 'Salary', 'Bonus + incentive', 'Stock', 'Total'], comp.slice(0, 10).map(c => tr([esc(String(c.nameAndPosition || '').slice(0, 60)), usdB(c.salary), usdB((c.bonus || 0) + (c.incentivePlanCompensation || 0)), usdB((c.stockAward || 0) + (c.optionAward || 0)), `<b>${usdB(c.total)}</b>`])), 'No proxy compensation data.')}</div></div>
   ${srcLine(R)}`;
   coPriceChart(t, $('#coPx'));
+  coToolStats(t);
+}
+/* returns, closing 52-week range and moving averages on the company page come from the same engine as the chart
+   and watchlists (tool math on FMP daily closes), so every page agrees */
+async function coToolStats(t) {
+  const s = await fcSeries(t).catch(() => null); if (!s) { ['#coHi52', '#coSma', '#coRet'].forEach(id => { if ($(id)) $(id).textContent = '—'; }); return; }
+  const st = await tickerStats(t), wc = await wlCalc(t, null).catch(() => null), q = await Q.get(t).catch(() => null), Lv = wc ? wlLive(wc, q) : null, px = Lv ? Lv.price : st && st.last;
+  if ($('#coHi52') && st) $('#coHi52').innerHTML = `${fmt.p(st.lo52)} – ${fmt.p(st.hi52)} <span class="tiny muted">closing ${fmt.p(st.lo52c)} – ${fmt.p(st.hi52c)}</span>`;
+  if ($('#coSma') && st) $('#coSma').innerHTML = `${fmt.p(st.sma50)} / ${fmt.p(st.sma200)} <span class="tiny muted">price ${st.sma50 ? fmt.pct(px / st.sma50 - 1, 1) : '—'} / ${st.sma200 ? fmt.pct(px / st.sma200 - 1, 1) : '—'}</span>`;
+  if ($('#coRet') && Lv) $('#coRet').innerHTML = [Lv.retBack(1, 0, true), Lv.retBack(0, 1, true), Lv.ann(5, true)].map(v => `<span class="${cls(v)}">${fmt.pct(v, 1)}</span>`).join(' / ');
 }
 async function coPriceChart(t, box) {
   let x = [], y = [];
