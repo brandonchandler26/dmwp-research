@@ -1,7 +1,1859 @@
 {
- "at": "2026-11-30T01:33:31Z",
+ "at": "2026-12-01T11:56:36Z",
  "keySet": true,
  "results": [
+  {
+   "endpoint": "holidays-by-exchange",
+   "params": {
+    "exchange": "NYSE"
+   },
+   "status": 200,
+   "rows": 12,
+   "fields": [
+    "adjCloseTime",
+    "adjOpenTime",
+    "date",
+    "exchange",
+    "isClosed",
+    "isFullyClosed",
+    "name"
+   ],
+   "sample": [
+    {
+     "exchange": "NYSE",
+     "date": "2026-11-27",
+     "name": "Day after Thanksgiving (early close)",
+     "isClosed": null,
+     "adjOpenTime": null,
+     "adjCloseTime": "13:00",
+     "isFullyClosed": false
+    },
+    {
+     "exchange": "NYSE",
+     "date": "2026-11-26",
+     "name": "Thanksgiving Day",
+     "isClosed": true,
+     "adjOpenTime": null,
+     "adjCloseTime": null
+    }
+   ],
+   "ms": 327,
+   "ok": true
+  },
+  {
+   "endpoint": "exchange-market-hours",
+   "params": {
+    "exchange": "NYSE"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "closingHour",
+    "exchange",
+    "isMarketOpen",
+    "name",
+    "openingHour",
+    "timezone"
+   ],
+   "sample": [
+    {
+     "exchange": "NYSE",
+     "name": "New York Stock Exchange",
+     "openingHour": "09:30 AM -05:00",
+     "closingHour": "04:00 PM -05:00",
+     "timezone": "America/New_York",
+     "isMarketOpen": false
+    }
+   ],
+   "ms": 288,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-aftermarket-trade",
+   "params": {
+    "symbols": "AAPL,NVDA,SPY"
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "price",
+    "symbol",
+    "timestamp",
+    "tradeSize"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "price": 352.8,
+     "tradeSize": 2,
+     "timestamp": 1796126174000
+    },
+    {
+     "symbol": "NVDA",
+     "price": 159.25,
+     "tradeSize": 100,
+     "timestamp": 1796126195000
+    }
+   ],
+   "ms": 320,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-aftermarket-quote",
+   "params": {
+    "symbols": "AAPL,NVDA,SPY"
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "askPrice",
+    "askSize",
+    "bidPrice",
+    "bidSize",
+    "symbol",
+    "timestamp",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "AAPL",
+     "bidSize": 10,
+     "bidPrice": 352.7,
+     "askSize": 4,
+     "askPrice": 352.99,
+     "volume": 151740,
+     "timestamp": 1796126189000
+    },
+    {
+     "symbol": "NVDA",
+     "bidSize": 13,
+     "bidPrice": 159.2,
+     "askSize": 90,
+     "askPrice": 159.3,
+     "volume": 10191884,
+     "timestamp": 1796126196000
+    }
+   ],
+   "ms": 281,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-mutualfund-quotes",
+   "params": {},
+   "status": 200,
+   "rows": 7082,
+   "fields": [
+    "change",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "QETH-UN.TO",
+     "price": 36.39,
+     "change": -0.41,
+     "volume": 520
+    },
+    {
+     "symbol": "FSPGX",
+     "price": 43.71,
+     "change": 0.81,
+     "volume": 0
+    }
+   ],
+   "ms": 606,
+   "ok": true
+  },
+  {
+   "endpoint": "batch-etf-quotes",
+   "params": {},
+   "status": 200,
+   "rows": 17272,
+   "fields": [
+    "change",
+    "price",
+    "symbol",
+    "volume"
+   ],
+   "sample": [
+    {
+     "symbol": "ZFIX.TO",
+     "price": 14.96,
+     "change": 0.01,
+     "volume": 1711
+    },
+    {
+     "symbol": "UIMT.DE",
+     "price": 89.66,
+     "change": 0.26,
+     "volume": 77
+    }
+   ],
+   "ms": 926,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-sector-pe",
+   "params": {
+    "sector": "Technology",
+    "from": "2026-10-01"
+   },
+   "status": 200,
+   "rows": 43,
+   "fields": [
+    "date",
+    "exchange",
+    "pe",
+    "sector"
+   ],
+   "sample": [
+    {
+     "date": "2026-12-01",
+     "sector": "Technology",
+     "exchange": "NASDAQ",
+     "pe": 37.061559
+    },
+    {
+     "date": "2026-11-30",
+     "sector": "Technology",
+     "exchange": "NASDAQ",
+     "pe": 37.061314
+    }
+   ],
+   "ms": 334,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-industry-pe",
+   "params": {
+    "industry": "Semiconductors",
+    "from": "2026-10-01"
+   },
+   "status": 200,
+   "rows": 43,
+   "fields": [
+    "date",
+    "exchange",
+    "industry",
+    "pe"
+   ],
+   "sample": [
+    {
+     "date": "2026-12-01",
+     "industry": "Semiconductors",
+     "exchange": "NASDAQ",
+     "pe": 32.85857
+    },
+    {
+     "date": "2026-11-30",
+     "industry": "Semiconductors",
+     "exchange": "NASDAQ",
+     "pe": 32.85857
+    }
+   ],
+   "ms": 455,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-sector-pe",
+   "params": {
+    "sector": "Technology",
+    "from": "2006-01-01",
+    "to": "2006-02-01"
+   },
+   "status": 200,
+   "rows": 21,
+   "fields": [
+    "date",
+    "exchange",
+    "pe",
+    "sector"
+   ],
+   "sample": [
+    {
+     "date": "2006-02-01",
+     "sector": "Technology",
+     "exchange": "NASDAQ",
+     "pe": 28.235891
+    },
+    {
+     "date": "2006-01-31",
+     "sector": "Technology",
+     "exchange": "NASDAQ",
+     "pe": 28.258202
+    }
+   ],
+   "ms": 1306,
+   "ok": true
+  },
+  {
+   "endpoint": "grades-historical",
+   "params": {
+    "symbol": "NVDA",
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "analystRatingsBuy",
+    "analystRatingsHold",
+    "analystRatingsSell",
+    "analystRatingsStrongBuy",
+    "analystRatingsStrongSell",
+    "date",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "date": "2026-12-01",
+     "analystRatingsStrongBuy": 10,
+     "analystRatingsBuy": 39,
+     "analystRatingsHold": 12,
+     "analystRatingsSell": 2,
+     "analystRatingsStrongSell": 0
+    },
+    {
+     "symbol": "NVDA",
+     "date": "2026-11-01",
+     "analystRatingsStrongBuy": 11,
+     "analystRatingsBuy": 49,
+     "analystRatingsHold": 16,
+     "analystRatingsSell": 2,
+     "analystRatingsStrongSell": 0
+    }
+   ],
+   "ms": 297,
+   "ok": true
+  },
+  {
+   "endpoint": "ratings-historical",
+   "params": {
+    "symbol": "NVDA",
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "date",
+    "debtToEquityScore",
+    "discountedCashFlowScore",
+    "overallScore",
+    "priceToBookScore",
+    "priceToEarningsScore",
+    "rating",
+    "returnOnAssetsScore",
+    "returnOnEquityScore",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "date": "2026-11-30",
+     "rating": "A-",
+     "overallScore": 4,
+     "discountedCashFlowScore": 4,
+     "returnOnEquityScore": 5,
+     "returnOnAssetsScore": 5,
+     "debtToEquityScore": 3,
+     "priceToEarningsScore": 2,
+     "priceToBookScore": 1
+    },
+    {
+     "symbol": "NVDA",
+     "date": "2026-11-27",
+     "rating": "A-",
+     "overallScore": 4,
+     "discountedCashFlowScore": 4,
+     "returnOnEquityScore": 5,
+     "returnOnAssetsScore": 5,
+     "debtToEquityScore": 3,
+     "priceToEarningsScore": 2,
+     "priceToBookScore": 1
+    }
+   ],
+   "ms": 296,
+   "ok": true
+  },
+  {
+   "endpoint": "ratings-snapshot",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "debtToEquityScore",
+    "discountedCashFlowScore",
+    "overallScore",
+    "priceToBookScore",
+    "priceToEarningsScore",
+    "rating",
+    "returnOnAssetsScore",
+    "returnOnEquityScore",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "rating": "A-",
+     "overallScore": 4,
+     "discountedCashFlowScore": 4,
+     "returnOnEquityScore": 5,
+     "returnOnAssetsScore": 5,
+     "debtToEquityScore": 3,
+     "priceToEarningsScore": 2,
+     "priceToBookScore": 1
+    }
+   ],
+   "ms": 308,
+   "ok": true
+  },
+  {
+   "endpoint": "earnings-surprises-bulk",
+   "params": {
+    "year": 2026
+   },
+   "status": 200,
+   "rows": 66612,
+   "fields": [
+    "\"symbol\"",
+    "\"date\"",
+    "\"epsActual\"",
+    "\"epsEstimated\"",
+    "\"lastUpdated\""
+   ],
+   "sample": [
+    "\"0JXD.L\",\"2026-12-02\",-0.19,-0.18052,\"2026-12-01\"",
+    "\"FDO.F\",\"2026-12-02\",-0.17029,-0.16179,\"2026-12-01\""
+   ],
+   "ms": 893,
+   "ok": true
+  },
+  {
+   "endpoint": "etf-holder-bulk",
+   "params": {
+    "part": 0
+   },
+   "status": 200,
+   "rows": 2701842,
+   "fields": [
+    "\"symbol\"",
+    "\"name\"",
+    "\"sharesNumber\"",
+    "\"asset\"",
+    "\"weightPercentage\"",
+    "\"cusip\"",
+    "\"isin\"",
+    "\"marketValue\"",
+    "\"lastUpdated\""
+   ],
+   "sample": [
+    "\" -- \",\"Core Laboratories Inc\",45677,\"CLB\",0.16,\"21867A105\",\"US21867A1051\",369523.14399,\"2026-10-16\"",
+    "\" -- \",\"Other/Cash\",0,\"\",0.02,\"\",\"\",41246.17497,\"2026-10-16\""
+   ],
+   "ms": 9289,
+   "ok": true
+  },
+  {
+   "endpoint": "price-target-summary-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 5396,
+   "fields": [
+    "\"symbol\"",
+    "\"lastMonthCount\"",
+    "\"lastMonthAvgPriceTarget\"",
+    "\"lastQuarterCount\"",
+    "\"lastQuarterAvgPriceTarget\"",
+    "\"lastYearCount\"",
+    "\"lastYearAvgPriceTarget\"",
+    "\"allTimeCount\"",
+    "\"allTimeAvgPriceTarget\"",
+    "\"publishers\""
+   ],
+   "sample": [
+    "\"A\",4,205.75,9,190.89,32,176.25,60,164.18,\"[\"\"StreetInsider\"\",\"\"Benzinga\"\",\"\"Pulse 2.0\"\"]\"",
+    "\"AA\",0,0,5,59,23,65,56,57.83,\"[\"\"StreetInsider\"\",\"\"Benzinga\"\",\"\"Pulse 2.0\"\"]\""
+   ],
+   "ms": 714,
+   "ok": true
+  },
+  {
+   "endpoint": "upgrades-downgrades-consensus-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 13449,
+   "fields": [
+    "\"symbol\"",
+    "\"strongBuy\"",
+    "\"buy\"",
+    "\"hold\"",
+    "\"sell\"",
+    "\"strongSell\"",
+    "\"consensus\""
+   ],
+   "sample": [
+    "\"000550.SZ\",1,14,4,0,0,\"Buy\"",
+    "\"0005.HK\",0,5,10,2,0,\"Hold\""
+   ],
+   "ms": 699,
+   "ok": true
+  },
+  {
+   "endpoint": "rating-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 42923,
+   "fields": [
+    "\"symbol\"",
+    "\"date\"",
+    "\"rating\"",
+    "\"discountedCashFlowScore\"",
+    "\"returnOnEquityScore\"",
+    "\"returnOnAssetsScore\"",
+    "\"debtToEquityScore\"",
+    "\"priceToEarningsScore\"",
+    "\"priceToBookScore\""
+   ],
+   "sample": [
+    "\"000001.SZ\",\"2026-12-01\",\"B-\",1,3,2,1,4,4",
+    "\"000002.SZ\",\"2026-12-01\",\"C+\",4,1,1,1,1,4"
+   ],
+   "ms": 835,
+   "ok": true
+  },
+  {
+   "endpoint": "scores-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 62992,
+   "fields": [
+    "\"symbol\"",
+    "\"reportedCurrency\"",
+    "\"altmanZScore\"",
+    "\"piotroskiScore\"",
+    "\"workingCapital\"",
+    "\"totalAssets\"",
+    "\"retainedEarnings\"",
+    "\"ebit\"",
+    "\"marketCap\"",
+    "\"totalLiabilities\"",
+    "\"revenue\""
+   ],
+   "sample": [
+    "\"000001.SZ\",\"CNY\",0.2051052753445032,2,224083000000,5887509000000,290084000000,52008000000,237140320380,5420510000000,206373000000",
+    "\"000002.SZ\",\"CNY\",-0.02906524681030148,4,53410804000,932801148000,-68362526000,-59428712000,30631230927,727233438000,177043353000"
+   ],
+   "ms": 1085,
+   "ok": true
+  },
+  {
+   "endpoint": "dcf-bulk",
+   "params": {},
+   "status": 200,
+   "rows": 33889,
+   "fields": [
+    "\"symbol\"",
+    "\"date\"",
+    "\"dcf\"",
+    "\"Stock Price\""
+   ],
+   "sample": [
+    "\"000006.SZ\",\"2026-12-01\",2.5267256732914363,5.08",
+    "\"000008.SZ\",\"2026-12-01\",-5.233292019609043,2.15"
+   ],
+   "ms": 825,
+   "ok": true
+  },
+  {
+   "endpoint": "income-statement-bulk",
+   "params": {
+    "year": 2025,
+    "period": "Q3"
+   },
+   "status": 200,
+   "rows": 42251,
+   "fields": [
+    "\"date\"",
+    "\"symbol\"",
+    "\"reportedCurrency\"",
+    "\"cik\"",
+    "\"filingDate\"",
+    "\"acceptedDate\"",
+    "\"fiscalYear\"",
+    "\"period\"",
+    "\"revenue\"",
+    "\"costOfRevenue\"",
+    "\"grossProfit\"",
+    "\"researchAndDevelopmentExpenses\"",
+    "\"generalAndAdministrativeExpenses\"",
+    "\"sellingAndMarketingExpenses\"",
+    "\"sellingGeneralAndAdministrativeExpenses\"",
+    "\"otherExpenses\"",
+    "\"operatingExpenses\"",
+    "\"costAndExpenses\"",
+    "\"netInterestIncome\"",
+    "\"interestIncome\"",
+    "\"interestExpense\"",
+    "\"depreciationAndAmortization\"",
+    "\"ebitda\"",
+    "\"ebit\"",
+    "\"nonOperatingIncomeExcludingInterest\"",
+    "\"operatingIncome\"",
+    "\"totalOtherIncomeExpensesNet\"",
+    "\"incomeBeforeTax\"",
+    "\"incomeTaxExpense\"",
+    "\"netIncomeFromContinuingOperations\"",
+    "\"netIncomeFromDiscontinuedOperations\"",
+    "\"otherAdjustmentsToNetIncome\"",
+    "\"netIncome\"",
+    "\"netIncomeDeductions\"",
+    "\"bottomLineNetIncome\"",
+    "\"eps\"",
+    "\"epsDiluted\"",
+    "\"weightedAverageShsOut\"",
+    "\"weightedAverageShsOutDil\""
+   ],
+   "sample": [
+    "\"2025-09-30\",\"000001.SZ\",\"CNY\",\"0000000000\",\"2025-09-30\",\"2025-09-30 00:00:00\",\"2025\",\"Q3\",52477000000,19887000000,32590000000,0,8443000000,0,8443000000,8159000000,16602000000,36489000000,22046000000,41933000000,19887000000,0,15988000000,15988000000,0,15988000000,0,15988000000,2519000000,13469000000,0,0,13469000000,0,13469000000,0.69,0.69,19406000000,19406000000",
+    "\"2025-09-30\",\"000002.SZ\",\"CNY\",\"0000000000\",\"2025-09-30\",\"2025-09-30 00:00:00\",\"2025\",\"Q3\",56065111000,51095746000,4969365000,0,4821133000,0,4821133000,11375395000,16196528000,67292274000,351375000,351375000,0,2523557396,-14122216604,-16645774000,5418611000,-11227163000,-5418612000,-16645774000,725902000,-17371676000,0,0,-16069262000,0,-16069262000,-1.35,-1.35,11930709000,11930709000"
+   ],
+   "ms": 1260,
+   "ok": true
+  },
+  {
+   "endpoint": "cash-flow-statement-bulk",
+   "params": {
+    "year": 2025,
+    "period": "Q3"
+   },
+   "status": 200,
+   "rows": 40839,
+   "fields": [
+    "\"date\"",
+    "\"symbol\"",
+    "\"reportedCurrency\"",
+    "\"cik\"",
+    "\"filingDate\"",
+    "\"acceptedDate\"",
+    "\"fiscalYear\"",
+    "\"period\"",
+    "\"netIncome\"",
+    "\"depreciationAndAmortization\"",
+    "\"deferredIncomeTax\"",
+    "\"stockBasedCompensation\"",
+    "\"changeInWorkingCapital\"",
+    "\"accountsReceivables\"",
+    "\"inventory\"",
+    "\"accountsPayables\"",
+    "\"otherWorkingCapital\"",
+    "\"otherNonCashItems\"",
+    "\"netCashProvidedByOperatingActivities\"",
+    "\"investmentsInPropertyPlantAndEquipment\"",
+    "\"acquisitionsNet\"",
+    "\"purchasesOfInvestments\"",
+    "\"salesMaturitiesOfInvestments\"",
+    "\"otherInvestingActivities\"",
+    "\"netCashProvidedByInvestingActivities\"",
+    "\"netDebtIssuance\"",
+    "\"longTermNetDebtIssuance\"",
+    "\"shortTermNetDebtIssuance\"",
+    "\"netStockIssuance\"",
+    "\"netCommonStockIssuance\"",
+    "\"commonStockIssuance\"",
+    "\"commonStockRepurchased\"",
+    "\"netPreferredStockIssuance\"",
+    "\"netDividendsPaid\"",
+    "\"commonDividendsPaid\"",
+    "\"preferredDividendsPaid\"",
+    "\"otherFinancingActivities\"",
+    "\"netCashProvidedByFinancingActivities\"",
+    "\"effectOfForexChangesOnCash\"",
+    "\"netChangeInCash\"",
+    "\"cashAtEndOfPeriod\"",
+    "\"cashAtBeginningOfPeriod\"",
+    "\"operatingCashFlow\"",
+    "\"capitalExpenditure\"",
+    "\"freeCashFlow\"",
+    "\"incomeTaxesPaid\"",
+    "\"interestPaid\""
+   ],
+   "sample": [
+    "\"2025-09-30\",\"000001.SZ\",\"CNY\",\"0000000000\",\"2025-09-30\",\"2025-09-30 00:00:00\",\"2025\",\"Q3\",13469000000,0,0,0,0,0,0,0,0,79241000000,92710000000,-450000000,137000000,-205839000000,227937000000,-1199000000,20586000000,30304000000,0,30304000000,0,0,0,0,0,0,0,0,-214369000000,-184065000000,70769000000,0,0,0,92710000000,-450000000,92260000000,0,0",
+    "\"2025-09-30\",\"000002.SZ\",\"CNY\",\"0000000000\",\"2025-09-30\",\"2025-09-30 00:00:00\",\"2025\",\"Q3\",-16069261988,2523557396,0,0,0,0,0,0,0,12065229343,-1480475249,-1441416869,65920710,-219951023,222295653,85766199,-1287385330,-971235522,0,-971235522,-479342723,-479342723,-479342723,0,0,0,0,0,-4708505435,-6159083680,601813452,-8325130807,65677132971,74002263778,-1480475249,-1441416870,-2921892120,0,0"
+   ],
+   "ms": 1286,
+   "ok": true
+  },
+  {
+   "endpoint": "insider-trading/statistics",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 103,
+   "fields": [
+    "acquiredDisposedRatio",
+    "acquiredTransactions",
+    "averageAcquired",
+    "averageDisposed",
+    "cik",
+    "disposedTransactions",
+    "quarter",
+    "symbol",
+    "totalAcquired",
+    "totalDisposed",
+    "totalPurchases",
+    "totalSales",
+    "year"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "year": 2026,
+     "quarter": 4,
+     "acquiredTransactions": 0,
+     "disposedTransactions": 2,
+     "acquiredDisposedRatio": 0,
+     "totalAcquired": 0,
+     "totalDisposed": 1000000,
+     "averageAcquired": 0,
+     "averageDisposed": 500000,
+     "totalPurchases": 0,
+     "totalSales": 0
+    },
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "year": 2026,
+     "quarter": 3,
+     "acquiredTransactions": 4,
+     "disposedTransactions": 34,
+     "acquiredDisposedRatio": 0.1176,
+     "totalAcquired": 335335,
+     "totalDisposed": 6430271,
+     "averageAcquired": 83833.75,
+     "averageDisposed": 189125.6176,
+     "totalPurchases": 0,
+     "totalSales": 25
+    }
+   ],
+   "ms": 280,
+   "ok": true
+  },
+  {
+   "endpoint": "acquisition-of-beneficial-ownership",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 174,
+   "fields": [
+    "acceptedDate",
+    "amountBeneficiallyOwned",
+    "cik",
+    "citizenshipOrPlaceOfOrganization",
+    "cusip",
+    "filingDate",
+    "nameOfReportingPerson",
+    "percentOfClass",
+    "sharedDispositivePower",
+    "sharedVotingPower",
+    "soleDispositivePower",
+    "soleVotingPower",
+    "symbol",
+    "typeOfReportingPerson",
+    "url"
+   ],
+   "sample": [
+    {
+     "cik": "0001045810",
+     "symbol": "NVDA",
+     "filingDate": "2026-04-28",
+     "acceptedDate": "2026-04-28",
+     "cusip": "67066G104",
+     "nameOfReportingPerson": "Vanguard Capital Management",
+     "citizenshipOrPlaceOfOrganization": "Pennsylvania",
+     "soleVotingPower": "238857870",
+     "sharedVotingPower": "0",
+     "soleDispositivePower": "1777408252",
+     "sharedDispositivePower": "0",
+     "amountBeneficiallyOwned": "1777408252",
+     "percentOfClass": "7.31",
+     "typeOfReportingPerson": "IA",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000210011926000017/xslSCHEDULE_13G_X02/primary_doc.xml"
+    },
+    {
+     "cik": "0001045810",
+     "symbol": "NVDA",
+     "filingDate": "2026-03-26",
+     "acceptedDate": "2026-03-26",
+     "cusip": "67066G104",
+     "nameOfReportingPerson": "The Vanguard Group",
+     "citizenshipOrPlaceOfOrganization": "Pennsylvania",
+     "soleVotingPower": "0",
+     "sharedVotingPower": "0",
+     "soleDispositivePower": "0",
+     "sharedDispositivePower": "0",
+     "amountBeneficiallyOwned": "0",
+     "percentOfClass": "0",
+     "typeOfReportingPerson": "IA",
+     "url": "https://www.sec.gov/Archives/edgar/data/102909/000010290926000426/xslSCHEDULE_13G_X02/primary_doc.xml"
+    }
+   ],
+   "ms": 353,
+   "ok": true
+  },
+  {
+   "endpoint": "earning-call-transcript-latest",
+   "params": {
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "date",
+    "fiscalYear",
+    "period",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "3690.HK",
+     "period": "Q3",
+     "fiscalYear": 2026,
+     "date": "2026-11-27"
+    },
+    {
+     "symbol": "MPNGY",
+     "period": "Q3",
+     "fiscalYear": 2026,
+     "date": "2026-11-27"
+    }
+   ],
+   "ms": 1012,
+   "ok": true
+  },
+  {
+   "endpoint": "earnings-transcript-list",
+   "params": {},
+   "status": 200,
+   "rows": 11809,
+   "fields": [
+    "companyName",
+    "noOfTranscripts",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "INBS",
+     "companyName": "Intelligent Bio Solutions Inc.",
+     "noOfTranscripts": "6"
+    },
+    {
+     "symbol": "TUALF",
+     "companyName": "Tuas Limited",
+     "noOfTranscripts": "3"
+    }
+   ],
+   "ms": 822,
+   "ok": true
+  },
+  {
+   "endpoint": "key-metrics",
+   "params": {
+    "symbol": "NVDA",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "averageInventory",
+    "averagePayables",
+    "averageReceivables",
+    "capexToDepreciation",
+    "capexToOperatingCashFlow",
+    "capexToRevenue",
+    "cashConversionCycle",
+    "currentRatio",
+    "date",
+    "daysOfInventoryOutstanding",
+    "daysOfPayablesOutstanding",
+    "daysOfSalesOutstanding",
+    "earningsYield",
+    "enterpriseValue",
+    "evToEBITDA",
+    "evToFreeCashFlow",
+    "evToOperatingCashFlow",
+    "evToSales",
+    "fiscalYear",
+    "freeCashFlowToEquity",
+    "freeCashFlowToFirm",
+    "freeCashFlowYield",
+    "grahamNetNet",
+    "grahamNumber",
+    "incomeQuality",
+    "intangiblesToTotalAssets",
+    "interestBurden",
+    "investedCapital",
+    "marketCap",
+    "netCurrentAssetValue",
+    "netDebtToEBITDA",
+    "operatingCycle",
+    "operatingReturnOnAssets",
+    "period",
+    "reportedCurrency",
+    "researchAndDevelopementToRevenue",
+    "returnOnAssets",
+    "returnOnCapitalEmployed",
+    "returnOnEquity",
+    "returnOnInvestedCapital",
+    "returnOnTangibleAssets",
+    "salesGeneralAndAdministrativeToRevenue",
+    "stockBasedCompensationToRevenue",
+    "symbol",
+    "tangibleAssetValue",
+    "taxBurden",
+    "workingCapital"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "date": "2026-01-25",
+     "fiscalYear": "2026",
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "marketCap": 4542222730000,
+     "enterpriseValue": 4543029730000,
+     "evToSales": 21.038584,
+     "evToOperatingCashFlow": 44.228175,
+     "evToFreeCashFlow": 46.992322,
+     "evToEBITDA": 31.428342,
+     "netDebtToEBITDA": 0.005583,
+     "currentRatio": 3.905264,
+     "incomeQuality": 0.855506,
+     "grahamNumber": 26.760753,
+     "grahamNetNet": 2.159243,
+     "taxBurden": 0.84883,
+     "interestBurden": 0.998172,
+     "workingCapital": 93442000000,
+     "investedCapital": 130830000000,
+     "returnOnAssets": 0.580586,
+     "operatingReturnOnAssets": 0.819004,
+     "returnOnTangibleAssets": 0.657307,
+     "returnOnEquity": 0.763333,
+     "returnOnInvestedCapital": 0.628804,
+     "returnOnCapitalEmployed": 0.746604,
+     "earningsYield": 0.026434,
+     "freeCashFlowYield": 0.021284,
+     "capexToOperatingCashFlow": 0.058821,
+     "capexToDepreciation": 2.12522,
+     "capexToRevenue": 0.02798,
+     "salesGeneralAndAdministrativeToRevenue": 0.021205,
+     "researchAndDevelopementToRevenue": 0.085659,
+     "stockBasedCompensationToRevenue": 0.029573,
+     "intangiblesToTotalAssets": 0.11672,
+     "averageReceivables": 30765500000,
+     "averagePayables": 8061000000,
+     "averageInventory": 15741500000,
+     "daysOfSalesOutstanding": 65.01908,
+     "daysOfPayablesOutstanding": 57.32501,
+     "daysOfInventoryOutstanding": 125.043537,
+     "operatingCycle": 190.062617,
+     "cashConversionCycle": 132.737607,
+     "freeCashFlowToEquity": 96676000000,
+     "freeCashFlowToFirm": 96895846963.59137,
+     "tangibleAssetValue": 133155000000,
+     "netCurrentAssetValue": 76095000000
+    },
+    {
+     "symbol": "NVDA",
+     "date": "2025-01-26",
+     "fiscalYear": "2025",
+     "period": "FY",
+     "reportedCurrency": "USD",
+     "marketCap": 2907803100000,
+     "enterpriseValue": 2909484100000,
+     "evToSales": 22.29541,
+     "evToOperatingCashFlow": 45.397558,
+     "evToFreeCashFlow": 47.811679,
+     "evToEBITDA": 33.777402,
+     "netDebtToEBITDA": 0.019515,
+     "currentRatio": 4.439851,
+     "incomeQuality": 0.879377,
+     "grahamNumber": 14.688113,
+     "grahamNetNet": 1.355111,
+     "taxBurden": 0.867351,
+     "interestBurden": 0.997069,
+     "workingCapital": 62079000000,
+     "investedCapital": 76150000000,
+     "returnOnAssets": 0.653041,
+     "operatingReturnOnAssets": 0.918665,
+     "returnOnTangibleAssets": 0.690112,
+     "returnOnEquity": 0.918729,
+     "returnOnInvestedCapital": 0.752843,
+     "returnOnCapitalEmployed": 0.870652,
+     "earningsYield": 0.025064,
+     "freeCashFlowYield": 0.020927,
+     "capexToOperatingCashFlow": 0.050492,
+     "capexToDepreciation": 1.736052,
+     "capexToRevenue": 0.024798,
+     "salesGeneralAndAdministrativeToRevenue": 0.026752,
+     "researchAndDevelopementToRevenue": 0.09896,
+     "stockBasedCompensationToRevenue": 0.0363,
+     "intangiblesToTotalAssets": 0.053718,
+     "averageReceivables": 16532000000,
+     "averagePayables": 4504500000,
+     "averageInventory": 7681000000,
+     "daysOfSalesOutstanding": 64.512786,
+     "daysOfPayablesOutstanding": 70.564356,
+     "daysOfInventoryOutstanding": 112.724042,
+     "operatingCycle": 177.236828,
+     "cashConversionCycle": 106.672472,
+     "freeCashFlowToEquity": 59603000000,
+     "freeCashFlowToFirm": 61067235593.7448,
+     "tangibleAssetValue": 73332000000,
+     "netCurrentAssetValue": 47852000000
+    }
+   ],
+   "ms": 299,
+   "ok": true
+  },
+  {
+   "endpoint": "enterprise-values",
+   "params": {
+    "symbol": "NVDA",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "addTotalDebt",
+    "date",
+    "enterpriseValue",
+    "marketCapitalization",
+    "minusCashAndCashEquivalents",
+    "numberOfShares",
+    "stockPrice",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "date": "2026-01-25",
+     "stockPrice": 186.47,
+     "numberOfShares": 24359000000,
+     "marketCapitalization": 4542222730000,
+     "minusCashAndCashEquivalents": 10605000000,
+     "addTotalDebt": 11412000000,
+     "enterpriseValue": 4543029730000
+    },
+    {
+     "symbol": "NVDA",
+     "date": "2025-01-26",
+     "stockPrice": 118.42,
+     "numberOfShares": 24555000000,
+     "marketCapitalization": 2907803100000,
+     "minusCashAndCashEquivalents": 8589000000,
+     "addTotalDebt": 10270000000,
+     "enterpriseValue": 2909484100000
+    }
+   ],
+   "ms": 292,
+   "ok": true
+  },
+  {
+   "endpoint": "owner-earnings",
+   "params": {
+    "symbol": "NVDA",
+    "limit": 2
+   },
+   "status": 200,
+   "rows": 2,
+   "fields": [
+    "averagePPE",
+    "date",
+    "fiscalYear",
+    "growthCapex",
+    "maintenanceCapex",
+    "ownersEarnings",
+    "ownersEarningsPerShare",
+    "period",
+    "reportedCurrency",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "reportedCurrency": "USD",
+     "fiscalYear": "2027",
+     "period": "Q3",
+     "date": "2026-10-25",
+     "averagePPE": 0.082207,
+     "maintenanceCapex": 414906645,
+     "ownersEarnings": 48667906645,
+     "growthCapex": -4836906645,
+     "ownersEarningsPerShare": 2.01
+    },
+    {
+     "symbol": "NVDA",
+     "reportedCurrency": "USD",
+     "fiscalYear": "2027",
+     "period": "Q2",
+     "date": "2026-07-26",
+     "averagePPE": 0.082207,
+     "maintenanceCapex": 1390447346,
+     "ownersEarnings": 25467447346,
+     "growthCapex": -4067447346,
+     "ownersEarningsPerShare": 1.05
+    }
+   ],
+   "ms": 332,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-market-capitalization",
+   "params": {
+    "symbol": "NVDA",
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "date",
+    "marketCap",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "date": "2026-11-30",
+     "marketCap": 3677370300000
+    },
+    {
+     "symbol": "NVDA",
+     "date": "2026-11-27",
+     "marketCap": 3627711940000
+    }
+   ],
+   "ms": 290,
+   "ok": true
+  },
+  {
+   "endpoint": "shares-float-all",
+   "params": {
+    "page": 0,
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "date",
+    "floatShares",
+    "freeFloat",
+    "outstandingShares",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "000001.SZ",
+     "date": "2026-12-01 02:09:10",
+     "freeFloat": 41.409,
+     "floatShares": 8035796667,
+     "outstandingShares": 19405918198
+    },
+    {
+     "symbol": "000002.SZ",
+     "date": "2026-11-30 16:43:50",
+     "freeFloat": 64.6045,
+     "floatShares": 6282270789,
+     "outstandingShares": 9724200000
+    }
+   ],
+   "ms": 290,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-employee-count",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 28,
+   "fields": [
+    "acceptanceTime",
+    "cik",
+    "companyName",
+    "employeeCount",
+    "filingDate",
+    "formType",
+    "periodOfReport",
+    "source",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "acceptanceTime": "2026-02-25 16:42:19",
+     "periodOfReport": "2026-01-25",
+     "companyName": "NVIDIA Corporation",
+     "formType": "10-K",
+     "filingDate": "2026-02-25",
+     "employeeCount": 42000,
+     "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm"
+    },
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "acceptanceTime": "2025-02-26 16:48:33",
+     "periodOfReport": "2025-01-26",
+     "companyName": "NVIDIA Corporation",
+     "formType": "10-K",
+     "filingDate": "2025-02-26",
+     "employeeCount": 36000,
+     "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/0001045810-25-000023-index.htm"
+    }
+   ],
+   "ms": 317,
+   "ok": true
+  },
+  {
+   "endpoint": "employee-count",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 28,
+   "fields": [
+    "acceptanceTime",
+    "cik",
+    "companyName",
+    "employeeCount",
+    "filingDate",
+    "formType",
+    "periodOfReport",
+    "source",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "acceptanceTime": "2026-02-25 16:42:19",
+     "periodOfReport": "2026-01-25",
+     "companyName": "NVIDIA Corporation",
+     "formType": "10-K",
+     "filingDate": "2026-02-25",
+     "employeeCount": 42000,
+     "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm"
+    },
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "acceptanceTime": "2025-02-26 16:48:33",
+     "periodOfReport": "2025-01-26",
+     "companyName": "NVIDIA Corporation",
+     "formType": "10-K",
+     "filingDate": "2025-02-26",
+     "employeeCount": 36000,
+     "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/0001045810-25-000023-index.htm"
+    }
+   ],
+   "ms": 291,
+   "ok": true
+  },
+  {
+   "endpoint": "company-notes",
+   "params": {
+    "symbol": "ORCL"
+   },
+   "status": 200,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 294,
+   "ok": false
+  },
+  {
+   "endpoint": "sec-filings-8k",
+   "params": {
+    "from": "2026-11-20",
+    "to": "2026-11-30",
+    "limit": 5
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "acceptedDate",
+    "cik",
+    "filingDate",
+    "finalLink",
+    "formType",
+    "hasFinancials",
+    "link",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "PLAG",
+     "cik": "0001117057",
+     "filingDate": "2026-12-01 00:00:00",
+     "acceptedDate": "2026-11-30 21:45:23",
+     "formType": "8-K",
+     "hasFinancials": false,
+     "link": "https://www.sec.gov/Archives/edgar/data/1117057/000121390026125142/0001213900-26-125142-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1117057/000121390026125142/ea0313887-8k_planet.htm"
+    },
+    {
+     "symbol": "FGC",
+     "cik": "0001591890",
+     "filingDate": "2026-12-01 00:00:00",
+     "acceptedDate": "2026-11-30 20:30:12",
+     "formType": "8-K",
+     "hasFinancials": false,
+     "link": "https://www.sec.gov/Archives/edgar/data/1591890/000149315226054716/0001493152-26-054716-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1591890/000149315226054716/form8-k.htm"
+    }
+   ],
+   "ms": 283,
+   "ok": true
+  },
+  {
+   "endpoint": "sec-filings-search/form-type",
+   "params": {
+    "formType": "SC 13D",
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "limit": 5
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "acceptedDate",
+    "cik",
+    "filingDate",
+    "finalLink",
+    "formType",
+    "link",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "None",
+     "cik": "0002089970",
+     "filingDate": "2026-11-30 00:00:00",
+     "acceptedDate": "2026-11-30 21:06:45",
+     "formType": "SC 13D/A",
+     "link": "https://www.sec.gov/Archives/edgar/data/2089970/000091228226001585/0000912282-26-001585-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1790169/000091228226001585/xslSCHEDULE_13D_X02/primary_doc.xml"
+    },
+    {
+     "symbol": "ZSTK",
+     "cik": "0001790169",
+     "filingDate": "2026-11-30 00:00:00",
+     "acceptedDate": "2026-11-30 21:06:45",
+     "formType": "SC 13D/A",
+     "link": "https://www.sec.gov/Archives/edgar/data/1790169/000091228226001585/0000912282-26-001585-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1790169/000091228226001585/xslSCHEDULE_13D_X02/primary_doc.xml"
+    }
+   ],
+   "ms": 294,
+   "ok": true
+  },
+  {
+   "endpoint": "mergers-acquisitions-latest",
+   "params": {
+    "limit": 5
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "acceptedDate",
+    "cik",
+    "companyName",
+    "link",
+    "symbol",
+    "targetedCik",
+    "targetedCompanyName",
+    "targetedSymbol",
+    "transactionDate"
+   ],
+   "sample": [
+    {
+     "symbol": "RNST",
+     "companyName": "Renasant Corporation",
+     "cik": "0000715072",
+     "targetedCompanyName": "Commercial Holding Company, Inc.",
+     "targetedCik": null,
+     "targetedSymbol": null,
+     "transactionDate": "2026-11-25",
+     "acceptedDate": "2026-11-25 17:23:09",
+     "link": "https://www.sec.gov/Archives/edgar/data/715072/000119312526478688/d180797ds4.htm"
+    },
+    {
+     "symbol": "UMBF",
+     "companyName": "UMB Financial Corporation",
+     "cik": "0000101382",
+     "targetedCompanyName": "El Dorado Savings Bank, F.S.B.",
+     "targetedCik": null,
+     "targetedSymbol": null,
+     "transactionDate": "2026-11-25",
+     "acceptedDate": "2026-11-25 17:17:41",
+     "link": "https://www.sec.gov/Archives/edgar/data/101382/000119312526478673/d119414ds4.htm"
+    }
+   ],
+   "ms": 309,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-nasdaq-constituent",
+   "params": {},
+   "status": 200,
+   "rows": 452,
+   "fields": [
+    "addedSecurity",
+    "addedTicker",
+    "changeType",
+    "date",
+    "dateAdded",
+    "reason",
+    "removedSecurity",
+    "removedTicker",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "dateAdded": "October 09, 2026",
+     "addedSecurity": "Moderna, Inc.",
+     "removedTicker": "WBD",
+     "removedSecurity": "Warner Bros. Discovery",
+     "date": "2026-10-09",
+     "symbol": "MRNA",
+     "reason": "Warner Bros. Discovery was acquired by Paramount Skydance. The combined entity, Skydance Corporation, is listed on the NYSE.",
+     "changeType": "replacement",
+     "addedTicker": "MRNA"
+    },
+    {
+     "dateAdded": "September 14, 2026",
+     "addedSecurity": "",
+     "removedTicker": "KHC",
+     "removedSecurity": "Kraft Heinz Co",
+     "date": "2026-09-14",
+     "symbol": "KHC",
+     "reason": "Kraft Heinz moved its stock listing to the NYSE.",
+     "changeType": "removal",
+     "addedTicker": ""
+    }
+   ],
+   "ms": 415,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-dowjones-constituent",
+   "params": {},
+   "status": 200,
+   "rows": 86,
+   "fields": [
+    "addedSecurity",
+    "addedTicker",
+    "changeType",
+    "date",
+    "dateAdded",
+    "reason",
+    "removedSecurity",
+    "removedTicker",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "dateAdded": "June 29, 2026",
+     "addedSecurity": "Alphabet Inc.",
+     "removedTicker": "VZ",
+     "removedSecurity": "Verizon Communications Inc.",
+     "date": "2026-06-29",
+     "symbol": "GOOGL",
+     "reason": "To better reflect today's U.S. economy, where AI, cloud computing, and digital services play a much larger role than traditional telecommunications.",
+     "changeType": "replacement",
+     "addedTicker": "GOOGL"
+    },
+    {
+     "dateAdded": "November 8, 2024",
+     "addedSecurity": "Sherwin-Williams",
+     "removedTicker": "DOW",
+     "removedSecurity": "Dow Inc.",
+     "date": "2024-11-08",
+     "symbol": "SHW",
+     "reason": "Market capitalization change",
+     "changeType": "replacement",
+     "addedTicker": "SHW"
+    }
+   ],
+   "ms": 296,
+   "ok": true
+  },
+  {
+   "endpoint": "stock-price-change",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 1,
+   "fields": [
+    "10Y",
+    "1D",
+    "1M",
+    "1Y",
+    "3M",
+    "3Y",
+    "5D",
+    "5Y",
+    "6M",
+    "max",
+    "symbol",
+    "ytd"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "1D": 1.36886,
+     "5D": 0.427913,
+     "1M": -25.45446,
+     "3M": -29.84272,
+     "6M": -32.0066,
+     "ytd": -18.20375,
+     "1Y": -15.21232,
+     "3Y": 226.17062,
+     "5Y": 385.20992,
+     "10Y": 6865.75342,
+     "max": 371819.86718
+    }
+   ],
+   "ms": 277,
+   "ok": true
+  },
+  {
+   "endpoint": "symbol-change",
+   "params": {
+    "limit": 5
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "companyName",
+    "date",
+    "newSymbol",
+    "oldSymbol"
+   ],
+   "sample": [
+    {
+     "date": "2026-11-30",
+     "companyName": "PowerBank Corporation Common Stock",
+     "oldSymbol": "SUUN",
+     "newSymbol": "POWB"
+    },
+    {
+     "date": "2026-11-30",
+     "companyName": "PowerBank Corporation Common Stock",
+     "oldSymbol": "PBK",
+     "newSymbol": "POWB"
+    }
+   ],
+   "ms": 302,
+   "ok": true
+  },
+  {
+   "endpoint": "delisted-companies",
+   "params": {
+    "limit": 5
+   },
+   "status": 200,
+   "rows": 5,
+   "fields": [
+    "companyName",
+    "delistedDate",
+    "exchange",
+    "ipoDate",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NB2.F",
+     "companyName": "Northern Data AG",
+     "exchange": "FSX",
+     "ipoDate": "2018-10-02",
+     "delistedDate": "2026-12-30"
+    },
+    {
+     "symbol": "INTEU",
+     "companyName": "Integral Acquisition Corporation 1",
+     "exchange": "OTC",
+     "ipoDate": "2021-11-03",
+     "delistedDate": "2026-11-29"
+    }
+   ],
+   "ms": 463,
+   "ok": true
+  },
+  {
+   "endpoint": "tipranks-pit-symbol",
+   "params": {
+    "symbol": "NVDA",
+    "date": "2026-06-30"
+   },
+   "status": 402,
+   "error": "Expecting value: line 1 column 1 (char 0)",
+   "ms": 286,
+   "ok": false
+  },
+  {
+   "endpoint": "tipranks-search",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 402,
+   "error": "Expecting value: line 1 column 1 (char 0)",
+   "ms": 285,
+   "ok": false
+  },
+  {
+   "endpoint": "tipranks-ratings-symbol",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 404,
+   "rows": 0,
+   "fields": null,
+   "sample": [],
+   "ms": 286,
+   "ok": false
+  },
+  {
+   "endpoint": "tipranks-symbol-summary",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 402,
+   "error": "Expecting value: line 1 column 1 (char 0)",
+   "ms": 276,
+   "ok": false
+  },
+  {
+   "endpoint": "esg-ratings",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 27,
+   "fields": [
+    "ESGRiskRating",
+    "cik",
+    "companyName",
+    "fiscalYear",
+    "industry",
+    "industryRank",
+    "symbol"
+   ],
+   "sample": [
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "companyName": "NVIDIA Corporation",
+     "industry": "SEMICONDUCTORS",
+     "fiscalYear": 2017,
+     "ESGRiskRating": "B+",
+     "industryRank": "8 out of 99"
+    },
+    {
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "companyName": "NVIDIA Corporation",
+     "industry": "SEMICONDUCTORS",
+     "fiscalYear": 2020,
+     "ESGRiskRating": "B+",
+     "industryRank": "12 out of 96"
+    }
+   ],
+   "ms": 280,
+   "ok": true
+  },
+  {
+   "endpoint": "esg-disclosures",
+   "params": {
+    "symbol": "NVDA"
+   },
+   "status": 200,
+   "rows": 107,
+   "fields": [
+    "ESGScore",
+    "acceptedDate",
+    "cik",
+    "companyName",
+    "date",
+    "environmentalScore",
+    "formType",
+    "governanceScore",
+    "socialScore",
+    "symbol",
+    "url"
+   ],
+   "sample": [
+    {
+     "date": "2026-10-25",
+     "acceptedDate": "2026-11-17",
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "companyName": "NVIDIA Corporation",
+     "formType": "8-K",
+     "environmentalScore": 77.22,
+     "socialScore": 68.51,
+     "governanceScore": 71.25,
+     "ESGScore": 72.33,
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/0001045810-26-000088-index.htm"
+    },
+    {
+     "date": "2026-07-26",
+     "acceptedDate": "2026-08-26",
+     "symbol": "NVDA",
+     "cik": "0001045810",
+     "companyName": "NVIDIA Corporation",
+     "formType": "10-Q",
+     "environmentalScore": 72.34,
+     "socialScore": 64.38,
+     "governanceScore": 71.16,
+     "ESGScore": 69.29,
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm"
+    }
+   ],
+   "ms": 281,
+   "ok": true
+  },
+  {
+   "endpoint": "esg-benchmark",
+   "params": {
+    "year": 2025
+   },
+   "status": 200,
+   "rows": 629,
+   "fields": [
+    "ESGScore",
+    "environmentalScore",
+    "fiscalYear",
+    "governanceScore",
+    "period",
+    "sector",
+    "socialScore"
+   ],
+   "sample": [
+    {
+     "fiscalYear": 2025,
+     "period": "Q1",
+     "sector": "ELECTRONIC GAMING & MULTIMEDIA",
+     "environmentalScore": 62.32,
+     "socialScore": 67.39,
+     "governanceScore": 65.35,
+     "ESGScore": 65.02
+    },
+    {
+     "fiscalYear": 2025,
+     "period": "Q1",
+     "sector": "MEDIA & ENTERTAINMENT",
+     "environmentalScore": 58.7,
+     "socialScore": 72.86,
+     "governanceScore": 69.17,
+     "ESGScore": 66.91
+    }
+   ],
+   "ms": 363,
+   "ok": true
+  },
+  {
+   "endpoint": "news/general-latest",
+   "params": {
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "image",
+    "publishedDate",
+    "publisher",
+    "site",
+    "symbol",
+    "text",
+    "title",
+    "url"
+   ],
+   "sample": [
+    {
+     "symbol": null,
+     "publishedDate": "2026-12-01 06:39:36",
+     "publisher": "Seeking Alpha",
+     "title": "S&P 500 Outlook 2027: Cheaper Valuations, Tougher Conditions",
+     "image": "https://images.financialmodelingprep.com/news/sp-500-outlook-2027-cheaper-valuations-tougher-conditions-20261201.jpg",
+     "site": "seekingalpha.com",
+     "text": "I maintain a Buy on the S&P 500, with a year-end 2027 target of 7,900, but favor a balanced portfolio amid greater downside risks. At 17.12 times forward earnings, the 5.84% earnings yield is only 0.88 percentage points above the latest 10-year Treasury yield.",
+     "url": "https://seekingalpha.com/article/4973423-s-and-p-500-outlook-2027-cheaper-valuations-tougher-conditions"
+    },
+    {
+     "symbol": null,
+     "publishedDate": "2026-12-01 06:39:00",
+     "publisher": "Market Watch",
+     "title": "Stock-market rebounds are a trap, says strategist who warns the bull run has already peaked",
+     "image": "https://images.financialmodelingprep.com/news/stockmarket-rebounds-are-a-trap-says-strategist-who-warns-20261201.jpg",
+     "site": "marketwatch.com",
+     "text": "BCA's Arthur Budaghyan has been bearish for a while, but now sees a rising number of risks such as potential overinvestment in AI capex that's starting to show up in credit markets.",
+     "url": "https://www.marketwatch.com/story/stock-market-rebounds-are-a-trap-says-strategist-who-warns-the-bull-run-has-already-peaked-d9c36335"
+    }
+   ],
+   "ms": 322,
+   "ok": true
+  },
+  {
+   "endpoint": "fmp-articles",
+   "params": {
+    "limit": 3
+   },
+   "status": 200,
+   "rows": 3,
+   "fields": [
+    "author",
+    "content",
+    "date",
+    "image",
+    "link",
+    "site",
+    "tickers",
+    "title"
+   ],
+   "sample": [
+    {
+     "title": "BofA Securities Downgrades Candel Therapeutics (NASDAQ: CADL) After FDA Application Setback",
+     "date": "2026-12-01 08:06:15",
+     "content": "<ul>\n    <li>BofA Securities downgraded Candel Therapeutics (NASDAQ: CADL) to Underperform.</li>\n    <li>The FDA deemed Candel's planned biologics license application insufficient for filing.</li>\n    <li>Candel's shares dropped <strong>60.17%</strong> following the regulatory setback.</li>\n</ul>\n\n<p>BofA Securities downgraded <a href=\"https://site.financialmodelingprep.com/financial-summary/CADL\">Candel Therapeutics (NASDAQ: CADL)</a> to Underperform when its shares traded at <strong>$2.39</strong>. Candel develops aglatimagene besadenovec as a treatment for newly diagnosed, localized, intermediate- to high-risk prostate cancer.</p>\n\n<p>The downgrade followed a setback for the company\u2019s planned biologics license application. GlobeNewsWire reported that, in meeting minutes Candel received on November 23, the FDA said the proposed application was insufficient to support filing.</p>\n\n<p>The FDA cited prostate biopsies that were not collected during the pivotal trial. The agency warned that missing biopsies could have left disease-free survival events undetected and undermined the trial\u2019s results. Candel disputed that assessment, Benzinga reported.</p>\n\n<p>Candel submitted no new data before the Type B meeting but maintained that its clinical package was robust. Shares fell <strong>60.17%</strong>, or <strong>$3.61</strong>, to <strong>$2.39</strong>. Levi & Korsinsky began investigating potential securities law violations on behalf of investors who lost money, including participants in Candel\u2019s roughly <strong>$100 million</strong> February 2026 offering.</p>",
+     "tickers": "NASDAQ:CADL",
+     "image": "https://images.financialmodelingprep.com/news/bofa-securities-downgrades-candel-therapeutics-nasdaq-cadl-after-fda-photo-1796114495278-20261201.jpg",
+     "link": "https://financialmodelingprep.com/market-news/bofa-securities-downgrades-candel-therapeutics-fda-application-setback",
+     "author": "Alex Lavoie",
+     "site": "Financial Modeling Prep"
+    },
+    {
+     "title": "American Eagle Outfitters (NYSE: AEO) Prepares to Announce Q3 2026 Earnings",
+     "date": "2026-12-01 01:00:02",
+     "content": "<ul>\n    <li>American Eagle Outfitters is scheduled to report its fiscal third-quarter 2026 results on December 2, 2026.</li>\n    <li>Analysts anticipate revenue of <strong>$1.45 billion</strong>, a <strong>6.7%</strong> year-over-year increase, and earnings of <strong>$0.49 per share</strong>, a <strong>7.6%</strong> decrease.</li>\n    <li>Aerie sales were projected to increase by <strong>17.4%</strong>, driven by intimates and sleepwear, though profitability could face pressure from higher costs.</li>\n</ul>\n<p><a href=\"https://site.financialmodelingprep.com/financial-summary/AEO\">American Eagle Outfitters (NYSE: AEO)</a> is a retailer whose brands include Aerie. The company will report fiscal third-quarter 2026 results after the market closes on December 2, 2026, according to Business Wire.</p>\n<p>The Zacks Consensus Estimate called for revenue of <strong>$1.45 billion</strong>, up <strong>6.7%</strong> year over year, and earnings of <strong>$0.49 per share</strong>, down <strong>7.6%</strong>, according to Zacks Investment Research. The consensus earnings estimate rose <strong>1%</strong> over the past 30 days.</p>\n<p>Aerie sales were projected to rise <strong>17.4%</strong>, supported by strength in intimates and sleepwear. Brand revitalization and digital marketing gains could also support revenue, while higher merchandise costs, tariffs and incentive pay could pressure profitability.</p>\n<p>A presentation will be available on the company\u2019s website, and a live webcast conference call is scheduled for 4:30 p.m. ET. American Eagle traded at <strong>10.98 times</strong> trailing earnings, with a price-to-sales ratio of <strong>0.65</strong>.</p>",
+     "tickers": "NYSE:AEO",
+     "image": "https://images.financialmodelingprep.com/news/american-eagle-outfitters-nyse-aeo-prepares-to-announce-q3-photo-1796089300589-20261201.jpg",
+     "link": "https://financialmodelingprep.com/market-news/american-eagle-outfitters-prepares-to-announce-q3-2026-earnings",
+     "author": "Stuart Mooney",
+     "site": "Financial Modeling Prep"
+    }
+   ],
+   "ms": 291,
+   "ok": true
+  },
   {
    "endpoint": "quote",
    "params": {
@@ -32,24 +1884,24 @@
     {
      "symbol": "AAPL",
      "name": "Apple Inc.",
-     "price": 358.54,
-     "changePercentage": 0.83244,
-     "change": 2.96,
-     "volume": 22683910,
-     "dayLow": 355.64,
-     "dayHigh": 359.5,
+     "price": 354,
+     "changePercentage": -1.26625,
+     "change": -4.54,
+     "volume": 61179184,
+     "dayLow": 352.13,
+     "dayHigh": 359.44,
      "yearHigh": 360.83,
      "yearLow": 243.42,
-     "marketCap": 5210374988000,
-     "priceAvg50": 343.476,
-     "priceAvg200": 304.81735,
+     "marketCap": 5144398800000,
+     "priceAvg50": 343.8334,
+     "priceAvg200": 305.2787,
      "exchange": "NASDAQ",
-     "open": 358.44,
-     "previousClose": 355.58,
-     "timestamp": 1795802401
+     "open": 359.05,
+     "previousClose": 358.54,
+     "timestamp": 1796072401
     }
    ],
-   "ms": 127,
+   "ms": 269,
    "ok": true
   },
   {
@@ -82,24 +1934,24 @@
     {
      "symbol": "FXAIX",
      "name": "Fidelity 500 Index Fund",
-     "price": 253.93,
-     "changePercentage": 1.59639,
-     "change": 3.99001,
+     "price": 255.59,
+     "changePercentage": 0.65372,
+     "change": 1.66,
      "volume": 0,
-     "dayLow": 249.94,
-     "dayHigh": 253.93,
+     "dayLow": 253.93,
+     "dayHigh": 255.59,
      "yearHigh": 271.69,
      "yearLow": 220.95,
-     "marketCap": 850849366142,
-     "priceAvg50": 264.17,
-     "priceAvg200": 255.8446,
+     "marketCap": 856411568118,
+     "priceAvg50": 263.9532,
+     "priceAvg200": 255.93475,
      "exchange": "NASDAQ",
-     "open": 249.94,
-     "previousClose": 249.93999,
-     "timestamp": 1795813200
+     "open": 253.93,
+     "previousClose": 253.93,
+     "timestamp": 1796072400
     }
    ],
-   "ms": 126,
+   "ms": 297,
    "ok": true
   },
   {
@@ -132,24 +1984,24 @@
     {
      "symbol": "^GSPC",
      "name": "S&P 500",
-     "price": 7297.49,
-     "changePercentage": 1.59701,
-     "change": 114.71,
-     "volume": 1715427000,
-     "dayLow": 7211.46,
-     "dayHigh": 7304.1,
+     "price": 7344.73,
+     "changePercentage": 0.64735,
+     "change": 47.24,
+     "volume": 4565890000,
+     "dayLow": 7304.94,
+     "dayHigh": 7372.7,
      "yearHigh": 7844.52,
      "yearLow": 6316.91,
      "marketCap": 0,
-     "priceAvg50": 7602.527,
-     "priceAvg200": 7352.4907,
+     "priceAvg50": 7589.606,
+     "priceAvg200": 7356.8306,
      "exchange": "INDEX",
-     "open": 7297.49,
-     "previousClose": 7182.78,
-     "timestamp": 1795813200
+     "open": 7328.27,
+     "previousClose": 7297.49,
+     "timestamp": 1796074890
     }
    ],
-   "ms": 130,
+   "ms": 302,
    "ok": true
   },
   {
@@ -182,43 +2034,43 @@
     {
      "symbol": "AAPL",
      "name": "Apple Inc.",
-     "price": 358.54,
-     "changePercentage": 0.83244,
-     "change": 2.96,
-     "volume": 22683910,
-     "dayLow": 355.64,
-     "dayHigh": 359.5,
+     "price": 354,
+     "changePercentage": -1.26625,
+     "change": -4.54,
+     "volume": 61179184,
+     "dayLow": 352.13,
+     "dayHigh": 359.44,
      "yearHigh": 360.83,
      "yearLow": 243.42,
-     "marketCap": 5210374988000,
-     "priceAvg50": 343.476,
-     "priceAvg200": 304.81735,
+     "marketCap": 5144398800000,
+     "priceAvg50": 343.8334,
+     "priceAvg200": 305.2787,
      "exchange": "NASDAQ",
-     "open": 358.44,
-     "previousClose": 355.58,
-     "timestamp": 1795802401
+     "open": 359.05,
+     "previousClose": 358.54,
+     "timestamp": 1796072401
     },
     {
      "symbol": "SPY",
      "name": "State Street SPDR S&P 500 ETF",
-     "price": 728.32,
-     "changePercentage": 1.62132,
-     "change": 11.62,
-     "volume": 40442229,
-     "dayLow": 719.62,
-     "dayHigh": 729.15,
+     "price": 732.92,
+     "changePercentage": 0.63159,
+     "change": 4.6,
+     "volume": 58759452,
+     "dayLow": 728.83,
+     "dayHigh": 735.74,
      "yearHigh": 781.62,
      "yearLow": 629.28,
-     "marketCap": 775351072452,
-     "priceAvg50": 757.2032,
-     "priceAvg200": 733.3425,
+     "marketCap": 781793042708,
+     "priceAvg50": 756.6278,
+     "priceAvg200": 733.60077,
      "exchange": "AMEX",
-     "open": 725.86,
-     "previousClose": 716.7,
-     "timestamp": 1795802400
+     "open": 731.83,
+     "previousClose": 728.32,
+     "timestamp": 1796072400
     }
    ],
-   "ms": 121,
+   "ms": 291,
    "ok": true
   },
   {
@@ -240,15 +2092,15 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "bidSize": 118,
-     "bidPrice": 359.25,
-     "askSize": 2,
-     "askPrice": 359.3,
-     "volume": 22683910,
-     "timestamp": 1795816802000
+     "bidSize": 14,
+     "bidPrice": 352.7,
+     "askSize": 1,
+     "askPrice": 352.74,
+     "volume": 151944,
+     "timestamp": 1796126225000
     }
    ],
-   "ms": 90,
+   "ms": 284,
    "ok": true
   },
   {
@@ -267,12 +2119,12 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "price": 359.25,
-     "tradeSize": 1,
-     "timestamp": 1795816799000
+     "price": 352.70001,
+     "tradeSize": 492,
+     "timestamp": 1796126229000
     }
    ],
-   "ms": 393,
+   "ms": 278,
    "ok": true
   },
   {
@@ -322,7 +2174,7 @@
      "vwap": 133.0675
     }
    ],
-   "ms": 102,
+   "ms": 290,
    "ok": true
   },
   {
@@ -363,7 +2215,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 86,
+   "ms": 279,
    "ok": true
   },
   {
@@ -404,7 +2256,7 @@
      "volume": 152470142
     }
    ],
-   "ms": 146,
+   "ms": 283,
    "ok": true
   },
   {
@@ -414,7 +2266,7 @@
     "from": "2026-11-20"
    },
    "status": 200,
-   "rows": 5,
+   "rows": 6,
    "fields": [
     "change",
     "changePercent",
@@ -428,6 +2280,18 @@
     "vwap"
    ],
    "sample": [
+    {
+     "symbol": "FXAIX",
+     "date": "2026-11-30",
+     "open": 255.59,
+     "high": 255.59,
+     "low": 255.59,
+     "close": 255.59,
+     "volume": 0,
+     "change": 0,
+     "changePercent": 0,
+     "vwap": 255.59
+    },
     {
      "symbol": "FXAIX",
      "date": "2026-11-27",
@@ -439,21 +2303,9 @@
      "change": 0,
      "changePercent": 0,
      "vwap": 253.93
-    },
-    {
-     "symbol": "FXAIX",
-     "date": "2026-11-25",
-     "open": 249.94,
-     "high": 249.94,
-     "low": 249.94,
-     "close": 249.94,
-     "volume": 0,
-     "change": 0,
-     "changePercent": 0,
-     "vwap": 249.94
     }
    ],
-   "ms": 84,
+   "ms": 271,
    "ok": true
   },
   {
@@ -463,7 +2315,7 @@
     "from": "2026-11-20"
    },
    "status": 200,
-   "rows": 5,
+   "rows": 6,
    "fields": [
     "change",
     "changePercent",
@@ -479,6 +2331,18 @@
    "sample": [
     {
      "symbol": "^GSPC",
+     "date": "2026-11-30",
+     "open": 7328.27,
+     "high": 7372.7,
+     "low": 7304.94,
+     "close": 7344.73,
+     "volume": 6776830000,
+     "change": 16.46,
+     "changePercent": 0.22461,
+     "vwap": 7337.66
+    },
+    {
+     "symbol": "^GSPC",
      "date": "2026-11-27",
      "open": 7262.61,
      "high": 7304.1,
@@ -488,21 +2352,9 @@
      "change": 34.88,
      "changePercent": 0.48027,
      "vwap": 7268.915
-    },
-    {
-     "symbol": "^GSPC",
-     "date": "2026-11-25",
-     "open": 7060.33,
-     "high": 7199.31,
-     "low": 6970.11,
-     "close": 7182.78,
-     "volume": 5520150000,
-     "change": 122.45,
-     "changePercent": 1.73,
-     "vwap": 7103.1325
     }
    ],
-   "ms": 91,
+   "ms": 282,
    "ok": true
   },
   {
@@ -511,7 +2363,7 @@
     "symbol": "AAPL"
    },
    "status": 200,
-   "rows": 1379,
+   "rows": 989,
    "fields": [
     "close",
     "date",
@@ -522,15 +2374,15 @@
    ],
    "sample": [
     {
-     "date": "2026-11-27 12:59:00",
-     "open": 357.82,
-     "low": 357.46,
-     "high": 358.74,
-     "close": 358.69,
-     "volume": 1076185
+     "date": "2026-11-30 15:59:00",
+     "open": 353.31,
+     "low": 352.58,
+     "high": 353.52,
+     "close": 352.58,
+     "volume": 1307122.30372
     }
    ],
-   "ms": 140,
+   "ms": 376,
    "ok": true
   },
   {
@@ -539,7 +2391,7 @@
     "symbol": "SPY"
    },
    "status": 200,
-   "rows": 822,
+   "rows": 744,
    "fields": [
     "close",
     "date",
@@ -550,23 +2402,23 @@
    ],
    "sample": [
     {
-     "date": "2026-11-27 12:55:00",
-     "open": 726.52,
-     "low": 726.21,
-     "high": 729.11,
-     "close": 728.76,
-     "volume": 551074
+     "date": "2026-11-30 15:55:00",
+     "open": 734.9,
+     "low": 732.12,
+     "high": 734.9,
+     "close": 732.12,
+     "volume": 3703830
     },
     {
-     "date": "2026-11-27 12:50:00",
-     "open": 725.61,
-     "low": 725.39,
-     "high": 726.97,
-     "close": 726.55,
-     "volume": 160297
+     "date": "2026-11-30 15:50:00",
+     "open": 734.39,
+     "low": 734.39,
+     "high": 735.71002,
+     "close": 734.95,
+     "volume": 1898016
     }
    ],
-   "ms": 113,
+   "ms": 368,
    "ok": true
   },
   {
@@ -617,14 +2469,14 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "price": 358.54,
-     "marketCap": 5210374988000,
+     "price": 354,
+     "marketCap": 5144398800000,
      "beta": 1.089,
      "lastDividend": 1.07,
      "range": "243.42-360.83",
-     "change": 2.96,
-     "changePercentage": 0.83244,
-     "volume": 22683910,
+     "change": -4.54,
+     "changePercentage": -1.26625,
+     "volume": 61179184,
      "averageVolume": 45287156,
      "companyName": "Apple Inc.",
      "currency": "USD",
@@ -654,7 +2506,7 @@
      "isFund": false
     }
    ],
-   "ms": 125,
+   "ms": 281,
    "ok": true
   },
   {
@@ -705,14 +2557,14 @@
    "sample": [
     {
      "symbol": "SPY",
-     "price": 728.32,
-     "marketCap": 775351072452,
+     "price": 732.92,
+     "marketCap": 781793042708,
      "beta": 1.009,
      "lastDividend": 7.58272,
      "range": "629.28-781.62",
-     "change": 11.62,
-     "changePercentage": 1.62132,
-     "volume": 40442229,
+     "change": 4.6,
+     "changePercentage": 0.63159,
+     "volume": 58759452,
      "averageVolume": 47406462,
      "companyName": "State Street SPDR S&P 500 ETF",
      "currency": "USD",
@@ -742,7 +2594,7 @@
      "isFund": false
     }
    ],
-   "ms": 111,
+   "ms": 273,
    "ok": true
   },
   {
@@ -793,13 +2645,13 @@
    "sample": [
     {
      "symbol": "FXAIX",
-     "price": 253.93,
-     "marketCap": 850849366142,
+     "price": 255.59,
+     "marketCap": 856411568118,
      "beta": 0.998,
      "lastDividend": 2.801,
      "range": "220.95-271.69",
-     "change": 3.99001,
-     "changePercentage": 1.59639,
+     "change": 1.66,
+     "changePercentage": 0.65372,
      "volume": 0,
      "averageVolume": 0,
      "companyName": "Fidelity 500 Index Fund",
@@ -830,7 +2682,7 @@
      "isFund": true
     }
    ],
-   "ms": 174,
+   "ms": 283,
    "ok": true
   },
   {
@@ -874,13 +2726,13 @@
      "etfCompany": "Schwab",
      "expenseRatio": 0.04,
      "assetsUnderManagement": 57913816437,
-     "avgVolume": 8964178,
+     "avgVolume": 8996791,
      "inceptionDate": "2009-12-11",
      "nav": 32.47,
      "navCurrency": "USD",
      "holdingsCount": 191,
      "isActivelyTrading": true,
-     "updatedAt": "2026-11-29T15:08:10.025Z",
+     "updatedAt": "2026-12-01T02:49:00.045Z",
      "sectorsList": [
       {
        "industry": "Technology",
@@ -929,7 +2781,7 @@
      ]
     }
    ],
-   "ms": 101,
+   "ms": 290,
    "ok": true
   },
   {
@@ -958,9 +2810,9 @@
      "isin": "US0378331005",
      "securityCusip": "037833100",
      "sharesNumber": 21415533,
-     "weightPercentage": 13.435476,
-     "marketValue": 7780996667,
-     "updatedAt": "2026-11-29 20:15:43"
+     "weightPercentage": 13.268214,
+     "marketValue": 7684129074,
+     "updatedAt": "2026-11-30 18:35:29"
     },
     {
      "symbol": "SCHG",
@@ -969,12 +2821,12 @@
      "isin": "US5949181045",
      "securityCusip": "594918104",
      "sharesNumber": 10894711,
-     "weightPercentage": 9.417521,
-     "marketValue": 5454045589,
-     "updatedAt": "2026-11-29 20:15:43"
+     "weightPercentage": 9.278472,
+     "marketValue": 5373516968,
+     "updatedAt": "2026-11-30 18:35:29"
     }
    ],
-   "ms": 108,
+   "ms": 299,
    "ok": true
   },
   {
@@ -1005,7 +2857,7 @@
      "sharesNumber": 182683051,
      "weightPercentage": 7.696951,
      "marketValue": 65499181245,
-     "updatedAt": "2026-11-29 16:34:42"
+     "updatedAt": "2026-11-30 16:35:24"
     },
     {
      "symbol": "FXAIX",
@@ -1013,13 +2865,13 @@
      "name": "NVIDIA Corp",
      "isin": "US67066G1040",
      "securityCusip": "67066G104",
-     "sharesNumber": 427952663,
+     "sharesNumber": 428549846,
      "weightPercentage": 7.57865,
      "marketValue": 64492466260,
-     "updatedAt": "2026-11-29 16:34:42"
+     "updatedAt": "2026-11-30 16:35:24"
     }
    ],
-   "ms": 159,
+   "ms": 383,
    "ok": true
   },
   {
@@ -1046,7 +2898,7 @@
      "weightPercentage": 12.87
     }
    ],
-   "ms": 92,
+   "ms": 293,
    "ok": true
   },
   {
@@ -1070,7 +2922,7 @@
      "weightPercentage": "14.83%"
     }
    ],
-   "ms": 98,
+   "ms": 292,
    "ok": true
   },
   {
@@ -1079,7 +2931,7 @@
     "symbol": "NVDA"
    },
    "status": 200,
-   "rows": 3967,
+   "rows": 3969,
    "fields": [
     "asset",
     "marketValue",
@@ -1103,7 +2955,7 @@
      "marketValue": 14077922.14
     }
    ],
-   "ms": 193,
+   "ms": 769,
    "ok": true
   },
   {
@@ -1130,7 +2982,7 @@
      "quarter": 2
     }
    ],
-   "ms": 108,
+   "ms": 295,
    "ok": true
   },
   {
@@ -1169,7 +3021,7 @@
      "weightPercent": 6.177843
     }
    ],
-   "ms": 175,
+   "ms": 1724,
    "ok": true
   },
   {
@@ -1214,7 +3066,7 @@
      "frequency": "Quarterly"
     }
    ],
-   "ms": 110,
+   "ms": 304,
    "ok": true
   },
   {
@@ -1247,7 +3099,7 @@
      "splitType": "stock-split"
     }
    ],
-   "ms": 103,
+   "ms": 393,
    "ok": true
   },
   {
@@ -1268,29 +3120,29 @@
    ],
    "sample": [
     {
-     "symbol": "000333.SZ",
-     "date": "2026-11-30",
-     "recordDate": "2026-11-27",
-     "paymentDate": "2026-11-30",
+     "symbol": "SNGNF",
+     "date": "2026-12-02",
+     "recordDate": "2026-12-02",
+     "paymentDate": "2026-12-11",
      "declarationDate": "",
-     "adjDividend": 0.5,
-     "dividend": 0.5,
-     "yield": 4.624153,
+     "adjDividend": 0.054989,
+     "dividend": 0.054989,
+     "yield": 3.656029,
      "frequency": "Semi-Annual"
     },
     {
-     "symbol": "002966.SZ",
-     "date": "2026-11-30",
-     "recordDate": "2026-11-27",
-     "paymentDate": "2026-11-30",
+     "symbol": "BAC-PM",
+     "date": "2026-12-01",
+     "recordDate": "2026-12-01",
+     "paymentDate": "2026-12-28",
      "declarationDate": "",
-     "adjDividend": 0.23,
-     "dividend": 0.23,
-     "yield": 3.834511,
-     "frequency": "Semi-Annual"
+     "adjDividend": 0.33594,
+     "dividend": 0.33594,
+     "yield": 6.908792,
+     "frequency": "Quarterly"
     }
    ],
-   "ms": 182,
+   "ms": 517,
    "ok": true
   },
   {
@@ -1309,25 +3161,25 @@
    ],
    "sample": [
     {
-     "symbol": "FPH.NZ",
-     "date": "2026-11-29",
-     "epsActual": 0.508,
-     "epsEstimated": 0.4798,
-     "revenueActual": 1254200000,
-     "revenueEstimated": 1238698000,
-     "lastUpdated": "2026-11-28"
+     "symbol": "CRWD.TO",
+     "date": "2026-12-01",
+     "epsActual": null,
+     "epsEstimated": 0.4356,
+     "revenueActual": 1580000000,
+     "revenueEstimated": 2137083000,
+     "lastUpdated": "2026-11-30"
     },
     {
-     "symbol": "FEE.WA",
-     "date": "2026-11-29",
+     "symbol": "0FF.F",
+     "date": "2026-12-01",
      "epsActual": null,
-     "epsEstimated": null,
+     "epsEstimated": 0.00105,
      "revenueActual": null,
-     "revenueEstimated": null,
-     "lastUpdated": "2026-11-28"
+     "revenueEstimated": 18872770,
+     "lastUpdated": "2026-11-30"
     }
    ],
-   "ms": 186,
+   "ms": 451,
    "ok": true
   },
   {
@@ -1363,10 +3215,10 @@
      "epsEstimated": 1.99,
      "revenueActual": 114477000000,
      "revenueEstimated": 113404200000,
-     "lastUpdated": "2026-11-28"
+     "lastUpdated": "2026-12-01"
     }
    ],
-   "ms": 123,
+   "ms": 299,
    "ok": true
   },
   {
@@ -1502,7 +3354,7 @@
      "weightedAverageShsOutDil": 15004697000
     }
    ],
-   "ms": 89,
+   "ms": 277,
    "ok": true
   },
   {
@@ -1596,15 +3448,15 @@
      "quickRatioTTM": 0.937622,
      "solvencyRatioTTM": 0.497848,
      "cashRatioTTM": 0.213666,
-     "priceToEarningsRatioTTM": 39.793563,
-     "priceToEarningsGrowthRatioTTM": 1.945463,
-     "forwardPriceToEarningsGrowthRatioTTM": 5.830284,
-     "priceToEarningsDilutedRatioTTM": 39.971014,
-     "priceToEarningsDilutedGrowthRatioTTM": 1.990557,
-     "priceToBookRatioTTM": 46.604139,
-     "priceToSalesRatioTTM": 10.881381,
-     "priceToFreeCashFlowRatioTTM": 38.295812,
-     "priceToOperatingCashFlowRatioTTM": 36.003485,
+     "priceToEarningsRatioTTM": 39.289678,
+     "priceToEarningsGrowthRatioTTM": 1.920829,
+     "forwardPriceToEarningsGrowthRatioTTM": 5.756458,
+     "priceToEarningsDilutedRatioTTM": 39.464883,
+     "priceToEarningsDilutedGrowthRatioTTM": 1.965351,
+     "priceToBookRatioTTM": 46.014015,
+     "priceToSalesRatioTTM": 10.743595,
+     "priceToFreeCashFlowRatioTTM": 37.810893,
+     "priceToOperatingCashFlowRatioTTM": 35.547593,
      "debtToAssetsRatioTTM": 0.198026,
      "debtToEquityRatioTTM": 0.714683,
      "debtToCapitalRatioTTM": 0.416802,
@@ -1621,8 +3473,8 @@
      "capitalExpenditureCoverageRatioTTM": 16.048778,
      "dividendPaidAndCapexCoverageRatioTTM": 5.859664,
      "dividendPayoutRatioTTM": 0.118941,
-     "dividendYieldTTM": 0.002984,
-     "enterpriseValueTTM": 5254180988000,
+     "dividendYieldTTM": 0.003023,
+     "enterpriseValueTTM": 5188204800000,
      "revenuePerShareTTM": 32.863939,
      "netIncomePerShareTTM": 9.071601,
      "interestDebtPerShareTTM": 5.498279,
@@ -1635,14 +3487,14 @@
      "freeCashFlowPerShareTTM": 9.337967,
      "netIncomePerEBTTTM": 0.830052,
      "ebtPerEbitTTM": 1.007427,
-     "priceToFairValueTTM": 46.604139,
-     "debtToMarketCapTTM": 0.015375,
+     "priceToFairValueTTM": 46.014015,
+     "debtToMarketCapTTM": 0.015572,
      "effectiveTaxRateTTM": 0.169948,
-     "enterpriseValueMultipleTTM": 30.430795,
+     "enterpriseValueMultipleTTM": 30.048678,
      "dividendPerShareTTM": 1.07
     }
    ],
-   "ms": 95,
+   "ms": 286,
    "ok": true
   },
   {
@@ -1700,12 +3552,12 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "marketCap": 5210374988000,
-     "enterpriseValueTTM": 5254180988000,
-     "evToSalesTTM": 10.972865,
-     "evToOperatingCashFlowTTM": 36.211507,
-     "evToFreeCashFlowTTM": 38.617782,
-     "evToEBITDATTM": 30.430795,
+     "marketCap": 5144398800000,
+     "enterpriseValueTTM": 5188204800000,
+     "evToSalesTTM": 10.83508,
+     "evToOperatingCashFlowTTM": 35.756803,
+     "evToFreeCashFlowTTM": 38.132863,
+     "evToEBITDATTM": 30.048678,
      "netDebtToEBITDATTM": 0.253712,
      "currentRatioTTM": 1.0232,
      "incomeQualityTTM": 1.097764,
@@ -1721,8 +3573,8 @@
      "returnOnEquityTTM": 1.276147,
      "returnOnInvestedCapitalTTM": 0.532176,
      "returnOnCapitalEmployedTTM": 0.673661,
-     "earningsYieldTTM": 0.025302,
-     "freeCashFlowYieldTTM": 0.026113,
+     "earningsYieldTTM": 0.025626,
+     "freeCashFlowYieldTTM": 0.026447,
      "capexToOperatingCashFlowTTM": 0.06231,
      "capexToDepreciationTTM": 0.673545,
      "capexToRevenueTTM": 0.018881,
@@ -1744,7 +3596,7 @@
      "netCurrentAssetValueTTM": -118598000000
     }
    ],
-   "ms": 109,
+   "ms": 294,
    "ok": true
   },
   {
@@ -1830,7 +3682,7 @@
      "numAnalystsEps": 7
     }
    ],
-   "ms": 105,
+   "ms": 287,
    "ok": true
   },
   {
@@ -1856,7 +3708,7 @@
      "targetMedian": 352.5
     }
    ],
-   "ms": 102,
+   "ms": 284,
    "ok": true
   },
   {
@@ -1886,14 +3738,14 @@
      "consensus": "Buy"
     }
    ],
-   "ms": 783,
+   "ms": 304,
    "ok": true
   },
   {
    "endpoint": "economic-calendar",
    "params": {},
    "status": 200,
-   "rows": 6947,
+   "rows": 7008,
    "fields": [
     "actual",
     "change",
@@ -1909,40 +3761,40 @@
    ],
    "sample": [
     {
-     "date": "2026-11-30 04:00:00",
-     "country": "TH",
-     "event": "Industrial Production YoY (Oct)",
-     "currency": "THB",
-     "previous": 2.05,
-     "estimate": 2.15,
+     "date": "2026-12-02 00:30:00",
+     "country": "AU",
+     "event": "GDP Growth Rate QoQ (Q3)",
+     "currency": "AUD",
+     "previous": 0.4,
+     "estimate": 0.5,
      "actual": null,
      "change": null,
-     "impact": "Low",
+     "impact": "High",
      "changePercentage": 0,
      "unit": "%"
     },
     {
-     "date": "2026-11-30 03:35:00",
-     "country": "JP",
-     "event": "2-Year JGB Auction",
-     "currency": "JPY",
-     "previous": 1.905,
+     "date": "2026-12-02 00:30:00",
+     "country": "AU",
+     "event": "GDP Chain Price Index QoQ (Q3)",
+     "currency": "AUD",
+     "previous": -0.6,
      "estimate": null,
      "actual": null,
      "change": null,
      "impact": "Low",
      "changePercentage": 0,
-     "unit": "%"
+     "unit": null
     }
    ],
-   "ms": 216,
+   "ms": 556,
    "ok": true
   },
   {
    "endpoint": "treasury-rates",
    "params": {},
    "status": 200,
-   "rows": 61,
+   "rows": 60,
    "fields": [
     "date",
     "month1",
@@ -1960,6 +3812,21 @@
    ],
    "sample": [
     {
+     "date": "2026-11-30",
+     "month1": 4.28,
+     "month2": 4.31,
+     "month3": 4.32,
+     "month6": 4.5,
+     "year1": 4.64,
+     "year2": 4.74,
+     "year3": 4.74,
+     "year5": 4.76,
+     "year7": 4.83,
+     "year10": 4.93,
+     "year20": 5.35,
+     "year30": 5.31
+    },
+    {
      "date": "2026-11-27",
      "month1": 4.27,
      "month2": 4.3,
@@ -1973,24 +3840,9 @@
      "year10": 4.94,
      "year20": 5.36,
      "year30": 5.33
-    },
-    {
-     "date": "2026-11-25",
-     "month1": 4.27,
-     "month2": 4.3,
-     "month3": 4.34,
-     "month6": 4.44,
-     "year1": 4.56,
-     "year2": 4.61,
-     "year3": 4.64,
-     "year5": 4.65,
-     "year7": 4.74,
-     "year10": 4.85,
-     "year20": 5.28,
-     "year30": 5.24
     }
    ],
-   "ms": 117,
+   "ms": 296,
    "ok": true
   },
   {
@@ -2014,26 +3866,26 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "publishedDate": "2026-11-29 16:52:00",
-     "publisher": "24/7 Wall Street",
-     "title": "In 1976, Steve Jobs's Partner Walked Away From 10% of Apple Because He Feared Losing His House. He Got an $800 Check.",
-     "image": "https://images.financialmodelingprep.com/news/in-1976-steve-jobss-partner-walked-away-from-10-20261129.jpg",
-     "site": "247wallst.com",
-     "text": "Ronald Wayne typed the contract that created Apple in 1976, then walked away from his 10% on the company's 12th day. An $800 check followed.",
-     "url": "https://247wallst.com/investing/2026/11/29/in-1976-steve-jobss-partner-walked-away-from-10-of-apple-because-he-feared-losing-his-house-he-got-an-800-check-ronald-wayne-is-now-92-and-says-the-only-sale-he-regrets-was-for-500/"
+     "publishedDate": "2026-12-01 06:23:47",
+     "publisher": "Finbold",
+     "title": "Monster insider trading alert for Apple stock",
+     "image": "https://images.financialmodelingprep.com/news/monster-insider-trading-alert-for-apple-stock-20261201.jpg",
+     "site": "finbold.com",
+     "text": "On Wednesday, November 25, Apple (NASDAQ: AAPL) stock recorded its largest insider trade since early October and its third-biggest insider sale of 2026.",
+     "url": "https://finbold.com/monster-insider-trading-alert-for-apple-stock-8/"
     },
     {
      "symbol": "AAPL",
-     "publishedDate": "2026-11-29 08:05:02",
-     "publisher": "The Motley Fool",
-     "title": "Prediction: A Year-End Rally Will Be Driven by These 3 Artificial Intelligence (AI) Stocks",
-     "image": "https://images.financialmodelingprep.com/news/prediction-a-yearend-rally-will-be-driven-by-these-20261129.jpg",
+     "publishedDate": "2026-12-01 04:45:02",
+     "publisher": "Fool - Investing News",
+     "title": "Ranking the Best \"Magnificent Seven\" Stocks to Buy for 2027. Here's My No. 4 Pick.",
+     "image": "https://images.financialmodelingprep.com/news/ranking-the-best-magnificent-seven-stocks-to-buy-for-20261201.jpg",
      "site": "fool.com",
-     "text": "AI stocks have led the market higher in recent years, and the story is broadening beyond chips. Though headwinds have weighed on certain AI stocks, these three offer certain elements that may reassure investors.",
-     "url": "https://www.fool.com/investing/2026/11/29/prediction-a-year-end-rally-will-be-driven-by-these-3-artificial-intelligence-ai-stocks/"
+     "text": "Meta's ad business is thriving, but its AI spending has a less certain payoff.",
+     "url": "https://www.fool.com/investing/2026/12/01/ranking-the-best-magnificent-seven-stocks-to-buy-for-2027-here-s-my-no-4-pick/"
     }
    ],
-   "ms": 92,
+   "ms": 287,
    "ok": true
   },
   {
@@ -2073,7 +3925,7 @@
      "founded": "2007-12-31"
     }
    ],
-   "ms": 131,
+   "ms": 366,
    "ok": true
   },
   {
@@ -2105,42 +3957,42 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "filingDate": "2026-11-25",
-     "transactionDate": "2026-11-24",
-     "reportingCik": "0001780525",
+     "filingDate": "2026-11-30",
+     "transactionDate": "2026-11-25",
+     "reportingCik": "0002078476",
      "companyCik": "0000320193",
      "transactionType": "S-Sale",
-     "securitiesOwned": 22802,
-     "reportingName": "Newstead Jennifer",
-     "typeOfOwner": "officer: SVP, GC and Government Affairs",
+     "securitiesOwned": 1065919,
+     "reportingName": "Khan Sabih",
+     "typeOfOwner": "officer: COO",
      "acquisitionOrDisposition": "D",
      "directOrIndirect": "D",
      "formType": "4",
-     "securitiesTransacted": 2398,
-     "price": 347.56,
+     "securitiesTransacted": 55000,
+     "price": 349.38,
      "securityName": "Common Stock",
-     "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126045775/0001140361-26-045775-index.htm"
+     "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126046128/0001140361-26-046128-index.htm"
     },
     {
      "symbol": "AAPL",
-     "filingDate": "2026-11-19",
-     "transactionDate": "2026-11-17",
-     "reportingCik": "0001780525",
+     "filingDate": "2026-11-30",
+     "transactionDate": "2026-11-27",
+     "reportingCik": "0002078476",
      "companyCik": "0000320193",
      "transactionType": "S-Sale",
-     "securitiesOwned": 25200,
-     "reportingName": "Newstead Jennifer",
-     "typeOfOwner": "officer: SVP, GC and Government Affairs",
+     "securitiesOwned": 1010919,
+     "reportingName": "Khan Sabih",
+     "typeOfOwner": "officer: COO",
      "acquisitionOrDisposition": "D",
      "directOrIndirect": "D",
      "formType": "4",
-     "securitiesTransacted": 2398,
-     "price": 352.77,
+     "securitiesTransacted": 55000,
+     "price": 356.26,
      "securityName": "Common Stock",
-     "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/0001140361-26-044952-index.htm"
+     "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126046128/0001140361-26-046128-index.htm"
     }
    ],
-   "ms": 114,
+   "ms": 291,
    "ok": true
   },
   {
@@ -2170,7 +4022,7 @@
      "averageChange": -0.607804
     }
    ],
-   "ms": 113,
+   "ms": 291,
    "ok": true
   },
   {
@@ -2192,13 +4044,13 @@
     {
      "exchange": "NASDAQ",
      "name": "NASDAQ",
-     "openingHour": "CLOSED",
-     "closingHour": "CLOSED",
+     "openingHour": "09:30 AM -05:00",
+     "closingHour": "04:00 PM -05:00",
      "timezone": "America/New_York",
      "isMarketOpen": false
     }
    ],
-   "ms": 100,
+   "ms": 282,
    "ok": true
   },
   {
@@ -2224,7 +4076,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 91,
+   "ms": 298,
    "ok": true
   },
   {
@@ -2242,19 +4094,19 @@
    ],
    "sample": [
     {
-     "symbol": "AAPL.MX",
-     "companyName": "Apple Inc.",
-     "cusip": "037833100",
-     "marketCap": 102887685356000
-    },
-    {
      "symbol": "AAPL",
      "companyName": "Apple Inc.",
      "cusip": "037833100",
-     "marketCap": 5210374988000
+     "marketCap": 5144398800000
+    },
+    {
+     "symbol": "APC.F",
+     "companyName": "Apple Inc.",
+     "cusip": "037833100",
+     "marketCap": 4721511780000
     }
    ],
-   "ms": 109,
+   "ms": 278,
    "ok": true
   },
   {
@@ -2344,7 +4196,7 @@
      "putCallRatioChange": 3.06
     }
    ],
-   "ms": 103,
+   "ms": 271,
    "ok": true
   },
   {
@@ -2482,7 +4334,7 @@
      "isCountedForPerformance": true
     }
    ],
-   "ms": 184,
+   "ms": 649,
    "ok": true
   },
   {
@@ -2504,27 +4356,27 @@
    ],
    "sample": [
     {
-     "cik": "0001717977",
-     "name": "AMS CAPITAL LTDA",
+     "cik": "0001132699",
+     "name": "VESTOR CAPITAL, LLC",
      "date": "2026-09-30",
-     "filingDate": "2026-11-27 00:00:00",
-     "acceptedDate": "2026-11-27 14:32:31",
-     "formType": "13F-HR",
-     "link": "https://www.sec.gov/Archives/edgar/data/1717977/000171797726000005/0001717977-26-000005-index.htm",
-     "finalLink": "https://www.sec.gov/Archives/edgar/data/1717977/000171797726000005/FILEAMS09302026V1.xml"
+     "filingDate": "2026-11-30 00:00:00",
+     "acceptedDate": "2026-11-30 16:58:15",
+     "formType": "13F-HR/A",
+     "link": "https://www.sec.gov/Archives/edgar/data/1132699/000113269926000008/0001132699-26-000008-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/1132699/000113269926000008/r13f_326_text_file.xml"
     },
     {
-     "cik": "0002037081",
-     "name": "IRONOAK WEALTH LLC.",
+     "cik": "0002164859",
+     "name": "WHITE SAND WEALTH MANAGEMENT LLC",
      "date": "2026-06-30",
-     "filingDate": "2026-11-27 00:00:00",
-     "acceptedDate": "2026-11-27 13:35:54",
+     "filingDate": "2026-11-30 00:00:00",
+     "acceptedDate": "2026-11-30 16:20:19",
      "formType": "13F-HR",
-     "link": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/0002037081-26-000013-index.htm",
-     "finalLink": "https://www.sec.gov/Archives/edgar/data/2037081/000203708126000013/ironoak13f-2026q2.xml"
+     "link": "https://www.sec.gov/Archives/edgar/data/2164859/000216485926000008/0002164859-26-000008-index.htm",
+     "finalLink": "https://www.sec.gov/Archives/edgar/data/2164859/000216485926000008/infotable.xml"
     }
    ],
-   "ms": 96,
+   "ms": 432,
    "ok": true
   },
   {
@@ -2663,7 +4515,7 @@
      "netDebt": 43806000000
     }
    ],
-   "ms": 95,
+   "ms": 296,
    "ok": true
   },
   {
@@ -2774,7 +4626,7 @@
      "interestPaid": 0
     }
    ],
-   "ms": 94,
+   "ms": 331,
    "ok": true
   },
   {
@@ -2879,7 +4731,7 @@
      "threeYBottomLineNetIncomeGrowthPerShare": 0.463289
     }
    ],
-   "ms": 116,
+   "ms": 293,
    "ok": true
   },
   {
@@ -2906,18 +4758,18 @@
     {
      "symbol": "AAPL",
      "reportedCurrency": "USD",
-     "altmanZScore": 13.231261,
+     "altmanZScore": 13.095904,
      "piotroskiScore": 9,
      "workingCapital": 3942000000,
      "totalAssets": 404548000000,
      "retainedEarnings": 13700000000,
      "ebit": 159237000000,
-     "marketCap": 5210374988000,
+     "marketCap": 5144398800000,
      "totalLiabilities": 292455000000,
      "revenue": 478834000000
     }
    ],
-   "ms": 97,
+   "ms": 293,
    "ok": true
   },
   {
@@ -2936,12 +4788,12 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "date": "2026-11-29",
-     "dcf": 159.332392,
-     "Stock Price": 358.54
+     "date": "2026-12-01",
+     "dcf": 158.805533,
+     "Stock Price": 354
     }
    ],
-   "ms": 89,
+   "ms": 311,
    "ok": true
   },
   {
@@ -3037,7 +4889,7 @@
      "weightedAverageShsOutDil": 14630318000
     }
    ],
-   "ms": 90,
+   "ms": 287,
    "ok": true
   },
   {
@@ -3064,7 +4916,7 @@
      "date": "2026-07-30"
     }
    ],
-   "ms": 105,
+   "ms": 283,
    "ok": true
   },
   {
@@ -3092,7 +4944,7 @@
      "content": "Suhasini Chandramouli: Good afternoon, welcome to the Apple Q3 fiscal year 2026 earnings conference call. My name is Suhasini Chandramouli, Director of Investor Relations. Today's call is being recorded. Speaking first today is Apple CEO Tim Cook, followed by CFO Kevan Parekh. Also joining us on tod"
     }
    ],
-   "ms": 134,
+   "ms": 347,
    "ok": true
   },
   {
@@ -3110,23 +4962,23 @@
    ],
    "sample": [
     {
-     "symbol": "DCX",
-     "price": 1.17,
-     "name": "Digital Currency X Technology Inc.",
-     "change": 0.6873,
-     "changesPercentage": 142.38658,
+     "symbol": "SLGL",
+     "price": 193.84,
+     "name": "Sol-Gel Technologies Ltd.",
+     "change": 139.06,
+     "changesPercentage": 253.85177,
      "exchange": "NASDAQ"
     },
     {
-     "symbol": "POM",
-     "price": 3.12,
-     "name": "Pomdoctor Limited",
-     "change": 1.51,
-     "changesPercentage": 93.78882,
+     "symbol": "CIRC",
+     "price": 0.36,
+     "name": "Circle8 Group, Inc.",
+     "change": 0.2232,
+     "changesPercentage": 163.15789,
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 93,
+   "ms": 301,
    "ok": true
   },
   {
@@ -3144,23 +4996,23 @@
    ],
    "sample": [
     {
-     "symbol": "ZYN",
-     "price": 2.43,
-     "name": "PTL Limited Class A",
-     "change": -7.67,
-     "changesPercentage": -75.94059,
+     "symbol": "POWB",
+     "price": 1.7,
+     "name": "PowerBank Corporation",
+     "change": -36.82,
+     "changesPercentage": -95.58671,
      "exchange": "NASDAQ"
     },
     {
-     "symbol": "RYDE",
-     "price": 0.293,
-     "name": "Ryde Group Ltd",
-     "change": -0.3972,
-     "changesPercentage": -57.54854,
-     "exchange": "AMEX"
+     "symbol": "PSIG",
+     "price": 0.4091,
+     "name": "PS International Group Ltd.",
+     "change": -3.5009,
+     "changesPercentage": -89.53708,
+     "exchange": "NASDAQ"
     }
    ],
-   "ms": 95,
+   "ms": 275,
    "ok": true
   },
   {
@@ -3178,23 +5030,23 @@
    ],
    "sample": [
     {
-     "symbol": "SOXL",
-     "price": 36.57,
-     "name": "Direxion Daily Semiconductor Bull 3X ETF",
-     "change": 4.55,
-     "changesPercentage": 14.20987,
-     "exchange": "AMEX"
+     "symbol": "FCHL",
+     "price": 0.0103,
+     "name": "Fitness Champs Holdings Limited",
+     "change": 0.0008,
+     "changesPercentage": 8.42105,
+     "exchange": "NASDAQ"
     },
     {
-     "symbol": "NIVF",
-     "price": 0.0139,
-     "name": "NewGenIvf Group Limited",
-     "change": -0.0038,
-     "changesPercentage": -21.46893,
+     "symbol": "CIRC",
+     "price": 0.36,
+     "name": "Circle8 Group, Inc.",
+     "change": 0.2232,
+     "changesPercentage": 163.15789,
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 111,
+   "ms": 292,
    "ok": true
   },
   {
@@ -3204,7 +5056,7 @@
     "from": "2026-11-01"
    },
    "status": 200,
-   "rows": 19,
+   "rows": 21,
    "fields": [
     "averageChange",
     "date",
@@ -3213,19 +5065,19 @@
    ],
    "sample": [
     {
-     "date": "2026-11-27",
+     "date": "2026-12-01",
      "sector": "Energy",
      "exchange": "NASDAQ",
-     "averageChange": -0.221126
+     "averageChange": -0.464455
     },
     {
-     "date": "2026-11-25",
+     "date": "2026-11-30",
      "sector": "Energy",
      "exchange": "NASDAQ",
-     "averageChange": 3.077095
+     "averageChange": -0.464455
     }
    ],
-   "ms": 90,
+   "ms": 295,
    "ok": true
   },
   {
@@ -3255,7 +5107,7 @@
      "averageChange": 1.74032
     }
    ],
-   "ms": 106,
+   "ms": 294,
    "ok": true
   },
   {
@@ -3285,7 +5137,7 @@
      "pe": 17.323824
     }
    ],
-   "ms": 104,
+   "ms": 287,
    "ok": true
   },
   {
@@ -3316,43 +5168,43 @@
    ],
    "sample": [
     {
-     "symbol": "BRK-A",
-     "companyName": "Berkshire Hathaway Inc.",
-     "marketCap": 1227986379627920,
-     "sector": "Financial Services",
-     "industry": "Insurance - Diversified",
-     "beta": 0.577,
-     "price": 874456,
-     "lastAnnualDividend": 0,
-     "volume": 62,
-     "avgVolume": 215,
-     "exchange": "New York Stock Exchange",
-     "exchangeShortName": "NYSE",
+     "symbol": "AAPL",
+     "companyName": "Apple Inc.",
+     "marketCap": 5144398800000,
+     "sector": "Technology",
+     "industry": "Consumer Electronics",
+     "beta": 1.089,
+     "price": 354,
+     "lastAnnualDividend": 1.07,
+     "volume": 61179184,
+     "avgVolume": 44119356,
+     "exchange": "NASDAQ Global Select",
+     "exchangeShortName": "NASDAQ",
      "country": "US",
      "isEtf": false,
      "isFund": false,
      "isActivelyTrading": true
     },
     {
-     "symbol": "BRK-B",
-     "companyName": "Berkshire Hathaway Inc.",
-     "marketCap": 1227986379627789,
-     "sector": "Financial Services",
-     "industry": "Insurance - Diversified",
-     "beta": 0.585,
-     "price": 580.79,
-     "lastAnnualDividend": 0,
-     "volume": 2484408,
-     "avgVolume": 4740030,
-     "exchange": "New York Stock Exchange",
-     "exchangeShortName": "NYSE",
+     "symbol": "NVDA",
+     "companyName": "NVIDIA Corporation",
+     "marketCap": 3676455000000,
+     "sector": "Technology",
+     "industry": "Semiconductors",
+     "beta": 2.247,
+     "price": 152.55,
+     "lastAnnualDividend": 0.52,
+     "volume": 279804220,
+     "avgVolume": 187309162,
+     "exchange": "NASDAQ Global Select",
+     "exchangeShortName": "NASDAQ",
      "country": "US",
      "isEtf": false,
      "isFund": false,
      "isActivelyTrading": true
     }
    ],
-   "ms": 194,
+   "ms": 2683,
    "ok": true
   },
   {
@@ -3385,14 +5237,14 @@
     {
      "symbol": "VTI",
      "companyName": "Vanguard Morningstar Total Stock Market ETF",
-     "marketCap": 2225027589933,
+     "marketCap": 2235428386681,
      "sector": "Financial Services",
      "industry": "Asset Management",
      "beta": 1.021,
-     "price": 359.4,
+     "price": 361.08,
      "lastAnnualDividend": 3.9482,
-     "volume": 1874559,
-     "avgVolume": 3546933,
+     "volume": 3908665,
+     "avgVolume": 3552695,
      "exchange": "New York Stock Exchange Arca",
      "exchangeShortName": "AMEX",
      "country": "US",
@@ -3403,14 +5255,14 @@
     {
      "symbol": "VOO",
      "companyName": "Vanguard S&P 500 ETF",
-     "marketCap": 1639443940137,
+     "marketCap": 1646909420388,
      "sector": "Financial Services",
      "industry": "Asset Management",
      "beta": 1.009,
-     "price": 669.79,
+     "price": 672.84,
      "lastAnnualDividend": 7.4282,
-     "volume": 5002414,
-     "avgVolume": 8517347,
+     "volume": 9480487,
+     "avgVolume": 8533239,
      "exchange": "New York Stock Exchange Arca",
      "exchangeShortName": "AMEX",
      "country": "US",
@@ -3419,7 +5271,7 @@
      "isActivelyTrading": true
     }
    ],
-   "ms": 154,
+   "ms": 1178,
    "ok": true
   },
   {
@@ -3428,7 +5280,7 @@
     "symbol": "SPY"
    },
    "status": 200,
-   "rows": 1184,
+   "rows": 1158,
    "fields": [
     "close",
     "date",
@@ -3439,23 +5291,23 @@
    ],
    "sample": [
     {
-     "date": "2026-11-27 12:45:00",
-     "open": 726.27,
-     "low": 725.33,
-     "high": 729.11,
-     "close": 728.76,
-     "volume": 990402
+     "date": "2026-11-30 15:45:00",
+     "open": 734.62,
+     "low": 732.12,
+     "high": 735.71002,
+     "close": 732.12,
+     "volume": 7221210
     },
     {
-     "date": "2026-11-27 12:30:00",
-     "open": 727.04,
-     "low": 725.77,
-     "high": 727.19,
-     "close": 726.29,
-     "volume": 1423096
+     "date": "2026-11-30 15:30:00",
+     "open": 733.48,
+     "low": 733.48,
+     "high": 734.90991,
+     "close": 734.77,
+     "volume": 2062782
     }
    ],
-   "ms": 191,
+   "ms": 353,
    "ok": true
   },
   {
@@ -3464,7 +5316,7 @@
     "symbol": "SPY"
    },
    "status": 200,
-   "rows": 431,
+   "rows": 424,
    "fields": [
     "close",
     "date",
@@ -3475,23 +5327,23 @@
    ],
    "sample": [
     {
-     "date": "2026-11-27 12:30:00",
-     "open": 727.04,
-     "low": 725.33,
-     "high": 729.2,
-     "close": 728.28,
-     "volume": 2669374
+     "date": "2026-11-30 15:30:00",
+     "open": 733.48,
+     "low": 732.12,
+     "high": 735.71002,
+     "close": 732.12,
+     "volume": 9283992
     },
     {
-     "date": "2026-11-27 11:30:00",
-     "open": 725.33,
-     "low": 725.24,
-     "high": 728,
-     "close": 726.92,
-     "volume": 5107627
+     "date": "2026-11-30 14:30:00",
+     "open": 733.47,
+     "low": 732.41,
+     "high": 734.11,
+     "close": 733.48,
+     "volume": 7701365
     }
    ],
-   "ms": 115,
+   "ms": 293,
    "ok": true
   },
   {
@@ -3500,7 +5352,7 @@
     "symbol": "^GSPC"
    },
    "status": 200,
-   "rows": 822,
+   "rows": 744,
    "fields": [
     "close",
     "date",
@@ -3511,23 +5363,23 @@
    ],
    "sample": [
     {
-     "date": "2026-11-27 12:55:00",
-     "open": 7280.99,
-     "low": 7278.01,
-     "high": 7304.1,
-     "close": 7304.1,
-     "volume": 143510089
+     "date": "2026-11-30 15:55:00",
+     "open": 7363.85,
+     "low": 7343.83,
+     "high": 7363.85,
+     "close": 7345.91,
+     "volume": 262592000
     },
     {
-     "date": "2026-11-27 12:50:00",
-     "open": 7272.09,
-     "low": 7269.55,
-     "high": 7284.42,
-     "close": 7281.65,
-     "volume": 51973000
+     "date": "2026-11-30 15:50:00",
+     "open": 7362.42,
+     "low": 7362.42,
+     "high": 7372.58,
+     "close": 7365.24,
+     "volume": 125781000
     }
    ],
-   "ms": 138,
+   "ms": 350,
    "ok": true
   },
   {
@@ -3539,7 +5391,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 86,
+   "ms": 276,
    "ok": false
   },
   {
@@ -3548,7 +5400,7 @@
     "symbol": "ESUSD"
    },
    "status": 200,
-   "rows": 2079,
+   "rows": 1926,
    "fields": [
     "close",
     "date",
@@ -3559,23 +5411,23 @@
    ],
    "sample": [
     {
-     "date": "2026-11-29 20:20:00",
-     "open": 7348.75,
-     "low": 7347.5,
-     "high": 7349.25,
-     "close": 7348.25,
-     "volume": 214
+     "date": "2026-12-01 06:40:00",
+     "open": 7404.5,
+     "low": 7404.25,
+     "high": 7407.75,
+     "close": 7405.25,
+     "volume": 1415
     },
     {
-     "date": "2026-11-29 20:15:00",
-     "open": 7350,
-     "low": 7347.25,
-     "high": 7350.25,
-     "close": 7348.5,
-     "volume": 792
+     "date": "2026-12-01 06:35:00",
+     "open": 7402,
+     "low": 7402,
+     "high": 7406.25,
+     "close": 7404.25,
+     "volume": 1291
     }
    ],
-   "ms": 161,
+   "ms": 393,
    "ok": true
   },
   {
@@ -3587,7 +5439,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 103,
+   "ms": 269,
    "ok": false
   },
   {
@@ -3614,7 +5466,7 @@
      "value": 336.298
     }
    ],
-   "ms": 94,
+   "ms": 273,
    "ok": true
   },
   {
@@ -3641,7 +5493,7 @@
      "value": 4.2
     }
    ],
-   "ms": 112,
+   "ms": 284,
    "ok": true
   },
   {
@@ -3668,7 +5520,7 @@
      "value": 3.75
     }
    ],
-   "ms": 99,
+   "ms": 304,
    "ok": true
   },
   {
@@ -3686,16 +5538,16 @@
    "sample": [
     {
      "name": "inflationRate",
-     "date": "2026-11-27",
+     "date": "2026-11-30",
      "value": 2.15
     },
     {
      "name": "inflationRate",
-     "date": "2026-11-25",
-     "value": 2.12
+     "date": "2026-11-27",
+     "value": 2.15
     }
    ],
-   "ms": 87,
+   "ms": 298,
    "ok": true
   },
   {
@@ -3723,7 +5575,7 @@
      "totalEquityRiskPremium": 15.89
     }
    ],
-   "ms": 102,
+   "ms": 291,
    "ok": true
   },
   {
@@ -3781,7 +5633,7 @@
      "year30": 5.24
     }
    ],
-   "ms": 91,
+   "ms": 299,
    "ok": true
   },
   {
@@ -3821,7 +5673,7 @@
      "founded": "1967-11-10"
     }
    ],
-   "ms": 105,
+   "ms": 273,
    "ok": true
   },
   {
@@ -3861,7 +5713,7 @@
      "founded": "1993-04-05"
     }
    ],
-   "ms": 101,
+   "ms": 287,
    "ok": true
   },
   {
@@ -3904,7 +5756,7 @@
      "addedTicker": "TWLO"
     }
    ],
-   "ms": 153,
+   "ms": 443,
    "ok": true
   },
   {
@@ -3952,7 +5804,7 @@
      }
     }
    ],
-   "ms": 100,
+   "ms": 294,
    "ok": true
   },
   {
@@ -4000,7 +5852,7 @@
      }
     }
    ],
-   "ms": 92,
+   "ms": 291,
    "ok": true
   },
   {
@@ -4042,7 +5894,7 @@
      "active": true
     }
    ],
-   "ms": 106,
+   "ms": 273,
    "ok": true
   },
   {
@@ -4076,15 +5928,15 @@
      "companyName": "Apple Inc.",
      "filingDate": "2026-01-08",
      "acceptedDate": "2026-01-08 16:31:36",
-     "nameAndPosition": "Deirdre O\u2019Brien Senior Vice President, Retail + People",
-     "year": 2024,
-     "salary": 1000000,
+     "nameAndPosition": "Kevan Parekh Senior Vice President, Chief Financial Officer",
+     "year": 2025,
+     "salary": 891519,
      "bonus": 0,
-     "stockAward": 22157075,
+     "stockAward": 18433135,
      "optionAward": 0,
-     "incentivePlanCompensation": 4000000,
-     "allOtherCompensation": 22182,
-     "total": 27179257,
+     "incentivePlanCompensation": 3120317,
+     "allOtherCompensation": 22338,
+     "total": 22467309,
      "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
     },
     {
@@ -4105,7 +5957,7 @@
      "link": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/0001308179-26-000008-index.htm"
     }
    ],
-   "ms": 549,
+   "ms": 303,
    "ok": true
   },
   {
@@ -4147,7 +5999,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/320193/000114036126044952/xslF345X06/form4.xml"
     }
    ],
-   "ms": 109,
+   "ms": 280,
    "ok": true
   },
   {
@@ -4171,26 +6023,26 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "publishedDate": "2026-11-19 09:00:00",
+     "publishedDate": "2026-11-30 09:35:00",
      "publisher": "Business Wire",
-     "title": "Jamf Brings Apple Device Management and Security Apps to CrowdStrike Falcon Foundry",
-     "image": "https://images.financialmodelingprep.com/news/jamf-brings-apple-device-management-and-security-apps-to-20261119.jpg",
+     "title": "USA TODAY Co. Announces Partnership With Apple to Integrate News Content Into Siri AI",
+     "image": "https://images.financialmodelingprep.com/news/usa-today-co-announces-partnership-with-apple-to-integrate-20261130.jpg",
      "site": "businesswire.com",
-     "text": "MINNEAPOLIS--(BUSINESS WIRE)--Jamf, the standard in managing and securing Apple at work, today announced that its Apple device management and security apps are now available on CrowdStrike Falcon\u00ae Foundry, cybersecurity's first agentic development platform. Falcon customers can now access Jamf device management data and automate remediation actions through their existing Falcon security workflows. Apple fleets keep growing, but the device data and threat data that protect them often live in sep.",
-     "url": "https://www.businesswire.com/news/home/20261119570401/en/Jamf-Brings-Apple-Device-Management-and-Security-Apps-to-CrowdStrike-Falcon-Foundry/"
+     "text": "New York, NY--(BUSINESS WIRE)--USA TODAY Co., Inc. (NYSE: TDAY) today announced a commercial partnership with Apple to make original reporting from USA TODAY and select local USA TODAY Network publications available within Siri AI, an entirely new, more capable and conversational version of Siri, designed to protect users' privacy. The partnership pairs USA TODAY's national coverage with local journalism from more than 200 newsrooms across the country. Whether users ask Siri AI about a national.",
+     "url": "https://www.businesswire.com/news/home/20261130607202/en/USA-TODAY-Co.-Announces-Partnership-With-Apple-to-Integrate-News-Content-Into-Siri-AI/"
     },
     {
      "symbol": "AAPL",
-     "publishedDate": "2026-11-19 07:30:00",
-     "publisher": "GlobeNewsWire",
-     "title": "Captiva Verde Brings Its Clean Water Mission for Communities and the Military to a National Audience with Red Apple Media",
-     "image": "https://images.financialmodelingprep.com/news/captiva-verde-brings-its-clean-water-mission-for-communities-20261119.jpg",
-     "site": "globenewswire.com",
-     "text": "New York, NY, Nov. 19, 2026 (GLOBE NEWSWIRE) -- Captiva Verde Corp. (CSE: PWR) (OTC Pink: CPIVF) (the \"Company or Captiva\"), a developer of atmospheric water technology that produces pure drinking water from the air, is bringing its clean water solutions for communities and the U.S. military to a national audience through a dedicated campaign with Red Apple Media. The campaign will share Captiva Verde's mission with listeners across New York and nationwide through WABC's more than 700 syndicated network affiliates.",
-     "url": "https://www.globenewswire.com/news-release/2026/11/19/3406471/0/en/captiva-verde-brings-its-clean-water-mission-for-communities-and-the-military-to-a-national-audience-with-red-apple-media.html"
+     "publishedDate": "2026-11-30 08:00:00",
+     "publisher": "Business Wire",
+     "title": "20 years in the fight against AIDS: Apple unveils all-new (RED) collection of products",
+     "image": "https://images.financialmodelingprep.com/news/20-years-in-the-fight-against-aids-apple-unveils-20261130.jpg",
+     "site": "businesswire.com",
+     "text": "CUPERTINO, Calif.--(BUSINESS WIRE)--Apple\u00ae today announced an all-new (RED) collection \u2014 including HomePod mini\u00ae 2, Apple Watch\u00ae Series 12, AirTag\u00ae with AirTag FineWoven Key Ring, AirPods Pro\u00ae 3 with Wrist Strap, and AirPods Max\u00ae 2 \u2014 to mark World AIDS Day and 20 years of partnership with (RED) in the fight to end AIDS. Since 2006, Apple and its customers have been part of this worldwide effort, supporting the Global Fund through (RED). The Global Fund provides lifesaving healthcare services to.",
+     "url": "https://www.businesswire.com/news/home/20261130758627/en/20-years-in-the-fight-against-AIDS-Apple-unveils-all-new-RED-collection-of-products/"
     }
    ],
-   "ms": 228,
+   "ms": 281,
    "ok": true
   },
   {
@@ -4242,7 +6094,7 @@
      "analystCompany": "UBS"
     }
    ],
-   "ms": 99,
+   "ms": 282,
    "ok": true
   },
   {
@@ -4279,7 +6131,7 @@
      "action": "maintain"
     }
    ],
-   "ms": 122,
+   "ms": 288,
    "ok": true
   },
   {
@@ -4331,7 +6183,7 @@
      "priceWhenPosted": 338.32
     }
    ],
-   "ms": 90,
+   "ms": 283,
    "ok": true
   },
   {
@@ -4367,14 +6219,14 @@
      "publishers": "[\"StreetInsider\",\"Benzinga\",\"Pulse 2.0\",\"MarketWatch\",\"Investing\",\"Barrons\",\"Investor's Business Daily\"]"
     }
    ],
-   "ms": 94,
+   "ms": 285,
    "ok": true
   },
   {
    "endpoint": "ipos-calendar",
    "params": {},
    "status": 200,
-   "rows": 258,
+   "rows": 255,
    "fields": [
     "actions",
     "company",
@@ -4389,23 +6241,23 @@
    ],
    "sample": [
     {
-     "symbol": "HTOEU",
-     "date": "2026-11-27",
-     "daa": "2026-11-27T05:00:00.000Z",
-     "company": "H2O America Equity Units",
-     "exchange": "NASDAQ",
-     "actions": "Priced",
+     "symbol": "CPQL",
+     "date": "2026-12-01",
+     "daa": "2026-12-01T05:00:00.000Z",
+     "company": "Northern Lights Fund Trust III",
+     "exchange": "NYSE",
+     "actions": "Expected",
      "shares": null,
      "priceRange": null,
      "dealSize": null,
-     "marketCap": 337935000
+     "marketCap": null
     },
     {
-     "symbol": "CPHY",
-     "date": "2026-11-25",
-     "daa": "2026-11-25T05:00:00.000Z",
-     "company": "F/m Compoundr High Yield Bond ETF",
-     "exchange": "NASDAQ",
+     "symbol": "DRFT",
+     "date": "2026-12-01",
+     "daa": "2026-12-01T05:00:00.000Z",
+     "company": "Tidal Trust IV",
+     "exchange": "NYSE",
      "actions": "Expected",
      "shares": null,
      "priceRange": null,
@@ -4413,14 +6265,14 @@
      "marketCap": null
     }
    ],
-   "ms": 96,
+   "ms": 294,
    "ok": true
   },
   {
    "endpoint": "splits-calendar",
    "params": {},
    "status": 200,
-   "rows": 865,
+   "rows": 851,
    "fields": [
     "date",
     "denominator",
@@ -4430,21 +6282,21 @@
    ],
    "sample": [
     {
-     "symbol": "0271.HK",
-     "date": "2026-11-27",
-     "numerator": 1,
-     "denominator": 10,
-     "splitType": "stock-split"
+     "symbol": "CBSH",
+     "date": "2026-12-01",
+     "numerator": 21,
+     "denominator": 20,
+     "splitType": "stock-dividend"
     },
     {
-     "symbol": "0381.HK",
-     "date": "2026-11-27",
+     "symbol": "CRIS",
+     "date": "2026-12-01",
      "numerator": 1,
-     "denominator": 2,
+     "denominator": 12,
      "splitType": "stock-split"
     }
    ],
-   "ms": 120,
+   "ms": 292,
    "ok": true
   },
   {
@@ -4465,14 +6317,14 @@
    "sample": [
     {
      "symbol": "AAPL",
-     "date": "2026-11-30 01:26:30",
+     "date": "2026-12-01 00:59:10",
      "freeFloat": 99.8804,
      "floatShares": 14514819489,
      "outstandingShares": 14532200000,
      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
     }
    ],
-   "ms": 104,
+   "ms": 293,
    "ok": true
   },
   {
@@ -4492,17 +6344,17 @@
     {
      "symbol": "002241.SZ",
      "companyName": "Goertek Inc.",
-     "price": 23.18,
-     "mktCap": 76518997868
+     "price": 23.74,
+     "mktCap": 81426533784
     },
     {
      "symbol": "066570.KS",
      "companyName": "LG Electronics Inc.",
-     "price": 151800,
-     "mktCap": 24636595189800
+     "price": 152700,
+     "mktCap": 24782661959700
     }
    ],
-   "ms": 101,
+   "ms": 290,
    "ok": true
   },
   {
@@ -4518,19 +6370,19 @@
    ],
    "sample": [
     {
-     "symbol": "ZQUSD",
-     "price": 95.845,
-     "change": -0.01,
-     "volume": 2206
+     "symbol": "DXUSD",
+     "price": 104.165,
+     "change": -0.21,
+     "volume": 5337
     },
     {
-     "symbol": "CLUSD",
-     "price": 83.1,
-     "change": -0.23,
-     "volume": 5830
+     "symbol": "ALIUSD",
+     "price": 2820,
+     "change": 29.5,
+     "volume": 36
     }
    ],
-   "ms": 105,
+   "ms": 277,
    "ok": true
   },
   {
@@ -4547,9 +6399,9 @@
    "sample": [
     {
      "symbol": "ARSMXN",
-     "price": 0.012251,
-     "change": 3.4e-05,
-     "volume": 84100
+     "price": 0.012158,
+     "change": -6e-05,
+     "volume": 560915
     },
     {
      "symbol": "TNDZAR",
@@ -4558,7 +6410,7 @@
      "volume": 7
     }
    ],
-   "ms": 174,
+   "ms": 391,
    "ok": true
   },
   {
@@ -4575,9 +6427,9 @@
    "sample": [
     {
      "symbol": "ATMUSD",
-     "price": 0.78646,
-     "change": -0.001692,
-     "volume": 3325951
+     "price": 0.77025,
+     "change": -0.006034,
+     "volume": 267482
     },
     {
      "symbol": "HIFIUSD",
@@ -4586,7 +6438,7 @@
      "volume": 1018
     }
    ],
-   "ms": 237,
+   "ms": 549,
    "ok": true
   },
   {
@@ -4603,18 +6455,18 @@
    "sample": [
     {
      "symbol": "^TTIN",
-     "price": 525.16,
-     "change": 3.56,
-     "volume": 10102818
+     "price": 525.97,
+     "change": 0.81,
+     "volume": 73984788
     },
     {
      "symbol": "^TSE50",
-     "price": 38145.37,
-     "change": 1141.75,
+     "price": 39091.26,
+     "change": 302.26,
      "volume": 0
     }
    ],
-   "ms": 89,
+   "ms": 294,
    "ok": true
   },
   {
@@ -4647,24 +6499,24 @@
     {
      "symbol": "GCUSD",
      "name": "Gold Futures",
-     "price": 3718.6,
-     "changePercentage": 1.36568,
-     "change": 50.1,
-     "volume": 17667,
-     "dayLow": 3675.7,
-     "dayHigh": 3731.2,
+     "price": 3689.1,
+     "changePercentage": 0.6356,
+     "change": 23.3,
+     "volume": 52264,
+     "dayLow": 3613.1,
+     "dayHigh": 3696.7,
      "yearHigh": 5626.8,
      "yearLow": 3425.2,
      "marketCap": null,
-     "priceAvg50": 4034.65,
-     "priceAvg200": 4338.85,
+     "priceAvg50": 4020.29,
+     "priceAvg200": 4332.13,
      "exchange": "COMMODITY",
-     "open": 3684.1,
-     "previousClose": 3668.5,
-     "timestamp": 1796001823
+     "open": 3653,
+     "previousClose": 3665.8,
+     "timestamp": 1796125663
     }
    ],
-   "ms": 93,
+   "ms": 297,
    "ok": true
   },
   {
@@ -4697,24 +6549,24 @@
     {
      "symbol": "CLUSD",
      "name": "Crude Oil",
-     "price": 83.1,
-     "changePercentage": -0.27601,
-     "change": -0.23,
-     "volume": 5830,
-     "dayLow": 82.72,
-     "dayHigh": 83.39,
+     "price": 83.69,
+     "changePercentage": 1.56553,
+     "change": 1.29,
+     "volume": 50647,
+     "dayLow": 82.29,
+     "dayHigh": 84.4,
      "yearHigh": 119.48,
      "yearLow": 54.98,
      "marketCap": null,
      "priceAvg50": 91.73,
      "priceAvg200": 90.1,
      "exchange": "COMMODITY",
-     "open": 83.39,
-     "previousClose": 83.33,
-     "timestamp": 1796002422
+     "open": 82.59,
+     "previousClose": 82.4,
+     "timestamp": 1796126264
     }
    ],
-   "ms": 105,
+   "ms": 277,
    "ok": true
   },
   {
@@ -4747,24 +6599,24 @@
     {
      "symbol": "BTCUSD",
      "name": "Bitcoin USD",
-     "price": 59874.41,
-     "changePercentage": -0.13218,
-     "change": -79.246,
-     "volume": 656514349,
-     "dayLow": 59839.49,
-     "dayHigh": 60385.72,
+     "price": 61195.92,
+     "changePercentage": 2.77772,
+     "change": 1653.912,
+     "volume": 5640546294,
+     "dayLow": 59228.426,
+     "dayHigh": 61414.047,
      "yearHigh": 116410.06,
      "yearLow": 55149.566,
-     "marketCap": 1204529191118,
-     "priceAvg50": 73777.85,
-     "priceAvg200": 71705.15,
+     "marketCap": 1231114795408,
+     "priceAvg50": 73318.8,
+     "priceAvg200": 71608.56,
      "exchange": "CRYPTO",
-     "open": 59953.656,
-     "previousClose": 59953.656,
-     "timestamp": 1796002423
+     "open": 59542.008,
+     "previousClose": 59542.008,
+     "timestamp": 1796126265
     }
    ],
-   "ms": 113,
+   "ms": 286,
    "ok": true
   },
   {
@@ -4797,24 +6649,24 @@
     {
      "symbol": "EURUSD",
      "name": "EUR/USD",
-     "price": 1.09132,
-     "changePercentage": -0.23152,
-     "change": -0.002533,
-     "volume": 1,
-     "dayLow": 1.09102,
-     "dayHigh": 1.09469,
+     "price": 1.09192,
+     "changePercentage": 0.29285,
+     "change": 0.003188,
+     "volume": 58012,
+     "dayLow": 1.08849,
+     "dayHigh": 1.09278,
      "yearHigh": 1.20831,
-     "yearLow": 1.08812,
+     "yearLow": 1.0864,
      "marketCap": null,
-     "priceAvg50": 1.11856,
-     "priceAvg200": 1.14807,
+     "priceAvg50": 1.11747,
+     "priceAvg200": 1.14761,
      "exchange": "FOREX",
-     "open": 1.09361,
-     "previousClose": 1.09385,
-     "timestamp": 1796002415
+     "open": 1.08861,
+     "previousClose": 1.08873,
+     "timestamp": 1796126265
     }
    ],
-   "ms": 89,
+   "ms": 296,
    "ok": true
   },
   {
@@ -4847,128 +6699,30 @@
     {
      "symbol": "^VIX",
      "name": "CBOE Volatility Index",
-     "price": 23.81,
-     "changePercentage": -11.15672,
-     "change": -2.99,
+     "price": 20.31,
+     "changePercentage": -7.51366,
+     "change": -1.65,
      "volume": 0,
-     "dayLow": 23.81,
-     "dayHigh": 27.52,
+     "dayLow": 20.28,
+     "dayHigh": 21.41,
      "yearHigh": 40.03,
      "yearLow": 13.38,
      "marketCap": 0,
-     "priceAvg50": 19.2476,
-     "priceAvg200": 18.8151,
+     "priceAvg50": 19.5694,
+     "priceAvg200": 18.8444,
      "exchange": "INDEX",
-     "open": 24.89,
-     "previousClose": 26.8,
-     "timestamp": 1795814100
+     "open": 21.37,
+     "previousClose": 21.96,
+     "timestamp": 1796125351
     }
    ],
-   "ms": 103,
+   "ms": 275,
    "ok": true
   },
   {
    "endpoint": "historical-price-eod/full",
    "params": {
     "symbol": "CLUSD",
-    "from": "2026-11-20"
-   },
-   "status": 200,
-   "rows": 6,
-   "fields": [
-    "change",
-    "changePercent",
-    "close",
-    "date",
-    "high",
-    "low",
-    "open",
-    "symbol",
-    "volume",
-    "vwap"
-   ],
-   "sample": [
-    {
-     "symbol": "CLUSD",
-     "date": "2026-11-27",
-     "open": 84.09,
-     "high": 86.6,
-     "low": 82.57,
-     "close": 83.08,
-     "volume": 264729,
-     "change": -1.00999,
-     "changePercent": -1.20109,
-     "vwap": 84.085
-    },
-    {
-     "symbol": "CLUSD",
-     "date": "2026-11-26",
-     "open": 84.09,
-     "high": 86.6,
-     "low": 82.57,
-     "close": 83.08,
-     "volume": 254754,
-     "change": -1.01,
-     "changePercent": -1.20109,
-     "vwap": 84.085
-    }
-   ],
-   "ms": 90,
-   "ok": true
-  },
-  {
-   "endpoint": "historical-price-eod/full",
-   "params": {
-    "symbol": "BTCUSD",
-    "from": "2026-11-20"
-   },
-   "status": 200,
-   "rows": 10,
-   "fields": [
-    "change",
-    "changePercent",
-    "close",
-    "date",
-    "high",
-    "low",
-    "open",
-    "symbol",
-    "volume",
-    "vwap"
-   ],
-   "sample": [
-    {
-     "symbol": "BTCUSD",
-     "date": "2026-11-29",
-     "open": 59322.453,
-     "high": 60699.03,
-     "low": 58273.098,
-     "close": 59863.43,
-     "volume": 8875494828,
-     "change": 540.98,
-     "changePercent": 0.911926,
-     "vwap": 59611.85
-    },
-    {
-     "symbol": "BTCUSD",
-     "date": "2026-11-28",
-     "open": 59849.94,
-     "high": 60204.7,
-     "low": 58895.59,
-     "close": 59315.07,
-     "volume": 13208591028,
-     "change": -534.87,
-     "changePercent": -0.89369,
-     "vwap": 59566.325
-    }
-   ],
-   "ms": 86,
-   "ok": true
-  },
-  {
-   "endpoint": "historical-price-eod/full",
-   "params": {
-    "symbol": "DX-Y.NYB",
     "from": "2026-11-20"
    },
    "status": 200,
@@ -4987,31 +6741,129 @@
    ],
    "sample": [
     {
+     "symbol": "CLUSD",
+     "date": "2026-12-01",
+     "open": 82.59,
+     "high": 84.4,
+     "low": 82.29,
+     "close": 83.52,
+     "volume": 50122,
+     "change": 0.93,
+     "changePercent": 1.12604,
+     "vwap": 83.4
+    },
+    {
+     "symbol": "CLUSD",
+     "date": "2026-11-30",
+     "open": 83.45,
+     "high": 84.85,
+     "low": 82.28,
+     "close": 82.4,
+     "volume": 197493,
+     "change": -1.05,
+     "changePercent": -1.25824,
+     "vwap": 83.245
+    }
+   ],
+   "ms": 271,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "BTCUSD",
+    "from": "2026-11-20"
+   },
+   "status": 200,
+   "rows": 12,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
+     "symbol": "BTCUSD",
+     "date": "2026-12-01",
+     "open": 59542.008,
+     "high": 61414.047,
+     "low": 59228.426,
+     "close": 61150.02,
+     "volume": 5597393591,
+     "change": 1608.01,
+     "changePercent": 2.70063,
+     "vwap": 60597.5
+    },
+    {
+     "symbol": "BTCUSD",
+     "date": "2026-11-30",
+     "open": 59961.49,
+     "high": 60568.53,
+     "low": 57816.21,
+     "close": 59546.79,
+     "volume": 11907891169,
+     "change": -414.7,
+     "changePercent": -0.69161,
+     "vwap": 59473.255
+    }
+   ],
+   "ms": 289,
+   "ok": true
+  },
+  {
+   "endpoint": "historical-price-eod/full",
+   "params": {
+    "symbol": "DX-Y.NYB",
+    "from": "2026-11-20"
+   },
+   "status": 200,
+   "rows": 10,
+   "fields": [
+    "change",
+    "changePercent",
+    "close",
+    "date",
+    "high",
+    "low",
+    "open",
+    "symbol",
+    "volume",
+    "vwap"
+   ],
+   "sample": [
+    {
      "symbol": "DX-Y.NYB",
-     "date": "2026-11-29",
-     "open": 104.035,
-     "high": 104.18,
-     "low": 104.035,
-     "close": 104.158,
+     "date": "2026-12-01",
+     "open": 104.395,
+     "high": 104.395,
+     "low": 104.07,
+     "close": 104.16,
      "volume": 0,
-     "change": 0.123,
-     "changePercent": 0.118229,
-     "vwap": 104.12
+     "change": -0.235,
+     "changePercent": -0.225107,
+     "vwap": 104.21
     },
     {
      "symbol": "DX-Y.NYB",
-     "date": "2026-11-27",
-     "open": 103.83,
-     "high": 104.06,
-     "low": 103.64,
-     "close": 104.01,
+     "date": "2026-11-30",
+     "open": 104.04,
+     "high": 104.59,
+     "low": 103.99,
+     "close": 104.39,
      "volume": 0,
-     "change": 0.18,
-     "changePercent": 0.17336,
-     "vwap": 103.89
+     "change": 0.35,
+     "changePercent": 0.33641,
+     "vwap": 104.25
     }
    ],
-   "ms": 104,
+   "ms": 287,
    "ok": true
   },
   {
@@ -5021,7 +6873,7 @@
     "from": "2026-11-20"
    },
    "status": 200,
-   "rows": 5,
+   "rows": 6,
    "fields": [
     "change",
     "changePercent",
@@ -5037,6 +6889,18 @@
    "sample": [
     {
      "symbol": "^TNX",
+     "date": "2026-11-30",
+     "open": 4.93,
+     "high": 4.98,
+     "low": 4.92,
+     "close": 4.92,
+     "volume": 0,
+     "change": -0.011,
+     "changePercent": -0.20284,
+     "vwap": 4.9375
+    },
+    {
+     "symbol": "^TNX",
      "date": "2026-11-27",
      "open": 4.9,
      "high": 4.94,
@@ -5046,21 +6910,9 @@
      "change": 0.035,
      "changePercent": 0.81633,
      "vwap": 4.915
-    },
-    {
-     "symbol": "^TNX",
-     "date": "2026-11-25",
-     "open": 4.84,
-     "high": 4.86,
-     "low": 4.8,
-     "close": 4.85,
-     "volume": 0,
-     "change": 0.003,
-     "changePercent": 0.20661,
-     "vwap": 4.8375
     }
    ],
-   "ms": 86,
+   "ms": 274,
    "ok": true
   },
   {
@@ -5089,41 +6941,41 @@
    ],
    "sample": [
     {
-     "symbol": "NVDA",
-     "senateID": "P000603",
-     "disclosureDate": "2026-11-25",
-     "transactionDate": "2026-11-05",
-     "firstName": "Rand",
-     "lastName": "Paul",
-     "office": "Paul, Rand (Senator)",
-     "district": "",
-     "owner": "Self",
-     "assetDescription": "NVIDIA Corporation - Common Stock",
+     "symbol": "FWONK",
+     "senateID": "H000273",
+     "disclosureDate": "2026-11-29",
+     "transactionDate": "2026-11-09",
+     "firstName": "John",
+     "lastName": "W. Hickenlooper",
+     "office": "John W. Hickenlooper",
+     "district": "CO",
+     "owner": "Spouse",
+     "assetDescription": "Liberty Media Corporation - Series C Common Stock",
      "assetType": "Stock",
-     "type": "Purchase",
-     "amount": "$1,001 - $15,000",
+     "type": "Sale (Partial)",
+     "amount": "$100,001 - $250,000",
      "comment": "",
-     "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
+     "link": "https://efdsearch.senate.gov/search/view/ptr/1d75cb4e-2c07-44bc-b985-ef13e1142388/"
     },
     {
-     "symbol": "NVDA",
-     "senateID": "P000603",
-     "disclosureDate": "2026-11-25",
-     "transactionDate": "2026-11-07",
-     "firstName": "Rand",
-     "lastName": "Paul",
-     "office": "Paul, Rand (Senator)",
-     "district": "",
-     "owner": "Self",
-     "assetDescription": "NVIDIA Corporation - Common Stock",
+     "symbol": "SIRI",
+     "senateID": "H000273",
+     "disclosureDate": "2026-11-29",
+     "transactionDate": "2026-11-04",
+     "firstName": "John",
+     "lastName": "W. Hickenlooper",
+     "office": "John W. Hickenlooper",
+     "district": "CO",
+     "owner": "Spouse",
+     "assetDescription": "SiriusXM Holdings Inc. - Common Stock",
      "assetType": "Stock",
-     "type": "Purchase",
-     "amount": "$1,001 - $15,000",
-     "comment": "",
-     "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
+     "type": "Sale (Partial)",
+     "amount": "$50,001 - $100,000",
+     "comment": "Underlying asset of Fidelity Brokerage Account",
+     "link": "https://efdsearch.senate.gov/search/view/ptr/1d75cb4e-2c07-44bc-b985-ef13e1142388/"
     }
    ],
-   "ms": 91,
+   "ms": 297,
    "ok": true
   },
   {
@@ -5153,43 +7005,43 @@
    ],
    "sample": [
     {
-     "symbol": "ABT",
-     "senateID": "H001096",
-     "disclosureDate": "2026-11-24",
-     "transactionDate": "2026-09-08",
-     "firstName": "Harriet",
-     "lastName": "Hageman",
-     "office": "Harriet Hageman",
-     "district": "",
-     "owner": "Spouse",
-     "assetDescription": "Abbott Laboratories",
-     "assetType": "Stock",
-     "type": "Purchase",
-     "amount": "$1,001 - $15,000",
-     "capitalGainsOver200USD": "False",
-     "comment": "",
-     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
-    },
-    {
-     "symbol": "ACN",
-     "senateID": "H001096",
-     "disclosureDate": "2026-11-24",
-     "transactionDate": "2026-02-17",
-     "firstName": "Harriet",
-     "lastName": "Hageman",
-     "office": "Harriet Hageman",
-     "district": "",
-     "owner": "Spouse",
-     "assetDescription": "Accenture PLC",
+     "symbol": "HD",
+     "senateID": "T000490",
+     "disclosureDate": "2026-11-29",
+     "transactionDate": "2026-11-24",
+     "firstName": "David",
+     "lastName": "Taylor",
+     "office": "David Taylor",
+     "district": "OH02",
+     "owner": "",
+     "assetDescription": "The Home Depot Inc",
      "assetType": "Stock",
      "type": "Sale",
      "amount": "$1,001 - $15,000",
      "capitalGainsOver200USD": "False",
      "comment": "",
-     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
+     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037919.pdf"
+    },
+    {
+     "symbol": "LRCX",
+     "senateID": "T000490",
+     "disclosureDate": "2026-11-29",
+     "transactionDate": "2026-11-24",
+     "firstName": "David",
+     "lastName": "Taylor",
+     "office": "David Taylor",
+     "district": "OH02",
+     "owner": "",
+     "assetDescription": "Lam Research Corp",
+     "assetType": "Stock",
+     "type": "Purchase",
+     "amount": "$1,001 - $15,000",
+     "capitalGainsOver200USD": "False",
+     "comment": "",
+     "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20037919.pdf"
     }
    ],
-   "ms": 115,
+   "ms": 288,
    "ok": true
   },
   {
@@ -5255,7 +7107,7 @@
      "link": "https://efdsearch.senate.gov/search/view/ptr/99dc7269-2f99-4c8b-8d0c-a3a91328af84/"
     }
    ],
-   "ms": 109,
+   "ms": 296,
    "ok": true
   },
   {
@@ -5321,7 +7173,7 @@
      "link": "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035776.pdf"
     }
    ],
-   "ms": 94,
+   "ms": 281,
    "ok": true
   },
   {
@@ -5330,7 +7182,7 @@
     "date": "2026-11-27"
    },
    "status": 200,
-   "rows": 64334,
+   "rows": 73516,
    "fields": [
     "\"symbol\"",
     "\"date\"",
@@ -5345,7 +7197,7 @@
     "\"BZUSD\",\"2026-11-27\",90.57,89.77,93.14,90.84,90.84,40569",
     "\"HGUSD\",\"2026-11-27\",5.4805,5.4285,5.7605,5.516,5.516,90491"
    ],
-   "ms": 442,
+   "ms": 1014,
    "ok": true
   },
   {
@@ -5362,21 +7214,21 @@
    ],
    "sample": [
     {
-     "symbol": "ZQUSD",
-     "name": "30 Day Fed Fund Futures",
-     "exchange": "CBOT",
-     "tradeMonth": "Jan",
+     "symbol": "DXUSD",
+     "name": "US Dollar",
+     "exchange": "ICE",
+     "tradeMonth": "Dec",
      "currency": "USD"
     },
     {
-     "symbol": "CLUSD",
-     "name": "Crude Oil",
-     "exchange": "NYMEX",
-     "tradeMonth": "Jan",
+     "symbol": "ALIUSD",
+     "name": "Aluminum Futures",
+     "exchange": "COMEX",
+     "tradeMonth": "Feb",
      "currency": "USD"
     }
    ],
-   "ms": 105,
+   "ms": 294,
    "ok": true
   },
   {
@@ -5410,7 +7262,7 @@
      "totalSupply": 166983852.253883
     }
    ],
-   "ms": 161,
+   "ms": 455,
    "ok": true
   },
   {
@@ -5441,7 +7293,7 @@
      "toName": "South African Rand"
     }
    ],
-   "ms": 123,
+   "ms": 371,
    "ok": true
   },
   {
@@ -5469,51 +7321,51 @@
      "currency": "TWD"
     }
    ],
-   "ms": 105,
+   "ms": 298,
    "ok": true
   },
   {
    "endpoint": "stock-list",
    "params": {},
    "status": 200,
-   "rows": 96389,
+   "rows": 96397,
    "fields": [
     "companyName",
     "symbol"
    ],
    "sample": [
     {
-     "symbol": "ZINGU",
-     "companyName": "FTAC Zeus Acquisition Corp."
+     "symbol": "WDSP",
+     "companyName": "World Scan Project, Inc."
     },
     {
-     "symbol": "EMCA.L",
-     "companyName": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
+     "symbol": "UCB.BR",
+     "companyName": "UCB S.A."
     }
    ],
-   "ms": 512,
+   "ms": 943,
    "ok": true
   },
   {
    "endpoint": "etf-list",
    "params": {},
    "status": 200,
-   "rows": 17296,
+   "rows": 17300,
    "fields": [
     "name",
     "symbol"
    ],
    "sample": [
     {
-     "symbol": "EMCA.L",
-     "name": "iShares J.P. Morgan $ EM Corp Bond UCITS ETF"
+     "symbol": "ZFIX.TO",
+     "name": "BMO Fixed Income ETF"
     },
     {
-     "symbol": "BSCM",
-     "name": "Invesco BulletShares 2022 Corporate Bond ETF"
+     "symbol": "UIMT.DE",
+     "name": "UBS MSCI Pacific Socially Responsible UCITS ETF USD dis"
     }
    ],
-   "ms": 252,
+   "ms": 622,
    "ok": true
   },
   {
@@ -5525,7 +7377,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 93,
+   "ms": 285,
    "ok": false
   },
   {
@@ -5558,7 +7410,7 @@
      "exchange": "NASDAQ"
     }
    ],
-   "ms": 107,
+   "ms": 288,
    "ok": true
   },
   {
@@ -5570,7 +7422,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 87,
+   "ms": 297,
    "ok": false
   },
   {
@@ -5602,43 +7454,43 @@
    ],
    "sample": [
     {
-     "symbol": "MXF",
-     "filingDate": "2026-11-27",
-     "transactionDate": "2026-11-25",
-     "reportingCik": "0001510281",
-     "companyCik": "0000065433",
+     "symbol": "OWLS",
+     "filingDate": "2026-12-01",
+     "transactionDate": "2026-11-30",
+     "reportingCik": "0002109337",
+     "companyCik": "0002025416",
      "transactionType": "P-Purchase",
-     "securitiesOwned": 2813498,
-     "reportingName": "Saba Capital Management, L.P.",
-     "typeOfOwner": "10 percent owner",
+     "securitiesOwned": 3199478,
+     "reportingName": "WANG CHUN KAI",
+     "typeOfOwner": "director, officer: Chief Executive Officer",
      "acquisitionOrDisposition": "A",
-     "directOrIndirect": "I",
+     "directOrIndirect": "D",
      "formType": "4",
-     "securitiesTransacted": 99261,
-     "price": 20.18,
-     "securityName": "Common Stock",
-     "url": "https://www.sec.gov/Archives/edgar/data/65433/000151028126000488/0001510281-26-000488-index.htm"
+     "securitiesTransacted": 1880,
+     "price": 2.4208,
+     "securityName": "Class A Common Shares",
+     "url": "https://www.sec.gov/Archives/edgar/data/2025416/000210933726000022/0002109337-26-000022-index.htm"
     },
     {
-     "symbol": "MXF",
-     "filingDate": "2026-11-27",
-     "transactionDate": "2026-11-25",
-     "reportingCik": "0001510281",
-     "companyCik": "0000065433",
+     "symbol": "OWLS",
+     "filingDate": "2026-12-01",
+     "transactionDate": "2026-11-27",
+     "reportingCik": "0002109337",
+     "companyCik": "0002025416",
      "transactionType": "P-Purchase",
-     "securitiesOwned": 2714237,
-     "reportingName": "Saba Capital Management, L.P.",
-     "typeOfOwner": "10 percent owner",
+     "securitiesOwned": 3197598,
+     "reportingName": "WANG CHUN KAI",
+     "typeOfOwner": "director, officer: Chief Executive Officer",
      "acquisitionOrDisposition": "A",
-     "directOrIndirect": "I",
+     "directOrIndirect": "D",
      "formType": "4",
-     "securitiesTransacted": 13475,
-     "price": 19.9,
-     "securityName": "Common Stock",
-     "url": "https://www.sec.gov/Archives/edgar/data/65433/000151028126000488/0001510281-26-000488-index.htm"
+     "securitiesTransacted": 551,
+     "price": 2.2362,
+     "securityName": "Class A Common Shares",
+     "url": "https://www.sec.gov/Archives/edgar/data/2025416/000210933726000022/0002109337-26-000022-index.htm"
     }
    ],
-   "ms": 103,
+   "ms": 294,
    "ok": true
   },
   {
@@ -5670,43 +7522,43 @@
    ],
    "sample": [
     {
-     "symbol": "REAL",
-     "filingDate": "2026-11-25",
-     "transactionDate": "2026-11-24",
-     "reportingCik": "0001350294",
-     "companyCik": "0001573221",
+     "symbol": "SE",
+     "filingDate": "2026-11-27",
+     "transactionDate": "2026-11-25",
+     "reportingCik": "0002113214",
+     "companyCik": "0001703399",
      "transactionType": "S-Sale",
-     "securitiesOwned": 498807,
-     "reportingName": "Friang Luke Thomas",
-     "typeOfOwner": "officer: Chief Product & Tech Officer",
+     "securitiesOwned": 55526,
+     "reportingName": "Wang Yanjun",
+     "typeOfOwner": "officer: CCO and GC",
      "acquisitionOrDisposition": "D",
-     "directOrIndirect": "D",
+     "directOrIndirect": "I",
      "formType": "4",
-     "securitiesTransacted": 7601,
-     "price": 11.4,
-     "securityName": "Common Stock",
-     "url": "https://www.sec.gov/Archives/edgar/data/1573221/000135029426000009/0001350294-26-000009-index.htm"
+     "securitiesTransacted": 19,
+     "price": 65.1,
+     "securityName": "Class A ordinary shares",
+     "url": "https://www.sec.gov/Archives/edgar/data/1703399/000119312526478981/0001193125-26-478981-index.htm"
     },
     {
-     "symbol": "REAL",
-     "filingDate": "2026-11-25",
-     "transactionDate": "2026-11-24",
-     "reportingCik": "0001350294",
-     "companyCik": "0001573221",
+     "symbol": "SE",
+     "filingDate": "2026-11-27",
+     "transactionDate": "2026-11-25",
+     "reportingCik": "0002113214",
+     "companyCik": "0001703399",
      "transactionType": "S-Sale",
-     "securitiesOwned": 496578,
-     "reportingName": "Friang Luke Thomas",
-     "typeOfOwner": "officer: Chief Product & Tech Officer",
+     "securitiesOwned": 55456,
+     "reportingName": "Wang Yanjun",
+     "typeOfOwner": "officer: CCO and GC",
      "acquisitionOrDisposition": "D",
-     "directOrIndirect": "D",
+     "directOrIndirect": "I",
      "formType": "4",
-     "securitiesTransacted": 2229,
-     "price": 11.4,
-     "securityName": "Common Stock",
-     "url": "https://www.sec.gov/Archives/edgar/data/1573221/000135029426000009/0001350294-26-000009-index.htm"
+     "securitiesTransacted": 70,
+     "price": 66.37,
+     "securityName": "Class A ordinary shares",
+     "url": "https://www.sec.gov/Archives/edgar/data/1703399/000119312526478981/0001193125-26-478981-index.htm"
     }
    ],
-   "ms": 119,
+   "ms": 286,
    "ok": true
   },
   {
@@ -5739,24 +7591,24 @@
     {
      "symbol": "^VIX9D",
      "name": "CBOE S&P 500 9-Day Volatility Index",
-     "price": 24.1,
-     "changePercentage": -18.60858,
-     "change": -5.51,
+     "price": 22.89,
+     "changePercentage": -5.02075,
+     "change": -1.21,
      "volume": 0,
-     "dayLow": 24.07,
-     "dayHigh": 29.18,
+     "dayLow": 22.21,
+     "dayHigh": 25.59,
      "yearHigh": 46.21,
      "yearLow": 8.99,
      "marketCap": 0,
-     "priceAvg50": 18.044,
-     "priceAvg200": 17.5164,
+     "priceAvg50": 18.4706,
+     "priceAvg200": 17.58145,
      "exchange": "INDEX",
-     "open": 24.1,
-     "previousClose": 29.61,
-     "timestamp": 1795813200
+     "open": 24.9,
+     "previousClose": 24.1,
+     "timestamp": 1796073301
     }
    ],
-   "ms": 85,
+   "ms": 292,
    "ok": true
   },
   {
@@ -5789,24 +7641,24 @@
     {
      "symbol": "^VIX3M",
      "name": "CBOE S&P 500 3 Month Volatility",
-     "price": 23.82,
-     "changePercentage": -9.39521,
-     "change": -2.47,
+     "price": 22.63,
+     "changePercentage": -4.9958,
+     "change": -1.19,
      "volume": 0,
-     "dayLow": 23.78,
-     "dayHigh": 26.05,
+     "dayLow": 22.34,
+     "dayHigh": 23.81,
      "yearHigh": 33.31,
-     "yearLow": 10.06,
+     "yearLow": 17.21,
      "marketCap": 0,
-     "priceAvg50": 20.373,
-     "priceAvg200": 20.8249,
+     "priceAvg50": 20.5662,
+     "priceAvg200": 20.84445,
      "exchange": "INDEX",
-     "open": 23.82,
-     "previousClose": 26.29,
-     "timestamp": 1795813200
+     "open": 23.49,
+     "previousClose": 23.82,
+     "timestamp": 1796073301
     }
    ],
-   "ms": 85,
+   "ms": 288,
    "ok": true
   },
   {
@@ -5839,24 +7691,24 @@
     {
      "symbol": "^VIX6M",
      "name": "CBOE S&P 500 6 Month Volatility",
-     "price": 25.02,
-     "changePercentage": -6.95426,
-     "change": -1.87,
+     "price": 23.97,
+     "changePercentage": -4.19664,
+     "change": -1.05,
      "volume": 0,
-     "dayLow": 24.99,
-     "dayHigh": 26.65,
+     "dayLow": 23.64,
+     "dayHigh": 24.72,
      "yearHigh": 31.3,
-     "yearLow": 15.17,
+     "yearLow": 19.57,
      "marketCap": 0,
-     "priceAvg50": 21.8438,
-     "priceAvg200": 22.6152,
+     "priceAvg50": 22.0134,
+     "priceAvg200": 22.63165,
      "exchange": "INDEX",
-     "open": 25.02,
-     "previousClose": 26.89,
-     "timestamp": 1795813200
+     "open": 24.49,
+     "previousClose": 25.02,
+     "timestamp": 1796073301
     }
    ],
-   "ms": 87,
+   "ms": 275,
    "ok": true
   },
   {
@@ -5889,24 +7741,24 @@
     {
      "symbol": "^VVIX",
      "name": "CBOE VIX Volatility Index",
-     "price": 107.84,
-     "changePercentage": -6.53493,
-     "change": -7.54,
+     "price": 100.91,
+     "changePercentage": -6.42619,
+     "change": -6.93,
      "volume": 0,
-     "dayLow": 106.82,
-     "dayHigh": 115.08,
+     "dayLow": 100.43,
+     "dayHigh": 107.63,
      "yearHigh": 146.55,
      "yearLow": 81.51,
      "marketCap": 0,
-     "priceAvg50": 99.706,
-     "priceAvg200": 99.59005,
+     "priceAvg50": 100.1084,
+     "priceAvg200": 99.6185,
      "exchange": "INDEX",
-     "open": 107.84,
-     "previousClose": 115.38,
-     "timestamp": 1795813200
+     "open": 106.72,
+     "previousClose": 107.84,
+     "timestamp": 1796073301
     }
    ],
-   "ms": 89,
+   "ms": 285,
    "ok": true
   },
   {
@@ -5939,24 +7791,24 @@
     {
      "symbol": "^VIX1D",
      "name": "CBOE 1-Day Volatility Index",
-     "price": 25.55,
-     "changePercentage": -35.08638,
-     "change": -13.81,
+     "price": 17.03,
+     "changePercentage": -33.34638,
+     "change": -8.52,
      "volume": 0,
-     "dayLow": 24.2,
-     "dayHigh": 27.55,
+     "dayLow": 14.14,
+     "dayHigh": 17.03,
      "yearHigh": 60.03,
      "yearLow": 5.4,
      "marketCap": 0,
-     "priceAvg50": 16.6078,
-     "priceAvg200": 15.50965,
+     "priceAvg50": 16.8564,
+     "priceAvg200": 15.57665,
      "exchange": "INDEX",
-     "open": 25.55,
-     "previousClose": 39.36,
-     "timestamp": 1795813200
+     "open": 16.37,
+     "previousClose": 25.55,
+     "timestamp": 1796073301
     }
    ],
-   "ms": 88,
+   "ms": 275,
    "ok": true
   },
   {
@@ -5968,7 +7820,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 92,
+   "ms": 290,
    "ok": false
   },
   {
@@ -6001,24 +7853,24 @@
     {
      "symbol": "^VXN",
      "name": "CBOE NASDAQ 100 Volatility",
-     "price": 33.34,
-     "changePercentage": -13.47002,
-     "change": -5.19,
+     "price": 30.47,
+     "changePercentage": -8.60828,
+     "change": -2.87,
      "volume": 0,
-     "dayLow": 33.34,
-     "dayHigh": 33.34,
+     "dayLow": 30.47,
+     "dayHigh": 32.75,
      "yearHigh": 48.74,
      "yearLow": 17.09,
      "marketCap": 0,
      "priceAvg50": 26.859,
      "priceAvg200": 25.65445,
      "exchange": "INDEX",
-     "open": 38.53,
-     "previousClose": 38.53,
-     "timestamp": 1795813200
+     "open": 32.53,
+     "previousClose": 33.34,
+     "timestamp": 1796073271
     }
    ],
-   "ms": 385,
+   "ms": 292,
    "ok": true
   },
   {
@@ -6051,24 +7903,24 @@
     {
      "symbol": "^RVX",
      "name": "CBOE Russell 2000 Volatility Index",
-     "price": 25.36,
-     "changePercentage": -8.61261,
-     "change": -2.39,
+     "price": 23.4,
+     "changePercentage": -7.72871,
+     "change": -1.96,
      "volume": 0,
-     "dayLow": 25.07,
-     "dayHigh": 26.95,
+     "dayLow": 23.1,
+     "dayHigh": 25.2,
      "yearHigh": 39.21,
      "yearLow": 16.96,
      "marketCap": 0,
-     "priceAvg50": 22.57,
-     "priceAvg200": 23.62,
+     "priceAvg50": 22.69,
+     "priceAvg200": 23.64,
      "exchange": "INDEX",
-     "open": 26.05,
-     "previousClose": 27.75,
-     "timestamp": 1795803300
+     "open": 24.82,
+     "previousClose": 25.36,
+     "timestamp": 1796073301
     }
    ],
-   "ms": 111,
+   "ms": 303,
    "ok": true
   },
   {
@@ -6078,7 +7930,7 @@
     "from": "2026-11-01"
    },
    "status": 200,
-   "rows": 19,
+   "rows": 20,
    "fields": [
     "date",
     "price",
@@ -6088,18 +7940,18 @@
    "sample": [
     {
      "symbol": "^VIX3M",
-     "date": "2026-11-27",
-     "price": 23.82,
+     "date": "2026-11-30",
+     "price": 22.63,
      "volume": 0
     },
     {
      "symbol": "^VIX3M",
-     "date": "2026-11-25",
-     "price": 26.29,
+     "date": "2026-11-27",
+     "price": 23.82,
      "volume": 0
     }
    ],
-   "ms": 110,
+   "ms": 288,
    "ok": true
   },
   {
@@ -6109,7 +7961,7 @@
     "from": "2026-11-01"
    },
    "status": 200,
-   "rows": 19,
+   "rows": 20,
    "fields": [
     "date",
     "price",
@@ -6119,18 +7971,18 @@
    "sample": [
     {
      "symbol": "^VIX9D",
-     "date": "2026-11-27",
-     "price": 24.1,
+     "date": "2026-11-30",
+     "price": 22.89,
      "volume": 0
     },
     {
      "symbol": "^VIX9D",
-     "date": "2026-11-25",
-     "price": 29.61,
+     "date": "2026-11-27",
+     "price": 24.1,
      "volume": 0
     }
    ],
-   "ms": 101,
+   "ms": 282,
    "ok": true
   },
   {
@@ -6140,7 +7992,7 @@
     "from": "2026-11-01"
    },
    "status": 200,
-   "rows": 19,
+   "rows": 20,
    "fields": [
     "date",
     "price",
@@ -6150,18 +8002,18 @@
    "sample": [
     {
      "symbol": "^VVIX",
-     "date": "2026-11-27",
-     "price": 107.84,
+     "date": "2026-11-30",
+     "price": 100.91,
      "volume": 0
     },
     {
      "symbol": "^VVIX",
-     "date": "2026-11-25",
-     "price": 115.38,
+     "date": "2026-11-27",
+     "price": 107.84,
      "volume": 0
     }
    ],
-   "ms": 99,
+   "ms": 274,
    "ok": true
   },
   {
@@ -6174,7 +8026,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 102,
+   "ms": 290,
    "ok": false
   },
   {
@@ -6187,7 +8039,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 83,
+   "ms": 275,
    "ok": false
   },
   {
@@ -6209,7 +8061,7 @@
      "name": "Ultra 10-Year T-Note (TN)"
     }
    ],
-   "ms": 101,
+   "ms": 273,
    "ok": true
   },
   {
@@ -6220,7 +8072,7 @@
     "to": "2026-11-28"
    },
    "status": 200,
-   "rows": 11,
+   "rows": 12,
    "fields": [
     "cftcCommodityCode",
     "cftcContractMarketCode",
@@ -6354,6 +8206,136 @@
    "sample": [
     {
      "symbol": "ES",
+     "date": "2026-11-24 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "13874A",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "138",
+     "openInterestAll": 2177354,
+     "noncommPositionsLongAll": 290984,
+     "noncommPositionsShortAll": 343230,
+     "noncommPositionsSpreadAll": 69151,
+     "commPositionsLongAll": 1549500,
+     "commPositionsShortAll": 1622038,
+     "totReptPositionsLongAll": 1909635,
+     "totReptPositionsShortAll": 2034419,
+     "nonreptPositionsLongAll": 267719,
+     "nonreptPositionsShortAll": 142935,
+     "openInterestOld": 2177354,
+     "noncommPositionsLongOld": 290984,
+     "noncommPositionsShortOld": 343230,
+     "noncommPositionsSpreadOld": 69151,
+     "commPositionsLongOld": 1549500,
+     "commPositionsShortOld": 1622038,
+     "totReptPositionsLongOld": 1909635,
+     "totReptPositionsShortOld": 2034419,
+     "nonreptPositionsLongOld": 267719,
+     "nonreptPositionsShortOld": 142935,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 80396,
+     "changeInNoncommLongAll": 49317,
+     "changeInNoncommShortAll": 7597,
+     "changeInNoncommSpeadAll": -783,
+     "changeInCommLongAll": 29000,
+     "changeInCommShortAll": 68026,
+     "changeInTotReptLongAll": 77534,
+     "changeInTotReptShortAll": 74840,
+     "changeInNonreptLongAll": 2862,
+     "changeInNonreptShortAll": 5556,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 13.4,
+     "pctOfOiNoncommShortAll": 15.8,
+     "pctOfOiNoncommSpreadAll": 3.2,
+     "pctOfOiCommLongAll": 71.2,
+     "pctOfOiCommShortAll": 74.5,
+     "pctOfOiTotReptLongAll": 87.7,
+     "pctOfOiTotReptShortAll": 93.4,
+     "pctOfOiNonreptLongAll": 12.3,
+     "pctOfOiNonreptShortAll": 6.6,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 13.4,
+     "pctOfOiNoncommShortOl": 15.8,
+     "pctOfOiNoncommSpreadOl": 3.2,
+     "pctOfOiCommLongOl": 71.2,
+     "pctOfOiCommShortOl": 74.5,
+     "pctOfOiTotReptLongOl": 87.7,
+     "pctOfOiTotReptShortOl": 93.4,
+     "pctOfOiNonreptLongOl": 12.3,
+     "pctOfOiNonreptShortOl": 6.6,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 436,
+     "tradersNoncommLongAll": 72,
+     "tradersNoncommShortAll": 59,
+     "tradersNoncommSpreadAll": 51,
+     "tradersCommLongAll": 245,
+     "tradersCommShortAll": 173,
+     "tradersTotReptLongAll": 345,
+     "tradersTotReptShortAll": 256,
+     "tradersTotOl": 436,
+     "tradersNoncommLongOl": 72,
+     "tradersNoncommShortOl": 59,
+     "tradersNoncommSpeadOl": 51,
+     "tradersCommLongOl": 245,
+     "tradersCommShortOl": 173,
+     "tradersTotReptLongOl": 345,
+     "tradersTotReptShortOl": 256,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 9.4,
+     "concGrossLe4TdrShortAll": 30.4,
+     "concGrossLe8TdrLongAll": 16.3,
+     "concGrossLe8TdrShortAll": 43,
+     "concNetLe4TdrLongAll": 9.2,
+     "concNetLe4TdrShortAll": 29.8,
+     "concNetLe8TdrLongAll": 15,
+     "concNetLe8TdrShortAll": 41.9,
+     "concGrossLe4TdrLongOl": 9.4,
+     "concGrossLe4TdrShortOl": 30.4,
+     "concGrossLe8TdrLongOl": 16.3,
+     "concGrossLe8TdrShortOl": 43,
+     "concNetLe4TdrLongOl": 9.2,
+     "concNetLe4TdrShortOl": 29.8,
+     "concNetLe8TdrLongOl": 15,
+     "concNetLe8TdrShortOl": 41.9,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "($50 X S&P 500 INDEX)"
+    },
+    {
+     "symbol": "ES",
      "date": "2026-11-17 00:00:00",
      "name": "S&P 500 E-Mini (ES)",
      "sector": "INDICES",
@@ -6481,139 +8463,9 @@
      "concNetLe8TdrLongOther": 0,
      "concNetLe8TdrShortOther": 0,
      "contractUnits": "($50 X S&P 500 INDEX)"
-    },
-    {
-     "symbol": "ES",
-     "date": "2026-11-10 00:00:00",
-     "name": "S&P 500 E-Mini (ES)",
-     "sector": "INDICES",
-     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
-     "cftcContractMarketCode": "13874A",
-     "cftcMarketCode": "CME",
-     "cftcRegionCode": "0",
-     "cftcCommodityCode": "138",
-     "openInterestAll": 2017687,
-     "noncommPositionsLongAll": 211412,
-     "noncommPositionsShortAll": 350046,
-     "noncommPositionsSpreadAll": 69456,
-     "commPositionsLongAll": 1479734,
-     "commPositionsShortAll": 1465040,
-     "totReptPositionsLongAll": 1760602,
-     "totReptPositionsShortAll": 1884542,
-     "nonreptPositionsLongAll": 257085,
-     "nonreptPositionsShortAll": 133145,
-     "openInterestOld": 2017687,
-     "noncommPositionsLongOld": 211412,
-     "noncommPositionsShortOld": 350046,
-     "noncommPositionsSpreadOld": 69456,
-     "commPositionsLongOld": 1479734,
-     "commPositionsShortOld": 1465040,
-     "totReptPositionsLongOld": 1760602,
-     "totReptPositionsShortOld": 1884542,
-     "nonreptPositionsLongOld": 257085,
-     "nonreptPositionsShortOld": 133145,
-     "openInterestOther": 0,
-     "noncommPositionsLongOther": 0,
-     "noncommPositionsShortOther": 0,
-     "noncommPositionsSpreadOther": 0,
-     "commPositionsLongOther": 0,
-     "commPositionsShortOther": 0,
-     "totReptPositionsLongOther": 0,
-     "totReptPositionsShortOther": 0,
-     "nonreptPositionsLongOther": 0,
-     "nonreptPositionsShortOther": 0,
-     "changeInOpenInterestAll": 31155,
-     "changeInNoncommLongAll": -17910,
-     "changeInNoncommShortAll": -8690,
-     "changeInNoncommSpeadAll": 16450,
-     "changeInCommLongAll": 35682,
-     "changeInCommShortAll": 26183,
-     "changeInTotReptLongAll": 34222,
-     "changeInTotReptShortAll": 33943,
-     "changeInNonreptLongAll": -3067,
-     "changeInNonreptShortAll": -2788,
-     "pctOfOpenInterestAll": 100,
-     "pctOfOiNoncommLongAll": 10.5,
-     "pctOfOiNoncommShortAll": 17.3,
-     "pctOfOiNoncommSpreadAll": 3.4,
-     "pctOfOiCommLongAll": 73.3,
-     "pctOfOiCommShortAll": 72.6,
-     "pctOfOiTotReptLongAll": 87.3,
-     "pctOfOiTotReptShortAll": 93.4,
-     "pctOfOiNonreptLongAll": 12.7,
-     "pctOfOiNonreptShortAll": 6.6,
-     "pctOfOpenInterestOl": 100,
-     "pctOfOiNoncommLongOl": 10.5,
-     "pctOfOiNoncommShortOl": 17.3,
-     "pctOfOiNoncommSpreadOl": 3.4,
-     "pctOfOiCommLongOl": 73.3,
-     "pctOfOiCommShortOl": 72.6,
-     "pctOfOiTotReptLongOl": 87.3,
-     "pctOfOiTotReptShortOl": 93.4,
-     "pctOfOiNonreptLongOl": 12.7,
-     "pctOfOiNonreptShortOl": 6.6,
-     "pctOfOpenInterestOther": 0,
-     "pctOfOiNoncommLongOther": 0,
-     "pctOfOiNoncommShortOther": 0,
-     "pctOfOiNoncommSpreadOther": 0,
-     "pctOfOiCommLongOther": 0,
-     "pctOfOiCommShortOther": 0,
-     "pctOfOiTotReptLongOther": 0,
-     "pctOfOiTotReptShortOther": 0,
-     "pctOfOiNonreptLongOther": 0,
-     "pctOfOiNonreptShortOther": 0,
-     "tradersTotAll": 424,
-     "tradersNoncommLongAll": 69,
-     "tradersNoncommShortAll": 58,
-     "tradersNoncommSpreadAll": 47,
-     "tradersCommLongAll": 237,
-     "tradersCommShortAll": 171,
-     "tradersTotReptLongAll": 334,
-     "tradersTotReptShortAll": 248,
-     "tradersTotOl": 424,
-     "tradersNoncommLongOl": 69,
-     "tradersNoncommShortOl": 58,
-     "tradersNoncommSpeadOl": 47,
-     "tradersCommLongOl": 237,
-     "tradersCommShortOl": 171,
-     "tradersTotReptLongOl": 334,
-     "tradersTotReptShortOl": 248,
-     "tradersTotOther": 0,
-     "tradersNoncommLongOther": 0,
-     "tradersNoncommShortOther": 0,
-     "tradersNoncommSpreadOther": 0,
-     "tradersCommLongOther": 0,
-     "tradersCommShortOther": 0,
-     "tradersTotReptLongOther": 0,
-     "tradersTotReptShortOther": 0,
-     "concGrossLe4TdrLongAll": 9.9,
-     "concGrossLe4TdrShortAll": 30.6,
-     "concGrossLe8TdrLongAll": 17.3,
-     "concGrossLe8TdrShortAll": 42.8,
-     "concNetLe4TdrLongAll": 9.7,
-     "concNetLe4TdrShortAll": 29.2,
-     "concNetLe8TdrLongAll": 16.1,
-     "concNetLe8TdrShortAll": 41.1,
-     "concGrossLe4TdrLongOl": 9.9,
-     "concGrossLe4TdrShortOl": 30.6,
-     "concGrossLe8TdrLongOl": 17.3,
-     "concGrossLe8TdrShortOl": 42.8,
-     "concNetLe4TdrLongOl": 9.7,
-     "concNetLe4TdrShortOl": 29.2,
-     "concNetLe8TdrLongOl": 16.1,
-     "concNetLe8TdrShortOl": 41.1,
-     "concGrossLe4TdrLongOther": 0,
-     "concGrossLe4TdrShortOther": 0,
-     "concGrossLe8TdrLongOther": 0,
-     "concGrossLe8TdrShortOther": 0,
-     "concNetLe4TdrLongOther": 0,
-     "concNetLe4TdrShortOther": 0,
-     "concNetLe8TdrLongOther": 0,
-     "concNetLe8TdrShortOther": 0,
-     "contractUnits": "($50 X S&P 500 INDEX)"
     }
    ],
-   "ms": 98,
+   "ms": 294,
    "ok": true
   },
   {
@@ -6756,6 +8608,136 @@
    "sample": [
     {
      "symbol": "ES",
+     "date": "2026-11-24 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "13874A",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "138",
+     "openInterestAll": 2177354,
+     "noncommPositionsLongAll": 290984,
+     "noncommPositionsShortAll": 343230,
+     "noncommPositionsSpreadAll": 69151,
+     "commPositionsLongAll": 1549500,
+     "commPositionsShortAll": 1622038,
+     "totReptPositionsLongAll": 1909635,
+     "totReptPositionsShortAll": 2034419,
+     "nonreptPositionsLongAll": 267719,
+     "nonreptPositionsShortAll": 142935,
+     "openInterestOld": 2177354,
+     "noncommPositionsLongOld": 290984,
+     "noncommPositionsShortOld": 343230,
+     "noncommPositionsSpreadOld": 69151,
+     "commPositionsLongOld": 1549500,
+     "commPositionsShortOld": 1622038,
+     "totReptPositionsLongOld": 1909635,
+     "totReptPositionsShortOld": 2034419,
+     "nonreptPositionsLongOld": 267719,
+     "nonreptPositionsShortOld": 142935,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 80396,
+     "changeInNoncommLongAll": 49317,
+     "changeInNoncommShortAll": 7597,
+     "changeInNoncommSpeadAll": -783,
+     "changeInCommLongAll": 29000,
+     "changeInCommShortAll": 68026,
+     "changeInTotReptLongAll": 77534,
+     "changeInTotReptShortAll": 74840,
+     "changeInNonreptLongAll": 2862,
+     "changeInNonreptShortAll": 5556,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 13.4,
+     "pctOfOiNoncommShortAll": 15.8,
+     "pctOfOiNoncommSpreadAll": 3.2,
+     "pctOfOiCommLongAll": 71.2,
+     "pctOfOiCommShortAll": 74.5,
+     "pctOfOiTotReptLongAll": 87.7,
+     "pctOfOiTotReptShortAll": 93.4,
+     "pctOfOiNonreptLongAll": 12.3,
+     "pctOfOiNonreptShortAll": 6.6,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 13.4,
+     "pctOfOiNoncommShortOl": 15.8,
+     "pctOfOiNoncommSpreadOl": 3.2,
+     "pctOfOiCommLongOl": 71.2,
+     "pctOfOiCommShortOl": 74.5,
+     "pctOfOiTotReptLongOl": 87.7,
+     "pctOfOiTotReptShortOl": 93.4,
+     "pctOfOiNonreptLongOl": 12.3,
+     "pctOfOiNonreptShortOl": 6.6,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 436,
+     "tradersNoncommLongAll": 72,
+     "tradersNoncommShortAll": 59,
+     "tradersNoncommSpreadAll": 51,
+     "tradersCommLongAll": 245,
+     "tradersCommShortAll": 173,
+     "tradersTotReptLongAll": 345,
+     "tradersTotReptShortAll": 256,
+     "tradersTotOl": 436,
+     "tradersNoncommLongOl": 72,
+     "tradersNoncommShortOl": 59,
+     "tradersNoncommSpeadOl": 51,
+     "tradersCommLongOl": 245,
+     "tradersCommShortOl": 173,
+     "tradersTotReptLongOl": 345,
+     "tradersTotReptShortOl": 256,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 9.4,
+     "concGrossLe4TdrShortAll": 30.4,
+     "concGrossLe8TdrLongAll": 16.3,
+     "concGrossLe8TdrShortAll": 43,
+     "concNetLe4TdrLongAll": 9.2,
+     "concNetLe4TdrShortAll": 29.8,
+     "concNetLe8TdrLongAll": 15,
+     "concNetLe8TdrShortAll": 41.9,
+     "concGrossLe4TdrLongOl": 9.4,
+     "concGrossLe4TdrShortOl": 30.4,
+     "concGrossLe8TdrLongOl": 16.3,
+     "concGrossLe8TdrShortOl": 43,
+     "concNetLe4TdrLongOl": 9.2,
+     "concNetLe4TdrShortOl": 29.8,
+     "concNetLe8TdrLongOl": 15,
+     "concNetLe8TdrShortOl": 41.9,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "($50 X S&P 500 INDEX)"
+    },
+    {
+     "symbol": "ES",
      "date": "2026-11-17 00:00:00",
      "name": "S&P 500 E-Mini (ES)",
      "sector": "INDICES",
@@ -6883,139 +8865,9 @@
      "concNetLe8TdrLongOther": 0,
      "concNetLe8TdrShortOther": 0,
      "contractUnits": "($50 X S&P 500 INDEX)"
-    },
-    {
-     "symbol": "ES",
-     "date": "2026-11-10 00:00:00",
-     "name": "S&P 500 E-Mini (ES)",
-     "sector": "INDICES",
-     "marketAndExchangeNames": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
-     "cftcContractMarketCode": "13874A",
-     "cftcMarketCode": "CME",
-     "cftcRegionCode": "0",
-     "cftcCommodityCode": "138",
-     "openInterestAll": 2017687,
-     "noncommPositionsLongAll": 211412,
-     "noncommPositionsShortAll": 350046,
-     "noncommPositionsSpreadAll": 69456,
-     "commPositionsLongAll": 1479734,
-     "commPositionsShortAll": 1465040,
-     "totReptPositionsLongAll": 1760602,
-     "totReptPositionsShortAll": 1884542,
-     "nonreptPositionsLongAll": 257085,
-     "nonreptPositionsShortAll": 133145,
-     "openInterestOld": 2017687,
-     "noncommPositionsLongOld": 211412,
-     "noncommPositionsShortOld": 350046,
-     "noncommPositionsSpreadOld": 69456,
-     "commPositionsLongOld": 1479734,
-     "commPositionsShortOld": 1465040,
-     "totReptPositionsLongOld": 1760602,
-     "totReptPositionsShortOld": 1884542,
-     "nonreptPositionsLongOld": 257085,
-     "nonreptPositionsShortOld": 133145,
-     "openInterestOther": 0,
-     "noncommPositionsLongOther": 0,
-     "noncommPositionsShortOther": 0,
-     "noncommPositionsSpreadOther": 0,
-     "commPositionsLongOther": 0,
-     "commPositionsShortOther": 0,
-     "totReptPositionsLongOther": 0,
-     "totReptPositionsShortOther": 0,
-     "nonreptPositionsLongOther": 0,
-     "nonreptPositionsShortOther": 0,
-     "changeInOpenInterestAll": 31155,
-     "changeInNoncommLongAll": -17910,
-     "changeInNoncommShortAll": -8690,
-     "changeInNoncommSpeadAll": 16450,
-     "changeInCommLongAll": 35682,
-     "changeInCommShortAll": 26183,
-     "changeInTotReptLongAll": 34222,
-     "changeInTotReptShortAll": 33943,
-     "changeInNonreptLongAll": -3067,
-     "changeInNonreptShortAll": -2788,
-     "pctOfOpenInterestAll": 100,
-     "pctOfOiNoncommLongAll": 10.5,
-     "pctOfOiNoncommShortAll": 17.3,
-     "pctOfOiNoncommSpreadAll": 3.4,
-     "pctOfOiCommLongAll": 73.3,
-     "pctOfOiCommShortAll": 72.6,
-     "pctOfOiTotReptLongAll": 87.3,
-     "pctOfOiTotReptShortAll": 93.4,
-     "pctOfOiNonreptLongAll": 12.7,
-     "pctOfOiNonreptShortAll": 6.6,
-     "pctOfOpenInterestOl": 100,
-     "pctOfOiNoncommLongOl": 10.5,
-     "pctOfOiNoncommShortOl": 17.3,
-     "pctOfOiNoncommSpreadOl": 3.4,
-     "pctOfOiCommLongOl": 73.3,
-     "pctOfOiCommShortOl": 72.6,
-     "pctOfOiTotReptLongOl": 87.3,
-     "pctOfOiTotReptShortOl": 93.4,
-     "pctOfOiNonreptLongOl": 12.7,
-     "pctOfOiNonreptShortOl": 6.6,
-     "pctOfOpenInterestOther": 0,
-     "pctOfOiNoncommLongOther": 0,
-     "pctOfOiNoncommShortOther": 0,
-     "pctOfOiNoncommSpreadOther": 0,
-     "pctOfOiCommLongOther": 0,
-     "pctOfOiCommShortOther": 0,
-     "pctOfOiTotReptLongOther": 0,
-     "pctOfOiTotReptShortOther": 0,
-     "pctOfOiNonreptLongOther": 0,
-     "pctOfOiNonreptShortOther": 0,
-     "tradersTotAll": 424,
-     "tradersNoncommLongAll": 69,
-     "tradersNoncommShortAll": 58,
-     "tradersNoncommSpreadAll": 47,
-     "tradersCommLongAll": 237,
-     "tradersCommShortAll": 171,
-     "tradersTotReptLongAll": 334,
-     "tradersTotReptShortAll": 248,
-     "tradersTotOl": 424,
-     "tradersNoncommLongOl": 69,
-     "tradersNoncommShortOl": 58,
-     "tradersNoncommSpeadOl": 47,
-     "tradersCommLongOl": 237,
-     "tradersCommShortOl": 171,
-     "tradersTotReptLongOl": 334,
-     "tradersTotReptShortOl": 248,
-     "tradersTotOther": 0,
-     "tradersNoncommLongOther": 0,
-     "tradersNoncommShortOther": 0,
-     "tradersNoncommSpreadOther": 0,
-     "tradersCommLongOther": 0,
-     "tradersCommShortOther": 0,
-     "tradersTotReptLongOther": 0,
-     "tradersTotReptShortOther": 0,
-     "concGrossLe4TdrLongAll": 9.9,
-     "concGrossLe4TdrShortAll": 30.6,
-     "concGrossLe8TdrLongAll": 17.3,
-     "concGrossLe8TdrShortAll": 42.8,
-     "concNetLe4TdrLongAll": 9.7,
-     "concNetLe4TdrShortAll": 29.2,
-     "concNetLe8TdrLongAll": 16.1,
-     "concNetLe8TdrShortAll": 41.1,
-     "concGrossLe4TdrLongOl": 9.9,
-     "concGrossLe4TdrShortOl": 30.6,
-     "concGrossLe8TdrLongOl": 17.3,
-     "concGrossLe8TdrShortOl": 42.8,
-     "concNetLe4TdrLongOl": 9.7,
-     "concNetLe4TdrShortOl": 29.2,
-     "concNetLe8TdrLongOl": 16.1,
-     "concNetLe8TdrShortOl": 41.1,
-     "concGrossLe4TdrLongOther": 0,
-     "concGrossLe4TdrShortOther": 0,
-     "concGrossLe8TdrLongOther": 0,
-     "concGrossLe8TdrShortOther": 0,
-     "concNetLe4TdrLongOther": 0,
-     "concNetLe4TdrShortOther": 0,
-     "concNetLe8TdrLongOther": 0,
-     "concNetLe8TdrShortOther": 0,
-     "contractUnits": "($50 X S&P 500 INDEX)"
     }
    ],
-   "ms": 168,
+   "ms": 294,
    "ok": true
   },
   {
@@ -7026,7 +8878,7 @@
     "to": "2026-11-28"
    },
    "status": 200,
-   "rows": 12,
+   "rows": 13,
    "fields": [
     "changeInNetPosition",
     "currentLongMarketSituation",
@@ -7048,6 +8900,24 @@
    "sample": [
     {
      "symbol": "ES",
+     "date": "2026-11-24 00:00:00",
+     "name": "S&P 500 E-Mini (ES)",
+     "sector": "INDICES",
+     "exchange": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "currentLongMarketSituation": 45.88,
+     "currentShortMarketSituation": 54.12,
+     "marketSituation": "Bearish",
+     "previousLongMarketSituation": 41.86,
+     "previousShortMarketSituation": 58.14,
+     "previousMarketSituation": "Bearish",
+     "netPostion": -52246,
+     "previousNetPosition": -93966,
+     "changeInNetPosition": 44.4,
+     "marketSentiment": "Increasing Bullish",
+     "reversalTrend": true
+    },
+    {
+     "symbol": "ES",
      "date": "2026-11-17 00:00:00",
      "name": "S&P 500 E-Mini (ES)",
      "sector": "INDICES",
@@ -7063,34 +8933,16 @@
      "changeInNetPosition": 32.22,
      "marketSentiment": "Increasing Bullish",
      "reversalTrend": true
-    },
-    {
-     "symbol": "ES",
-     "date": "2026-11-10 00:00:00",
-     "name": "S&P 500 E-Mini (ES)",
-     "sector": "INDICES",
-     "exchange": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
-     "currentLongMarketSituation": 37.65,
-     "currentShortMarketSituation": 62.35,
-     "marketSituation": "Bearish",
-     "previousLongMarketSituation": 39,
-     "previousShortMarketSituation": 61,
-     "previousMarketSituation": "Bearish",
-     "netPostion": -138634,
-     "previousNetPosition": -129414,
-     "changeInNetPosition": -7.12,
-     "marketSentiment": " Increasing Bearish",
-     "reversalTrend": false
     }
    ],
-   "ms": 707,
+   "ms": 305,
    "ok": true
   },
   {
    "endpoint": "commitment-of-traders-report",
    "params": {},
    "status": 200,
-   "rows": 724,
+   "rows": 723,
    "fields": [
     "cftcCommodityCode",
     "cftcContractMarketCode",
@@ -7223,35 +9075,35 @@
    ],
    "sample": [
     {
-     "symbol": "BZ",
-     "date": "2026-11-17 00:00:00",
-     "name": "Brent Crude Last Day (BZ)",
+     "symbol": "NG",
+     "date": "2026-11-24 00:00:00",
+     "name": "Natural Gas (NG)",
      "sector": "ENERGIES",
-     "marketAndExchangeNames": "BRENT LAST DAY - NEW YORK MERCANTILE EXCHANGE",
-     "cftcContractMarketCode": "06765T",
+     "marketAndExchangeNames": "NAT GAS NYME - NEW YORK MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "023651",
      "cftcMarketCode": "NYME",
      "cftcRegionCode": "1",
-     "cftcCommodityCode": "67",
-     "openInterestAll": 223714,
-     "noncommPositionsLongAll": 37054,
-     "noncommPositionsShortAll": 67271,
-     "noncommPositionsSpreadAll": 83802,
-     "commPositionsLongAll": 90506,
-     "commPositionsShortAll": 65128,
-     "totReptPositionsLongAll": 211362,
-     "totReptPositionsShortAll": 216201,
-     "nonreptPositionsLongAll": 12352,
-     "nonreptPositionsShortAll": 7513,
-     "openInterestOld": 223714,
-     "noncommPositionsLongOld": 37054,
-     "noncommPositionsShortOld": 67271,
-     "noncommPositionsSpreadOld": 83802,
-     "commPositionsLongOld": 90506,
-     "commPositionsShortOld": 65128,
-     "totReptPositionsLongOld": 211362,
-     "totReptPositionsShortOld": 216201,
-     "nonreptPositionsLongOld": 12352,
-     "nonreptPositionsShortOld": 7513,
+     "cftcCommodityCode": "23",
+     "openInterestAll": 1570129,
+     "noncommPositionsLongAll": 253678,
+     "noncommPositionsShortAll": 511153,
+     "noncommPositionsSpreadAll": 683809,
+     "commPositionsLongAll": 583807,
+     "commPositionsShortAll": 329833,
+     "totReptPositionsLongAll": 1521294,
+     "totReptPositionsShortAll": 1524795,
+     "nonreptPositionsLongAll": 48835,
+     "nonreptPositionsShortAll": 45334,
+     "openInterestOld": 1570129,
+     "noncommPositionsLongOld": 253678,
+     "noncommPositionsShortOld": 511153,
+     "noncommPositionsSpreadOld": 683809,
+     "commPositionsLongOld": 583807,
+     "commPositionsShortOld": 329833,
+     "totReptPositionsLongOld": 1521294,
+     "totReptPositionsShortOld": 1524795,
+     "nonreptPositionsLongOld": 48835,
+     "nonreptPositionsShortOld": 45334,
      "openInterestOther": 0,
      "noncommPositionsLongOther": 0,
      "noncommPositionsShortOther": 0,
@@ -7262,166 +9114,36 @@
      "totReptPositionsShortOther": 0,
      "nonreptPositionsLongOther": 0,
      "nonreptPositionsShortOther": 0,
-     "changeInOpenInterestAll": 6115,
-     "changeInNoncommLongAll": 1713,
-     "changeInNoncommShortAll": 2040,
-     "changeInNoncommSpeadAll": 3178,
-     "changeInCommLongAll": 1038,
-     "changeInCommShortAll": 1077,
-     "changeInTotReptLongAll": 5929,
-     "changeInTotReptShortAll": 6295,
-     "changeInNonreptLongAll": 186,
-     "changeInNonreptShortAll": -180,
-     "pctOfOpenInterestAll": 100,
-     "pctOfOiNoncommLongAll": 16.6,
-     "pctOfOiNoncommShortAll": 30.1,
-     "pctOfOiNoncommSpreadAll": 37.5,
-     "pctOfOiCommLongAll": 40.5,
-     "pctOfOiCommShortAll": 29.1,
-     "pctOfOiTotReptLongAll": 94.5,
-     "pctOfOiTotReptShortAll": 96.6,
-     "pctOfOiNonreptLongAll": 5.5,
-     "pctOfOiNonreptShortAll": 3.4,
-     "pctOfOpenInterestOl": 100,
-     "pctOfOiNoncommLongOl": 16.6,
-     "pctOfOiNoncommShortOl": 30.1,
-     "pctOfOiNoncommSpreadOl": 37.5,
-     "pctOfOiCommLongOl": 40.5,
-     "pctOfOiCommShortOl": 29.1,
-     "pctOfOiTotReptLongOl": 94.5,
-     "pctOfOiTotReptShortOl": 96.6,
-     "pctOfOiNonreptLongOl": 5.5,
-     "pctOfOiNonreptShortOl": 3.4,
-     "pctOfOpenInterestOther": 0,
-     "pctOfOiNoncommLongOther": 0,
-     "pctOfOiNoncommShortOther": 0,
-     "pctOfOiNoncommSpreadOther": 0,
-     "pctOfOiCommLongOther": 0,
-     "pctOfOiCommShortOther": 0,
-     "pctOfOiTotReptLongOther": 0,
-     "pctOfOiTotReptShortOther": 0,
-     "pctOfOiNonreptLongOther": 0,
-     "pctOfOiNonreptShortOther": 0,
-     "tradersTotAll": 54,
-     "tradersNoncommLongAll": 20,
-     "tradersNoncommShortAll": 12,
-     "tradersNoncommSpreadAll": 26,
-     "tradersCommLongAll": 21,
-     "tradersCommShortAll": 18,
-     "tradersTotReptLongAll": 52,
-     "tradersTotReptShortAll": 45,
-     "tradersTotOl": 54,
-     "tradersNoncommLongOl": 20,
-     "tradersNoncommShortOl": 12,
-     "tradersNoncommSpeadOl": 26,
-     "tradersCommLongOl": 21,
-     "tradersCommShortOl": 18,
-     "tradersTotReptLongOl": 52,
-     "tradersTotReptShortOl": 45,
-     "tradersTotOther": 0,
-     "tradersNoncommLongOther": 0,
-     "tradersNoncommShortOther": 0,
-     "tradersNoncommSpreadOther": 0,
-     "tradersCommLongOther": 0,
-     "tradersCommShortOther": 0,
-     "tradersTotReptLongOther": 0,
-     "tradersTotReptShortOther": 0,
-     "concGrossLe4TdrLongAll": 43.8,
-     "concGrossLe4TdrShortAll": 49.6,
-     "concGrossLe8TdrLongAll": 66.1,
-     "concGrossLe8TdrShortAll": 71.5,
-     "concNetLe4TdrLongAll": 30,
-     "concNetLe4TdrShortAll": 38.2,
-     "concNetLe8TdrLongAll": 37.1,
-     "concNetLe8TdrShortAll": 45.9,
-     "concGrossLe4TdrLongOl": 43.8,
-     "concGrossLe4TdrShortOl": 49.6,
-     "concGrossLe8TdrLongOl": 66.1,
-     "concGrossLe8TdrShortOl": 71.5,
-     "concNetLe4TdrLongOl": 30,
-     "concNetLe4TdrShortOl": 38.2,
-     "concNetLe8TdrLongOl": 37.1,
-     "concNetLe8TdrShortOl": 45.9,
-     "concGrossLe4TdrLongOther": 0,
-     "concGrossLe4TdrShortOther": 0,
-     "concGrossLe8TdrLongOther": 0,
-     "concGrossLe8TdrShortOther": 0,
-     "concNetLe4TdrLongOther": 0,
-     "concNetLe4TdrShortOther": 0,
-     "concNetLe8TdrLongOther": 0,
-     "concNetLe8TdrShortOther": 0,
-     "contractUnits": "(CONTRACTS OF 1,000 BARRELS)"
-    },
-    {
-     "symbol": "CL",
-     "date": "2026-11-17 00:00:00",
-     "name": "WTI Crude Oil (CL)",
-     "sector": "ENERGIES",
-     "marketAndExchangeNames": "WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE",
-     "cftcContractMarketCode": "067651",
-     "cftcMarketCode": "NYME",
-     "cftcRegionCode": "1",
-     "cftcCommodityCode": "67",
-     "openInterestAll": 1869789,
-     "noncommPositionsLongAll": 303469,
-     "noncommPositionsShortAll": 240333,
-     "noncommPositionsSpreadAll": 564742,
-     "commPositionsLongAll": 921582,
-     "commPositionsShortAll": 1005104,
-     "totReptPositionsLongAll": 1789793,
-     "totReptPositionsShortAll": 1810179,
-     "nonreptPositionsLongAll": 79996,
-     "nonreptPositionsShortAll": 59610,
-     "openInterestOld": 1869789,
-     "noncommPositionsLongOld": 303469,
-     "noncommPositionsShortOld": 240333,
-     "noncommPositionsSpreadOld": 564742,
-     "commPositionsLongOld": 921582,
-     "commPositionsShortOld": 1005104,
-     "totReptPositionsLongOld": 1789793,
-     "totReptPositionsShortOld": 1810179,
-     "nonreptPositionsLongOld": 79996,
-     "nonreptPositionsShortOld": 59610,
-     "openInterestOther": 0,
-     "noncommPositionsLongOther": 0,
-     "noncommPositionsShortOther": 0,
-     "noncommPositionsSpreadOther": 0,
-     "commPositionsLongOther": 0,
-     "commPositionsShortOther": 0,
-     "totReptPositionsLongOther": 0,
-     "totReptPositionsShortOther": 0,
-     "nonreptPositionsLongOther": 0,
-     "nonreptPositionsShortOther": 0,
-     "changeInOpenInterestAll": -47684,
-     "changeInNoncommLongAll": -12905,
-     "changeInNoncommShortAll": -2059,
-     "changeInNoncommSpeadAll": -27111,
-     "changeInCommLongAll": -7363,
-     "changeInCommShortAll": -24854,
-     "changeInTotReptLongAll": -47379,
-     "changeInTotReptShortAll": -54024,
-     "changeInNonreptLongAll": -305,
-     "changeInNonreptShortAll": 6340,
+     "changeInOpenInterestAll": -60089,
+     "changeInNoncommLongAll": 4345,
+     "changeInNoncommShortAll": -1164,
+     "changeInNoncommSpeadAll": -38061,
+     "changeInCommLongAll": -27657,
+     "changeInCommShortAll": -19848,
+     "changeInTotReptLongAll": -61373,
+     "changeInTotReptShortAll": -59073,
+     "changeInNonreptLongAll": 1284,
+     "changeInNonreptShortAll": -1016,
      "pctOfOpenInterestAll": 100,
      "pctOfOiNoncommLongAll": 16.2,
-     "pctOfOiNoncommShortAll": 12.9,
-     "pctOfOiNoncommSpreadAll": 30.2,
-     "pctOfOiCommLongAll": 49.3,
-     "pctOfOiCommShortAll": 53.8,
-     "pctOfOiTotReptLongAll": 95.7,
-     "pctOfOiTotReptShortAll": 96.8,
-     "pctOfOiNonreptLongAll": 4.3,
-     "pctOfOiNonreptShortAll": 3.2,
+     "pctOfOiNoncommShortAll": 32.6,
+     "pctOfOiNoncommSpreadAll": 43.6,
+     "pctOfOiCommLongAll": 37.2,
+     "pctOfOiCommShortAll": 21,
+     "pctOfOiTotReptLongAll": 96.9,
+     "pctOfOiTotReptShortAll": 97.1,
+     "pctOfOiNonreptLongAll": 3.1,
+     "pctOfOiNonreptShortAll": 2.9,
      "pctOfOpenInterestOl": 100,
      "pctOfOiNoncommLongOl": 16.2,
-     "pctOfOiNoncommShortOl": 12.9,
-     "pctOfOiNoncommSpreadOl": 30.2,
-     "pctOfOiCommLongOl": 49.3,
-     "pctOfOiCommShortOl": 53.8,
-     "pctOfOiTotReptLongOl": 95.7,
-     "pctOfOiTotReptShortOl": 96.8,
-     "pctOfOiNonreptLongOl": 4.3,
-     "pctOfOiNonreptShortOl": 3.2,
+     "pctOfOiNoncommShortOl": 32.6,
+     "pctOfOiNoncommSpreadOl": 43.6,
+     "pctOfOiCommLongOl": 37.2,
+     "pctOfOiCommShortOl": 21,
+     "pctOfOiTotReptLongOl": 96.9,
+     "pctOfOiTotReptShortOl": 97.1,
+     "pctOfOiNonreptLongOl": 3.1,
+     "pctOfOiNonreptShortOl": 2.9,
      "pctOfOpenInterestOther": 0,
      "pctOfOiNoncommLongOther": 0,
      "pctOfOiNoncommShortOther": 0,
@@ -7432,22 +9154,22 @@
      "pctOfOiTotReptShortOther": 0,
      "pctOfOiNonreptLongOther": 0,
      "pctOfOiNonreptShortOther": 0,
-     "tradersTotAll": 276,
-     "tradersNoncommLongAll": 107,
-     "tradersNoncommShortAll": 64,
-     "tradersNoncommSpreadAll": 118,
-     "tradersCommLongAll": 91,
-     "tradersCommShortAll": 87,
-     "tradersTotReptLongAll": 252,
-     "tradersTotReptShortAll": 218,
-     "tradersTotOl": 276,
-     "tradersNoncommLongOl": 107,
-     "tradersNoncommShortOl": 64,
-     "tradersNoncommSpeadOl": 118,
-     "tradersCommLongOl": 91,
-     "tradersCommShortOl": 87,
-     "tradersTotReptLongOl": 252,
-     "tradersTotReptShortOl": 218,
+     "tradersTotAll": 307,
+     "tradersNoncommLongAll": 119,
+     "tradersNoncommShortAll": 99,
+     "tradersNoncommSpreadAll": 160,
+     "tradersCommLongAll": 77,
+     "tradersCommShortAll": 68,
+     "tradersTotReptLongAll": 282,
+     "tradersTotReptShortAll": 248,
+     "tradersTotOl": 307,
+     "tradersNoncommLongOl": 119,
+     "tradersNoncommShortOl": 99,
+     "tradersNoncommSpeadOl": 160,
+     "tradersCommLongOl": 77,
+     "tradersCommShortOl": 68,
+     "tradersTotReptLongOl": 282,
+     "tradersTotReptShortOl": 248,
      "tradersTotOther": 0,
      "tradersNoncommLongOther": 0,
      "tradersNoncommShortOther": 0,
@@ -7456,22 +9178,22 @@
      "tradersCommShortOther": 0,
      "tradersTotReptLongOther": 0,
      "tradersTotReptShortOther": 0,
-     "concGrossLe4TdrLongAll": 17.6,
-     "concGrossLe4TdrShortAll": 22.7,
-     "concGrossLe8TdrLongAll": 31,
-     "concGrossLe8TdrShortAll": 33.1,
-     "concNetLe4TdrLongAll": 12.3,
-     "concNetLe4TdrShortAll": 14.5,
-     "concNetLe8TdrLongAll": 20.8,
-     "concNetLe8TdrShortAll": 22.4,
-     "concGrossLe4TdrLongOl": 17.6,
-     "concGrossLe4TdrShortOl": 22.7,
-     "concGrossLe8TdrLongOl": 31,
-     "concGrossLe8TdrShortOl": 33.1,
-     "concNetLe4TdrLongOl": 12.3,
-     "concNetLe4TdrShortOl": 14.5,
-     "concNetLe8TdrLongOl": 20.8,
-     "concNetLe8TdrShortOl": 22.4,
+     "concGrossLe4TdrLongAll": 16.7,
+     "concGrossLe4TdrShortAll": 20,
+     "concGrossLe8TdrLongAll": 28.5,
+     "concGrossLe8TdrShortAll": 31.4,
+     "concNetLe4TdrLongAll": 9.7,
+     "concNetLe4TdrShortAll": 9.6,
+     "concNetLe8TdrLongAll": 13.8,
+     "concNetLe8TdrShortAll": 14.8,
+     "concGrossLe4TdrLongOl": 16.7,
+     "concGrossLe4TdrShortOl": 20,
+     "concGrossLe8TdrLongOl": 28.5,
+     "concGrossLe8TdrShortOl": 31.4,
+     "concNetLe4TdrLongOl": 9.7,
+     "concNetLe4TdrShortOl": 9.6,
+     "concNetLe8TdrLongOl": 13.8,
+     "concNetLe8TdrShortOl": 14.8,
      "concGrossLe4TdrLongOther": 0,
      "concGrossLe4TdrShortOther": 0,
      "concGrossLe8TdrLongOther": 0,
@@ -7480,10 +9202,140 @@
      "concNetLe4TdrShortOther": 0,
      "concNetLe8TdrLongOther": 0,
      "concNetLe8TdrShortOther": 0,
-     "contractUnits": "(CONTRACTS OF 1,000 BARRELS)"
+     "contractUnits": "(Contracts of 10,000 MMBTU'S)"
+    },
+    {
+     "symbol": "N6",
+     "date": "2026-11-24 00:00:00",
+     "name": "New Zealand Dollar (N6)",
+     "sector": "CURRENCIES",
+     "marketAndExchangeNames": "NZ DOLLAR - CHICAGO MERCANTILE EXCHANGE",
+     "cftcContractMarketCode": "112741",
+     "cftcMarketCode": "CME",
+     "cftcRegionCode": "0",
+     "cftcCommodityCode": "112",
+     "openInterestAll": 170016,
+     "noncommPositionsLongAll": 19266,
+     "noncommPositionsShortAll": 82480,
+     "noncommPositionsSpreadAll": 9200,
+     "commPositionsLongAll": 131528,
+     "commPositionsShortAll": 64719,
+     "totReptPositionsLongAll": 159994,
+     "totReptPositionsShortAll": 156399,
+     "nonreptPositionsLongAll": 10022,
+     "nonreptPositionsShortAll": 13617,
+     "openInterestOld": 170016,
+     "noncommPositionsLongOld": 19266,
+     "noncommPositionsShortOld": 82480,
+     "noncommPositionsSpreadOld": 9200,
+     "commPositionsLongOld": 131528,
+     "commPositionsShortOld": 64719,
+     "totReptPositionsLongOld": 159994,
+     "totReptPositionsShortOld": 156399,
+     "nonreptPositionsLongOld": 10022,
+     "nonreptPositionsShortOld": 13617,
+     "openInterestOther": 0,
+     "noncommPositionsLongOther": 0,
+     "noncommPositionsShortOther": 0,
+     "noncommPositionsSpreadOther": 0,
+     "commPositionsLongOther": 0,
+     "commPositionsShortOther": 0,
+     "totReptPositionsLongOther": 0,
+     "totReptPositionsShortOther": 0,
+     "nonreptPositionsLongOther": 0,
+     "nonreptPositionsShortOther": 0,
+     "changeInOpenInterestAll": 32867,
+     "changeInNoncommLongAll": 1975,
+     "changeInNoncommShortAll": 1944,
+     "changeInNoncommSpeadAll": 8179,
+     "changeInCommLongAll": 17321,
+     "changeInCommShortAll": 16194,
+     "changeInTotReptLongAll": 27475,
+     "changeInTotReptShortAll": 26317,
+     "changeInNonreptLongAll": 5392,
+     "changeInNonreptShortAll": 6550,
+     "pctOfOpenInterestAll": 100,
+     "pctOfOiNoncommLongAll": 11.3,
+     "pctOfOiNoncommShortAll": 48.5,
+     "pctOfOiNoncommSpreadAll": 5.4,
+     "pctOfOiCommLongAll": 77.4,
+     "pctOfOiCommShortAll": 38.1,
+     "pctOfOiTotReptLongAll": 94.1,
+     "pctOfOiTotReptShortAll": 92,
+     "pctOfOiNonreptLongAll": 5.9,
+     "pctOfOiNonreptShortAll": 8,
+     "pctOfOpenInterestOl": 100,
+     "pctOfOiNoncommLongOl": 11.3,
+     "pctOfOiNoncommShortOl": 48.5,
+     "pctOfOiNoncommSpreadOl": 5.4,
+     "pctOfOiCommLongOl": 77.4,
+     "pctOfOiCommShortOl": 38.1,
+     "pctOfOiTotReptLongOl": 94.1,
+     "pctOfOiTotReptShortOl": 92,
+     "pctOfOiNonreptLongOl": 5.9,
+     "pctOfOiNonreptShortOl": 8,
+     "pctOfOpenInterestOther": 0,
+     "pctOfOiNoncommLongOther": 0,
+     "pctOfOiNoncommShortOther": 0,
+     "pctOfOiNoncommSpreadOther": 0,
+     "pctOfOiCommLongOther": 0,
+     "pctOfOiCommShortOther": 0,
+     "pctOfOiTotReptLongOther": 0,
+     "pctOfOiTotReptShortOther": 0,
+     "pctOfOiNonreptLongOther": 0,
+     "pctOfOiNonreptShortOther": 0,
+     "tradersTotAll": 126,
+     "tradersNoncommLongAll": 29,
+     "tradersNoncommShortAll": 55,
+     "tradersNoncommSpreadAll": 10,
+     "tradersCommLongAll": 25,
+     "tradersCommShortAll": 26,
+     "tradersTotReptLongAll": 58,
+     "tradersTotReptShortAll": 87,
+     "tradersTotOl": 126,
+     "tradersNoncommLongOl": 29,
+     "tradersNoncommShortOl": 55,
+     "tradersNoncommSpeadOl": 10,
+     "tradersCommLongOl": 25,
+     "tradersCommShortOl": 26,
+     "tradersTotReptLongOl": 58,
+     "tradersTotReptShortOl": 87,
+     "tradersTotOther": 0,
+     "tradersNoncommLongOther": 0,
+     "tradersNoncommShortOther": 0,
+     "tradersNoncommSpreadOther": 0,
+     "tradersCommLongOther": 0,
+     "tradersCommShortOther": 0,
+     "tradersTotReptLongOther": 0,
+     "tradersTotReptShortOther": 0,
+     "concGrossLe4TdrLongAll": 65.5,
+     "concGrossLe4TdrShortAll": 49.7,
+     "concGrossLe8TdrLongAll": 77.1,
+     "concGrossLe8TdrShortAll": 62.1,
+     "concNetLe4TdrLongAll": 57,
+     "concNetLe4TdrShortAll": 41.9,
+     "concNetLe8TdrLongAll": 65.5,
+     "concNetLe8TdrShortAll": 51.7,
+     "concGrossLe4TdrLongOl": 65.5,
+     "concGrossLe4TdrShortOl": 49.7,
+     "concGrossLe8TdrLongOl": 77.1,
+     "concGrossLe8TdrShortOl": 62.1,
+     "concNetLe4TdrLongOl": 57,
+     "concNetLe4TdrShortOl": 41.9,
+     "concNetLe8TdrLongOl": 65.5,
+     "concNetLe8TdrShortOl": 51.7,
+     "concGrossLe4TdrLongOther": 0,
+     "concGrossLe4TdrShortOther": 0,
+     "concGrossLe8TdrLongOther": 0,
+     "concGrossLe8TdrShortOther": 0,
+     "concNetLe4TdrLongOther": 0,
+     "concNetLe4TdrShortOther": 0,
+     "concNetLe8TdrLongOther": 0,
+     "concNetLe8TdrShortOther": 0,
+     "contractUnits": "(CONTRACTS OF NZD 100,000)"
     }
    ],
-   "ms": 259,
+   "ms": 705,
    "ok": true
   },
   {
@@ -7495,7 +9347,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 92,
+   "ms": 281,
    "ok": false
   },
   {
@@ -7507,7 +9359,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 86,
+   "ms": 291,
    "ok": false
   },
   {
@@ -7519,7 +9371,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 95,
+   "ms": 285,
    "ok": false
   },
   {
@@ -7562,14 +9414,14 @@
      "website": "https://www.proshares.com/our-etfs/leveraged-and-inverse/tqqq",
      "etfCompany": "ProShares",
      "expenseRatio": 0.94,
-     "assetsUnderManagement": 29846023506,
-     "avgVolume": 69346587,
+     "assetsUnderManagement": 30842462615,
+     "avgVolume": 69563353,
      "inceptionDate": "2010-02-09",
-     "nav": 48.75,
+     "nav": 50.59,
      "navCurrency": "USD",
      "holdingsCount": 123,
      "isActivelyTrading": true,
-     "updatedAt": "2026-11-29T12:51:30.008Z",
+     "updatedAt": "2026-12-01T03:48:20.080Z",
      "sectorsList": [
       {
        "industry": "Technology",
@@ -7622,7 +9474,7 @@
      ]
     }
    ],
-   "ms": 93,
+   "ms": 290,
    "ok": true
   },
   {
@@ -7665,14 +9517,14 @@
      "website": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-etf-trust-spy",
      "etfCompany": "SPDR",
      "expenseRatio": 0.09,
-     "assetsUnderManagement": 762991360000,
+     "assetsUnderManagement": 783604790000,
      "avgVolume": 47406462,
      "inceptionDate": "1993-01-22",
-     "nav": 716.71,
+     "nav": 732.87,
      "navCurrency": "USD",
      "holdingsCount": 504,
      "isActivelyTrading": true,
-     "updatedAt": "2026-11-29T09:42:40.028Z",
+     "updatedAt": "2026-12-01T09:54:00.031Z",
      "sectorsList": [
       {
        "industry": "Technology",
@@ -7721,7 +9573,7 @@
      ]
     }
    ],
-   "ms": 699,
+   "ms": 294,
    "ok": true
   },
   {
@@ -7742,14 +9594,14 @@
    "sample": [
     {
      "symbol": "SPY",
-     "date": "2026-11-29 13:16:55",
+     "date": "2026-11-30 12:46:15",
      "freeFloat": null,
      "floatShares": null,
-     "outstandingShares": 1064574737,
+     "outstandingShares": 1066682643,
      "source": null
     }
    ],
-   "ms": 91,
+   "ms": 277,
    "ok": true
   },
   {
@@ -7787,7 +9639,7 @@
      "volume": 2463
     }
    ],
-   "ms": 165,
+   "ms": 565,
    "ok": true
   },
   {
@@ -7825,7 +9677,7 @@
      "volume": 187937
     }
    ],
-   "ms": 144,
+   "ms": 415,
    "ok": true
   },
   {
@@ -7887,7 +9739,7 @@
      "finalLink": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/60471.xml"
     }
    ],
-   "ms": 93,
+   "ms": 315,
    "ok": true
   },
   {
@@ -7914,7 +9766,7 @@
      "quarter": 2
     }
    ],
-   "ms": 92,
+   "ms": 296,
    "ok": true
   },
   {
@@ -8031,7 +9883,7 @@
      "performanceSinceInceptionRelativeToSP500Percentage": -151.8108
     }
    ],
-   "ms": 94,
+   "ms": 325,
    "ok": true
   },
   {
@@ -8087,7 +9939,7 @@
      "changeInPerformance": -5995536231
     }
    ],
-   "ms": 141,
+   "ms": 298,
    "ok": true
   },
   {
@@ -8111,11 +9963,11 @@
     },
     {
      "industryTitle": "ACCIDENT & HEALTH INSURANCE",
-     "industryValue": 71239901613,
+     "industryValue": 71251055971,
      "date": "2026-09-30"
     }
    ],
-   "ms": 328,
+   "ms": 21918,
    "ok": true
   },
   {
@@ -8127,7 +9979,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 101,
+   "ms": 295,
    "ok": false
   },
   {
@@ -8139,7 +9991,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 103,
+   "ms": 282,
    "ok": false
   },
   {
@@ -8151,7 +10003,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 104,
+   "ms": 308,
    "ok": false
   },
   {
@@ -8187,7 +10039,7 @@
      "currency": "USD"
     }
    ],
-   "ms": 112,
+   "ms": 289,
    "ok": true
   },
   {
@@ -8197,7 +10049,7 @@
     "from": "2016-01-01"
    },
    "status": 200,
-   "rows": 2662,
+   "rows": 2664,
    "fields": [
     "date",
     "price",
@@ -8207,18 +10059,18 @@
    "sample": [
     {
      "symbol": "^N225",
-     "date": "2026-11-27",
-     "price": 58711.11,
-     "volume": 173900000
+     "date": "2026-12-01",
+     "price": 60355.85,
+     "volume": 0
     },
     {
      "symbol": "^N225",
-     "date": "2026-11-26",
-     "price": 57499.16,
-     "volume": 165100000
+     "date": "2026-11-30",
+     "price": 60070.75,
+     "volume": 290800000
     }
    ],
-   "ms": 142,
+   "ms": 377,
    "ok": true
   },
   {
@@ -8307,7 +10159,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 128,
+   "ms": 413,
    "ok": true
   },
   {
@@ -8396,7 +10248,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 878,
+   "ms": 2161,
    "ok": true
   },
   {
@@ -8423,14 +10275,14 @@
      "quarter": 2
     }
    ],
-   "ms": 115,
+   "ms": 298,
    "ok": true
   },
   {
    "endpoint": "ratios-ttm-bulk",
    "params": {},
    "status": 200,
-   "rows": 71544,
+   "rows": 71516,
    "fields": [
     "\"symbol\"",
     "\"grossProfitMarginTTM\"",
@@ -8496,17 +10348,17 @@
     "\"dividendPerShareTTM\""
    ],
    "sample": [
-    "\"000001.SZ\",0.5277579915977381,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.21068647545948355,0.21068647545948355,0.20077723345592688,0,0,0,15.010037093606808,0.03505268526978048,4.647302972101956,4.647302972101956,0.00802138544159129,4.647302972101956,5.688372093023256,2.3891162790697984,10.720374485513343,5.688372093023256,,0.5082138933916347,1.1500263094590861,-8.302469025467012,-9.23412108007159,0.23950842368139055,3.019509677750916,0.7512134364210458,0.7422995975009078,12.607112649063488,-0.4683711646242725,-0.4183404407695563,-0.12454148556254936,1.1122091666018208,0.3303348933325229,0.7410024791268914,-0.4183404407695563,-0.018226972685780097,-8.911927877947296,-1.2051390256482393,0.42417203311867524,0.04979558,1361921379562,10.634494486241369,2.240544161599505,76.28022261156343,14.713026898897247,24.064670720395753,23.402143666907143,24.064670720395753,-1.3244357415232402,0.14861383077398743,-1.4730495722972277,0.836025226888171,1,0.5082138933916347,5.926730895860549,0.16397477311182895,26.18676702741886,0.609",
-    "\"000002.SZ\",0.054508462681454074,-0.3356732178473823,-0.32671566607756236,-0.38817845931781464,-0.4033161866291586,-0.5045318815216971,-0.47719703998150104,-0.47719703998150104,0.9281619019644203,1.4999526742430829,0,6.054715168904853,0.1897975290656482,1.281403055885811,1.281403055885811,-0.11399185552851325,0.27632003219611345,-0.4005641748942172,0.008672299872223142,0.06776678633203127,-0.4005641748942172,,0.36396739251688914,0.1559885052561109,21.974299609565197,12.648315915403456,0.354691331276106,3.5540008763821542,0.780412866148934,0.5825802385399109,10.019982342380892,2.3142070241846198,0.014114047754164765,0.015131161360234744,0.4691430556844521,-0.38170801077527133,-7.916810633464277,0.014114047754164765,0.008096778197915972,1.8837453446264654,0.37112003997340076,-0.06860713513536035,0,306027172000,14.839298569766473,-7.081269352894283,28.45910515460565,4.397592632592078,17.23013359893364,16.181547802397997,7.802896793476398,0.22453582113183718,0.11919648362892767,0.10533942123640766,1.183183457053447,1.038996824651082,0.36396739251688914,11.577418621061843,-0.2509586727437856,-5.290666707789592,0"
+    "\"000001.SZ\",0.5277579915977381,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.25200971057260396,0.21068647545948355,0.21068647545948355,0.20077723345592688,0,0,0,15.010037093606808,0.03505268526978048,4.647302972101956,4.647302972101956,0.00802138544159129,4.647302972101956,5.655813953488372,2.375441860465147,10.659015024026349,5.655813953488372,,0.5053050648930726,1.1434439838932418,-8.254948761211782,-9.181268383783364,0.23950842368139055,3.019509677750916,0.7512134364210458,0.7422995975009078,12.607112649063488,-0.4683711646242725,-0.4183404407695563,-0.12454148556254936,1.1122091666018208,0.3303348933325229,0.7410024791268914,-0.4183404407695563,-0.018226972685780097,-8.911927877947296,-1.2051390256482393,0.42417203311867524,0.05008224,1360562965288,10.634494486241369,2.240544161599505,76.28022261156343,14.713026898897247,24.064670720395753,23.402143666907143,24.064670720395753,-1.3244357415232402,0.14861383077398743,-1.4730495722972277,0.836025226888171,1,0.5053050648930726,5.960848590165848,0.16397477311182895,26.160647694354715,0.609",
+    "\"000002.SZ\",0.054508462681454074,-0.3356732178473823,-0.32671566607756236,-0.38817845931781464,-0.4033161866291586,-0.5045318815216971,-0.47719703998150104,-0.47719703998150104,0.9281619019644203,1.4999526742430829,0,6.054715168904853,0.1897975290656482,1.281403055885811,1.281403055885811,-0.11399185552851325,0.27632003219611345,-0.44428772919605075,0.009618924154050317,0.07516386512179525,-0.44428772919605075,,0.4036962276155636,0.17301541956223568,24.3729027359614,14.028941948422847,0.354691331276106,3.5540008763821542,0.780412866148934,0.5825802385399109,10.019982342380892,2.3142070241846198,0.014114047754164765,0.015131161360234744,0.4691430556844521,-0.38170801077527133,-7.916810633464277,0.014114047754164765,0.008096778197915972,1.8837453446264654,0.37112003997340076,-0.06860713513536035,0,309041674000,14.839298569766473,-7.081269352894283,28.45910515460565,4.397592632592078,17.23013359893364,16.181547802397997,7.802896793476398,0.22453582113183718,0.11919648362892767,0.10533942123640766,1.183183457053447,1.038996824651082,0.4036962276155636,10.438053613909725,-0.2509586727437856,-5.3427820976346645,0"
    ],
-   "ms": 3818,
+   "ms": 4587,
    "ok": true
   },
   {
    "endpoint": "key-metrics-ttm-bulk",
    "params": {},
    "status": 200,
-   "rows": 71540,
+   "rows": 71512,
    "fields": [
     "\"symbol\"",
     "\"marketCap\"",
@@ -8553,10 +10405,10 @@
     "\"netCurrentAssetValueTTM\""
    ],
    "sample": [
-    "\"000001.SZ\",237334379562,1361921379562,6.599319579412035,-52.98892613656525,-47.64295037997621,26.18676702741886,21.623346408244885,4.647302972101956,-0.6074830414332648,34.83036094237954,-264.6083170153561,0.836025226888171,1,224083000000,250689000000,0.007385126714880606,0.008726733827570828,0.007401289472125328,0.0929814806894487,0.007385126714880606,0.00892677071734965,0.1832006673425597,-0.12044609825494053,-0.11220916660182087,0,0.01397469630232637,-0.01802561381576078,0,0,0.0021837758549498607,8795500000,0,0,0,0,0,0,0,-345639000000,30091266574.373177,454142000000,-5134989000000",
-    "\"000002.SZ\",27616728000,306027172000,1.7285436974298605,114.23734479314575,243.50215442596752,-5.290666707789592,-4.813222491144409,1.281403055885811,-0.45006741083981966,,-44.566286232444355,1.183183457053447,1.201514345456452,53410804000,95161751000,-0.09057081906593022,-0.07262577721265384,-0.09180203279577367,-0.79944568893068,-0.07367531241503146,-0.09249592930670598,-2.4934047017233394,0.04550770753870625,0.5308573172337653,0.896728027114369,0.008032487726325426,0.06207667113037562,0.0021368777397703263,0,0.013411617285016462,190481989000,113952735500,172978947500,393.2503577527703,243.34101086501877,0,393.2503577527703,149.90934688775152,-8581179059,12116121298.486382,193057338000,-484020843000"
+    "\"000001.SZ\",235975965288,1360562965288,6.592737253846191,-52.936073663061244,-47.59543011572099,26.160647694354715,21.623346408244885,4.647302972101956,-0.6074830414332648,34.83036094237954,-264.6083170153561,0.836025226888171,1,224083000000,250689000000,0.007385126714880606,0.008726733827570828,0.007401289472125328,0.0929814806894487,0.007385126714880606,0.00892677071734965,0.18425527644732773,-0.1211394557285181,-0.11220916660182087,0,0.01397469630232637,-0.01802561381576078,0,0,0.0021837758549498607,8795500000,0,0,0,0,0,0,0,-345639000000,30091266574.373177,454142000000,-5134989000000",
+    "\"000002.SZ\",30631230000,309041674000,1.7455706117359853,115.36263279323754,245.90075755236373,-5.3427820976346645,-4.813222491144409,1.281403055885811,-0.45006741083981966,,-44.566286232444355,1.183183457053447,1.201514345456452,53410804000,95161751000,-0.09057081906593022,-0.07262577721265384,-0.09180203279577367,-0.79944568893068,-0.07367531241503146,-0.09249592930670598,-2.248022016791836,0.04102917124124627,0.5308573172337653,0.896728027114369,0.008032487726325426,0.06207667113037562,0.0021368777397703263,0,0.013411617285016462,190481989000,113952735500,172978947500,393.2503577527703,243.34101086501877,0,393.2503577527703,149.90934688775152,-8581179059,12116121298.486382,193057338000,-484020843000"
    ],
-   "ms": 1835,
+   "ms": 3411,
    "ok": true
   },
   {
@@ -8565,7 +10417,7 @@
     "part": 0
    },
    "status": 200,
-   "rows": 24028,
+   "rows": 24030,
    "fields": [
     "\"symbol\"",
     "\"price\"",
@@ -8605,10 +10457,10 @@
     "\"isFund\""
    ],
    "sample": [
-    "\"000060.SZ\",4.71,20917910700,0.996,0.055,\"4.39-9.22\",0.27,6.08108,96900558,87809073,\"Shenzhen Zhongjin Lingnan Nonfemet Co. Ltd.\",\"CNY\",,\"CNE000000FS7\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Other Precious Metals\",\"https://www.nonfemet.com\",\"Shenzhen Zhongjin Lingnan Nonfemet Co. Ltd. is a key player in the non-ferrous metals industry, conducting mining, beneficiation, smelting, and processing operations both domestically in China and on an international scale. The company offers a comprehensive range of products, including various concentrates such as lead, zinc, and copper. Its refined metal offerings feature lead and zinc ingots, zinc alloys, silver, gold, and ingots of cadmium, germanium, and indium. Additionally, it supplies industrial sulfuric acid, sulfur, and other related items. Beyond its primary production, the firm is actively involved in the trading of non-ferrous metals like lead, zinc, electrolytic copper, and silver. Shenzhen Zhongjin Lingnan Nonfemet also diversifies its business by manufacturing and distributing aluminum doors, windows, and specialized alloy products. Furthermore, it undertakes the research, development, production, and sale of powder materials, while also providing financial services such as futures brokerage, consulting, and training. The company was founded in 1984 and maintains its headquarters in Shenzhen, China.\",\"Wenhao Pan\",\"Basic Materials\",\"CN\",\"10459\",\"86 755 8347 4800\",\"China Nonferrous Building\",\"Shenzhen\",\"GD\",\"518040\",\"https://images.financialmodelingprep.com/symbol/000060.SZ.png\",\"1997-01-23\",false,false,true,false,false",
-    "\"000034.SZ\",21.35,21470315811,0.101,0.073,\"17.86-31.34\",1.94,9.99485,43975176,28957137,\"Digital China Group Co., Ltd.\",\"CNY\",,\"CNE000000DQ6\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Information Technology Services\",\"https://www.digitalchina.com\",\"Digital China Group Co., Ltd. operates as a global provider of cloud-based products and services, with its market presence extending across China and internationally. The company specializes in delivering comprehensive cloud computing solutions, specifically designed for both public and hybrid cloud environments. These offerings leverage advanced technologies such as big data analytics, artificial intelligence (AI), and the Internet of Things (IoT), catering to specialized industry needs including cultural tourism and finance. Furthermore, Digital China facilitates cloud resource procurement and resale, encompassing public cloud offerings, private/hybrid platforms, software licensing, and Software-as-a-Service (SaaS). It also provides a full spectrum of cloud management services, from strategic consulting and migration to ongoing operations, maintenance, and deployment, alongside broader digital transformation solutions. The company, headquartered in Beijing, China, was established in 1984. It officially adopted its current designation, Digital China Group Co., Ltd., in April 2016, having previously been known as Shenzhen Shenxin Taifeng Group Co., Ltd.\",\"Ying Li\",\"Technology\",\"CN\",\"5548\",\"86 10 8270 5411\",\"Digital Technology Plaza\",\"Beijing\",\"BE\",\"100085\",\"https://images.financialmodelingprep.com/symbol/000034.SZ.png\",\"1994-05-09\",false,false,true,false,false"
+    "\"000595.SZ\",4.96,5647735575,2.091,0,\"4.3-8.2\",-0.11,-2.16963,33853300,37044001,\"Ningxia Guoyun New Energy Co., Ltd.\",\"CNY\",,\"CNE000000K09\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Industrial - Machinery\",\"https://www.nxz.com.cn\",\"Ningxia Guoyun New Energy Co., Ltd. specializes in the manufacturing and distribution of industrial bearings, marine electrical components, and automotive front axles. The company's diverse product portfolio encompasses various types of bearings, such as spherical plain, deep groove, radial thrust ball, cylinder, spherical, tapered, and thrust roller bearings. Established in 1965, the firm maintains its corporate headquarters in Yinchuan, China.\",\"Xiaojun Bao\",\"Industrials\",\"CN\",\"215\",\"86 95 1202 4710\",\"No. 630, Beijing West Road\",\"Yinchuan\",\"NI\",\"750021\",\"https://images.financialmodelingprep.com/symbol/000595.SZ.png\",\"1996-04-19\",false,false,true,false,false",
+    "\"000159.SZ\",4.05,1946778272,0.453,0.02,\"3.67-8.26\",0.05,1.25,9582519,11353928,\"Xinjiang International Industry Co.,Ltd\",\"CNY\",,\"CNE0000014R7\",,\"Shenzhen Stock Exchange\",\"SHZ\",\"Oil & Gas Refining & Marketing\",\"https://www.xjgjsy.com\",\"Xinjiang International Industry Co., Ltd. is a multifaceted enterprise operating across various sectors, including the petroleum and petrochemical industry, energy trading, property development, and financial investments. Its business activities extend throughout China and into international markets. The company's involvement in the oil sector covers a wide range of operations, from refining and storage to transportation, as well as wholesale and retail distribution. Additionally, it actively participates in the import and export of commodities such as coke, fuel oil, and heavy oil. In the real estate domain, the firm is engaged in developing and selling various properties. It also manufactures biodiesel as part of its operations. Founded in 1999, Xinjiang International Industry Co., Ltd. is headquartered in Urumqi, China.\",\"Xiaolong Tang\",\"Energy\",\"CN\",\"500\",\"86 99 1556 6891\",\"No. 189 Changzhou Street\",\"Urumqi\",\"XI\",\"830000\",\"https://images.financialmodelingprep.com/symbol/000159.SZ.png\",\"2000-09-26\",false,false,true,false,false"
    ],
-   "ms": 849,
+   "ms": 1276,
    "ok": true
   },
   {
@@ -8621,7 +10473,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 94,
+   "ms": 290,
    "ok": false
   },
   {
@@ -8634,7 +10486,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 103,
+   "ms": 290,
    "ok": false
   },
   {
@@ -8644,7 +10496,7 @@
     "from": "2026-11-01"
    },
    "status": 200,
-   "rows": 19,
+   "rows": 20,
    "fields": [
     "change",
     "changePercent",
@@ -8660,6 +10512,18 @@
    "sample": [
     {
      "symbol": "^MID",
+     "date": "2026-11-30",
+     "open": 3624.31,
+     "high": 3637.5,
+     "low": 3604.26,
+     "close": 3617.45,
+     "volume": 0,
+     "change": -6.86,
+     "changePercent": -0.18928,
+     "vwap": 3620.88
+    },
+    {
+     "symbol": "^MID",
      "date": "2026-11-27",
      "open": 3605.52,
      "high": 3625.95,
@@ -8669,21 +10533,9 @@
      "change": 18.79,
      "changePercent": 0.52115,
      "vwap": 3612.09
-    },
-    {
-     "symbol": "^MID",
-     "date": "2026-11-25",
-     "open": 3500.16,
-     "high": 3584.47,
-     "low": 3469.05,
-     "close": 3577.34,
-     "volume": 0,
-     "change": 77.18,
-     "changePercent": 2.21,
-     "vwap": 3532.76
     }
    ],
-   "ms": 126,
+   "ms": 291,
    "ok": true
   },
   {
@@ -8696,7 +10548,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 172,
+   "ms": 290,
    "ok": false
   },
   {
@@ -8709,7 +10561,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 117,
+   "ms": 281,
    "ok": false
   },
   {
@@ -8722,7 +10574,7 @@
    "rows": 0,
    "fields": null,
    "sample": [],
-   "ms": 87,
+   "ms": 286,
    "ok": false
   },
   {
@@ -8772,7 +10624,7 @@
      "vwap": 5.3155
     }
    ],
-   "ms": 142,
+   "ms": 295,
    "ok": true
   },
   {
@@ -8822,7 +10674,7 @@
      "vwap": 0.8415
     }
    ],
-   "ms": 126,
+   "ms": 1333,
    "ok": true
   },
   {
@@ -8911,7 +10763,7 @@
      "isLoanByFund": "N"
     }
    ],
-   "ms": 175,
+   "ms": 689,
    "ok": true
   }
  ],
@@ -8949,108 +10801,128 @@
  ],
  "commodities": [
   [
-   "ZQUSD",
-   "30 Day Fed Fund Futures"
-  ],
-  [
-   "CLUSD",
-   "Crude Oil"
-  ],
-  [
-   "ZMUSD",
-   "Soybean Meal Futures"
-  ],
-  [
-   "ZTUSD",
-   "2-Year T-Note Futures"
-  ],
-  [
-   "RTYUSD",
-   "Micro E-mini Russell 2000 Index Futures"
-  ],
-  [
-   "HOUSD",
-   "Heating Oil"
-  ],
-  [
-   "SILUSD",
-   "Micro Silver Futures"
-  ],
-  [
-   "ZBUSD",
-   "30 Year U.S. Treasury Bond Futures"
-  ],
-  [
-   "BZUSD",
-   "Brent Crude Oil"
-  ],
-  [
-   "ESUSD",
-   "E-Mini S&P 500"
-  ],
-  [
-   "MGCUSD",
-   "Micro Gold Futures"
-  ],
-  [
-   "PLUSD",
-   "Platinum"
-  ],
-  [
-   "YMUSD",
-   "Mini Dow Jones Industrial Average Index"
-  ],
-  [
-   "OJUSX",
-   "Orange Juice"
-  ],
-  [
-   "SBUSX",
-   "Sugar"
-  ],
-  [
-   "ZCUSX",
-   "Corn Futures"
-  ],
-  [
-   "GCUSD",
-   "Gold Futures"
-  ],
-  [
-   "NGUSD",
-   "Natural Gas"
+   "DXUSD",
+   "US Dollar"
   ],
   [
    "ALIUSD",
    "Aluminum Futures"
   ],
   [
-   "KCUSX",
-   "Coffee"
+   "SILUSD",
+   "Micro Silver Futures"
+  ],
+  [
+   "PLUSD",
+   "Platinum"
+  ],
+  [
+   "RTYUSD",
+   "Micro E-mini Russell 2000 Index Futures"
+  ],
+  [
+   "OJUSX",
+   "Orange Juice"
+  ],
+  [
+   "CLUSD",
+   "Crude Oil"
+  ],
+  [
+   "ZBUSD",
+   "30 Year U.S. Treasury Bond Futures"
   ],
   [
    "ZLUSX",
    "Soybean Oil Futures"
   ],
   [
+   "ZMUSD",
+   "Soybean Meal Futures"
+  ],
+  [
+   "YMUSD",
+   "Mini Dow Jones Industrial Average Index"
+  ],
+  [
+   "ZOUSX",
+   "Oat Futures"
+  ],
+  [
+   "KCUSX",
+   "Coffee"
+  ],
+  [
+   "HEUSX",
+   "Lean Hogs Futures"
+  ],
+  [
+   "ZSUSX",
+   "Soybean Futures"
+  ],
+  [
+   "GFUSX",
+   "Feeder Cattle Futures"
+  ],
+  [
+   "SBUSX",
+   "Sugar"
+  ],
+  [
+   "ZQUSD",
+   "30 Day Fed Fund Futures"
+  ],
+  [
    "LEUSX",
    "Live Cattle Futures"
   ],
   [
-   "ZRUSD",
-   "Rough Rice Futures"
+   "NGUSD",
+   "Natural Gas"
+  ],
+  [
+   "ZTUSD",
+   "2-Year T-Note Futures"
+  ],
+  [
+   "SIUSD",
+   "Silver Futures"
   ],
   [
    "NQUSD",
    "Nasdaq 100"
   ],
   [
+   "ZCUSX",
+   "Corn Futures"
+  ],
+  [
+   "ZRUSD",
+   "Rough Rice Futures"
+  ],
+  [
+   "HOUSD",
+   "Heating Oil"
+  ],
+  [
+   "ESUSD",
+   "E-Mini S&P 500"
+  ],
+  [
    "PAUSD",
    "Palladium"
   ],
   [
-   "ZSUSX",
-   "Soybean Futures"
+   "GCUSD",
+   "Gold Futures"
+  ],
+  [
+   "ZFUSD",
+   "Five-Year US Treasury Note"
+  ],
+  [
+   "MGCUSD",
+   "Micro Gold Futures"
   ],
   [
    "RBUSD",
@@ -9061,36 +10933,16 @@
    "Copper"
   ],
   [
-   "HEUSX",
-   "Lean Hogs Futures"
-  ],
-  [
    "CTUSX",
    "Cotton"
-  ],
-  [
-   "GFUSX",
-   "Feeder Cattle Futures"
   ],
   [
    "ZNUSD",
    "10-Year T-Note Futures"
   ],
   [
-   "ZOUSX",
-   "Oat Futures"
-  ],
-  [
-   "SIUSD",
-   "Silver Futures"
-  ],
-  [
-   "ZFUSD",
-   "Five-Year US Treasury Note"
-  ],
-  [
-   "CCUSD",
-   "Cocoa"
+   "BZUSD",
+   "Brent Crude Oil"
   ],
   [
    "DCUSD",
@@ -9105,8 +10957,8 @@
    "Wheat Futures"
   ],
   [
-   "DXUSD",
-   "US Dollar"
+   "CCUSD",
+   "Cocoa"
   ]
  ],
  "volFind": [
