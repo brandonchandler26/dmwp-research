@@ -306,7 +306,7 @@ async function aicValuation() {
   if (!rows.length) return null;
   const PH = await dataFile('data/market/pe_hist.json'), cut10 = addDays(new Date().toISOString().slice(0, 10), -3653);
   const sec = Object.entries((PH && PH.sectors) || {}).map(([k, by]) => { const pts = (by.NYSE || Object.values(by)[0] || []).filter(p => p[0] >= cut10); if (pts.length < 24) return null; const now = pts[pts.length - 1][1]; return [k, now, Math.round(pts.filter(p => p[1] <= now).length / pts.length * 100)]; }).filter(Boolean).sort((a, b) => b[2] - a[2]);
-  if (sec.length) { rows.push(['<b>Sector P/E vs. its own 10 years</b>', '']); sec.forEach(([k, pe, pct]) => rows.push([esc(k), `${pe.toFixed(1)}× · <span class="${pct >= 80 ? 'down' : pct <= 20 ? 'up' : ''}">${pct}th pct</span>`])); }
+  if (sec.length) { rows.push(['<b>Sector P/E vs. its own 10 years</b>', '']); sec.forEach(([k, pe, pct]) => rows.push([esc(k), `${pe.toFixed(1)}× · <span class="${pct >= 80 ? 'down' : pct <= 20 ? 'up' : ''}">${pct}${[,'st','nd','rd'][pct % 100 >> 3 ^ 1 && pct % 10] || 'th'} pct</span>`])); }
   const us = D.meta.SPY && D.meta.SPY.pe, intl = D.meta.EFA && D.meta.EFA.pe;
   return { v: isNum(us) && isNum(intl) ? `${(us / intl - 1) * 100 > 0 ? '+' : ''}${((us / intl - 1) * 100).toFixed(0)}%` : '—', sub: 'U.S. P/E premium over international developed (holdings-weighted P/E; earnings yield = 1 ÷ P/E). Sector percentiles: 90th = pricier than 90% of the last 10 years.', rows };
 }
