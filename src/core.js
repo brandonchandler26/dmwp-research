@@ -875,11 +875,12 @@ async function tickerStats(t) {
     avgVol: s.v.slice(-63).reduce((a, b) => a + b, 0) / Math.min(63, n), first: s.d[0], lastDate: s.d[n - 1], spark: s.c.slice(periodStart(s.d, 'm3'))
   });
 }
-function sparkSVG(a, w = 90, h = 26) {
+/* dir (optional): color by this move (e.g. today's % change) instead of the line's own first-to-last direction */
+function sparkSVG(a, w = 90, h = 26, dir) {
   if (!a || a.length < 2) return '';
   const mn = Math.min(...a), mx = Math.max(...a), rg = mx - mn || 1;
   const pts = a.map((v, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 2 - (v - mn) / rg * (h - 4)).toFixed(1)}`).join(' ');
-  const col = a[a.length - 1] >= a[0] ? 'var(--up)' : 'var(--down)';
+  const col = (isNum(dir) ? dir >= 0 : a[a.length - 1] >= a[0]) ? 'var(--up)' : 'var(--down)';
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.4" points="${pts}"/></svg>`;
 }
 

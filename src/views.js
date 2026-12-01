@@ -19,6 +19,14 @@ function loadPanel(el, tickers, redo) {
   });
 }
 
+/* Markets tile sparkline: 3 months of daily closes plus today's live price, colored by today's move (matches the % shown) */
+function tileSpark(el, t, q) {
+  const st = STATS[t]; if (!el || !st || !st.spark) return;
+  q = q || D.quotes[t]; let a = st.spark, dir = st.d1;
+  if (q && isNum(q.p)) { const qd = q.ts ? etParts(q.ts).date : null; if (qd && qd > st.lastDate) a = a.concat(q.p); if (isNum(q.pct)) dir = q.pct; }
+  el.innerHTML = sparkSVG(a, 130, 28, dir);
+}
+
 /* ---------- live quote updater ---------- */
 const QW = {
   set: new Set(), timer: null,
@@ -31,6 +39,7 @@ const QW = {
       $$(`[data-q="${CSS.escape(t)}"]`).forEach(el => {
         const f = el.dataset.f;
         if (f === 'p') el.textContent = fmt.p(q.p);
+        else if (f === 'spark') tileSpark(el, t, q);
         else if (f === 'chg') { el.textContent = (q.chg > 0 ? '+' : '') + fmt.p(q.chg); el.className = cls(q.chg); }
         else if (f === 'pct') { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); }
         else if (f === 'both') { el.innerHTML = `<span class="${cls(q.chg)}">${q.chg > 0 ? '+' : ''}${fmt.p(q.chg)} (${fmt.pct(q.pct)})</span>`; }
@@ -51,7 +60,7 @@ async function vMarkets() {
   <div class="small muted" id="fresh" style="margin:-4px 0 8px"></div>
   ${EDITION === 'free' && D.mode !== 'live' ? '<a href="#/setup" style="display:block;text-decoration:none;color:var(--ink);margin:0 0 10px"><div class="notice warn" style="margin:0"><b>Free edition — not set up yet.</b> You\'re looking at demo data. <span class="small">Open the setup guide (about 15 minutes) →</span></div></a>' : ''}
   <a id="mxChip" href="#/mechanics" class="hide" style="display:block;text-decoration:none;color:var(--ink);margin:0 0 10px"></a>
-  <div class="tiles" id="tiles">${MKT_TILES.map(([t, n]) => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(n)}</b><span class="tiny muted">${esc(t.replace('^', '').replace('=F', '').replace('-Y.NYB', ''))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk"></div></div>`).join('')}</div>
+  <div class="tiles" id="tiles">${MKT_TILES.map(([t, n]) => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(n)}</b><span class="tiny muted">${esc(t.replace('^', '').replace('=F', '').replace('-Y.NYB', ''))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk" data-q="${esc(t)}" data-f="spark"></div></div>`).join('')}</div>
   <div class="card" style="margin-top:14px"><div class="row between"><h2>U.S. indexes &amp; benchmarks</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
   <div id="puBody"><p class="muted small">Loading…</p></div>`;
   $$('#tiles .tile').forEach(el => el.onclick = () => nav('#/chart/' + encodeURIComponent(el.dataset.t)));
@@ -60,7 +69,7 @@ async function vMarkets() {
   indexReturns($('#idxTbl'));
   dataFile('data/market/mechanics.json').then(M => { const el = $('#mxChip'), S = M && M.score; if (!el || !S) return; el.classList.remove('hide'); el.innerHTML = `<div class="notice" style="margin:0">⚡ <b>Market mechanics: <span class="${mxVerdictCls(S.verdict)}">${esc(S.verdict)}</span></b> <span class="small muted">(score ${S.total > 0 ? '+' : ''}${S.total} · ${S.parts.filter(p => p.s < 0).length} headwinds, ${S.parts.filter(p => p.s > 0).length} tailwinds${S.stretched ? ' · stretched setup' : ''})</span> <span class="small">Details →</span></div>`; });
   pulseSection();
-  for (const el of $$('#tiles .tile')) { const s0 = await tickerStats(el.dataset.t); if (s0 && el.isConnected) $('.spk', el).innerHTML = sparkSVG(s0.spark, 130, 28); }
+  for (const el of $$('#tiles .tile')) { const s0 = await tickerStats(el.dataset.t); if (s0 && el.isConnected) tileSpark($('.spk', el), el.dataset.t); }
 }
 
 function yieldCurveSVG(y) {
@@ -1093,7 +1102,7 @@ async function vOvernight() {
     put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');
     put('#ovAt', 'Futures updated ' + fmtTZ(o.at, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' ' + tzAbbr());
     const F = Object.fromEntries(o.fut.map(f => [f.t, f]));
-    put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div>${rateFutKey(f.t) ? `<div>${futYieldHTML(futYield(f.t, f.p, f.pc, f.ts), true)}</div>` : ''}<div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
+    put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div>${rateFutKey(f.t) ? `<div>${futYieldHTML(futYield(f.t, f.p, f.pc, f.ts), true)}</div>` : ''}<div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26, ch)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
     const imp = []; for (const [fu, et] of IMPLIED) { const f = F[fu]; if (!f || !f.pStock) continue; const s = await prices(et); if (!s) continue; const ch = f.p / f.pStock - 1, last = s.c[s.c.length - 1]; imp.push(`<span class="chip on" style="cursor:default">${et} implied open <b class="num ${cls(ch)}" style="margin-left:4px">${fmt.p(last * (1 + ch))}</b> <span class="${cls(ch)}">${fmt.pct(ch)}</span></span>`); }
     put('#ovImp', imp.join('') + (imp.length ? `<span class="tiny muted">≈ last close × futures move since the stock close${o.stockClose ? ' (' + fmtTZ(o.stockClose * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''}</span>` : ''));
   };
