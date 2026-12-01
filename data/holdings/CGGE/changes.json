@@ -1,1 +1,1 @@
-{"etf":"CGGE","days":[{"d":"2026-11-30","from":"2026-11-29","flow":0.0,"ev":[]}]}
+{"etf":"CGGE","days":[{"d":"2026-11-30","from":"2026-11-29","flow":0.0,"ev":[]},{"d":"2026-12-01","from":"2026-11-30","flow":0.0,"ev":[{"type":"WEIGHT","k":"CGGE","tk":"CGGE","nm":"CAPITAL GROUP CENTRAL CASH FUN CAPITAL GROUP CNTRL CSH M","sec":null,"w0":4.9597,"w1":4.8512,"dw":-0.1085},{"type":"DRIFT","k":"000660.KS","tk":"000660.KS","nm":"SK HYNIX INC COMMON STOCK KRW5000.0","sec":null,"w0":1.5136,"w1":1.6344,"dw":0.1208,"sh0":63537,"sh1":63537,"shChg":0.0,"relChg":0.0}]}]}
