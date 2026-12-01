@@ -251,3 +251,10 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
 .wrapt td,.wrapt th,table.wrapt td{white-space:normal!important;min-width:90px}
 
 .pwwrap{display:flex;align-items:center;gap:6px;flex:1;min-width:0;width:100%}.pwwrap>input{flex:1;min-width:0}.pweye{flex:none;border:1px solid var(--line,#ccc);background:transparent;border-radius:8px;padding:6px 9px;font-size:16px;line-height:1;cursor:pointer}
+
+/* header "Get fresh data" button */
+.iconbtn.fresh{display:inline-flex;align-items:center;gap:4px;width:auto;padding:0 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.iconbtn.fresh .fic{display:inline-block;font-size:17px;line-height:1}
+.iconbtn.fresh.spin .fic{animation:frspin 1s linear infinite}
+@keyframes frspin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.iconbtn.fresh .flab{display:none}.iconbtn.fresh{padding:0 8px}}

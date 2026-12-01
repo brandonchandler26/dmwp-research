@@ -19,6 +19,46 @@ async function route() {
   try { await VIEWS[view](decodeURIComponent(parts.slice(1).join('/') || '')); }
   catch (e) { console.error(e); main().innerHTML = `<div class="notice warn">Something went wrong drawing this page: ${esc(e.message)}</div>`; }
 }
+/* "Get fresh data" (header ↻): drop every quote, bar and robot file cached in this browser and redraw from live FMP;
+   then ask the robot (GitHub Actions, repository_dispatch "refresh") to pull a fresh round right away instead of waiting
+   on GitHub's unreliable schedule. After the close, if today's closing prices aren't in yet, also start the daily run.
+   When the robot's quotes file changes, the page redraws again. Outside market hours this brings the latest quote. */
+const FRESH = { busy: false };
+function flushData() {
+  D.qboard = null; D.quotes = {}; D.intra = {}; for (const k of Object.keys(D.cache)) delete D.cache[k];
+  for (const k of Object.keys(STATS)) delete STATS[k];
+  FMPX._c.clear();
+  if (typeof AIC_CACHE !== 'undefined') for (const k of Object.keys(AIC_CACHE)) delete AIC_CACHE[k];
+}
+async function robotAt() {
+  try { const q = dataRepo() ? await GH.raw('data/quotes.json') : await (await fetch('data/quotes.json?r=' + Date.now(), { cache: 'no-store' })).json(); return q && q.at; } catch (e) { return null; }
+}
+function needDaily() {
+  const e = etParts(Date.now() / 1000), wd = new Date(e.date + 'T12:00:00Z').getUTCDay();
+  if (wd < 1 || wd > 5 || e.min < 990) return false;
+  const s = D.cache.SPY; return !s || !s.d || s.d[s.d.length - 1] < e.date;
+}
+async function freshData() {
+  const btn = $('#freshBtn');
+  if (FRESH.busy) return toast('Already getting fresh data — the robot is still running.');
+  FRESH.busy = true; btn && btn.classList.add('spin');
+  const daily = needDaily();   // read before the flush clears SPY
+  try {
+    flushData(); await route();
+    if (D.mode !== 'live' || !GH.ok()) { toast((FMPX.on() ? 'Live quotes refreshed.' : 'Refreshed.') + (D.mode === 'live' ? ' Add a GitHub token in Settings to also restart the data robot.' : ''), 4500); return; }
+    const before = await robotAt();
+    await GH.event('refresh'); if (daily) await GH.event('refresh-daily');
+    toast(`${FMPX.on() ? 'Live quotes refreshed. ' : ''}Data robot started${daily ? ' (quotes + today\'s closing prices)' : ''} — this page updates when it finishes, usually 2–5 minutes.`, 6000);
+    for (let i = 0; i < 30; i++) {   // up to ~10 minutes
+      await new Promise(r => setTimeout(r, 20000));
+      const at = await robotAt();
+      if (at && at !== before) { flushData(); await route(); toast('Robot data updated ✓', 3500); return; }
+    }
+    toast('The robot hasn\'t finished yet — check back in a few minutes.', 5000);
+  } catch (e) { console.error(e); toast('Couldn\'t start the data robot: ' + e.message, 6000); }
+  finally { FRESH.busy = false; btn && btn.classList.remove('spin'); }
+}
+
 function setupSearch() {
   const inp = $('#gsearch'), dd = $('#gdd');
   const pick = t => { inp.value = ''; dd.classList.add('hide'); if (looksCusip(t)) return nav('#/bonds/' + t); const tp = typeOf(t); nav((tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t)); };
@@ -61,6 +101,7 @@ function setupSearch() {
     const probs = h && !h.ok ? (h.problems || []).filter(p => !live(p)) : [];
     if (probs.length) { b.textContent = 'Check data'; b.classList.remove('live'); b.classList.add('warn'); b.style.cursor = 'pointer'; b.title = probs.join('\n'); b.onclick = () => nav('#/settings'); } }
   window.addEventListener('hashchange', route);
+  { const fb = $('#freshBtn'); if (fb) fb.onclick = freshData; }
   TK.start();
   route();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) QW.tick(); });

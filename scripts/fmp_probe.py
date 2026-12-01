@@ -11,6 +11,27 @@ from common import DATA, save_json, now_iso
 KEY = os.environ.get("FMP_API_KEY", "").strip()
 B = "https://financialmodelingprep.com/stable/"
 PROBES = [
+    # round 7 (Dec 1, 2026): unwired-data list — holidays, batch after-hours, history endpoints, bulk, tier 2, plan-gated
+    ("holidays-by-exchange", {"exchange": "NYSE"}), ("exchange-market-hours", {"exchange": "NYSE"}),
+    ("batch-aftermarket-trade", {"symbols": "AAPL,NVDA,SPY"}), ("batch-aftermarket-quote", {"symbols": "AAPL,NVDA,SPY"}),
+    ("batch-mutualfund-quotes", {}), ("batch-etf-quotes", {}),
+    ("historical-sector-pe", {"sector": "Technology", "from": "2026-10-01"}), ("historical-industry-pe", {"industry": "Semiconductors", "from": "2026-10-01"}),
+    ("historical-sector-pe", {"sector": "Technology", "from": "2006-01-01", "to": "2006-02-01"}),
+    ("grades-historical", {"symbol": "NVDA", "limit": 3}), ("ratings-historical", {"symbol": "NVDA", "limit": 3}), ("ratings-snapshot", {"symbol": "NVDA"}),
+    ("earnings-surprises-bulk", {"year": 2026}), ("etf-holder-bulk", {"part": 0}),
+    ("price-target-summary-bulk", {}), ("upgrades-downgrades-consensus-bulk", {}), ("rating-bulk", {}), ("scores-bulk", {}), ("dcf-bulk", {}),
+    ("income-statement-bulk", {"year": 2025, "period": "Q3"}), ("cash-flow-statement-bulk", {"year": 2025, "period": "Q3"}),
+    ("insider-trading/statistics", {"symbol": "NVDA"}), ("acquisition-of-beneficial-ownership", {"symbol": "NVDA"}),
+    ("earning-call-transcript-latest", {"limit": 3}), ("earnings-transcript-list", {}),
+    ("key-metrics", {"symbol": "NVDA", "limit": 2}), ("enterprise-values", {"symbol": "NVDA", "limit": 2}), ("owner-earnings", {"symbol": "NVDA", "limit": 2}),
+    ("historical-market-capitalization", {"symbol": "NVDA", "limit": 3}), ("shares-float-all", {"page": 0, "limit": 3}),
+    ("historical-employee-count", {"symbol": "NVDA"}), ("employee-count", {"symbol": "NVDA"}), ("company-notes", {"symbol": "ORCL"}),
+    ("sec-filings-8k", {"from": "2026-11-20", "to": "2026-11-30", "limit": 5}), ("sec-filings-search/form-type", {"formType": "SC 13D", "from": "2026-11-01", "to": "2026-11-30", "limit": 5}),
+    ("mergers-acquisitions-latest", {"limit": 5}), ("historical-nasdaq-constituent", {}), ("historical-dowjones-constituent", {}),
+    ("stock-price-change", {"symbol": "NVDA"}), ("symbol-change", {"limit": 5}), ("delisted-companies", {"limit": 5}),
+    ("tipranks-pit-symbol", {"symbol": "NVDA", "date": "2026-06-30"}), ("tipranks-search", {"symbol": "NVDA"}), ("tipranks-ratings-symbol", {"symbol": "NVDA"}), ("tipranks-symbol-summary", {"symbol": "NVDA"}),
+    ("esg-ratings", {"symbol": "NVDA"}), ("esg-disclosures", {"symbol": "NVDA"}), ("esg-benchmark", {"year": 2025}),
+    ("news/general-latest", {"limit": 3}), ("fmp-articles", {"limit": 3}),
     ("quote", {"symbol": "AAPL"}), ("quote", {"symbol": "FXAIX"}), ("quote", {"symbol": "^GSPC"}), ("batch-quote", {"symbols": "AAPL,SPY,QQQ"}),
     ("aftermarket-quote", {"symbol": "AAPL"}), ("aftermarket-trade", {"symbol": "AAPL"}),
     ("historical-price-eod/full", {"symbol": "AAPL", "from": "2020-08-26", "to": "2020-09-02"}),

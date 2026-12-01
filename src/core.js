@@ -259,6 +259,12 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: 'fetch', client_payload: { tickers: tickers.join(',') } }) });
     if (!r.ok) throw new Error(GH.why(r.status));
   },
+  /* ask the robot to run a workflow now (repository_dispatch; needs the same Contents: write the app already uses) */
+  async event(type, payload = {}) {
+    const g = WS.settings.gh;
+    const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: type, client_payload: payload }) });
+    if (!r.ok) throw new Error(GH.why(r.status));
+  },
   payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], tomb: WS.tomb }; },
   decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
   // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept

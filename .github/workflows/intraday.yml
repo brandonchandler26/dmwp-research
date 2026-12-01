@@ -3,6 +3,8 @@ name: Intraday + overnight (every 15 min)
 on:
   schedule:
     - cron: "*/15 * * * *"       # every day; the gate below decides what runs (Hyperliquid is 24/7)
+  repository_dispatch:
+    types: [refresh]   # the app's "Fresh data" button
   workflow_dispatch:
   push:
     paths: [".github/workflows/intraday.yml", "scripts/fetch_intraday.py", "scripts/fetch_overnight.py", "scripts/fetch_hyperliquid.py", "scripts/fmp.py", "scripts/fetch_market.py"]
