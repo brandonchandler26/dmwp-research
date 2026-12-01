@@ -6,7 +6,7 @@ from pathlib import Path
 src = Path(__file__).parent / "src"
 html = (src / "template.html").read_text()
 css = (src / "style.css").read_text()
-js = "\n".join((src / f).read_text() for f in ["core.js", "fmpx.js", "chart.js", "views.js", "watch.js", "models2.js", "extras.js", "history.js", "research.js", "importer.js", "composite.js", "fundcompare.js", "fundpage.js", "gamma.js", "mechanics.js", "committee.js", "events.js", "optim.js", "free.js", "tablekit.js", "main.js"])
+js = "\n".join((src / f).read_text() for f in ["core.js", "fmpx.js", "chart.js", "views.js", "watch.js", "models2.js", "extras.js", "history.js", "research.js", "importer.js", "composite.js", "fundcompare.js", "fundpage.js", "gamma.js", "mechanics.js", "committee.js", "events.js", "jeeves.js", "optim.js", "free.js", "tablekit.js", "main.js"])
 import json
 ed_file = Path(__file__).parent / "config" / "edition.json"
 EDITION = json.loads(ed_file.read_text()).get("edition", "full") if ed_file.exists() else "full"
@@ -30,6 +30,18 @@ if EDITION == "free":
     js = js.replace("DMWP Research —", "Research Terminal —")
 spec = json.loads((Path(__file__).parent / "config" / "fmp_research.json").read_text())
 js = js.replace("/*FMPSPEC*/null", json.dumps(spec, separators=(",", ":")))
+# Ask Jeeves: catalog of FMP endpoints this plan answers (from the robot's probe), for the AI planner
+def jeeves_catalog():
+    probe = json.loads((Path(__file__).parent / "data" / "status" / "fmp_probe.json").read_text()) if (Path(__file__).parent / "data" / "status" / "fmp_probe.json").exists() else {}
+    skip = ("bulk", "batch-", "-list", "historical-chart/1min", "stock-list", "etf-list", "eod-", "fmp-articles", "commodities-list")
+    cat = {}
+    for r in probe.get("results", []):
+        ep = r.get("endpoint", "")
+        if not r.get("ok") or ep in cat or any(k in ep for k in skip) or ep.startswith("tipranks"):
+            continue
+        cat[ep] = {"p": {k: v for k, v in (r.get("params") or {}).items()}, "f": [f for f in (r.get("fields") or []) if isinstance(f, str)][:70]}
+    return cat
+js = js.replace("/*JVCAT*/null", json.dumps(jeeves_catalog(), separators=(",", ":")))
 html = html.replace("/*CSS*/", css).replace("/*JS*/", js)
 (Path(__file__).parent / "index.html").write_text(html)
 print(f"index.html ({EDITION} edition): {len(html) / 1024:.0f} KB")
