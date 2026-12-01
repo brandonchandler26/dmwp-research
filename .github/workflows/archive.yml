@@ -1,0 +1,58 @@
+name: Data library (archive)
+
+# Copies what the robot fetched into the permanent archive on the `archive` branch, once a day after the close.
+# Runs after each Daily data run; scripts/archive.py itself skips runs before 4:30 pm ET (the morning run).
+on:
+  workflow_run:
+    workflows: ["Daily data (prices, fund data, holdings, yields)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run now even outside the after-close window"
+        type: boolean
+        default: true
+
+concurrency:
+  group: robot-archive
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          ref: archive
+          path: archive-branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Archive today's data
+        run: python scripts/archive.py archive-branch ${{ inputs.force && '--force' || '' }}
+      - name: Commit to the archive branch
+        working-directory: archive-branch
+        run: |
+          git config user.name "dmwp-data-robot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing to archive"; exit 0; }
+          git commit -q -m "archive: $(TZ=America/New_York date +%F)"
+          for i in 1 2 3 4 5; do
+            if git pull -q --rebase -X ours origin archive && git push -q origin HEAD:archive; then echo "pushed (try $i)"; exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::could not push the archive"; exit 1
+      - name: Alert on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/alert_failure.py
