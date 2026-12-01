@@ -39,6 +39,35 @@ def tracked():
     return u
 
 
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25; g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    return dt.date(y, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
+
+
+def nyse_rules(y):
+    """Standard NYSE calendar for a year, used for dates FMP doesn't list yet (its feed covers the trailing year)."""
+    D = dt.date
+    def nth(month, wd, n):   # n-th weekday (0=Mon) of month; n=-1 last
+        if n > 0:
+            d = D(y, month, 1); d += dt.timedelta(days=(wd - d.weekday()) % 7); return d + dt.timedelta(weeks=n - 1)
+        d = D(y, month + 1, 1) - dt.timedelta(days=1) if month < 12 else D(y, 12, 31); return d - dt.timedelta(days=(d.weekday() - wd) % 7)
+    def obs(d):              # Saturday -> Friday, Sunday -> Monday
+        return d - dt.timedelta(days=1) if d.weekday() == 5 else d + dt.timedelta(days=1) if d.weekday() == 6 else d
+    closed = {obs(D(y, 1, 1)): "New Year's Day", nth(1, 0, 3): "Martin Luther King Jr. Day", nth(2, 0, 3): "Presidents' Day",
+              _easter(y) - dt.timedelta(days=2): "Good Friday", nth(5, 0, -1): "Memorial Day", obs(D(y, 6, 19)): "Juneteenth",
+              obs(D(y, 7, 4)): "Independence Day", nth(9, 0, 1): "Labor Day", nth(11, 3, 4): "Thanksgiving Day", obs(D(y, 12, 25)): "Christmas Day"}
+    out = [{"d": d.isoformat(), "name": n, "closed": True, "close": None} for d, n in closed.items() if d.year == y]
+    early = [(D(y, 7, 3), "Independence Day (early close)"), (nth(11, 3, 4) + dt.timedelta(days=1), "Day after Thanksgiving (early close)"), (D(y, 12, 24), "Christmas Eve (early close)")]
+    out += [{"d": d.isoformat(), "name": n, "closed": False, "close": 780} for d, n in early if d.weekday() < 5 and d not in closed]
+    return out
+
+
 def holidays():
     rows = fmp.get("holidays-by-exchange", exchange="NYSE") or []
     out = []
@@ -57,7 +86,11 @@ def holidays():
         raise RuntimeError("no holidays returned")
     old = (load_json(DATA / "market" / "holidays.json", {}) or {}).get("days") or []
     keep = {r["d"]: r for r in old}
-    keep.update({r["d"]: r for r in out})          # keep past years FMP no longer lists
+    for y in (TODAY.year, TODAY.year + 1):         # rule-based calendar for dates FMP hasn't published yet
+        for r in nyse_rules(y):
+            if r["d"] > max([x["d"] for x in out] or [""]):
+                keep.setdefault(r["d"], {**r, "src": "rule"})
+    keep.update({r["d"]: r for r in out})          # FMP wins; past years FMP no longer lists are kept
     save_json(DATA / "market" / "holidays.json", {"at": now_iso(), "src": "FMP holidays-by-exchange (NYSE)", "days": sorted(keep.values(), key=lambda r: r["d"])})
     return f"{len(out)} days"
 
@@ -81,7 +114,12 @@ def pe_hist():
     start = "2006-01-01"
 
     def series(kind, name):
-        rows = fmp.ranged(f"historical-{kind}-pe", start, TODAY.isoformat(), **{kind: name})
+        rows = []
+        for ex in ("NYSE", "NASDAQ"):
+            try:
+                rows += fmp.ranged(f"historical-{kind}-pe", start, TODAY.isoformat(), **{kind: name, "exchange": ex})
+            except Exception as e:  # noqa
+                print(f"  {kind} pe {name} {ex}: {e}")
         by = defaultdict(list)
         for r in rows:
             if r.get("pe") is not None and r.get("date") and 0 < float(r["pe"]) < 500:
@@ -202,7 +240,8 @@ def events():
         rows = safe(lambda ep=ep: fmp.get(ep) or [])
         out[k] = sorted([{f: r.get(f) for f in ("date", "addedTicker", "addedSecurity", "removedTicker", "removedSecurity", "reason")} for r in rows if r.get("date")],
                         key=lambda r: r["date"], reverse=True)[:200]
-    out["trackedChanged"] = [r for r in out["symbolChanges"] if r["tracked"]] + [r for r in out["delisted"] if r["tracked"]]
+    recent = (TODAY - dt.timedelta(days=30)).isoformat()
+    out["trackedChanged"] = [r for r in out["symbolChanges"] if r["tracked"] and str(r["d"]) >= recent] + [r for r in out["delisted"] if r["tracked"] and str(r["d"]) >= recent]
     save_json(DATA / "market" / "events.json", out)
     return f"{len(out['eightK'])} 8-Ks, {len(out['stakes'])} 13D/G, {len(out['mna'])} M&A, {len(out['trackedChanged'])} tracked ticker changes"
 
