@@ -1,0 +1,10 @@
+date,signal,score,why
+2026-11-30,Breadth,1,63% of stocks above their 50-day average.
+2026-11-30,Buyback window,1,~0% of the S&P 500 (by market value) in its buyback blackout.
+2026-11-30,Credit,0,High yield vs stocks over 20 days: +0.9%.
+2026-11-30,Implied vs realized,-2,"Realized volatility is 7.8 pts above VIX: markets moving more than options price, dealers/vol funds forced to chase."
+2026-11-30,Month-end rebalance,1,Stocks lagged bonds this month: 60/40 funds likely buy stocks into 2026-11-30.
+2026-11-30,"Put/call (equity, 10-day)",1,"0.65, 83th percentile of the past year: heavy put buying, contrarian bullish."
+2026-11-30,Trend followers (S&P),-1,"Trend signals -0.50 (−1 all short … +1 all long); next sell trigger 7,262 (-0.5%)."
+2026-11-30,Vol-control funds,-1,Estimated exposure 32% vs 43% a week ago — selling as volatility rises.
+2026-11-30,Volatility curve,2,"VIX/VIX3M just went back below 1 (1.000) after inverting: hedges are coming off, historically a tailwind."

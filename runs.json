@@ -8,5 +8,31 @@
   "log": {
    "intraday": "44311 bars"
   }
+ },
+ {
+  "date": "2026-11-30",
+  "at": "2026-12-01T02:42:08Z",
+  "parts": [
+   "intraday",
+   "research",
+   "estimates",
+   "funds",
+   "mechanics",
+   "sectors",
+   "putcall",
+   "etf_flows",
+   "raw"
+  ],
+  "log": {
+   "intraday": "0 bars",
+   "research": "20 stocks",
+   "estimates": "152 rows",
+   "funds": "85 funds",
+   "mechanics": "score 2 (Neutral)",
+   "sectors": "11 sectors, 126 industries",
+   "putcall": "260 days",
+   "etf_flows": "40 rows",
+   "raw": "6 files"
+  }
  }
 ]

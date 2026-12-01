@@ -22,4 +22,4 @@ or a filter on `ticker` gives a time series.
 Daily price history (OHLCV + total return, back to inception), dividends/splits and dated fund-holdings snapshots
 already live permanently on `main` under `data/prices`, `data/actions`, `data/holdings/<T>/hist`.
 
-Last run: 2026-11-30 (2026-12-01T01:18:38Z): intraday 44311 bars
+Last run: 2026-11-30 (2026-12-01T02:42:08Z): intraday 0 bars; research 20 stocks; estimates 152 rows; funds 85 funds; mechanics score 2 (Neutral); sectors 11 sectors, 126 industries; putcall 260 days; etf_flows 40 rows; raw 6 files

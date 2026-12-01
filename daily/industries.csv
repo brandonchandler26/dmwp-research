@@ -1,0 +1,127 @@
+date,industry,pe
+2026-12-01,Advertising Agencies,20.405149
+2026-12-01,Aerospace & Defense,4.913651
+2026-12-01,Agricultural - Machinery,21.340883
+2026-12-01,Agricultural Farm Products,36.508076
+2026-12-01,Agricultural Inputs,0.011718
+2026-12-01,"Airlines, Airports & Air Services",13.61287
+2026-12-01,Apparel - Footwear & Accessories,14.10255
+2026-12-01,Apparel - Manufacturers,16.730102
+2026-12-01,Apparel - Retail,24.10752
+2026-12-01,Auto - Dealerships,11.946749
+2026-12-01,Auto - Manufacturers,222.904473
+2026-12-01,Auto - Parts,11.479886
+2026-12-01,Auto - Recreational Vehicles,15.367722
+2026-12-01,Banks - Regional,12.902664
+2026-12-01,Beverages - Non-Alcoholic,22.472031
+2026-12-01,Beverages - Wineries & Distilleries,88.324088
+2026-12-01,Biotechnology,14.646337
+2026-12-01,Broadcasting,12.28115
+2026-12-01,Business Equipment & Supplies,0
+2026-12-01,Chemicals,46.382836
+2026-12-01,Chemicals - Specialty,31.662125
+2026-12-01,Coal,7.794808
+2026-12-01,Communication Equipment,28.391584
+2026-12-01,Computer Hardware,25.239369
+2026-12-01,Conglomerates,9.802029
+2026-12-01,Construction Materials,27.39054
+2026-12-01,Consulting Services,19.663619
+2026-12-01,Consumer Electronics,41.077153
+2026-12-01,Discount Stores,46.867595
+2026-12-01,Drug Manufacturers - General,11.608751
+2026-12-01,Drug Manufacturers - Specialty & Generic,24.172165
+2026-12-01,Education & Training Services,14.038492
+2026-12-01,Electrical Equipment & Parts,16.515568
+2026-12-01,Electronic Gaming & Multimedia,30.161859
+2026-12-01,Engineering & Construction,26.947528
+2026-12-01,Entertainment,22.710845
+2026-12-01,Financial - Capital Markets,18.652101
+2026-12-01,Financial - Conglomerates,74.149818
+2026-12-01,Financial - Credit Services,14.011336
+2026-12-01,Financial - Data & Stock Exchanges,23.689977
+2026-12-01,Financial - Mortgages,0
+2026-12-01,Food Confectioners,23.48015
+2026-12-01,Food Distribution,36.746947
+2026-12-01,"Furnishings, Fixtures & Appliances",14.321855
+2026-12-01,"Gambling, Resorts & Casinos",17.161681
+2026-12-01,General Transportation,26.733255
+2026-12-01,Gold,19.10844
+2026-12-01,Grocery Stores,21.033902
+2026-12-01,"Hardware, Equipment & Parts",23.278904
+2026-12-01,Home Improvement,3.759327
+2026-12-01,Household & Personal Products,16.278927
+2026-12-01,Independent Power Producers,15.744617
+2026-12-01,Industrial - Distribution,52.256057
+2026-12-01,Industrial - Machinery,25.432964
+2026-12-01,Industrial - Pollution & Treatment Controls,5.501432
+2026-12-01,Industrial Materials,12.685757
+2026-12-01,Information Technology Services,20.450134
+2026-12-01,Insurance - Brokers,21.2365
+2026-12-01,Insurance - Diversified,10.181785
+2026-12-01,Insurance - Life,2.712082
+2026-12-01,Insurance - Property & Casualty,29.033731
+2026-12-01,Insurance - Reinsurance,8.932435
+2026-12-01,Insurance - Specialty,8.329098
+2026-12-01,Integrated Freight & Logistics,28.403897
+2026-12-01,Internet Content & Information,17.415891
+2026-12-01,Investment - Banking & Investment Services,31.398016
+2026-12-01,Leisure,20.76897
+2026-12-01,Luxury Goods,3.638677
+2026-12-01,Manufacturing - Metal Fabrication,8.477203
+2026-12-01,Manufacturing - Textiles,0
+2026-12-01,Manufacturing - Tools & Accessories,24.142618
+2026-12-01,Marine Shipping,6.720483
+2026-12-01,Medical - Care Facilities,36.436213
+2026-12-01,Medical - Devices,24.341724
+2026-12-01,Medical - Diagnostics & Research,34.462175
+2026-12-01,Medical - Distribution,15.160232
+2026-12-01,Medical - Equipment & Services,0
+2026-12-01,Medical - Healthcare Information Services,25.711574
+2026-12-01,Medical - Healthcare Plans,58.289704
+2026-12-01,Medical - Instruments & Supplies,46.480367
+2026-12-01,Medical - Pharmaceuticals,29.629791
+2026-12-01,Medical - Specialties,7.369282
+2026-12-01,Oil & Gas Equipment & Services,17.403466
+2026-12-01,Oil & Gas Exploration & Production,10.451151
+2026-12-01,Oil & Gas Integrated,0
+2026-12-01,Oil & Gas Midstream,17.671156
+2026-12-01,Oil & Gas Refining & Marketing,1.229853
+2026-12-01,Other Precious Metals,2.906498
+2026-12-01,Packaged Foods,13.546532
+2026-12-01,Packaging & Containers,18.060952
+2026-12-01,"Paper, Lumber & Forest Products",20.313896
+2026-12-01,Personal Products & Services,20.595322
+2026-12-01,Publishing,25.633346
+2026-12-01,REIT - Diversified,9.806838
+2026-12-01,REIT - Hotel & Motel,18.422678
+2026-12-01,REIT - Mortgage,5.338229
+2026-12-01,REIT - Retail,27.022923
+2026-12-01,REIT - Specialty,45.89398
+2026-12-01,Railroads,26.529437
+2026-12-01,Real Estate - Development,0.395435
+2026-12-01,Real Estate - Services,21.749652
+2026-12-01,Regulated Electric,18.881609
+2026-12-01,Regulated Water,22.200504
+2026-12-01,Renewable Utilities,161.755299
+2026-12-01,Rental & Leasing Services,34.064546
+2026-12-01,Residential Construction,25.298983
+2026-12-01,Restaurants,46.583685
+2026-12-01,Security & Protection Services,12.071672
+2026-12-01,Semiconductors,32.32667
+2026-12-01,Shell Companies,64.003795
+2026-12-01,Software - Application,39.05657
+2026-12-01,Software - Infrastructure,42.785406
+2026-12-01,Software - Services,23.68583
+2026-12-01,Solar,10.553745
+2026-12-01,Specialty Business Services,35.525414
+2026-12-01,Specialty Retail,20.789971
+2026-12-01,Staffing & Employment Services,20.637094
+2026-12-01,Steel,16.623302
+2026-12-01,Technology Distributors,15.983061
+2026-12-01,Telecommunications Services,11.406159
+2026-12-01,Tobacco,0
+2026-12-01,Travel Lodging,38.82272
+2026-12-01,Travel Services,23.292392
+2026-12-01,Trucking,35.617588
+2026-12-01,Uranium,3.641048
+2026-12-01,Waste Management,72.11589
