@@ -11,6 +11,9 @@ FUTURES = [
     ("GC=F", "Gold", "Metals"), ("SI=F", "Silver", "Metals"), ("HG=F", "Copper", "Metals"),
     ("DX-Y.NYB", "U.S. Dollar Index", "Currency"), ("6E=F", "Euro FX", "Currency"), ("6J=F", "Japanese yen", "Currency"),
     ("BTC=F", "Bitcoin (CME)", "Crypto"), ("ETH=F", "Ether (CME)", "Crypto"),
+    # international stock-index futures that trade in U.S. hours (FMP lists none, so these come from Yahoo)
+    ("NKD=F", "Nikkei 225 (CME, dollar)", "International"), ("MFS=F", "MSCI EAFE (developed ex-U.S.)", "International"),
+    ("MME=F", "MSCI Emerging Markets", "International"),
 ]
 
 
