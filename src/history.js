@@ -54,7 +54,7 @@ async function histOne(out, arg) {
       <p class="tiny muted">Mutual funds have one price a day (NAV), so open, high, low and close are the same. Data: ${esc(s.src || 'Yahoo')}; verify anything used for tax filings against an official source.</p></div>`;
     $('#hoCsv').onclick = () => dlCsv(`${st.t} ${st.freq} prices.csv`, [['Date', 'Open', 'High', 'Low', 'Close', 'Mean H-L', 'Adj close (total return)', 'Volume']].concat(rows.map(r => [r.d, r.o, r.h, r.l, r.c, isNum(r.h) && isNum(r.l) ? ((r.h + r.l) / 2).toFixed(4) : '', r.ac, r.v])));
   };
-  $('#hoGo').onclick = go; $('#hoT').onkeydown = e => e.key === 'Enter' && go();
+  $('#hoGo').onclick = go; $('#hoT').onkeydown = e => { if (e.key === 'Enter') go(); };
   go();
 }
 function dlCsv(name, rows) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(x => { const s = x === null || x === undefined ? '' : String(x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n')], { type: 'text/csv' })); a.download = name; a.click(); }
