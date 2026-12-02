@@ -84,7 +84,7 @@ function coOverview(t, R, el) {
   const px = q.price ?? p.price, dcf = N(dc.dcf);
   const kv = [['Sector', esc(p.sector || '—')], ['Industry', esc(p.industry || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['Enterprise value', usdB(me.enterpriseValueTTM)],
     ['52-wk range' + mi('hi52.intra'), '<span id="coHi52">…</span>'], ['50D / 200D avg' + mi('sma'), '<span id="coSma">…</span>'],
-    ['Beta', fmt.x(p.beta)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ['PEG', fmt.x(ra.priceToEarningsGrowthRatioTTM)], ['Fwd PEG', fmt.x(ra.forwardPriceToEarningsGrowthRatioTTM)],
+    ['Beta', fmt.x(p.beta)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ...fwdCells(fwdOf(R, px)), ['PEG', fmt.x(ra.priceToEarningsGrowthRatioTTM)], ['Fwd PEG', fmt.x(ra.forwardPriceToEarningsGrowthRatioTTM)],
     ['P/B', fmt.x(ra.priceToBookRatioTTM)], ['P/S', fmt.x(ra.priceToSalesRatioTTM)], ['P/FCF', fmt.x(ra.priceToFreeCashFlowRatioTTM, 1)], ['EV/EBITDA', fmt.x(me.evToEBITDATTM, 1)], ['EV/Sales', fmt.x(me.evToSalesTTM)],
     ['Earnings yield', frac(me.earningsYieldTTM)], ['FCF yield', frac(me.freeCashFlowYieldTTM)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Dividend / share', fmt.p(ra.dividendPerShareTTM)], ['Payout ratio', frac(ra.dividendPayoutRatioTTM)],
     ['Gross margin', frac(ra.grossProfitMarginTTM)], ['Operating margin', frac(ra.operatingProfitMarginTTM)], ['Net margin', frac(ra.netProfitMarginTTM)], ['ROE', frac(me.returnOnEquityTTM)], ['ROIC', frac(me.returnOnInvestedCapitalTTM)], ['ROA', frac(me.returnOnAssetsTTM)],
@@ -341,13 +341,46 @@ function fundResearch(t, R, body) {
   Q.get(t).then(qq => { const el = $('[data-prem]'); if (el && qq && isNum(qq.p) && isNum(i.nav) && i.nav) { const v = qq.p / i.nav - 1; el.innerHTML = `<span class="${cls(v)}">${fmt.pct(v, 2)}</span>`; } });
 }
 const fmp_pct = v => typeof v === 'string' ? parseFloat(v.replace('%', '')) : v;
+/* Forward valuation from consensus. NTM EPS = time-weighted blend of FY1/FY2 consensus; LTM EPS = the same blend one year
+   back (FY0/FY1), so growth compares like with like even when a fiscal year has ended but isn't reported yet. Falls back to
+   the last 4 reported quarters when FY0 is missing. PEG = NTM P/E ÷ growth in %. Pure function (tests/test_fwd.js). */
+function fwdEPS(est, earn, px, today) {
+  const day = d => Date.parse(String(d).slice(0, 10) + 'T00:00:00Z'), T = day(today);
+  const E = (est || []).filter(r => r && r.date && typeof r.epsAvg === 'number' && isFinite(r.epsAvg)).sort((a, b) => day(a.date) - day(b.date));
+  const i = E.findIndex(r => day(r.date) > T); if (i < 0) return null;
+  const f0 = i > 0 ? E[i - 1] : null, f1 = E[i], f2 = E[i + 1], end1 = day(f1.date), prev = f0 ? day(f0.date) : end1 - 365 * 864e5;
+  const w = Math.min(1, Math.max(0, (end1 - T) / (end1 - prev)));
+  const ntm = f2 ? w * f1.epsAvg + (1 - w) * f2.epsAvg : f1.epsAvg;
+  let ltm = null, ltmSrc = null;
+  if (f0) { ltm = w * f0.epsAvg + (1 - w) * f1.epsAvg; ltmSrc = 'consensus'; }
+  else { const q4 = (earn || []).filter(r => r && typeof r.epsActual === 'number' && isFinite(r.epsActual) && day(r.date) <= T).sort((a, b) => day(b.date) - day(a.date)).slice(0, 4);
+    if (q4.length === 4) { ltm = q4.reduce((a, r) => a + r.epsActual, 0); ltmSrc = 'reported'; } }
+  const pe = typeof px === 'number' && isFinite(px) && ntm > 0 ? px / ntm : null;
+  const g = ltm > 0 ? ntm / ltm - 1 : null;
+  const peg = pe != null && g != null && g > 0 ? pe / (g * 100) : null;
+  return { ntm, ltm, ltmSrc, pe, g, peg, w, fy1: String(f1.date).slice(0, 10), fy2: f2 ? String(f2.date).slice(0, 10) : null, n: f1.numAnalystsEps ?? null, blended: !!f2 };
+}
+/* estimates come in the reporting currency; a foreign filer's ADR price is in USD, so the ratio would be meaningless */
+const fwdOf = (R, px) => { const rc = ((R.incA || [])[0] || {}).reportedCurrency, pc = (R.profile || {}).currency || (R.quote || {}).currency;
+  return rc && pc && rc !== pc ? { ccy: rc } : fwdEPS(R.estimates, R.earnings, px, ymd(new Date())); };
+const fwdCells = F => {
+  const dash = '—', nm = '<span class="muted">n/m</span>', L = k => k + mi('fwd.ntm');
+  if (F && F.ccy) { const v = `${nm} <span class="tiny muted">estimates in ${esc(F.ccy)}</span>`; return [[L('Fwd P/E (NTM)'), v], [L('EPS growth (NTM)'), dash], [L('PEG (NTM)'), dash]]; }
+  if (!F) return [[L('Fwd P/E (NTM)'), dash], [L('EPS growth (NTM)'), dash], [L('PEG (NTM)'), dash]];
+  const an = F.n ? ` <span class="tiny muted">${F.n} analysts</span>` : '';
+  return [[L('Fwd P/E (NTM)'), (F.pe != null ? fmt.x(F.pe, 1) : F.ntm <= 0 ? nm : dash) + an],
+    [L('EPS growth (NTM)'), F.g != null ? `<span class="${cls(F.g)}">${fmt.pct(F.g, 1)}</span> <span class="tiny muted">${F.ntm.toFixed(2)} vs ${F.ltm.toFixed(2)}</span>` : F.ltm != null && F.ltm <= 0 ? nm : dash],
+    [L('PEG (NTM)'), F.peg != null ? fmt.x(F.peg, 2) : F.g != null ? nm : dash]];
+};
 /* compact company card on the chart page */
 async function coSummary(t, el) {
   const R = await researchOf(t, 'stock');
   if (!R || R.kind !== 'stock') return companyPanel(t, el);
   const p = R.profile || {}, ra = R.ratios || {}, pt = R.target || {}, gc = R.gradesCons || {}, sc = R.scores || {}, q = R.quote || {};
   const nx = (R.earnings || []).filter(r => r.epsActual == null && r.date >= ymd(new Date())).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
-  el.innerHTML = `<div class="kv">${[['Sector', esc(p.sector || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Net margin', frac(ra.netProfitMarginTTM)],
+  const lq = await Q.get(t).catch(() => null), px = lq && isNum(lq.p) ? lq.p : q.price;
+  const F = fwdOf(R, px);
+  el.innerHTML = `<div class="kv">${[['Sector', esc(p.sector || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ...fwdCells(F), ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Net margin', frac(ra.netProfitMarginTTM)],
     ['Target (consensus)', fmt.p(N(pt.targetConsensus))], ['Ratings', esc(gc.consensus || '—')], ['Altman Z / Piotroski', `${fmt.x(sc.altmanZScore, 1)} / ${sc.piotroskiScore ?? '—'}`], ['Next earnings', nx ? dshort(nx.date) : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
     <p style="margin-top:10px"><a class="btn sm pri" href="#/company/${encodeURIComponent(t)}">Full company research →</a></p>`;
 }
