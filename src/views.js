@@ -1123,7 +1123,7 @@ async function vOvernight() {
   main().innerHTML = `<div class="row between"><h1>Overnight &amp; 24/7</h1><div class="row"><a class="btn sm" href="#/markets">← Markets</a><span class="tiny muted" id="ovAt"></span></div></div>
   <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted" id="ovFutSrc">FMP continuous contracts · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
   <div class="card"><div class="row between"><h2>International markets</h2><span class="tiny muted" id="ovIntSrc"></span></div><div id="ovInt"><p class="muted small">Loading…</p></div>
-    <p class="tiny muted">Index level and day move from FMP. Futures: the Nikkei trades on CME nearly around the clock; for other markets no local index future trades in U.S. hours, so the MSCI EAFE (developed) or MSCI Emerging Markets future is shown as a <i>regional proxy</i>. Futures change is vs the prior settle. Canada has no U.S.-hours future.</p></div>
+    <p class="tiny muted">Index level and day move from FMP. The Nikkei has a CME future that trades nearly around the clock (change vs prior settle). For the other markets no local index future trades during U.S. hours on our feeds, so the U.S.-listed country ETF is shown instead — its pre-market or after-hours move vs the close when the U.S. market is shut, or its day move during the session. The ETF tracks the market in dollars, so currency moves are included.</p></div>
   <div class="card"><div class="row between"><h2>Pre-market &amp; after-hours movers</h2><div class="seg" id="ovScope">${[['mine', 'My lists & models'], ['all', 'Everything tracked']].map(([k, l]) => `<button data-k="${k}" class="${LS.get('dmwp:ovscope', 'mine') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="ovMov"></div></div>
   <div class="card"><div class="row between"><h2>24/7 stocks &amp; commodities — Hyperliquid</h2><span class="tiny muted">HIP-3 perpetuals · <span class="ovSrc">live</span></span></div><div id="ovHip"><p class="muted small">Loading…</p></div>
     <p class="tiny muted">Crypto-exchange perpetual contracts that track stocks, indexes and commodities around the clock — a read on weekend/overnight sentiment, not an official price. "vs last close" compares to the U.S. close or CME future.</p></div>
@@ -1153,9 +1153,10 @@ async function vOvernight() {
     const imp = []; for (const [fu, et] of IMPLIED) { const f = F[fu]; if (!f || !f.pStock) continue; const s = await prices(et); if (!s) continue; const ch = f.p / f.pStock - 1, last = s.c[s.c.length - 1]; imp.push(`<span class="chip on" style="cursor:default">${et} implied open <b class="num ${cls(ch)}" style="margin-left:4px">${fmt.p(last * (1 + ch))}</b> <span class="${cls(ch)}">${fmt.pct(ch)}</span></span>`); }
     put('#ovImp', imp.join('') + (imp.length ? `<span class="tiny muted">≈ last close × futures move since the stock close${o.stockClose ? ' (' + fmtTZ(o.stockClose * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''}</span>` : ''));
   };
-  // index -> futures contract on the board (direct, or a regional MSCI proxy)
-  const INT_FUT = { '^N225': ['NKD=F', 0], '^FTSE': ['MFS=F', 1], '^GDAXI': ['MFS=F', 1], '^FCHI': ['MFS=F', 1], '^STOXX50E': ['MFS=F', 1], '^IBEX': ['MFS=F', 1], '^SSMI': ['MFS=F', 1], '^HSI': ['MFS=F', 1], '^AXJO': ['MFS=F', 1], '^STI': ['MFS=F', 1],
-    '^BVSP': ['MME=F', 1], '^MXX': ['MME=F', 1], '000001.SS': ['MME=F', 1], '^KS11': ['MME=F', 1], '^TWII': ['MME=F', 1], '^BSESN': ['MME=F', 1], '^NSEI': ['MME=F', 1] };
+  // index -> overnight read: CME Nikkei future where one trades in U.S. hours; otherwise the U.S.-listed country ETF
+  // (its regular-session move, or its pre-market / after-hours move outside the session)
+  const INT_FUT = { '^N225': 'NKD=F', '^GSPTSE': 'EWC', '^BVSP': 'EWZ', '^MXX': 'EWW', '^FTSE': 'EWU', '^GDAXI': 'EWG', '^FCHI': 'EWQ', '^STOXX50E': 'FEZ', '^IBEX': 'EWP', '^SSMI': 'EWL',
+    '^HSI': 'EWH', '000001.SS': 'ASHR', '^KS11': 'EWY', '^TWII': 'EWT', '^BSESN': 'INDA', '^NSEI': 'INDA', '^AXJO': 'EWA', '^STI': 'EWS' };
   const intl = async () => {
     const P = D.mode === 'demo' ? null : await dataFile('data/market/pulse.json');
     let idx = ((P && P.indexes) || []).filter(x => x.region && !US_IDX.has(x.symbol));
@@ -1168,14 +1169,22 @@ async function vOvernight() {
     }
     let fut = FUTL; if (!fut) { try { fut = (await getJSON('data/overnight.json')).fut; } catch (e) { fut = []; } }
     const F = Object.fromEntries((fut || []).map(f => [f.t, f]));
-    // the futures tiles already overlay live FMP quotes; reuse what's on the board, else the robot's 15-min value
+    const etfs = [...new Set(Object.values(INT_FUT).filter(t => !t.endsWith('=F')))];
+    const EQ = Object.fromEntries(await Promise.all(etfs.map(t => Q.get(t).then(q => [t, q]).catch(() => [t, null]))));
     const pc1 = x => isNum(x.changePercentage) ? x.changePercentage / 100 : (isNum(x.change) && x.price - x.change ? x.change / (x.price - x.change) : null);
     const nowS = Date.now() / 1000;
     const state = x => { const ts = x.timestamp; if (!ts) return ''; const m = (nowS - ts) / 60; return m < 20 ? '<span class="badge b-ADD">Open</span>' : `<span class="tiny muted">${ago(ts)}</span>`; };
-    const futCell = (sym, sm) => { const m = INT_FUT[sym]; if (!m) return '<span class="muted">—</span>'; const f = F[m[0]]; if (!f || !isNum(f.p)) return `<span class="tiny muted">${esc(m[0].replace('=F', ''))} pending</span>`; const ch = f.pc ? f.p / f.pc - 1 : null; return `<a class="tk" href="#/chart/${encodeURIComponent(f.t)}">${esc(f.t.replace('=F', ''))}</a> <b class="${cls(ch)}">${fmt.pct(ch)}</b>${m[1] ? ' <span class="tiny muted">proxy</span>' : ''}${sm ? ` <span class="tiny muted">${ago(f.ts)}</span>` : `<div class="tiny muted">${ago(f.ts)}</div>`}`; };
+    const futCell = (sym, sm) => {
+      const t = INT_FUT[sym]; if (!t) return '<span class="muted">—</span>';
+      const lk = `<a class="tk" href="#/chart/${encodeURIComponent(t)}">${esc(t.replace('=F', ''))}</a>`;
+      if (t.endsWith('=F')) { const f = F[t]; if (!f || !isNum(f.p)) return `${lk} <span class="tiny muted">pending</span>`; const ch = f.pc ? f.p / f.pc - 1 : null; return `${lk} <b class="${cls(ch)}">${fmt.pct(ch)}</b> <span class="tiny muted">future${sm ? ' · ' + ago(f.ts) : ''}</span>${sm ? '' : `<div class="tiny muted">${ago(f.ts)}</div>`}`; }
+      const q = EQ[t]; if (!q) return `${lk} <span class="muted">—</span>`;
+      if (q.ext && isNum(q.ext.pct)) return `${lk} <b class="${cls(q.ext.pct)}">${fmt.pct(q.ext.pct)}</b> <span class="tiny muted">ETF ${q.ext.kind === 'pre' ? 'pre-mkt' : 'after-hrs'}</span>`;
+      return `${lk} <b class="${cls(q.pct)}">${fmt.pct(q.pct)}</b> <span class="tiny muted">ETF ${marketOpen() ? 'today' : 'last session'}</span>`;
+    };
     const regs = [['Americas', 'Americas ex-U.S.'], ['Europe', 'Europe'], ['Asia-Pacific', 'Asia-Pacific']];
     put('#ovIntSrc', live ? 'FMP real-time' : 'FMP, robot snapshot ' + (P && P.at ? ago(Date.parse(P.at) / 1000) : ''));
-    put('#ovInt', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Index</th><th>Last</th><th>Day</th><th class="l hide-sm">Futures</th><th class="hide-sm">Status</th></tr>${regs.map(([r, lab]) => { const rows = idx.filter(x => x.region === r); return rows.length ? `<tr><td class="txt l" colspan="5"><b class="small">${lab}</b></td></tr>` + rows.map(x => { const v = pc1(x); return `<tr><td class="txt l"><b>${esc(x.symbol)}</b> <span class="nm">${esc(String(x.name || '').slice(0, 28))}</span><div class="only-sm small">Fut. ${futCell(x.symbol, 1)}</div></td><td>${fmt.p(x.price, 2)}</td><td class="${cls(v)}"><b>${fmt.pct(v)}</b></td><td class="txt l hide-sm">${futCell(x.symbol)}</td><td class="hide-sm">${state(x)}</td></tr>`; }).join('') : ''; }).join('')}</table></div>`);
+    put('#ovInt', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Index</th><th>Last</th><th>Day</th><th class="l hide-sm">Futures / U.S. ETF</th><th class="hide-sm">Status</th></tr>${regs.map(([r, lab]) => { const rows = idx.filter(x => x.region === r); return rows.length ? `<tr><td class="txt l" colspan="5"><b class="small">${lab}</b></td></tr>` + rows.map(x => { const v = pc1(x); return `<tr><td class="txt l"><b>${esc(x.symbol)}</b> <span class="nm">${esc(String(x.name || '').slice(0, 28))}</span><div class="only-sm small">${futCell(x.symbol, 1)}</div></td><td>${fmt.p(x.price, 2)}</td><td class="${cls(v)}"><b>${fmt.pct(v)}</b></td><td class="txt l hide-sm">${futCell(x.symbol)}</td><td class="hide-sm">${state(x)}</td></tr>`; }).join('') : ''; }).join('')}</table></div>`);
   };
   const movers = async () => {
     const box = $('#ovMov'); if (!box) return;
