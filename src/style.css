@@ -1,6 +1,6 @@
 :root{
   --navy:#00205B;--gold:#D4AF37;--green:#2E5941;--bg:#F9F9F7;--panel:#FFFFFF;--panel2:#F2F2EE;
-  --ink:#14213D;--muted:#6B7280;--line:#E3E3DC;--up:#1F8A4C;--down:#C0392B;--accent:#00205B;
+  --ink:#14213D;--muted:#5B6270;--line:#E3E3DC;--up:#167A40;--down:#C0392B;--accent:#00205B;
   --c1:#00205B;--c2:#D4AF37;--c3:#2E8B8B;--c4:#B5562B;--c5:#7A5AA6;--c6:#5C8A2E;
   --grid:rgba(20,33,61,.07);--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --serif:"DM Serif Display",Georgia,"Times New Roman",serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -134,7 +134,7 @@ details summary{cursor:pointer;font-weight:600}
 }
 
 /* Chart card: always white paper, regardless of theme */
-.chartcard{--bg:#fff;--panel:#fff;--panel2:#F1F3F6;--ink:#14213D;--muted:#5B6474;--line:#E2E5EA;--grid:rgba(20,33,61,.08);--up:#16A34A;--down:#DC2626;--accent:#00205B;background:#fff;color:#14213D;border-color:#E2E5EA}
+.chartcard{--bg:#fff;--panel:#fff;--panel2:#F1F3F6;--ink:#14213D;--muted:#5B6474;--line:#E2E5EA;--grid:rgba(20,33,61,.08);--up:#15803D;--down:#DC2626;--accent:#00205B;background:#fff;color:#14213D;border-color:#E2E5EA}
 .chartcard .seg button{background:#fff;color:#5B6474}
 .chartcard .seg button.on{background:#00205B;color:#fff}
 .chartcard .chip{background:#fff;color:#14213D}

@@ -42,7 +42,7 @@ const fmt = {
   x(v, d = 2) { return isNum(v) ? v.toFixed(d) : '—'; },
 };
 const cls = v => !isNum(v) || v === 0 ? '' : v > 0 ? 'up' : 'down';
-const heat = (v, scale = 0.1) => { if (!isNum(v)) return ''; const a = Math.min(1, Math.abs(v) / scale) * 0.32; return `background:${v >= 0 ? `rgba(31,138,76,${a})` : `rgba(192,57,43,${a})`}`; };
+const heat = (v, scale = 0.1) => { if (!isNum(v)) return ''; const a = (Math.min(1, Math.abs(v) / scale) * 0.32).toFixed(3); return `background:${v >= 0 ? `rgba(31,138,76,${a})` : `rgba(192,57,43,${a})`};color:var(--ink)`; };
 function toast(msg, ms = 2600) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
 /* In-page dialogs (browser prompt/confirm are blocked in some embedded viewers) */
 function dlg(html, buttons) {
@@ -82,7 +82,7 @@ const DEFAULT_WS = {
     { id: 'w3', name: 'Macro', tickers: ['SPY', 'QQQ', 'IWM', 'EFA', 'EEM', 'AGG', 'TLT', 'HYG', 'GLD', 'USO', 'UUP', '^VIX', '^TNX'] },
   ],
   holdingsTrack: [],
-  settings: { theme: 'light', finnhub: '', fmp: '', gh: { owner: '', repo: '', branch: 'main', token: '', auto: true } }
+  settings: { theme: 'auto', finnhub: '', fmp: '', gh: { owner: '', repo: '', branch: 'main', token: '', auto: true } }
 };
 let WS = LS.get('dmwp:ws', null) || JSON.parse(JSON.stringify(DEFAULT_WS));
 WS.settings = Object.assign({}, DEFAULT_WS.settings, WS.settings || {});
