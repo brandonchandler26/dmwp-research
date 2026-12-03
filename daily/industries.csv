@@ -125,129 +125,129 @@ date,industry,pe
 2026-12-01,Trucking,35.617588
 2026-12-01,Uranium,3.641048
 2026-12-01,Waste Management,72.11589
-2026-12-03,Advertising Agencies,21.851285
-2026-12-03,Aerospace & Defense,4.828174
-2026-12-03,Agricultural - Machinery,21.605644
-2026-12-03,Agricultural Farm Products,35.266736
-2026-12-03,Agricultural Inputs,0.011928
-2026-12-03,"Airlines, Airports & Air Services",13.582728
-2026-12-03,Apparel - Footwear & Accessories,13.673021
-2026-12-03,Apparel - Manufacturers,16.161169
-2026-12-03,Apparel - Retail,22.76311
-2026-12-03,Auto - Dealerships,12.336292
-2026-12-03,Auto - Manufacturers,228.879411
-2026-12-03,Auto - Parts,11.489711
-2026-12-03,Auto - Recreational Vehicles,15.325388
-2026-12-03,Banks - Regional,12.585373
-2026-12-03,Beverages - Non-Alcoholic,22.445478
-2026-12-03,Beverages - Wineries & Distilleries,134.048823
-2026-12-03,Biotechnology,14.078577
-2026-12-03,Broadcasting,12.524807
+2026-12-03,Advertising Agencies,21.560808
+2026-12-03,Aerospace & Defense,5.22648
+2026-12-03,Agricultural - Machinery,20.679745
+2026-12-03,Agricultural Farm Products,35.95641
+2026-12-03,Agricultural Inputs,0.011469
+2026-12-03,"Airlines, Airports & Air Services",13.633057
+2026-12-03,Apparel - Footwear & Accessories,13.488213
+2026-12-03,Apparel - Manufacturers,15.771897
+2026-12-03,Apparel - Retail,21.986865
+2026-12-03,Auto - Dealerships,12.515572
+2026-12-03,Auto - Manufacturers,230.296123
+2026-12-03,Auto - Parts,11.636698
+2026-12-03,Auto - Recreational Vehicles,14.288739
+2026-12-03,Banks - Regional,12.364784
+2026-12-03,Beverages - Non-Alcoholic,22.912278
+2026-12-03,Beverages - Wineries & Distilleries,104.198276
+2026-12-03,Biotechnology,14.985243
+2026-12-03,Broadcasting,12.370847
 2026-12-03,Business Equipment & Supplies,0
-2026-12-03,Chemicals,46.790918
-2026-12-03,Chemicals - Specialty,31.266744
-2026-12-03,Coal,7.609972
-2026-12-03,Communication Equipment,30.945857
-2026-12-03,Computer Hardware,25.632728
-2026-12-03,Conglomerates,9.802029
-2026-12-03,Construction Materials,28.347966
-2026-12-03,Consulting Services,19.556904
-2026-12-03,Consumer Electronics,40.210285
-2026-12-03,Discount Stores,46.867595
-2026-12-03,Drug Manufacturers - General,12.056459
-2026-12-03,Drug Manufacturers - Specialty & Generic,24.200915
-2026-12-03,Education & Training Services,13.965649
-2026-12-03,Electrical Equipment & Parts,18.015214
-2026-12-03,Electronic Gaming & Multimedia,30.161859
-2026-12-03,Engineering & Construction,27.115133
-2026-12-03,Entertainment,22.710148
-2026-12-03,Financial - Capital Markets,19.359184
-2026-12-03,Financial - Conglomerates,72.342232
-2026-12-03,Financial - Credit Services,14.303488
-2026-12-03,Financial - Data & Stock Exchanges,24.101953
+2026-12-03,Chemicals,47.753712
+2026-12-03,Chemicals - Specialty,31.635815
+2026-12-03,Coal,7.518821
+2026-12-03,Communication Equipment,32.916863
+2026-12-03,Computer Hardware,25.486406
+2026-12-03,Conglomerates,9.428097
+2026-12-03,Construction Materials,28.343332
+2026-12-03,Consulting Services,19.945399
+2026-12-03,Consumer Electronics,39.62571
+2026-12-03,Discount Stores,46.292184
+2026-12-03,Drug Manufacturers - General,12.180205
+2026-12-03,Drug Manufacturers - Specialty & Generic,25.364838
+2026-12-03,Education & Training Services,14.283421
+2026-12-03,Electrical Equipment & Parts,18.180937
+2026-12-03,Electronic Gaming & Multimedia,29.256997
+2026-12-03,Engineering & Construction,28.494542
+2026-12-03,Entertainment,22.642909
+2026-12-03,Financial - Capital Markets,19.471248
+2026-12-03,Financial - Conglomerates,72.629108
+2026-12-03,Financial - Credit Services,14.109385
+2026-12-03,Financial - Data & Stock Exchanges,24.460885
 2026-12-03,Financial - Mortgages,0
-2026-12-03,Food Confectioners,23.48015
-2026-12-03,Food Distribution,36.608127
-2026-12-03,"Furnishings, Fixtures & Appliances",13.90555
-2026-12-03,"Gambling, Resorts & Casinos",16.612455
-2026-12-03,General Transportation,32.861551
-2026-12-03,Gold,19.10844
-2026-12-03,Grocery Stores,20.182532
-2026-12-03,"Hardware, Equipment & Parts",25.529894
-2026-12-03,Home Improvement,3.755077
-2026-12-03,Household & Personal Products,16.238963
-2026-12-03,Independent Power Producers,16.764832
-2026-12-03,Industrial - Distribution,53.944473
-2026-12-03,Industrial - Machinery,26.282799
-2026-12-03,Industrial - Pollution & Treatment Controls,5.654153
-2026-12-03,Industrial Materials,14.633627
-2026-12-03,Information Technology Services,20.435558
-2026-12-03,Insurance - Brokers,20.85171
-2026-12-03,Insurance - Diversified,9.809123
-2026-12-03,Insurance - Life,2.882757
-2026-12-03,Insurance - Property & Casualty,29.261567
-2026-12-03,Insurance - Reinsurance,8.932435
-2026-12-03,Insurance - Specialty,8.189839
-2026-12-03,Integrated Freight & Logistics,29.143972
-2026-12-03,Internet Content & Information,18.160099
-2026-12-03,Investment - Banking & Investment Services,30.188627
-2026-12-03,Leisure,21.165058
-2026-12-03,Luxury Goods,3.638677
-2026-12-03,Manufacturing - Metal Fabrication,8.332554
+2026-12-03,Food Confectioners,23.287723
+2026-12-03,Food Distribution,38.141672
+2026-12-03,"Furnishings, Fixtures & Appliances",14.344738
+2026-12-03,"Gambling, Resorts & Casinos",16.590915
+2026-12-03,General Transportation,33.781796
+2026-12-03,Gold,19.665372
+2026-12-03,Grocery Stores,21.101715
+2026-12-03,"Hardware, Equipment & Parts",25.915393
+2026-12-03,Home Improvement,3.891965
+2026-12-03,Household & Personal Products,16.486968
+2026-12-03,Independent Power Producers,17.492578
+2026-12-03,Industrial - Distribution,53.732692
+2026-12-03,Industrial - Machinery,28.27355
+2026-12-03,Industrial - Pollution & Treatment Controls,5.586802
+2026-12-03,Industrial Materials,13.822133
+2026-12-03,Information Technology Services,19.31996
+2026-12-03,Insurance - Brokers,20.696065
+2026-12-03,Insurance - Diversified,9.630981
+2026-12-03,Insurance - Life,2.94894
+2026-12-03,Insurance - Property & Casualty,29.271122
+2026-12-03,Insurance - Reinsurance,8.833871
+2026-12-03,Insurance - Specialty,8.15428
+2026-12-03,Integrated Freight & Logistics,29.160874
+2026-12-03,Internet Content & Information,17.917036
+2026-12-03,Investment - Banking & Investment Services,30.638508
+2026-12-03,Leisure,21.559349
+2026-12-03,Luxury Goods,3.860394
+2026-12-03,Manufacturing - Metal Fabrication,8.231275
 2026-12-03,Manufacturing - Textiles,0
-2026-12-03,Manufacturing - Tools & Accessories,25.061806
-2026-12-03,Marine Shipping,6.839653
-2026-12-03,Medical - Care Facilities,36.436213
-2026-12-03,Medical - Devices,24.838705
-2026-12-03,Medical - Diagnostics & Research,34.259228
-2026-12-03,Medical - Distribution,14.579479
+2026-12-03,Manufacturing - Tools & Accessories,25.129375
+2026-12-03,Marine Shipping,7.038053
+2026-12-03,Medical - Care Facilities,36.285645
+2026-12-03,Medical - Devices,23.401805
+2026-12-03,Medical - Diagnostics & Research,35.692765
+2026-12-03,Medical - Distribution,14.083306
 2026-12-03,Medical - Equipment & Services,0
-2026-12-03,Medical - Healthcare Information Services,25.90955
-2026-12-03,Medical - Healthcare Plans,59.19975
-2026-12-03,Medical - Instruments & Supplies,45.8195
-2026-12-03,Medical - Pharmaceuticals,29.630602
-2026-12-03,Medical - Specialties,7.509378
-2026-12-03,Oil & Gas Equipment & Services,17.948898
-2026-12-03,Oil & Gas Exploration & Production,10.66661
+2026-12-03,Medical - Healthcare Information Services,25.984847
+2026-12-03,Medical - Healthcare Plans,61.521926
+2026-12-03,Medical - Instruments & Supplies,45.701852
+2026-12-03,Medical - Pharmaceuticals,31.55866
+2026-12-03,Medical - Specialties,7.438497
+2026-12-03,Oil & Gas Equipment & Services,17.832073
+2026-12-03,Oil & Gas Exploration & Production,10.36396
 2026-12-03,Oil & Gas Integrated,0
-2026-12-03,Oil & Gas Midstream,18.157739
-2026-12-03,Oil & Gas Refining & Marketing,1.155294
-2026-12-03,Other Precious Metals,2.753191
-2026-12-03,Packaged Foods,13.22321
-2026-12-03,Packaging & Containers,18.397099
-2026-12-03,"Paper, Lumber & Forest Products",20.313896
-2026-12-03,Personal Products & Services,20.397646
-2026-12-03,Publishing,25.000564
-2026-12-03,REIT - Diversified,9.595828
-2026-12-03,REIT - Hotel & Motel,18.296066
-2026-12-03,REIT - Mortgage,5.030096
-2026-12-03,REIT - Retail,26.513375
-2026-12-03,REIT - Specialty,45.89398
-2026-12-03,Railroads,26.529437
-2026-12-03,Real Estate - Development,0.111647
-2026-12-03,Real Estate - Services,21.056831
-2026-12-03,Regulated Electric,18.723365
-2026-12-03,Regulated Water,21.964204
-2026-12-03,Renewable Utilities,169.531561
-2026-12-03,Rental & Leasing Services,34.064546
-2026-12-03,Residential Construction,25.176478
-2026-12-03,Restaurants,46.721851
-2026-12-03,Security & Protection Services,12.36045
-2026-12-03,Semiconductors,34.566042
-2026-12-03,Shell Companies,63.523084
-2026-12-03,Software - Application,40.076387
-2026-12-03,Software - Infrastructure,43.661241
-2026-12-03,Software - Services,23.68583
-2026-12-03,Solar,10.553745
-2026-12-03,Specialty Business Services,34.97043
-2026-12-03,Specialty Retail,21.310432
-2026-12-03,Staffing & Employment Services,20.637094
-2026-12-03,Steel,16.623302
-2026-12-03,Technology Distributors,16.212815
-2026-12-03,Telecommunications Services,11.561881
+2026-12-03,Oil & Gas Midstream,17.91194
+2026-12-03,Oil & Gas Refining & Marketing,1.388713
+2026-12-03,Other Precious Metals,4.977711
+2026-12-03,Packaged Foods,13.774181
+2026-12-03,Packaging & Containers,18.24602
+2026-12-03,"Paper, Lumber & Forest Products",19.783245
+2026-12-03,Personal Products & Services,20.826217
+2026-12-03,Publishing,25.218058
+2026-12-03,REIT - Diversified,9.334227
+2026-12-03,REIT - Hotel & Motel,18.913817
+2026-12-03,REIT - Mortgage,5.041808
+2026-12-03,REIT - Retail,26.530571
+2026-12-03,REIT - Specialty,47.629528
+2026-12-03,Railroads,27.293413
+2026-12-03,Real Estate - Development,0.105755
+2026-12-03,Real Estate - Services,21.168797
+2026-12-03,Regulated Electric,19.098539
+2026-12-03,Regulated Water,22.175331
+2026-12-03,Renewable Utilities,173.123678
+2026-12-03,Rental & Leasing Services,38.002045
+2026-12-03,Residential Construction,24.711206
+2026-12-03,Restaurants,46.691492
+2026-12-03,Security & Protection Services,12.463505
+2026-12-03,Semiconductors,34.871198
+2026-12-03,Shell Companies,62.866261
+2026-12-03,Software - Application,40.184588
+2026-12-03,Software - Infrastructure,48.406679
+2026-12-03,Software - Services,22.807228
+2026-12-03,Solar,10.990336
+2026-12-03,Specialty Business Services,34.019832
+2026-12-03,Specialty Retail,20.997272
+2026-12-03,Staffing & Employment Services,20.521529
+2026-12-03,Steel,16.902635
+2026-12-03,Technology Distributors,16.520856
+2026-12-03,Telecommunications Services,11.243691
 2026-12-03,Tobacco,0
-2026-12-03,Travel Lodging,39.34098
-2026-12-03,Travel Services,23.908343
-2026-12-03,Trucking,35.678945
-2026-12-03,Uranium,4.149742
-2026-12-03,Waste Management,69.748195
+2026-12-03,Travel Lodging,39.156517
+2026-12-03,Travel Services,23.486167
+2026-12-03,Trucking,37.371771
+2026-12-03,Uranium,4.164575
+2026-12-03,Waste Management,69.322969

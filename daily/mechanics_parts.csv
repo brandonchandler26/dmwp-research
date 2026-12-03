@@ -17,3 +17,12 @@ date,signal,score,why
 2026-12-02,Trend followers (S&P),0,"Trend signals +0.00 (−1 all short … +1 all long); next sell trigger 7,376 (-0.6%)."
 2026-12-02,Vol-control funds,0,Estimated exposure 32% vs 32% a week ago.
 2026-12-02,Volatility curve,2,"VIX/VIX3M just went back below 1 (0.902) after inverting: hedges are coming off, historically a tailwind."
+2026-12-03,Breadth,1,66% of stocks above their 50-day average.
+2026-12-03,Buyback window,1,~7% of the S&P 500 (by market value) in its buyback blackout.
+2026-12-03,Credit,0,High yield vs stocks over 20 days: -0.1%.
+2026-12-03,Implied vs realized,-2,"Realized volatility is 13.0 pts above VIX: markets moving more than options price, dealers/vol funds forced to chase."
+2026-12-03,Month-end rebalance,1,Stocks lagged bonds this quarter: 60/40 funds likely buy stocks into 2026-12-31.
+2026-12-03,"Put/call (equity, 10-day)",0,"0.63, 71th percentile of the past year."
+2026-12-03,Trend followers (S&P),0,"Trend signals +0.00 (−1 all short … +1 all long); next sell trigger 7,376 (-0.6%)."
+2026-12-03,Vol-control funds,0,Estimated exposure 32% vs 32% a week ago.
+2026-12-03,Volatility curve,2,"VIX/VIX3M just went back below 1 (0.902) after inverting: hedges are coming off, historically a tailwind."
