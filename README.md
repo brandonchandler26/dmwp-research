@@ -15,11 +15,14 @@ or a filter on `ticker` gives a time series.
 | `daily/funds/<YYYY-MM>.csv` | funds: AUM, NAV, yield, expense ratio, 3Y beta, holdings P/E-P/B-P/S-P/CF, cap, ROE, sector and asset mix | daily |
 | `daily/mechanics.csv`, `daily/mechanics_parts.csv` | market-mechanics score/verdict and each signal's score and reasoning | daily |
 | `daily/sectors.csv`, `daily/industries.csv` | sector day change and P/E; industry P/E | daily |
+| `daily/market/<YYYY-MM>.csv` | ~800 stocks (S&P 500, Nasdaq-100, Dow, researched stocks, top fund holdings): price-target averages (`pt_`), analyst consensus counts (`cons_`), FMP rating scores (`fmp_`), Altman/Piotroski (`sc_`), DCF (`dcf_`) | daily, from FMP bulk files |
+| `daily/earnings_surprises.csv`, `daily/rating_counts.csv` | every U.S. earnings beat/miss; analyst Buy/Sell share history | merged daily |
+| `daily/sector_pe.csv`, `daily/industry_pe_range.csv` | sector P/E history by exchange (back to 2006); each industry's P/E vs. its 10-year range | merged daily |
 | `daily/putcall.csv`, `daily/etf_flows.csv` | Cboe put/call ratios; ETF shares outstanding / NAV / AUM | daily, merged from the source's rolling history |
-| `raw/<YYYY>/<MM>/<DD>/` | full gzipped copies: mechanics, sectors, pulse, smart-money heat, active flows, index members; whole-market screener on Fridays | daily |
+| `raw/<YYYY>/<MM>/<DD>/` | full gzipped copies: mechanics, sectors, pulse, smart-money heat, active flows, index members, filings & events, holidays; whole-market screener on Fridays | daily |
 
 `asof_utc` = when the robot fetched that source file. `date` = the trading day the snapshot is filed under (ET).
 Daily price history (OHLCV + total return, back to inception), dividends/splits and dated fund-holdings snapshots
 already live permanently on `main` under `data/prices`, `data/actions`, `data/holdings/<T>/hist`.
 
-Last run: 2026-11-30 (2026-12-01T02:42:08Z): intraday 0 bars; research 20 stocks; estimates 152 rows; funds 85 funds; mechanics score 2 (Neutral); sectors 11 sectors, 126 industries; putcall 260 days; etf_flows 40 rows; raw 6 files
+Last run: 2026-12-02 (2026-12-03T03:00:47Z): intraday 26398 bars; research 30 stocks; estimates 227 rows; funds 86 funds; mechanics score 3 (Supportive); sectors 11 sectors, 126 industries; putcall 262 days; etf_flows 114 rows; market 746 stocks from 5 bulk files; surprises 7911 reports; revisions 40868 rows; sector_pe 16038 rows; raw 8 files
