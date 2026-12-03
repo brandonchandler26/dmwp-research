@@ -1,5 +1,5 @@
 {
- "at": "2026-12-03T02:58:59Z",
+ "at": "2026-12-03T05:08:49Z",
  "earnings": [
   {
    "symbol": "IOT",
@@ -124,7 +124,7 @@
    "symbol": "AZO",
    "date": "2026-12-08",
    "epsEstimated": 35.24,
-   "revenueEstimated": 4938079000,
+   "revenueEstimated": 4939104000,
    "mine": false,
    "via": [
     "BLCV 1.8%",
@@ -163,7 +163,7 @@
    "symbol": "COST",
    "date": "2026-12-10",
    "epsEstimated": 4.92,
-   "revenueEstimated": 74417670000,
+   "revenueEstimated": 74449670000,
    "mine": false,
    "via": [
     "QQQ 2.2%",
@@ -489,18 +489,18 @@
   },
   {
    "date": "2026-11-30 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 63.1,
-   "actual": 52.4,
-   "unit": "K"
-  },
-  {
-   "date": "2026-11-30 20:30:00",
    "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
    "previous": -94,
    "actual": -52.2,
+   "unit": "K"
+  },
+  {
+   "date": "2026-11-30 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 63.1,
+   "actual": 52.4,
    "unit": "K"
   },
   {
@@ -522,8 +522,22 @@
   },
   {
    "date": "2026-12-01 15:00:00",
+   "event": "Fed Bowman Testimony",
+   "impact": "Medium"
+  },
+  {
+   "date": "2026-12-01 15:00:00",
    "event": "Fed Bowman Speech",
    "impact": "Medium"
+  },
+  {
+   "date": "2026-12-01 15:00:00",
+   "event": "JOLTs Job Openings (Oct)",
+   "impact": "High",
+   "previous": 7.525,
+   "estimate": 7.46,
+   "actual": 7.739,
+   "unit": "M"
   },
   {
    "date": "2026-12-01 15:00:00",
@@ -540,20 +554,6 @@
    "previous": 55.5,
    "estimate": 55,
    "actual": 55.4
-  },
-  {
-   "date": "2026-12-01 15:00:00",
-   "event": "JOLTs Job Openings (Oct)",
-   "impact": "High",
-   "previous": 7.525,
-   "estimate": 7.46,
-   "actual": 7.739,
-   "unit": "M"
-  },
-  {
-   "date": "2026-12-01 15:00:00",
-   "event": "Fed Bowman Testimony",
-   "impact": "Medium"
   },
   {
    "date": "2026-12-01 16:30:00",
@@ -592,15 +592,6 @@
   },
   {
    "date": "2026-12-02 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Nov/27)",
-   "impact": "Medium",
-   "previous": 1.109,
-   "estimate": -0.4,
-   "actual": 3.288,
-   "unit": "M"
-  },
-  {
-   "date": "2026-12-02 15:30:00",
    "event": "EIA Gasoline Stocks Change (Nov/27)",
    "impact": "Medium",
    "previous": 1.733,
@@ -609,12 +600,13 @@
    "unit": "M"
   },
   {
-   "date": "2026-12-03 13:30:00",
-   "event": "Continuing Jobless Claims (Nov/21)",
-   "impact": "High",
-   "previous": 1697,
-   "estimate": 1720,
-   "unit": "K"
+   "date": "2026-12-02 15:30:00",
+   "event": "EIA Crude Oil Stocks Change (Nov/27)",
+   "impact": "Medium",
+   "previous": 1.109,
+   "estimate": -0.4,
+   "actual": 3.288,
+   "unit": "M"
   },
   {
    "date": "2026-12-03 13:30:00",
@@ -630,6 +622,14 @@
    "impact": "High",
    "previous": 189,
    "estimate": 195,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-03 13:30:00",
+   "event": "Continuing Jobless Claims (Nov/21)",
+   "impact": "High",
+   "previous": 1697,
+   "estimate": 1720,
    "unit": "K"
   },
   {
@@ -649,6 +649,30 @@
   },
   {
    "date": "2026-12-04 13:30:00",
+   "event": "Participation Rate (Nov)",
+   "impact": "Medium",
+   "previous": 61.9,
+   "estimate": 61.9,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
+   "event": "Non Farm Payrolls (Nov)",
+   "impact": "High",
+   "previous": 165,
+   "estimate": 90,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
+   "event": "Nonfarm Payrolls Private (Nov)",
+   "impact": "High",
+   "previous": 159,
+   "estimate": 86,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-04 13:30:00",
    "event": "U-6 Unemployment Rate (Nov)",
    "impact": "High",
    "previous": 7.9,
@@ -665,22 +689,6 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Nonfarm Payrolls Private (Nov)",
-   "impact": "High",
-   "previous": 159,
-   "estimate": 86,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-04 13:30:00",
-   "event": "Unemployment Rate (Nov)",
-   "impact": "High",
-   "previous": 4.1,
-   "estimate": 4.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-04 13:30:00",
    "event": "Average Hourly Earnings YoY (Nov)",
    "impact": "Medium",
    "previous": 3.1,
@@ -689,18 +697,10 @@
   },
   {
    "date": "2026-12-04 13:30:00",
-   "event": "Non Farm Payrolls (Nov)",
+   "event": "Unemployment Rate (Nov)",
    "impact": "High",
-   "previous": 165,
-   "estimate": 90,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-04 13:30:00",
-   "event": "Participation Rate (Nov)",
-   "impact": "Medium",
-   "previous": 61.9,
-   "estimate": 61.9,
+   "previous": 4.1,
+   "estimate": 4.1,
    "unit": "%"
   },
   {
@@ -712,20 +712,6 @@
   },
   {
    "date": "2026-12-04 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 52.4,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-04 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
-   "impact": "Medium",
-   "previous": 157.3,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-04 20:30:00",
    "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
    "previous": 14.4,
@@ -739,10 +725,31 @@
    "unit": "K"
   },
   {
+   "date": "2026-12-04 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 52.4,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-04 20:30:00",
+   "event": "CFTC Gold Speculative net positions",
+   "impact": "Medium",
+   "previous": 157.3,
+   "unit": "K"
+  },
+  {
    "date": "2026-12-07 20:30:00",
    "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
    "previous": 14.4,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-07 20:30:00",
+   "event": "CFTC S&P 500 speculative net positions",
+   "impact": "Medium",
+   "previous": -52.2,
    "unit": "K"
   },
   {
@@ -757,20 +764,13 @@
    "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
    "previous": 157.3,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-07 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
-   "impact": "Medium",
-   "previous": -52.2,
    "unit": "K"
   },
   {
    "date": "2026-12-08 13:30:00",
-   "event": "Balance of Trade (Oct)",
+   "event": "Imports (Oct)",
    "impact": "Medium",
-   "previous": -105,
+   "previous": 426.6,
    "unit": "B"
   },
   {
@@ -782,9 +782,9 @@
   },
   {
    "date": "2026-12-08 13:30:00",
-   "event": "Imports (Oct)",
+   "event": "Balance of Trade (Oct)",
    "impact": "Medium",
-   "previous": 426.6,
+   "previous": -105,
    "unit": "B"
   },
   {
@@ -808,19 +808,19 @@
   },
   {
    "date": "2026-12-09 15:00:00",
-   "event": "Existing Home Sales MoM (Nov)",
-   "impact": "High",
-   "previous": -5.5,
-   "estimate": 4,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 15:00:00",
    "event": "Existing Home Sales (Nov)",
    "impact": "High",
    "previous": 3.75,
    "estimate": 3.9,
    "unit": "M"
+  },
+  {
+   "date": "2026-12-09 15:00:00",
+   "event": "Existing Home Sales MoM (Nov)",
+   "impact": "High",
+   "previous": -5.5,
+   "estimate": 4,
+   "unit": "%"
   },
   {
    "date": "2026-12-09 15:30:00",
@@ -836,35 +836,9 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 3rd Yr",
-   "impact": "Medium",
-   "previous": 3.6,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - Current",
+   "event": "Interest Rate Projection - 1st Yr",
    "impact": "Medium",
    "previous": 4.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 2nd Yr",
-   "impact": "Medium",
-   "previous": 3.9,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "FOMC Economic Projections",
-   "impact": "High"
-  },
-  {
-   "date": "2026-12-09 19:00:00",
-   "event": "Fed Interest Rate Decision",
-   "impact": "High",
-   "previous": 4,
    "unit": "%"
   },
   {
@@ -881,7 +855,33 @@
   },
   {
    "date": "2026-12-09 19:00:00",
-   "event": "Interest Rate Projection - 1st Yr",
+   "event": "Interest Rate Projection - 3rd Yr",
+   "impact": "Medium",
+   "previous": 3.6,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "FOMC Economic Projections",
+   "impact": "High"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "Fed Interest Rate Decision",
+   "impact": "High",
+   "previous": 4,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "Interest Rate Projection - 2nd Yr",
+   "impact": "Medium",
+   "previous": 3.9,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-09 19:00:00",
+   "event": "Interest Rate Projection - Current",
    "impact": "Medium",
    "previous": 4.1,
    "unit": "%"
@@ -904,15 +904,39 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "CPI s.a (Nov)",
+   "event": "CPI (Nov)",
    "impact": "High",
-   "previous": 337.476
+   "previous": 337.51,
+   "estimate": 336.4,
+   "unit": "Index"
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate MoM (Nov)",
+   "event": "Jobless Claims 4-Week Average (Dec/05)",
    "impact": "High",
-   "previous": 0.4,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "CPI s.a (Nov)",
+   "impact": "High",
+   "previous": 337.476,
+   "estimate": 337.8
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Inflation Rate YoY (Nov)",
+   "impact": "High",
+   "previous": 3.7,
+   "estimate": 3.8,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Core Inflation Rate YoY (Nov)",
+   "impact": "High",
+   "previous": 2.6,
+   "estimate": 2.9,
    "unit": "%"
   },
   {
@@ -924,22 +948,10 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/05)",
+   "event": "Inflation Rate MoM (Nov)",
    "impact": "High",
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Core Inflation Rate YoY (Nov)",
-   "impact": "Medium",
-   "previous": 2.6,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate YoY (Nov)",
-   "impact": "High",
-   "previous": 3.7,
+   "previous": 0.4,
+   "estimate": 0.1,
    "unit": "%"
   },
   {
@@ -1003,20 +1015,34 @@
   },
   {
    "date": "2026-12-16 13:30:00",
+   "event": "Retail Sales Ex Autos MoM (Nov)",
+   "impact": "High",
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-16 13:30:00",
    "event": "Retail Sales Control Group MoM (Nov)",
    "impact": "Medium"
+  },
+  {
+   "date": "2026-12-16 13:30:00",
+   "event": "Retail Sales Ex Gas/Autos MoM (Nov)",
+   "impact": "High",
+   "previous": 0.5,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-16 13:30:00",
+   "event": "Retail Sales YoY (Nov)",
+   "impact": "High",
+   "previous": 6.8,
+   "unit": "%"
   },
   {
    "date": "2026-12-16 13:30:00",
    "event": "Retail Sales MoM (Nov)",
    "impact": "High",
    "previous": 0.2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales Ex Autos MoM (Nov)",
-   "impact": "High",
    "unit": "%"
   },
   {
@@ -1035,6 +1061,13 @@
   },
   {
    "date": "2026-12-16 14:45:00",
+   "event": "S&P Global Manufacturing PMI (Dec)",
+   "impact": "High",
+   "previous": 53.8,
+   "unit": "Points"
+  },
+  {
+   "date": "2026-12-16 14:45:00",
    "event": "S&P Global Composite PMI (Dec)",
    "impact": "Medium",
    "previous": 55.9,
@@ -1048,13 +1081,6 @@
    "unit": "Points"
   },
   {
-   "date": "2026-12-16 14:45:00",
-   "event": "S&P Global Manufacturing PMI (Dec)",
-   "impact": "High",
-   "previous": 53.8,
-   "unit": "Points"
-  },
-  {
    "date": "2026-12-16 15:00:00",
    "event": "Business Inventories MoM (Oct)",
    "impact": "Medium",
@@ -1063,13 +1089,27 @@
   },
   {
    "date": "2026-12-16 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/11)",
+   "event": "EIA Crude Oil Stocks Change (Dec/11)",
    "impact": "Medium"
   },
   {
    "date": "2026-12-16 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Dec/11)",
+   "event": "EIA Gasoline Stocks Change (Dec/11)",
    "impact": "Medium"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Housing Starts (Nov)",
+   "impact": "Medium",
+   "previous": 1.309,
+   "unit": "M"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Housing Starts MoM (Nov)",
+   "impact": "Medium",
+   "previous": 9.9,
+   "unit": "%"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -1079,9 +1119,9 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts (Nov)",
+   "event": "Building Permits (Nov)",
    "impact": "Medium",
-   "previous": 1.309,
+   "previous": 1.297,
    "unit": "M"
   },
   {
@@ -1110,23 +1150,16 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts MoM (Nov)",
+   "date": "2026-12-17 15:00:00",
+   "event": "Pending Home Sales MoM (Nov)",
    "impact": "Medium",
-   "previous": 9.9,
+   "previous": -4.7,
    "unit": "%"
   },
   {
    "date": "2026-12-17 15:00:00",
    "event": "Pending Home Sales YoY (Nov)",
    "impact": "Medium",
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 15:00:00",
-   "event": "Pending Home Sales MoM (Nov)",
-   "impact": "Medium",
-   "previous": -4.7,
    "unit": "%"
   }
  ],
@@ -1186,9 +1219,9 @@
    "marketCap": 983953778
   },
   {
-   "symbol": "ANTC",
+   "symbol": "ANTD",
    "date": "2026-11-23",
-   "company": "Defiance 2X ANT Long Daily ETF",
+   "company": "Direxion Daily Anthropic Bear 2X ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1200,16 +1233,9 @@
    "actions": "Priced"
   },
   {
-   "symbol": "ANTO",
+   "symbol": "ANTY",
    "date": "2026-11-23",
-   "company": "Direxion Daily Anthropic Bull 2X ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "ENHV",
-   "date": "2026-11-23",
-   "company": "iShares Enhanced Large Cap Value Active ETF",
+   "company": "Proshares Ultrashort Anthropic",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -1221,11 +1247,18 @@
    "actions": "Priced"
   },
   {
-   "symbol": "CLYD",
+   "symbol": "ENHV",
    "date": "2026-11-23",
-   "company": "Clywedog Therapeutics Holdings Inc.",
+   "company": "iShares Enhanced Large Cap Value Active ETF",
    "exchange": "NASDAQ",
-   "actions": "Expected"
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ANTO",
+   "date": "2026-11-23",
+   "company": "Direxion Daily Anthropic Bull 2X ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
   },
   {
    "symbol": "ANTU",
@@ -1235,18 +1268,18 @@
    "actions": "Priced"
   },
   {
-   "symbol": "ANTD",
+   "symbol": "ANTC",
    "date": "2026-11-23",
-   "company": "Direxion Daily Anthropic Bear 2X ETF",
+   "company": "Defiance 2X ANT Long Daily ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
   {
-   "symbol": "ANTY",
+   "symbol": "CLYD",
    "date": "2026-11-23",
-   "company": "Proshares Ultrashort Anthropic",
+   "company": "Clywedog Therapeutics Holdings Inc.",
    "exchange": "NASDAQ",
-   "actions": "Priced"
+   "actions": "Expected"
   },
   {
    "symbol": "ANS",
@@ -1306,12 +1339,18 @@
    "actions": "Priced"
   },
   {
-   "symbol": "RACV",
+   "symbol": "CGII",
    "date": "2026-12-02",
-   "company": "Research Alliance Corporation V",
+   "company": "REX Crypto Growth & Income ETF",
    "exchange": "NASDAQ",
-   "actions": "Priced",
-   "shares": 6200000
+   "actions": "Priced"
+  },
+  {
+   "symbol": "AGII",
+   "date": "2026-12-02",
+   "company": "REX AI Growth & Income ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
   },
   {
    "symbol": "AGXI",
@@ -1329,9 +1368,9 @@
    "actions": "Expected"
   },
   {
-   "symbol": "AGII",
+   "symbol": "NDII",
    "date": "2026-12-02",
-   "company": "REX AI Growth & Income ETF",
+   "company": "REX Nasdaq-100 Growth & Income ETF",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -1343,13 +1382,6 @@
    "actions": "Priced"
   },
   {
-   "symbol": "NDII",
-   "date": "2026-12-02",
-   "company": "REX Nasdaq-100 Growth & Income ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
    "symbol": "CPQI",
    "date": "2026-12-02",
    "company": "Counterpoint Quantitative International Equity ETF",
@@ -1357,11 +1389,12 @@
    "actions": "Priced"
   },
   {
-   "symbol": "CGII",
+   "symbol": "RACV",
    "date": "2026-12-02",
-   "company": "REX Crypto Growth & Income ETF",
+   "company": "Research Alliance Corporation V",
    "exchange": "NASDAQ",
-   "actions": "Priced"
+   "actions": "Priced",
+   "shares": 6200000
   },
   {
    "symbol": "XPU",
@@ -2092,6 +2125,14 @@
    "mine": false
   },
   {
+   "symbol": "BOVNF",
+   "date": "2026-12-02",
+   "numerator": 983,
+   "denominator": 500,
+   "splitType": "stock-split",
+   "mine": false
+  },
+  {
    "symbol": "CBRX",
    "date": "2026-12-02",
    "numerator": 1,
@@ -2702,7 +2743,7 @@
   {
    "symbol": "CM",
    "date": "2026-12-03",
-   "epsEstimated": 1.77,
+   "epsEstimated": 1.76,
    "revenueEstimated": 5937356000,
    "mcap": 95598687240
   },
@@ -2794,7 +2835,7 @@
    "symbol": "AZO",
    "date": "2026-12-08",
    "epsEstimated": 35.24,
-   "revenueEstimated": 4938079000,
+   "revenueEstimated": 4939104000,
    "mcap": 51101624939
   },
   {
@@ -2850,7 +2891,7 @@
    "symbol": "COST",
    "date": "2026-12-10",
    "epsEstimated": 4.92,
-   "revenueEstimated": 74417670000,
+   "revenueEstimated": 74449670000,
    "mcap": 483139497921
   },
   {
