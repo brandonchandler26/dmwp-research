@@ -54,6 +54,7 @@ const FIND = [
   ['Curve spreads (10Y−2Y, 10Y−3M)', 'Economy', '#/economy', '2s10s 10y 2y 3m spread inversion recession', { h: 'Curve spreads' }],
   ['Yields by maturity', 'Economy', '#/economy', 'treasury yields tenor maturity 10 year 2 year rates', { h: 'Yields by maturity' }],
   ['Equity risk premium', 'Economy', '#/economy', 'erp equity risk premium damodaran', { h: 'Equity risk premium' }],
+  ['CPI, year over year (inflation rate)', 'Economy › Inflation', '#/economy', 'cpi yoy inflation rate consumer prices', { ls: { 'dmwp:eck': 'CPIyoy' } }],
   ['Economic calendar', 'Economy · Calendars', '#/calendar', 'economic releases cpi jobs report fomc fed calendar data releases', { ls: { 'dmwp:caltab': 'eco' } }],
   // ---- Calendars
   ['Earnings calendar', 'Calendars', '#/calendar', 'earnings dates reports upcoming earnings season', { ls: { 'dmwp:caltab': 'earn' } }],
@@ -61,7 +62,7 @@ const FIND = [
   ['IPO calendar', 'Calendars', '#/calendar', 'ipo new issues listings', { ls: { 'dmwp:caltab': 'ipo' } }],
   ['Stock splits calendar', 'Calendars', '#/calendar', 'splits reverse split', { ls: { 'dmwp:caltab': 'spl' } }],
   // ---- Smart money
-  ['Insider & Congress heat map', 'Smart money', '#/smart', 'insider buying selling heat map form 4 congress cluster', { ls: { 'dmwp:smart': { tab: 'heat' } } }],
+  ['Insider buying & selling heat map', 'Smart money', '#/smart', 'insider buying selling heat map form 4 congress cluster', { ls: { 'dmwp:smart': { tab: 'heat' } } }],
   ['Insider trades (Form 4)', 'Smart money', '#/smart', 'insiders form 4 executives buying selling', { ls: { 'dmwp:smart': { tab: 'ins' } } }],
   ['Congress trades', 'Smart money', '#/smart', 'congress senators representatives stock act pelosi', { ls: { 'dmwp:smart': { tab: 'congress' } } }],
   ['Active ETF flows (what active managers bought)', 'Smart money', '#/smart', 'active etf flows blue horseshoe managers buying selling', { ls: { 'dmwp:smart': { tab: 'af' } } }],
