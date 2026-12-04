@@ -1,0 +1,20 @@
+/* Header search: data/topic matches (node tests/test_finder.js) */
+const fs = require('fs'), path = require('path');
+global.EDITION = 'full'; global.FREE_HIDE = []; global.D = { meta: { AAPL: {} } };
+global.WS = { models: [{ id: 'm1', name: 'Growth 80/20' }], watchlists: [{ id: 'w1', name: 'Tech names' }] };
+eval(fs.readFileSync(path.join(__dirname, '../src/finder.js'), 'utf8') + ';global.findData=findData;global.FIND=FIND;');
+let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
+const top = q => (findData(q, ['AAPL', 'SPY'])[0] || {}).t || '';
+ok(/Advance\/decline line/.test(top('advance decline')), 'advance decline → A/D line');
+ok(/Advance\/decline line/.test(top('a/d line')), 'a/d line → A/D line');
+ok(/Advancers/.test(top('advancers')), 'advancers → advancers/decliners list');
+ok(/^Market breadth/.test(top('breadth')), 'breadth → breadth overview');
+ok(/Put\/call/.test(top('put/call')), 'put/call');
+ok(/yield curve/.test(top('yield curve')), 'yield curve');
+ok(/McClellan/.test(top('mcclellan')), 'mcclellan');
+ok(top('AAPL earnings') === 'AAPL · Earnings', 'ticker + topic → company tab');
+ok(top('growth 80') === 'Growth 80/20', 'model names are searchable');
+ok(top('tech names') === 'Tech names', 'watchlist names are searchable');
+ok(findData('zzz qqq xx', []).length === 0, 'nonsense finds nothing');
+ok(FIND.every(r => r.length === 5 && /^#\//.test(r[2])), 'every catalog row is well formed');
+console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

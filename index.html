@@ -120,8 +120,11 @@ table.t tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 details summary{cursor:pointer;font-weight:600}
 .spark{display:block}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 14px;border-radius:8px;z-index:99;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
-.dd{position:absolute;top:100%;left:0;right:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;margin-top:4px;max-height:300px;overflow:auto;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-.dd div{padding:7px 10px;cursor:pointer;display:flex;gap:8px}.dd div:hover{background:var(--panel2)}
+.dd{position:absolute;top:100%;left:0;right:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;margin-top:4px;max-height:min(440px,70vh);overflow:auto;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.dd div{padding:7px 10px;cursor:pointer;display:flex;gap:8px}.dd div:hover,.dd div.on{background:var(--panel2)}
+.dd .ddh{margin:0;padding:6px 10px 2px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line)}.dd .ddh:first-child{border-top:0}
+.dd .ddd b{font-weight:600}
+@keyframes fflash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}.fflash{animation:fflash 2.4s ease-out}
 .hide{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(0,20,50,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{background:var(--panel);border-radius:12px;padding:18px;width:min(380px,100%);box-shadow:0 12px 40px rgba(0,0,0,.3)}
@@ -287,7 +290,7 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
 <header class="top">
   <a class="brand" href="#/markets" style="text-decoration:none;color:#fff"><b class="bfull">Defining Moments</b><b class="bshort">DMWP</b><span class="bsub">Research</span></a>
   <span class="modebadge" id="modeBadge">…</span>
-  <div class="search"><input id="gsearch" placeholder="Ticker, fund, company or CUSIP…" autocomplete="off" autocapitalize="characters"><div class="dd hide" id="gdd"></div></div>
+  <div class="search"><input id="gsearch" placeholder="Ticker, company, CUSIP — or data (e.g. advance decline)…" autocomplete="off" autocapitalize="characters"><div class="dd hide" id="gdd"></div></div>
   <button class="iconbtn fresh" id="freshBtn" title="Get fresh data: live quotes now, and restart the data robot"><span class="fic">↻</span><span class="flab"> Fresh data</span></button>
   <a class="iconbtn" href="#/settings" title="Settings">⚙<i id="gearDot" class="syncdot"></i></a>
 </header>
@@ -8573,6 +8576,177 @@ const TK = {
   },
 };
 
+/* ===== Finder: the header search also finds DATA, not just tickers =====
+   Type a topic ("advance decline", "put/call", "yield curve", "insider buying", "CPI") and the dropdown lists every
+   place in the app that shows it. Picking one opens the page, switches to the right tab, scrolls to the card and
+   flashes it. Also finds your models, watchlists and every economic series, and "AAPL earnings"-style ticker + topic.
+   To add a topic: one row in FIND below — [title, where it lives, route, extra search words, options].
+   Options: ls = {localStorage key: value} set before opening (tab memory), h = card heading / tile label to scroll to,
+   click = also tap that element (e.g. open a drill-down list). */
+const FIND = [
+  // ---- Market mechanics › Breadth & credit
+  ['Advance/decline line (S&P 500)', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'a/d ad adline advance decline advancers decliners cumulative net advances breadth line', { h: 'Advance/decline line' }],
+  ['Market breadth (S&P 500): all breadth charts & tiles', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'breadth internals participation advance decline above averages highs lows', {}],
+  ['Advancers / decliners today (list of stocks)', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'a/d ad advancing declining up down stocks count breadth', { h: 'Advancers / decliners', ls: { 'dmwp:mxdr': 'ad' } }],
+  ['% of S&P 500 above 20/50/200-day moving averages', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'percent above moving average sma 50 day 200 day 20 day breadth participation washed out', { h: '% of S&P 500 above moving averages' }],
+  ['New 52-week highs / lows', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'new highs new lows 52 week nh nl breadth', { h: 'New 52-wk highs / lows', ls: { 'dmwp:mxdr': 'hl' } }],
+  ['McClellan oscillator', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'mcclellan summation overbought oversold breadth momentum', { h: 'McClellan oscillator' }],
+  ['Up volume % / 90% days', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'up volume down volume 90 percent day panic selling capitulation breadth', { h: 'Up volume', ls: { 'dmwp:mxdr': 'uv' } }],
+  ['Zweig breadth thrust', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'zweig thrust breadth thrust signal', { h: 'Zweig thrust gauge' }],
+  ['Equal-weight vs cap-weight (RSP/SPY)', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'rsp spy equal weight cap weight participation concentration breadth', { h: 'Equal-weight ÷ cap-weight' }],
+  ['High yield vs Treasuries (HYG/IEF) & credit checks', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'credit spreads junk bonds high yield hyg ief lqd investment grade confirmation', { h: 'High yield ÷ Treasuries' }],
+  ['Breadth signals (90% days, last thrust)', 'Market mechanics › Breadth & credit', '#/mechanics/breadth', 'breadth signals 90 down day 90 up day thrust', { h: 'Signals' }],
+  // ---- Market mechanics, other tabs
+  ['Deployment conditions score', 'Market mechanics › Conditions', '#/mechanics/score', 'conditions score supportive fragile stretched pacing deploy cash tranche', { h: 'Deployment conditions' }],
+  ['Dealer gamma (GEX), flip level, call & put walls', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'gamma gex dealer flip call wall put wall options positioning 0dte', {}],
+  ['Unusual options trades', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'unusual options flow sweeps', { h: 'Unusual options trades' }],
+  ['VIX term structure (VIX ÷ VIX3M)', 'Market mechanics › Volatility', '#/mechanics/vol', 'vix vix3m vix9d term structure contango backwardation inverted volatility curve', { h: 'Term structure' }],
+  ['Implied vs realized volatility', 'Market mechanics › Volatility', '#/mechanics/vol', 'implied realized volatility vix vol risk premium', { h: 'Implied (VIX) vs realized' }],
+  ['Volatility-control funds exposure', 'Market mechanics › Volatility', '#/mechanics/vol', 'vol control target volatility funds risk parity exposure', { h: 'Volatility-control funds' }],
+  ['Trend followers (CTAs)', 'Market mechanics › Positioning', '#/mechanics/pos', 'cta trend following managed futures flip levels', { h: 'Trend followers' }],
+  ['Leveraged & inverse ETF rebalance', 'Market mechanics › Positioning', '#/mechanics/pos', 'leveraged inverse etf rebalance tqqq sqqq end of day flow', { h: 'Leveraged & inverse ETF rebalance' }],
+  ['CFTC Commitments of Traders (COT)', 'Market mechanics › Positioning', '#/mechanics/pos', 'cot cftc commitments of traders speculators net long futures positioning', { h: 'CFTC positioning' }],
+  ['ETF creations & redemptions (flows)', 'Market mechanics › Positioning', '#/mechanics/pos', 'etf flows creations redemptions shares outstanding inflows outflows', { h: 'ETF creations & redemptions' }],
+  ['Put/call ratios (equity, index, total)', 'Market mechanics › Put/call', '#/mechanics/opt', 'put call ratio pcr cboe sentiment options fear', {}],
+  ['Buyback blackout', 'Market mechanics › Calendar flows', '#/mechanics/cal', 'buyback blackout repurchases earnings window', { h: 'Buyback blackout' }],
+  ['Options expiration (OpEx) & month end', 'Market mechanics › Calendar flows', '#/mechanics/cal', 'opex options expiration triple witching quad witching vix settlement month end', { h: 'Expirations & month end' }],
+  ['Pension & 60/40 rebalance', 'Market mechanics › Calendar flows', '#/mechanics/cal', 'pension rebalance 60 40 balanced fund quarter end flows', { h: 'Pension & balanced-fund rebalance' }],
+  ['Turn-of-month effect', 'Market mechanics › Calendar flows', '#/mechanics/cal', 'turn of month seasonality calendar effect', { h: 'Turn-of-month effect' }],
+  ['SPY opening gaps & gap fills', 'Market mechanics › Overnight & gaps', '#/mechanics/gap', 'gap up gap down gap fill opening gap overnight session es nq', {}],
+  // ---- Markets
+  ['U.S. indexes & benchmarks', 'Markets', '#/markets', 'dow s&p nasdaq russell indexes indices benchmarks', { h: 'U.S. indexes' }],
+  ['International indexes', 'Markets', '#/markets', 'global world europe asia international indexes ftse dax nikkei', { h: 'International indexes' }],
+  ['Movers: gainers, losers, most active', 'Markets', '#/markets', 'top gainers losers most active movers', { h: 'Movers' }],
+  ['Sector performance', 'Markets', '#/markets', 'sectors sector returns spdr xlk xlf rotation', { h: 'Sectors' }],
+  ['Daily sector breadth', 'Markets', '#/markets', 'sector breadth average move sector heat', { h: 'Daily sector breadth' }],
+  ['Industries', 'Markets', '#/markets', 'industry groups industries performance', { h: 'Industries' }],
+  ['Commodities', 'Markets', '#/markets', 'oil gold silver copper natural gas commodities', { h: 'Commodities' }],
+  ['Currencies (FX)', 'Markets', '#/markets', 'fx forex dollar dxy euro yen currencies', { h: 'Currencies' }],
+  ['Crypto', 'Markets', '#/markets', 'bitcoin ethereum crypto btc eth', { h: 'Crypto' }],
+  // ---- Overnight
+  ['Futures board', 'Overnight & 24/7', '#/overnight', 'futures es nq ym rty overnight treasury futures zn', { h: 'Futures' }],
+  ['Pre-market & after-hours movers', 'Overnight & 24/7', '#/overnight', 'premarket pre market after hours extended hours movers', { h: 'Pre-market' }],
+  ['24/7 stocks & commodities (Hyperliquid)', 'Overnight & 24/7', '#/overnight', 'hyperliquid 24 7 weekend trading', { h: '24/7 stocks' }],
+  // ---- Economy
+  ['Treasury yield curve', 'Economy', '#/economy', 'yield curve treasuries rates inversion 2s10s', { h: 'Treasury yield curve' }],
+  ['Curve spreads (10Y−2Y, 10Y−3M)', 'Economy', '#/economy', '2s10s 10y 2y 3m spread inversion recession', { h: 'Curve spreads' }],
+  ['Yields by maturity', 'Economy', '#/economy', 'treasury yields tenor maturity 10 year 2 year rates', { h: 'Yields by maturity' }],
+  ['Equity risk premium', 'Economy', '#/economy', 'erp equity risk premium damodaran', { h: 'Equity risk premium' }],
+  ['Economic calendar', 'Economy · Calendars', '#/calendar', 'economic releases cpi jobs report fomc fed calendar data releases', { ls: { 'dmwp:caltab': 'eco' } }],
+  // ---- Calendars
+  ['Earnings calendar', 'Calendars', '#/calendar', 'earnings dates reports upcoming earnings season', { ls: { 'dmwp:caltab': 'earn' } }],
+  ['Dividend calendar (ex-dates)', 'Calendars', '#/calendar', 'dividends ex dividend ex date payable', { ls: { 'dmwp:caltab': 'div' } }],
+  ['IPO calendar', 'Calendars', '#/calendar', 'ipo new issues listings', { ls: { 'dmwp:caltab': 'ipo' } }],
+  ['Stock splits calendar', 'Calendars', '#/calendar', 'splits reverse split', { ls: { 'dmwp:caltab': 'spl' } }],
+  // ---- Smart money
+  ['Insider & Congress heat map', 'Smart money', '#/smart', 'insider buying selling heat map form 4 congress cluster', { ls: { 'dmwp:smart': { tab: 'heat' } } }],
+  ['Insider trades (Form 4)', 'Smart money', '#/smart', 'insiders form 4 executives buying selling', { ls: { 'dmwp:smart': { tab: 'ins' } } }],
+  ['Congress trades', 'Smart money', '#/smart', 'congress senators representatives stock act pelosi', { ls: { 'dmwp:smart': { tab: 'congress' } } }],
+  ['Active ETF flows (what active managers bought)', 'Smart money', '#/smart', 'active etf flows blue horseshoe managers buying selling', { ls: { 'dmwp:smart': { tab: 'af' } } }],
+  ['13F managers (hedge funds, Buffett…)', 'Smart money', '#/smart', '13f hedge funds managers institutional berkshire buffett', { ls: { 'dmwp:smart': { tab: 'mgr' } } }],
+  ['Latest 13F filings', 'Smart money', '#/smart', '13f filings institutional', { ls: { 'dmwp:smart': { tab: 'f13' } } }],
+  // ---- Screener
+  ['Stock screener', 'Screener', '#/screener', 'screen filter stocks dividend yield beta market cap', { ls: { 'dmwp:scr': { u: 'stocks' } } }],
+  ['ETF screener', 'Screener', '#/screener', 'etf screen filter', { ls: { 'dmwp:scr': { u: 'etf' } } }],
+  ['S&P 500 members', 'Screener', '#/screener', 'sp500 constituents members list', { ls: { 'dmwp:scr': { u: 'sp500' } } }],
+  ['Nasdaq-100 members', 'Screener', '#/screener', 'ndx qqq constituents members', { ls: { 'dmwp:scr': { u: 'nasdaq100' } } }],
+  ['Dow 30 members', 'Screener', '#/screener', 'dow jones djia constituents members', { ls: { 'dmwp:scr': { u: 'dow30' } } }],
+  // ---- Filings & events
+  ['8-K filings by tracked companies', 'Filings & events', '#/events/filings', '8k sec filings material events', {}],
+  ['13D / 13G stakes (5%+ holders)', 'Filings & events', '#/events/stakes', '13d 13g activist 5 percent stakes', {}],
+  ['Mergers & acquisitions', 'Filings & events', '#/events/deals', 'm&a mergers acquisitions deals takeover', {}],
+  ['Earnings-call transcripts (newest)', 'Filings & events', '#/events/transcripts', 'conference call transcripts', {}],
+  ['Market news', 'Filings & events', '#/events/news', 'headlines news', {}],
+  ['Index changes (S&P 500, Nasdaq-100, Dow adds/deletes)', 'Filings & events', '#/events/index', 'index additions deletions rebalance reconstitution', {}],
+  ['Ticker changes & delistings', 'Filings & events', '#/events/tickers', 'symbol change delisted', {}],
+  // ---- Funds, models, tools
+  ['Which funds hold a stock?', 'Funds', '#/funds', 'fund ownership holders etf holding look up', { h: 'Which funds hold a stock' }],
+  ['Holdings changes (fund buys & sells)', 'Holdings changes', '#/changes', 'fund holdings changes adds trims new positions', {}],
+  ['Composite builder', 'Models', '#/models/composite', 'composite blend sleeves', {}],
+  ['Compare models', 'Models', '#/models/compare', 'model comparison side by side', {}],
+  ['Efficient frontier optimizer', 'Models › Efficient Frontier', '#/models', 'efficient frontier optimizer max sharpe min volatility mean variance', { ls: { 'dmwp:mtab': 'Efficient Frontier' } }],
+  ['Model risk (volatility, drawdown, beta)', 'Models › Risk', '#/models', 'model risk drawdown volatility sharpe', { ls: { 'dmwp:mtab': 'Risk' } }],
+  ['Model exposure (asset class, sector look-through)', 'Models › Exposure', '#/models', 'look through exposure allocation asset class sector', { ls: { 'dmwp:mtab': 'Exposure' } }],
+  ['Bond / CD calculator', 'Bonds & CDs', '#/bonds', 'bond cd cusip yield to maturity calculator', {}],
+  ['Historical prices', 'Historical prices', '#/history', 'price history old prices', { ls: { 'dmwp:htab': 'Price history' } }],
+  ['Prices on specific dates', 'Historical prices', '#/history', 'price on date cost basis', { ls: { 'dmwp:htab': 'Prices on dates' } }],
+  ['Date-of-death valuation', 'Historical prices', '#/history', 'dod date of death step up estate valuation high low mean', { ls: { 'dmwp:htab': 'Date-of-death valuation' } }],
+  ['Alerts', 'Alerts', '#/alerts', 'price alerts notifications', {}],
+  ['AI investment committee', 'AI investment committee', '#/committee', 'ai committee opinions', {}],
+  ['Ask Jeeves (ask for any data point)', 'Ask Jeeves', '#/jeeves', 'ask question ai plain english', {}],
+  ['How numbers are calculated', 'Methodology', '#/methodology', 'methodology formulas how calculated definitions', {}],
+  ['Data status & sources', 'Settings', '#/settings', 'data status robot health keys sources', { h: 'Data status' }],
+];
+/* ticker + topic → company research tab (or chart / fund page) */
+const FIND_CO = [['ov', 'Overview', 'overview profile about key numbers peers'], ['fin', 'Financials', 'financials income statement balance sheet cash flow revenue margins segments valuation'],
+  ['an', 'Analysts', 'analysts ratings price target estimates upgrades downgrades'], ['ern', 'Earnings', 'earnings eps surprise transcript next report guidance'],
+  ['own', 'Ownership', 'ownership institutional 13f insiders holders executives'], ['news', 'News & filings', 'news filings sec 10k 10q press releases']];
+
+const FX = { econ: null, econTried: false };
+const fNorm = s => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/÷/g, ' ').replace(/[^a-z0-9%]+/g, ' ').trim();
+function fScore(q, title, page, kw) {
+  const toks = fNorm(q).split(' ').filter(Boolean); if (!toks.length) return 0;
+  const T = fNorm(title).split(' '), K = fNorm(kw).split(' '), P = fNorm(page).split(' ');
+  let s = 0;
+  for (const t of toks) {
+    const hit = ws => ws.some(w => w === t) ? 2 : ws.some(w => w.startsWith(t)) ? 1 : 0;
+    const a = hit(T) * 3, b = hit(K) * 2, c = hit(P);
+    if (!a && !b && !c) return 0;
+    s += Math.max(a, b, c);
+  }
+  const nq = fNorm(q); if (nq.length > 2 && fNorm(title).includes(nq)) s += 6; else if (nq.length > 2 && fNorm(kw).includes(nq)) s += 3;
+  return s;
+}
+function findEntries() {
+  const out = FIND.map(([t, p, go, k, o], n) => ({ t, p, go, k, o, n }));
+  (WS.models || []).forEach(m => out.push({ t: m.name || 'Model', p: 'Model portfolio', go: '#/models/' + m.id, k: 'model portfolio', o: {} }));
+  (WS.watchlists || []).forEach(w => out.push({ t: w.name || 'Watchlist', p: 'Watchlist', go: '#/watch', k: 'watchlist list', o: { ls: { 'dmwp:wl': w.id } } }));
+  if (FX.econ) Object.entries(FX.econ).forEach(([key, s]) => out.push({ t: s.label || key, p: 'Economy › ' + (s.grp || 'indicators'), go: '#/economy', k: 'economic indicator ' + key + ' ' + (s.grp || ''), o: { ls: { 'dmwp:eck': key } } }));
+  if (EDITION === 'free' && typeof FMPX !== 'undefined' && !FMPX.on()) return out.filter(e => !FREE_HIDE.some(v => e.go.startsWith('#/' + v)));
+  return out;
+}
+async function findLoadEcon() {   // economic series labels (CPI, unemployment, retail sales…) so each is searchable
+  if (FX.econTried) return; FX.econTried = true;
+  try { const E = await dataFile('data/macro/econ.json'); if (E && E.series) FX.econ = E.series; } catch (e) { }
+}
+function findData(q, pool) {
+  if (fNorm(q).length < 2) return [];
+  let res = findEntries().map(e => ({ ...e, s: fScore(q, e.t, e.p, e.k) })).filter(e => e.s > 0);
+  // "AAPL earnings": ticker first, then a company-page topic
+  const m = q.trim().match(/^([A-Za-z.^=-]{1,10})\s+(.+)$/);
+  if (m) {
+    const T = m[1].toUpperCase();
+    if (pool.includes(T) || D.meta[T]) {
+      FIND_CO.forEach(([k, lab, kw]) => { const s = fScore(m[2], lab, '', kw); if (s) res.push({ t: `${T} · ${lab}`, p: 'Company research', go: '#/company/' + encodeURIComponent(T), o: { ls: { 'dmwp:cotab': k } }, s: s + 10 }); });
+      if (fScore(m[2], 'chart', '', 'chart price graph candles') > 0) res.push({ t: `${T} · Chart`, p: 'Charts', go: '#/chart/' + encodeURIComponent(T), o: {}, s: 12 });
+      if (fScore(m[2], 'holdings', '', 'holdings fund page sectors top 10 expense ratio') > 0) res.push({ t: `${T} · Fund page`, p: 'Funds', go: '#/funds/' + encodeURIComponent(T), o: {}, s: 11 });
+    }
+  }
+  return res.sort((a, b) => b.s - a.s || (a.n ?? 999) - (b.n ?? 999)).slice(0, 7);   // ties: catalog order (most-used first)
+}
+/* open a found item: set the tab memory, go to the page, then scroll to the card and flash it */
+async function findGo(e) {
+  for (const [k, v] of Object.entries(e.o.ls || {})) LS.set(k, v && typeof v === 'object' && !Array.isArray(v) ? { ...LS.get(k, {}), ...v } : v);
+  if (location.hash === e.go) await route(); else nav(e.go);
+  if (!e.o.h) return;
+  const want = fNorm(e.o.h);
+  for (let i = 0; i < 40; i++) {   // pages draw after their data arrives; look for ~10 s
+    await new Promise(r => setTimeout(r, 250));
+    const el = $$('h1,h2,h3,summary,.tile b,.card b', main()).find(x => fNorm(x.textContent).startsWith(want));
+    if (el) {
+      const box = el.closest('.tile, .card') || el;
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      box.classList.remove('fflash'); void box.offsetWidth; box.classList.add('fflash');
+      return;
+    }
+  }
+}
+/* fallback when nothing matches: hand the question to Ask Jeeves */
+async function findAsk(q) {
+  nav('#/jeeves');
+  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 150)); const inp = $('#jvQ'); if (inp) { inp.value = q; const b = $('#jvGo'); if (b) b.click(); return; } }
+}
+
 /* ===== DMWP Research — boot + router ===== */
 const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
@@ -8636,23 +8810,46 @@ async function freshData() {
 
 function setupSearch() {
   const inp = $('#gsearch'), dd = $('#gdd');
+  let rows = [], sel = 0;   // rows: {k:'t', t} ticker · {k:'d', e} data/page · {k:'a', q} ask Jeeves
   const pick = t => { inp.value = ''; dd.classList.add('hide'); if (looksCusip(t)) return nav('#/bonds/' + t); const tp = typeOf(t); nav((tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t)); };
-  inp.oninput = () => {
-    const q = inp.value.trim().toUpperCase(); if (!q) { dd.classList.add('hide'); return; }
+  const open = r => { if (!r) return; inp.value = ''; dd.classList.add('hide'); inp.blur(); if (r.k === 't') pick(r.t); else if (r.k === 'd') findGo(r.e); else findAsk(r.q); };
+  const tkRow = (t, nm) => `<div data-i="${rows.push({ k: 't', t }) - 1}"><b>${esc(t)}</b><span class="muted small">${esc(nm || '')}</span></div>`;
+  const wire = () => { $$('div[data-i]', dd).forEach(d => { d.onmousedown = e => { e.preventDefault(); open(rows[+d.dataset.i]); }; d.classList.toggle('on', +d.dataset.i === sel); }); };
+  const draw = () => {
+    const raw = inp.value.trim(), q = raw.toUpperCase(); if (!q) { dd.classList.add('hide'); return; }
     const pool = [...new Set([...D.universe, ...Object.keys(D.meta)])];
-    const hits = pool.filter(t => t.includes(q) || (nameOf(t) || '').toUpperCase().includes(q)).sort((a, b) => (a.startsWith(q) ? 0 : 1) - (b.startsWith(q) ? 0 : 1) || a.length - b.length).slice(0, 10);
-    dd.innerHTML = (hits.includes(q) ? '' : `<div data-t="${esc(q)}"><b>${esc(q)}</b><span class="muted small">open</span></div>`) + hits.map(t => `<div data-t="${esc(t)}"><b>${esc(t)}</b><span class="muted small">${esc(nameOf(t))}</span></div>`).join('');
-    dd.classList.remove('hide');
-    $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
-    if (hits.length < 3 && (WS.settings.finnhub || WS.settings.fmp)) remote(q);
+    const hits = pool.filter(t => t.includes(q) || (nameOf(t) || '').toUpperCase().includes(q)).sort((a, b) => (a.startsWith(q) ? 0 : 1) - (b.startsWith(q) ? 0 : 1) || a.length - b.length);
+    const data = findData(raw, pool);
+    // a ticker-shaped query (no spaces, ≤6 characters) lists tickers first; words list data first
+    const tickerish = /^[A-Z0-9.^=-]{1,6}$/.test(q) && (pool.includes(q) || hits.some(t => t.startsWith(q)) || !data.length || data[0].s < 6);
+    rows = []; sel = 0;
+    const tk = (hits.includes(q) || !tickerish ? '' : tkRow(q, 'open')) + hits.slice(0, tickerish ? 8 : 4).map(t => tkRow(t, nameOf(t))).join('');
+    const dt = data.map(e => `<div data-i="${rows.push({ k: 'd', e }) - 1}" class="ddd"><span><b>${esc(e.t)}</b><span class="tiny muted" style="display:block">${esc(e.p)}</span></span></div>`).join('');
+    const ask = !data.length && /\s/.test(raw) && raw.length > 5 ? `<div data-i="${rows.push({ k: 'a', q: raw }) - 1}" class="ddd"><span><b>Ask Jeeves:</b> ${esc(raw)}<span class="tiny muted" style="display:block">nothing in the app matches those words — ask for the data point</span></span></div>` : '';
+    const head = l => `<p class="ddh">${l}</p>`;
+    const tkH = tk ? head('Tickers & funds') + tk : '', dtH = dt ? head('Data & pages') + dt : '';
+    dd.innerHTML = tickerish ? tkH + dtH + ask : dtH + tkH + ask;
+    // keep row numbers in display order so ↑/↓ and Enter follow what's on screen
+    const order = $$('div[data-i]', dd).map(d => +d.dataset.i); rows = order.map(i => rows[i]); $$('div[data-i]', dd).forEach((d, j) => d.dataset.i = j);
+    dd.classList.toggle('hide', !rows.length); wire();
+    if (tickerish && hits.length < 3 && (WS.settings.finnhub || WS.settings.fmp)) remote(q);
   };
+  inp.oninput = draw;
+  inp.onfocus = () => { findLoadEcon(); if (inp.value.trim()) draw(); };
   const remote = debounce(async q => {
     const res = await OD.search(q); if (inp.value.trim().toUpperCase() !== q || !res.length) return;
-    const have = new Set($$('div[data-t]', dd).map(d => d.dataset.t));
-    dd.insertAdjacentHTML('beforeend', res.filter(r => !have.has(r.t)).map(r => `<div data-t="${esc(r.t)}"><b>${esc(r.t)}</b><span class="muted small">${esc(r.nm)}</span></div>`).join(''));
-    $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
+    const have = new Set(rows.filter(r => r.k === 't').map(r => r.t));
+    const add = res.filter(r => !have.has(r.t)); if (!add.length) return;
+    const html = add.map(r => tkRow(r.t, r.nm)).join('');
+    const lastTk = $$('div[data-i]', dd).filter(d => rows[+d.dataset.i].k === 't').pop();
+    if (lastTk) lastTk.insertAdjacentHTML('afterend', html); else dd.insertAdjacentHTML('beforeend', html);
+    const order = $$('div[data-i]', dd).map(d => +d.dataset.i); rows = order.map(i => rows[i]); $$('div[data-i]', dd).forEach((d, j) => d.dataset.i = j); wire();
   }, 350);
-  inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) pick(inp.value.trim().toUpperCase()); if (e.key === 'Escape') { dd.classList.add('hide'); inp.blur(); } };
+  inp.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!rows.length) return; e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length; wire(); const on = $('div.on', dd); on && on.scrollIntoView({ block: 'nearest' }); return; }
+    if (e.key === 'Enter' && inp.value.trim()) { if (rows[sel] && !dd.classList.contains('hide')) open(rows[sel]); else pick(inp.value.trim().toUpperCase()); }
+    if (e.key === 'Escape') { dd.classList.add('hide'); inp.blur(); }
+  };
   inp.onblur = () => setTimeout(() => dd.classList.add('hide'), 150);
 }
 (async function boot() {

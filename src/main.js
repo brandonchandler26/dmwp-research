@@ -61,23 +61,46 @@ async function freshData() {
 
 function setupSearch() {
   const inp = $('#gsearch'), dd = $('#gdd');
+  let rows = [], sel = 0;   // rows: {k:'t', t} ticker · {k:'d', e} data/page · {k:'a', q} ask Jeeves
   const pick = t => { inp.value = ''; dd.classList.add('hide'); if (looksCusip(t)) return nav('#/bonds/' + t); const tp = typeOf(t); nav((tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t)); };
-  inp.oninput = () => {
-    const q = inp.value.trim().toUpperCase(); if (!q) { dd.classList.add('hide'); return; }
+  const open = r => { if (!r) return; inp.value = ''; dd.classList.add('hide'); inp.blur(); if (r.k === 't') pick(r.t); else if (r.k === 'd') findGo(r.e); else findAsk(r.q); };
+  const tkRow = (t, nm) => `<div data-i="${rows.push({ k: 't', t }) - 1}"><b>${esc(t)}</b><span class="muted small">${esc(nm || '')}</span></div>`;
+  const wire = () => { $$('div[data-i]', dd).forEach(d => { d.onmousedown = e => { e.preventDefault(); open(rows[+d.dataset.i]); }; d.classList.toggle('on', +d.dataset.i === sel); }); };
+  const draw = () => {
+    const raw = inp.value.trim(), q = raw.toUpperCase(); if (!q) { dd.classList.add('hide'); return; }
     const pool = [...new Set([...D.universe, ...Object.keys(D.meta)])];
-    const hits = pool.filter(t => t.includes(q) || (nameOf(t) || '').toUpperCase().includes(q)).sort((a, b) => (a.startsWith(q) ? 0 : 1) - (b.startsWith(q) ? 0 : 1) || a.length - b.length).slice(0, 10);
-    dd.innerHTML = (hits.includes(q) ? '' : `<div data-t="${esc(q)}"><b>${esc(q)}</b><span class="muted small">open</span></div>`) + hits.map(t => `<div data-t="${esc(t)}"><b>${esc(t)}</b><span class="muted small">${esc(nameOf(t))}</span></div>`).join('');
-    dd.classList.remove('hide');
-    $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
-    if (hits.length < 3 && (WS.settings.finnhub || WS.settings.fmp)) remote(q);
+    const hits = pool.filter(t => t.includes(q) || (nameOf(t) || '').toUpperCase().includes(q)).sort((a, b) => (a.startsWith(q) ? 0 : 1) - (b.startsWith(q) ? 0 : 1) || a.length - b.length);
+    const data = findData(raw, pool);
+    // a ticker-shaped query (no spaces, ≤6 characters) lists tickers first; words list data first
+    const tickerish = /^[A-Z0-9.^=-]{1,6}$/.test(q) && (pool.includes(q) || hits.some(t => t.startsWith(q)) || !data.length || data[0].s < 6);
+    rows = []; sel = 0;
+    const tk = (hits.includes(q) || !tickerish ? '' : tkRow(q, 'open')) + hits.slice(0, tickerish ? 8 : 4).map(t => tkRow(t, nameOf(t))).join('');
+    const dt = data.map(e => `<div data-i="${rows.push({ k: 'd', e }) - 1}" class="ddd"><span><b>${esc(e.t)}</b><span class="tiny muted" style="display:block">${esc(e.p)}</span></span></div>`).join('');
+    const ask = !data.length && /\s/.test(raw) && raw.length > 5 ? `<div data-i="${rows.push({ k: 'a', q: raw }) - 1}" class="ddd"><span><b>Ask Jeeves:</b> ${esc(raw)}<span class="tiny muted" style="display:block">nothing in the app matches those words — ask for the data point</span></span></div>` : '';
+    const head = l => `<p class="ddh">${l}</p>`;
+    const tkH = tk ? head('Tickers & funds') + tk : '', dtH = dt ? head('Data & pages') + dt : '';
+    dd.innerHTML = tickerish ? tkH + dtH + ask : dtH + tkH + ask;
+    // keep row numbers in display order so ↑/↓ and Enter follow what's on screen
+    const order = $$('div[data-i]', dd).map(d => +d.dataset.i); rows = order.map(i => rows[i]); $$('div[data-i]', dd).forEach((d, j) => d.dataset.i = j);
+    dd.classList.toggle('hide', !rows.length); wire();
+    if (tickerish && hits.length < 3 && (WS.settings.finnhub || WS.settings.fmp)) remote(q);
   };
+  inp.oninput = draw;
+  inp.onfocus = () => { findLoadEcon(); if (inp.value.trim()) draw(); };
   const remote = debounce(async q => {
     const res = await OD.search(q); if (inp.value.trim().toUpperCase() !== q || !res.length) return;
-    const have = new Set($$('div[data-t]', dd).map(d => d.dataset.t));
-    dd.insertAdjacentHTML('beforeend', res.filter(r => !have.has(r.t)).map(r => `<div data-t="${esc(r.t)}"><b>${esc(r.t)}</b><span class="muted small">${esc(r.nm)}</span></div>`).join(''));
-    $$('div[data-t]', dd).forEach(d => d.onmousedown = e => { e.preventDefault(); pick(d.dataset.t); });
+    const have = new Set(rows.filter(r => r.k === 't').map(r => r.t));
+    const add = res.filter(r => !have.has(r.t)); if (!add.length) return;
+    const html = add.map(r => tkRow(r.t, r.nm)).join('');
+    const lastTk = $$('div[data-i]', dd).filter(d => rows[+d.dataset.i].k === 't').pop();
+    if (lastTk) lastTk.insertAdjacentHTML('afterend', html); else dd.insertAdjacentHTML('beforeend', html);
+    const order = $$('div[data-i]', dd).map(d => +d.dataset.i); rows = order.map(i => rows[i]); $$('div[data-i]', dd).forEach((d, j) => d.dataset.i = j); wire();
   }, 350);
-  inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) pick(inp.value.trim().toUpperCase()); if (e.key === 'Escape') { dd.classList.add('hide'); inp.blur(); } };
+  inp.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!rows.length) return; e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length; wire(); const on = $('div.on', dd); on && on.scrollIntoView({ block: 'nearest' }); return; }
+    if (e.key === 'Enter' && inp.value.trim()) { if (rows[sel] && !dd.classList.contains('hide')) open(rows[sel]); else pick(inp.value.trim().toUpperCase()); }
+    if (e.key === 'Escape') { dd.classList.add('hide'); inp.blur(); }
+  };
   inp.onblur = () => setTimeout(() => dd.classList.add('hide'), 150);
 }
 (async function boot() {
