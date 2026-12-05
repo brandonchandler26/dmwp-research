@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-05T18:46:50.055Z",
+ "savedAt": "2026-12-05T18:51:14.663Z",
  "models": [
   {
    "id": "m1",
@@ -2230,48 +2230,109 @@
     },
     {
      "t": "VOE",
-     "w": 4.97
+     "w": 5
     },
     {
      "t": "IMCG",
-     "w": 4.97
+     "w": 5
     },
     {
      "t": "FESM",
-     "w": 5.97,
+     "w": 6,
      "proxy": "IWM"
     },
     {
      "t": "SMH",
-     "w": 2.98
+     "w": 3
     },
     {
      "t": "BAI",
-     "w": 2.98,
+     "w": 3,
      "proxy": "XLK"
     },
     {
      "t": "FNDF",
-     "w": 11.94,
+     "w": 11,
      "proxy": "VEA"
     },
     {
      "t": "AVEM",
-     "w": 7.46,
+     "w": 7,
      "proxy": "EEM"
-    },
-    {
-     "t": "CASH",
-     "w": 0.53
     }
    ],
    "notes": "",
-   "u": 1796496405622,
+   "u": 1796496670060,
    "initial": 100000,
    "fee": 1,
    "feeFreq": "QA",
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-05T18:51:10.059Z",
+     "note": "",
+     "changes": [
+      "VOE 4.97% → 5%",
+      "IMCG 4.97% → 5%",
+      "FESM 5.97% → 6%",
+      "SMH 2.98% → 3%",
+      "BAI 2.98% → 3%",
+      "FNDF 11.94% → 11%",
+      "AVEM 7.46% → 7%",
+      "Removed CASH (was 0.53%)"
+     ],
+     "holdings": [
+      {
+       "t": "SCHD",
+       "w": 20,
+       "proxy": "IVE"
+      },
+      {
+       "t": "RSP",
+       "w": 10
+      },
+      {
+       "t": "SPY",
+       "w": 10
+      },
+      {
+       "t": "QQQ",
+       "w": 20
+      },
+      {
+       "t": "VOE",
+       "w": 5
+      },
+      {
+       "t": "IMCG",
+       "w": 5
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      },
+      {
+       "t": "BAI",
+       "w": 3,
+       "proxy": "XLK"
+      },
+      {
+       "t": "FNDF",
+       "w": 11,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7,
+       "proxy": "EEM"
+      }
+     ]
+    },
     {
      "at": "2026-12-05T18:46:45.621Z",
      "note": "Testing opposite exposures, such as SCHD/QQQ, and RSP/SPY",
