@@ -29,6 +29,9 @@ jobs:
           STOCK=0; FUT=0
           # stock pre-market, regular and after-hours: 4:00am–8:15pm ET, Mon–Fri
           if [ "$D" -le 5 ] && [ "$H" -ge 0400 ] && [ "$H" -le 2015 ]; then STOCK=1; fi
+          # 23/5 overnight session (from Dec 6, 2026): Sun–Thu 9:00pm – Fri 4:00am ET
+          if [ "$D" -le 5 ] && [ "$H" -lt 0400 ]; then STOCK=1; fi
+          if { [ "$D" -eq 7 ] || [ "$D" -le 4 ]; } && [ "$H" -ge 2100 ]; then STOCK=1; fi
           # CME Globex: Sun 6pm – Fri 5pm ET, daily break 5–6pm
           if [ "$D" -eq 7 ] && [ "$H" -ge 1800 ]; then FUT=1; fi
           if [ "$D" -ge 1 ] && [ "$D" -le 4 ] && { [ "$H" -lt 1700 ] || [ "$H" -ge 1800 ]; }; then FUT=1; fi

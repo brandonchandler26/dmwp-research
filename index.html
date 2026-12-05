@@ -773,15 +773,30 @@ async function metaFill(list) {
 
 /* Quotes: Finnhub (real-time, free key) -> delayed board from intraday job -> last close */
 /* Extended hours. Pre-market 4:00–9:30 am ET on weekdays; "post" runs from the 4 pm close until 4 am the next
-   weekday, so the last after-hours trade stays on screen overnight and over the weekend. */
+   weekday, so the last after-hours trade stays on screen overnight and over the weekend; "night" is the 23/5
+   overnight session (9 pm – 4 am). Any trade after the latest close counts; its label comes from its own time. */
+/* 23/5 overnight session (Nasdaq / NYSE Arca, from Sun Dec 6, 2026): 9:00 pm – 4:00 am ET, Sunday night through
+   Friday 4 am, on nights that lead into a trading day. 8–9 pm is the daily pause. */
+const tradingDay = ymd => { const wd = new Date(ymd + 'T12:00:00Z').getUTCDay(); return wd >= 1 && wd <= 5 && !isHoliday(ymd); };
+const isNightAt = (date, m) => (m >= 1260 && tradingDay(addDays(date, 1))) || (m < 240 && tradingDay(date));
+/* which session a trade happened in, from its own timestamp */
+function extKindAt(ts) {
+  if (!ts) return null; const e = etParts(ts), m = e.min;
+  if (isNightAt(e.date, m)) return 'night';
+  if (m >= 240 && m < 570) return 'pre';
+  if (m >= 960 || m < 240) return 'post';
+  return null;
+}
+const extLabel = (k, short) => k === 'night' ? 'Overnight' : k === 'pre' ? (short ? 'Pre' : 'Pre-market') : k === 'post' ? (short ? 'After' : 'After hours') : 'Ext';
 function extKind() {
   const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5 && !isHoliday(e.date);
+  if (isNightAt(e.date, m)) return 'night';
   if (d >= 1 && d <= 5 && !wk) return 'post';   // market holiday: the last after-hours trade stays up
   if (wk && m >= 240 && m < 570) return 'pre';
   if ((wk && m >= 960) || (wk && d !== 1 && m < 240) || d === 6 || d === 0 || (d === 1 && m < 240)) return 'post';
   return null;
 }
-const extClosed = () => { const m = etParts(Date.now() / 1000).min; return m >= 1200 || m < 240; };   // after-hours trading over for the night
+const extClosed = () => { if (extKind() === 'night') return false; const m = etParts(Date.now() / 1000).min; return m >= 1200 || m < 240; };   // no extended session trading right now (8–9 pm pause, weekends, holidays)
 /* a pre/post trade only counts if it happened in the current window: pre-market today, or after the latest close */
 function extFresh(e) {
   if (!e || !isNum(e.p) || !e.ts) return false;
@@ -834,7 +849,7 @@ const Q = {
       let e = null;
       if (FMPX.on() && ['EQUITY', 'ETF'].includes(typeOf(t))) e = await FMPX.ext(t);
       if (!e) { const b = await this.board(); e = b && b.q && b.q[t] && b.q[t].ext; }
-      if (e && extFresh(e)) q.ext = { ...e, kind: extKind() || e.kind };
+      if (e && extFresh(e)) q.ext = { ...e, kind: extKindAt(e.ts) || extKind() || e.kind };
     }
     if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; if (q.ext) { q.ext.chg = q.ext.p - q.p; q.ext.pct = q.ext.p / q.p - 1; } D.quotes[t] = q; }
     return q;
@@ -1660,7 +1675,7 @@ function exDividendsNear(acts, ds, days = 45) {
 const METHOD = {
   // ---- prices
   'price.last': { g: 'Prices', t: 'Last price', src: 'FMP batch-quote (live) · official close from FMP daily bars after the session', how: 'During the regular session (9:30–4:00 ET): the latest trade from FMP. After the close: the exchange\'s official closing price (the daily bar), so it matches the chart and statements. Pre-market / after-hours trades are shown separately.', inputs: 'FMP batch-quote; FMP historical-price-eod/full' },
-  'price.ext': { g: 'Prices', t: 'Pre-market / after-hours', src: 'FMP batch-aftermarket-trade', how: 'Latest extended-hours trade. Shown from 4:00 am to 9:30 am ET (pre) and from the close until 4:00 am the next weekday, weekends and holidays (after-hours). A trade older than the latest close is never shown. Change = extended price − regular-session price.', inputs: 'FMP batch-aftermarket-trade' },
+  'price.ext': { g: 'Prices', t: 'Pre-market / after-hours / overnight', src: 'FMP batch-aftermarket-trade', how: 'Latest extended-hours trade. Shown from 4:00 am to 9:30 am ET (pre) and from the close until 4:00 am the next weekday, weekends and holidays. A trade made 9:00 pm–4:00 am ET (the 23/5 overnight session on Nasdaq / NYSE Arca, from Dec 6, 2026) is labeled Overnight; 4–8 pm is After hours. A trade older than the latest close is never shown. Change = extended price − regular-session price.', inputs: 'FMP batch-aftermarket-trade' },
   'price.series': { g: 'Prices', t: 'Daily price history', src: 'FMP historical-price-eod/full and /dividend-adjusted (robot, nightly; live for untracked tickers)', how: 'Split-adjusted daily open/high/low/close/volume, plus a dividend-adjusted close (every dividend reinvested on its ex-date). A bar for a session that hasn\'t closed is never used as a close.', inputs: 'FMP' },
   // ---- returns
   'ret.period': { g: 'Returns', t: 'Period returns (1M, 3M, 6M, 1Y…)', src: 'Calculated', how: 'Return = latest price ÷ the close on or before the same calendar date back − 1 (1Y on Dec 1 starts from the Dec 1 close a year earlier, or the last close before it). Total return uses the dividend-adjusted close; price return uses the plain close. During the session the latest price is the live FMP price.', inputs: 'Daily closes (FMP)', note: 'Same convention as Koyfin and Morningstar. Platforms that count trading days (252 per year) can differ by a day\'s move.' },
@@ -2292,7 +2307,7 @@ const QW = {
         else if (f === 'chg') { el.textContent = (q.chg > 0 ? '+' : '') + fmt.p(q.chg); el.className = cls(q.chg); }
         else if (f === 'pct') { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); }
         else if (f === 'both') { el.innerHTML = `<span class="${cls(q.chg)}">${q.chg > 0 ? '+' : ''}${fmt.p(q.chg)} (${fmt.pct(q.pct)})</span>`; }
-        else if (f === 'ext') { const e = q.ext; el.innerHTML = e ? `${e.kind === 'post' ? 'After hours' : 'Pre-market'} <b class="num">${fmt.p(e.p)}</b> <span class="${cls(e.chg)}">${e.chg > 0 ? '+' : ''}${fmt.p(e.chg)} (${fmt.pct(e.pct)})</span>` : ''; }
+        else if (f === 'ext') { const e = q.ext; el.innerHTML = e ? `${extLabel(e.kind)} <b class="num">${fmt.p(e.p)}</b> <span class="${cls(e.chg)}">${e.chg > 0 ? '+' : ''}${fmt.p(e.chg)} (${fmt.pct(e.pct)})</span>` : ''; }
         else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = (/close/.test(q.src) ? 'At close' : q.src) + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : fmtTZ(d.getTime(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ' + tzAbbr(d)) : ''); }
         else if (f === 'vs50' || f === 'vs200') { const st = STATS[t]; const m = st && st[f === 'vs50' ? 'sma50' : 'sma200']; const v = m ? q.p / m - 1 : null; el.textContent = fmt.pct(v, 1); el.className = cls(v); }
       });
@@ -3332,7 +3347,7 @@ async function vOvernight() {
   <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted" id="ovFutSrc">FMP continuous contracts · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
   <div class="card"><div class="row between"><h2>International markets</h2><span class="tiny muted" id="ovIntSrc"></span></div><div id="ovInt"><p class="muted small">Loading…</p></div>
     <p class="tiny muted">Index level and day move from FMP. The Nikkei has a CME future that trades nearly around the clock (change vs prior settle). For the other markets no local index future trades during U.S. hours on our feeds, so the U.S.-listed country ETF is shown instead — its pre-market or after-hours move vs the close when the U.S. market is shut, or its day move during the session. The ETF tracks the market in dollars, so currency moves are included.</p></div>
-  <div class="card"><div class="row between"><h2>Pre-market &amp; after-hours movers</h2><div class="seg" id="ovScope">${[['mine', 'My lists & models'], ['all', 'Everything tracked']].map(([k, l]) => `<button data-k="${k}" class="${LS.get('dmwp:ovscope', 'mine') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="ovMov"></div></div>
+  <div class="card"><div class="row between"><h2>Pre-market, after-hours &amp; overnight movers</h2><div class="seg" id="ovScope">${[['mine', 'My lists & models'], ['all', 'Everything tracked']].map(([k, l]) => `<button data-k="${k}" class="${LS.get('dmwp:ovscope', 'mine') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="ovMov"></div></div>
   <div class="card"><div class="row between"><h2>24/7 stocks &amp; commodities — Hyperliquid</h2><span class="tiny muted">HIP-3 perpetuals · <span class="ovSrc">live</span></span></div><div id="ovHip"><p class="muted small">Loading…</p></div>
     <p class="tiny muted">Crypto-exchange perpetual contracts that track stocks, indexes and commodities around the clock — a read on weekend/overnight sentiment, not an official price. "vs last close" compares to the U.S. close or CME future.</p></div>
   <div class="card"><div class="row between"><h2>Crypto — Hyperliquid</h2><span class="tiny muted"><span class="ovSrc">live</span> · funding annualized</span></div><div id="ovCry"><p class="muted small">Loading…</p></div></div>`;
@@ -3387,7 +3402,7 @@ async function vOvernight() {
       const lk = `<a class="tk" href="#/chart/${encodeURIComponent(t)}">${esc(t.replace('=F', ''))}</a>`;
       if (t.endsWith('=F')) { const f = F[t]; if (!f || !isNum(f.p)) return `${lk} <span class="tiny muted">pending</span>`; const ch = f.pc ? f.p / f.pc - 1 : null; return `${lk} <b class="${cls(ch)}">${fmt.pct(ch)}</b> <span class="tiny muted">future${sm ? ' · ' + ago(f.ts) : ''}</span>${sm ? '' : `<div class="tiny muted">${ago(f.ts)}</div>`}`; }
       const q = EQ[t]; if (!q) return `${lk} <span class="muted">—</span>`;
-      if (q.ext && isNum(q.ext.pct)) return `${lk} <b class="${cls(q.ext.pct)}">${fmt.pct(q.ext.pct)}</b> <span class="tiny muted">ETF ${q.ext.kind === 'pre' ? 'pre-mkt' : 'after-hrs'}</span>`;
+      if (q.ext && isNum(q.ext.pct)) return `${lk} <b class="${cls(q.ext.pct)}">${fmt.pct(q.ext.pct)}</b> <span class="tiny muted">ETF ${q.ext.kind === 'pre' ? 'pre-mkt' : q.ext.kind === 'night' ? 'overnight' : 'after-hrs'}</span>`;
       return `${lk} <b class="${cls(q.pct)}">${fmt.pct(q.pct)}</b> <span class="tiny muted">ETF ${marketOpen() ? 'today' : 'last session'}</span>`;
     };
     const regs = [['Americas', 'Americas ex-U.S.'], ['Europe', 'Europe'], ['Asia-Pacific', 'Asia-Pacific']];
@@ -3408,13 +3423,13 @@ async function vOvernight() {
     }
     if (!rows.length) {
       const b = D.mode === 'demo' ? null : await Q.board(); const q = (b && b.q) || {};
-      rows = Object.entries(q).filter(([t, x]) => x.ext && x.ext.p && x.ext.base && extFresh(x.ext) && (scope === 'all' || mine.has(t))).map(([t, x]) => ({ t, kind: extKind() || x.ext.kind, base: x.ext.base, p: x.ext.p, ch: x.ext.p / x.ext.base - 1, ts: x.ext.ts }));
+      rows = Object.entries(q).filter(([t, x]) => x.ext && x.ext.p && x.ext.base && extFresh(x.ext) && (scope === 'all' || mine.has(t))).map(([t, x]) => ({ t, kind: extKindAt(x.ext.ts) || extKind() || x.ext.kind, base: x.ext.base, p: x.ext.p, ch: x.ext.p / x.ext.base - 1, ts: x.ext.ts }));
       if (rows.length) src = 'robot';
     }
     rows = rows.sort((a, c) => Math.abs(c.ch) - Math.abs(a.ch)).slice(0, 40);
     const note = src === 'live' ? `FMP real-time extended-hours trades (pre-market ${etClock(240, false)}–${etClock(570)}, after-hours from the close; the last after-hours trade stays up overnight). Change is vs the official close. Thin trading — prices can jump on small volume.` : `FMP extended-hours trades saved by the data robot every 15 min from ${etClock(240, false)} to ${etClock(1200)} on weekdays. Add your FMP key in Settings for live updates. Thin trading — prices can jump on small volume.`;
     if (!box.isConnected) return;
-    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Session</th><th>Close</th><th>Extended</th><th>Change</th><th class="hide-sm">As of</th></tr>${rows.map(x => `<tr class="click" onclick="nav('#/chart/${encodeURIComponent(x.t)}')"><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td class="txt l"><span class="badge ${x.kind === 'post' ? 'b-DRIFT' : 'b-ADD'}">${x.kind === 'post' ? 'After hours' : 'Pre-market'}</span></td><td>${fmt.p(x.base)}</td><td><b>${fmt.p(x.p)}</b></td><td class="${cls(x.ch)}">${fmt.pct(x.ch)}</td><td class="hide-sm muted">${fmtTZ(x.ts * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`).join('')}</table></div><p class="tiny muted">${note}</p>` : `<p class="muted small">${!extKind() ? 'Regular session is open — pre-market and after-hours moves show here from the close until the next open.' : FMPX.on() ? 'None of the stocks or ETFs in this list have traded since the close yet.' : 'No pre-market or after-hours trades saved yet for this list. Add your FMP key in Settings for live extended-hours prices.'}</p>`;
+    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Session</th><th>Close</th><th>Extended</th><th>Change</th><th class="hide-sm">As of</th></tr>${rows.map(x => `<tr class="click" onclick="nav('#/chart/${encodeURIComponent(x.t)}')"><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td class="txt l"><span class="badge ${x.kind === 'pre' ? 'b-ADD' : 'b-DRIFT'}">${extLabel(x.kind)}</span></td><td>${fmt.p(x.base)}</td><td><b>${fmt.p(x.p)}</b></td><td class="${cls(x.ch)}">${fmt.pct(x.ch)}</td><td class="hide-sm muted">${fmtTZ(x.ts * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`).join('')}</table></div><p class="tiny muted">${note}</p>` : `<p class="muted small">${!extKind() ? 'Regular session is open — pre-market and after-hours moves show here from the close until the next open.' : FMPX.on() ? 'None of the stocks or ETFs in this list have traded since the close yet.' : 'No pre-market or after-hours trades saved yet for this list. Add your FMP key in Settings for live extended-hours prices.'}</p>`;
   };
   const hyper = async () => {
     let main0, rest, dexs, src = 'live';
@@ -3793,10 +3808,10 @@ const WCOLS = [
   { id: 'last', g: 'Price & trading', l: 'Last', k: 'p', desc: 'Latest price (real-time with Finnhub key, else 15-min delayed; funds = NAV)', get: x => x.L.price },
   { id: 'chg', g: 'Price & trading', l: 'Chg', k: 'p', c: 1, sign: 1, desc: 'Price change on the day', get: x => x.q && isNum(x.q.chg) ? x.q.chg : x.o.s.c[x.o.n - 1] - x.o.s.c[x.o.n - 2] },
   { id: 'd1', g: 'Price & trading', l: 'Chg %', k: 'pct', c: 1, h: .03, desc: '% change on the day', get: x => x.q && isNum(x.q.pct) ? x.q.pct : x.o.s.c[x.o.n - 1] / x.o.s.c[x.o.n - 2] - 1 },
-  { id: 'ext', g: 'Price & trading', l: 'Pre/Post', k: 'pct', c: 1, desc: 'Pre-market or after-hours move vs the regular-session price', get: x => x.q && x.q.ext ? x.q.ext.pct : null },
+  { id: 'ext', g: 'Price & trading', l: 'Pre/Post', k: 'pct', c: 1, desc: 'Pre-market, after-hours or overnight move vs the regular-session price', get: x => x.q && x.q.ext ? x.q.ext.pct : null },
   { id: 'extp', g: 'Price & trading', l: 'Pre/Post price', k: 'p', desc: `Latest pre-market (${etClock(240, false)}–${etClock(570)}) or after-hours (${etClock(960, false)}–${etClock(1200)}) trade price, stocks and ETFs`, get: x => x.q && x.q.ext ? x.q.ext.p : null },
-  { id: 'extchg', g: 'Price & trading', l: 'Pre/Post chg', k: 'p', c: 1, sign: 1, desc: 'Pre-market or after-hours price minus the regular-session price, in dollars', get: x => x.q && x.q.ext ? x.q.ext.chg : null },
-  { id: 'extwhen', g: 'Price & trading', l: 'Pre/Post time', k: 'txt', desc: 'Which session (Pre or After) and the time of that trade, in your time zone (Settings)', get: x => { const e = x.q && x.q.ext; if (!e) return null; const tm = e.ts ? new Date(e.ts * 1000).toLocaleTimeString('en-US', { timeZone: TZ(), hour: 'numeric', minute: '2-digit' }) : ''; return `${e.kind === 'pre' ? 'Pre' : e.kind === 'post' ? 'After' : 'Ext'}${tm ? ' ' + tm : ''}`; } },
+  { id: 'extchg', g: 'Price & trading', l: 'Pre/Post chg', k: 'p', c: 1, sign: 1, desc: 'Pre-market, after-hours or overnight price minus the regular-session price, in dollars', get: x => x.q && x.q.ext ? x.q.ext.chg : null },
+  { id: 'extwhen', g: 'Price & trading', l: 'Pre/Post time', k: 'txt', desc: 'Which session (Pre, After or Overnight) and the time of that trade, in your time zone (Settings)', get: x => { const e = x.q && x.q.ext; if (!e) return null; const tm = e.ts ? new Date(e.ts * 1000).toLocaleTimeString('en-US', { timeZone: TZ(), hour: 'numeric', minute: '2-digit' }) : ''; return `${extLabel(e.kind, 1)}${tm ? ' ' + tm : ''}`; } },
   { id: 'asof', g: 'Price & trading', l: 'As of', k: 'date', desc: 'Date of the latest price', get: x => x.L.asOf },
   { id: 'vol', g: 'Price & trading', l: 'Volume', k: 'big', desc: 'Last session volume', get: x => x.o.vol },
   { id: 'avgvol', g: 'Price & trading', l: 'Avg vol 3M (sh)', k: 'big', desc: 'Average daily volume in shares, last 3 months', get: x => x.o.avgVol3m },
@@ -8627,7 +8642,7 @@ const FIND = [
   ['Crypto', 'Markets', '#/markets', 'bitcoin ethereum crypto btc eth', { h: 'Crypto' }],
   // ---- Overnight
   ['Futures board', 'Overnight & 24/7', '#/overnight', 'futures es nq ym rty overnight treasury futures zn', { h: 'Futures' }],
-  ['Pre-market & after-hours movers', 'Overnight & 24/7', '#/overnight', 'premarket pre market after hours extended hours movers', { h: 'Pre-market' }],
+  ['Pre-market & after-hours movers', 'Overnight & 24/7', '#/overnight', 'premarket pre market after hours extended hours overnight 23/5 movers', { h: 'Pre-market' }],
   ['24/7 stocks & commodities (Hyperliquid)', 'Overnight & 24/7', '#/overnight', 'hyperliquid 24 7 weekend trading', { h: '24/7 stocks' }],
   // ---- Economy
   ['Treasury yield curve', 'Economy', '#/economy', 'yield curve treasuries rates inversion 2s10s', { h: 'Treasury yield curve' }],

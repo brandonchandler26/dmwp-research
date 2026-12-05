@@ -439,15 +439,30 @@ async function metaFill(list) {
 
 /* Quotes: Finnhub (real-time, free key) -> delayed board from intraday job -> last close */
 /* Extended hours. Pre-market 4:00–9:30 am ET on weekdays; "post" runs from the 4 pm close until 4 am the next
-   weekday, so the last after-hours trade stays on screen overnight and over the weekend. */
+   weekday, so the last after-hours trade stays on screen overnight and over the weekend; "night" is the 23/5
+   overnight session (9 pm – 4 am). Any trade after the latest close counts; its label comes from its own time. */
+/* 23/5 overnight session (Nasdaq / NYSE Arca, from Sun Dec 6, 2026): 9:00 pm – 4:00 am ET, Sunday night through
+   Friday 4 am, on nights that lead into a trading day. 8–9 pm is the daily pause. */
+const tradingDay = ymd => { const wd = new Date(ymd + 'T12:00:00Z').getUTCDay(); return wd >= 1 && wd <= 5 && !isHoliday(ymd); };
+const isNightAt = (date, m) => (m >= 1260 && tradingDay(addDays(date, 1))) || (m < 240 && tradingDay(date));
+/* which session a trade happened in, from its own timestamp */
+function extKindAt(ts) {
+  if (!ts) return null; const e = etParts(ts), m = e.min;
+  if (isNightAt(e.date, m)) return 'night';
+  if (m >= 240 && m < 570) return 'pre';
+  if (m >= 960 || m < 240) return 'post';
+  return null;
+}
+const extLabel = (k, short) => k === 'night' ? 'Overnight' : k === 'pre' ? (short ? 'Pre' : 'Pre-market') : k === 'post' ? (short ? 'After' : 'After hours') : 'Ext';
 function extKind() {
   const e = etParts(Date.now() / 1000), d = new Date(e.date + 'T12:00:00Z').getUTCDay(), m = e.min, wk = d >= 1 && d <= 5 && !isHoliday(e.date);
+  if (isNightAt(e.date, m)) return 'night';
   if (d >= 1 && d <= 5 && !wk) return 'post';   // market holiday: the last after-hours trade stays up
   if (wk && m >= 240 && m < 570) return 'pre';
   if ((wk && m >= 960) || (wk && d !== 1 && m < 240) || d === 6 || d === 0 || (d === 1 && m < 240)) return 'post';
   return null;
 }
-const extClosed = () => { const m = etParts(Date.now() / 1000).min; return m >= 1200 || m < 240; };   // after-hours trading over for the night
+const extClosed = () => { if (extKind() === 'night') return false; const m = etParts(Date.now() / 1000).min; return m >= 1200 || m < 240; };   // no extended session trading right now (8–9 pm pause, weekends, holidays)
 /* a pre/post trade only counts if it happened in the current window: pre-market today, or after the latest close */
 function extFresh(e) {
   if (!e || !isNum(e.p) || !e.ts) return false;
@@ -500,7 +515,7 @@ const Q = {
       let e = null;
       if (FMPX.on() && ['EQUITY', 'ETF'].includes(typeOf(t))) e = await FMPX.ext(t);
       if (!e) { const b = await this.board(); e = b && b.q && b.q[t] && b.q[t].ext; }
-      if (e && extFresh(e)) q.ext = { ...e, kind: extKind() || e.kind };
+      if (e && extFresh(e)) q.ext = { ...e, kind: extKindAt(e.ts) || extKind() || e.kind };
     }
     if (q) { q._at = Date.now(); q.chg = q.p - q.pc; q.pct = q.pc ? q.p / q.pc - 1 : null; if (q.ext) { q.ext.chg = q.ext.p - q.p; q.ext.pct = q.ext.p / q.p - 1; } D.quotes[t] = q; }
     return q;

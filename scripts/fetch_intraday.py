@@ -63,9 +63,12 @@ def fmp_quotes(tickers, quotes):
         except Exception as e:  # noqa
             print(f"  fmp batch-quote fail: {e}")
     now = dt.datetime.now(ZoneInfo("America/New_York")); hm = now.hour * 100 + now.minute
-    kind = "pre" if 400 <= hm < 930 else "post" if 1600 <= hm < 2000 else None
+    wd = now.isoweekday()
+    # 23/5 overnight session (Nasdaq / NYSE Arca from Dec 6, 2026): Sun–Thu 9 pm to 4 am ET
+    night = (hm >= 2100 and wd in (7, 1, 2, 3, 4)) or (hm < 400 and wd <= 5)
+    kind = "night" if night else "pre" if 400 <= hm < 930 and wd <= 5 else "post" if 1600 <= hm < 2000 and wd <= 5 else None
     ne = 0
-    if kind and now.isoweekday() <= 5:
+    if kind:
         meta = load_json(DATA / "meta.json", {}) or {}
         want = [t for t in syms if not t.startswith("^") and meta.get(t, {}).get("type") not in ("MUTUALFUND", "FUTURE") and t in quotes]
         got = {}
@@ -79,7 +82,7 @@ def fmp_quotes(tickers, quotes):
         for t, a in got.items():
             if t in quotes and a and a.get("price"):
                 ts = int(a["timestamp"] / 1000) if a.get("timestamp", 0) > 1e11 else a.get("timestamp")
-                quotes[t]["ext"] = {"kind": kind, "p": a["price"], "ts": ts, "base": quotes[t]["p"] if kind == "post" else quotes[t].get("pc")}
+                quotes[t]["ext"] = {"kind": kind, "p": a["price"], "ts": ts, "base": quotes[t].get("pc") if kind == "pre" else quotes[t]["p"]}
                 ne += 1
     print(f"FMP quotes: {n}, extended-hours: {ne}")
     return n

@@ -47,7 +47,7 @@ const FIND = [
   ['Crypto', 'Markets', '#/markets', 'bitcoin ethereum crypto btc eth', { h: 'Crypto' }],
   // ---- Overnight
   ['Futures board', 'Overnight & 24/7', '#/overnight', 'futures es nq ym rty overnight treasury futures zn', { h: 'Futures' }],
-  ['Pre-market & after-hours movers', 'Overnight & 24/7', '#/overnight', 'premarket pre market after hours extended hours movers', { h: 'Pre-market' }],
+  ['Pre-market & after-hours movers', 'Overnight & 24/7', '#/overnight', 'premarket pre market after hours extended hours overnight 23/5 movers', { h: 'Pre-market' }],
   ['24/7 stocks & commodities (Hyperliquid)', 'Overnight & 24/7', '#/overnight', 'hyperliquid 24 7 weekend trading', { h: '24/7 stocks' }],
   // ---- Economy
   ['Treasury yield curve', 'Economy', '#/economy', 'yield curve treasuries rates inversion 2s10s', { h: 'Treasury yield curve' }],
