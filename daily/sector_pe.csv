@@ -16040,11 +16040,11 @@ date,sector,exchange,pe
 2026-12-03,Basic Materials,NASDAQ,27.87
 2026-12-03,Basic Materials,NYSE,26.239
 2026-12-03,Communication Services,NASDAQ,17.755
-2026-12-03,Communication Services,NYSE,18.817
+2026-12-03,Communication Services,NYSE,18.822
 2026-12-03,Consumer Cyclical,NASDAQ,85.018
 2026-12-03,Consumer Cyclical,NYSE,21.028
 2026-12-03,Consumer Defensive,NASDAQ,39.292
-2026-12-03,Consumer Defensive,NYSE,22.569
+2026-12-03,Consumer Defensive,NYSE,22.572
 2026-12-03,Energy,NASDAQ,13.193
 2026-12-03,Energy,NYSE,14.801
 2026-12-03,Financial Services,NASDAQ,20.306
@@ -16054,8 +16054,30 @@ date,sector,exchange,pe
 2026-12-03,Industrials,NASDAQ,13.051
 2026-12-03,Industrials,NYSE,34.449
 2026-12-03,Real Estate,NASDAQ,36.071
-2026-12-03,Real Estate,NYSE,44.954
+2026-12-03,Real Estate,NYSE,44.957
 2026-12-03,Technology,NASDAQ,38.947
 2026-12-03,Technology,NYSE,37.399
 2026-12-03,Utilities,NASDAQ,27.925
 2026-12-03,Utilities,NYSE,23.271
+2026-12-04,Basic Materials,NASDAQ,28.035
+2026-12-04,Basic Materials,NYSE,26.171
+2026-12-04,Communication Services,NASDAQ,17.548
+2026-12-04,Communication Services,NYSE,18.878
+2026-12-04,Consumer Cyclical,NASDAQ,81.546
+2026-12-04,Consumer Cyclical,NYSE,21.072
+2026-12-04,Consumer Defensive,NASDAQ,39.598
+2026-12-04,Consumer Defensive,NYSE,22.732
+2026-12-04,Energy,NASDAQ,13.128
+2026-12-04,Energy,NYSE,14.808
+2026-12-04,Financial Services,NASDAQ,20.036
+2026-12-04,Financial Services,NYSE,18.277
+2026-12-04,Healthcare,NASDAQ,20.25
+2026-12-04,Healthcare,NYSE,27.181
+2026-12-04,Industrials,NASDAQ,13.245
+2026-12-04,Industrials,NYSE,33.862
+2026-12-04,Real Estate,NASDAQ,36.18
+2026-12-04,Real Estate,NYSE,45.449
+2026-12-04,Technology,NASDAQ,37.627
+2026-12-04,Technology,NYSE,37.115
+2026-12-04,Utilities,NASDAQ,27.706
+2026-12-04,Utilities,NYSE,23.368

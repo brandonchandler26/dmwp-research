@@ -26,3 +26,12 @@ date,signal,score,why
 2026-12-03,Trend followers (S&P),0,"Trend signals +0.00 (−1 all short … +1 all long); next sell trigger 7,361 (-0.6%)."
 2026-12-03,Vol-control funds,0,Estimated exposure 32% vs 32% a week ago.
 2026-12-03,Volatility curve,1,VIX/VIX3M 0.91: normal upward-sloping curve.
+2026-12-04,Breadth,1,64% of stocks above their 50-day average.
+2026-12-04,Buyback window,1,~7% of the S&P 500 (by market value) in its buyback blackout.
+2026-12-04,Credit,0,High yield vs stocks over 20 days: -0.1%.
+2026-12-04,Implied vs realized,-2,"Realized volatility is 12.9 pts above VIX: markets moving more than options price, dealers/vol funds forced to chase."
+2026-12-04,Month-end rebalance,1,Stocks lagged bonds this quarter: 60/40 funds likely buy stocks into 2026-12-31.
+2026-12-04,"Put/call (equity, 10-day)",0,"0.59, 46th percentile of the past year."
+2026-12-04,Trend followers (S&P),0,"Trend signals +0.00 (−1 all short … +1 all long); next sell trigger 7,361 (-0.6%)."
+2026-12-04,Vol-control funds,0,Estimated exposure 32% vs 32% a week ago.
+2026-12-04,Volatility curve,1,VIX/VIX3M 0.91: normal upward-sloping curve.
