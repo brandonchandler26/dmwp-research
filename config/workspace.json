@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-05T18:43:40.146Z",
+ "savedAt": "2026-12-05T18:43:54.915Z",
  "models": [
   {
    "id": "m1",
@@ -2195,6 +2195,15 @@
    "holdings": [],
    "notes": "",
    "u": 1796496215727
+  },
+  {
+   "id": "cnjvrvx",
+   "name": "New model",
+   "benchmark": "SPY",
+   "rebalance": "Q",
+   "holdings": [],
+   "notes": "",
+   "u": 1796496230566
   }
  ],
  "watchlists": [
