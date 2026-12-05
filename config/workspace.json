@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-05T18:44:23.943Z",
+ "savedAt": "2026-12-05T18:46:50.055Z",
  "models": [
   {
    "id": "m1",
@@ -2207,36 +2207,26 @@
   },
   {
    "id": "5cjijo0",
-   "name": "100 equity nonual (copy)",
-   "benchmark": "SPY",
+   "name": "Equity TESTER",
+   "benchmark": "@DMWP 100/0",
    "rebalance": "A",
    "holdings": [
     {
-     "t": "FVAL",
-     "w": 11.94,
+     "t": "SCHD",
+     "w": 20,
      "proxy": "IVE"
     },
     {
-     "t": "SCHV",
-     "w": 11.94
+     "t": "RSP",
+     "w": 10
     },
     {
-     "t": "SCHG",
-     "w": 11.94
+     "t": "SPY",
+     "w": 10
     },
     {
      "t": "QQQ",
-     "w": 11.94
-    },
-    {
-     "t": "WINN",
-     "w": 4.47,
-     "proxy": "SCHG"
-    },
-    {
-     "t": "DYNF",
-     "w": 5.97,
-     "proxy": "SPY"
+     "w": 20
     },
     {
      "t": "VOE",
@@ -2276,12 +2266,85 @@
     }
    ],
    "notes": "",
-   "u": 1796496259699,
-   "initial": 10000,
+   "u": 1796496405622,
+   "initial": 100000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-05T18:46:45.621Z",
+     "note": "Testing opposite exposures, such as SCHD/QQQ, and RSP/SPY",
+     "changes": [
+      "Added SCHD 20%",
+      "Added RSP 10%",
+      "Added SPY 10%",
+      "QQQ 11.94% → 20%",
+      "Removed FVAL (was 11.94%)",
+      "Removed SCHV (was 11.94%)",
+      "Removed SCHG (was 11.94%)",
+      "Removed WINN (was 4.47%)",
+      "Removed DYNF (was 5.97%)",
+      "Benchmark: SPY → @DMWP 100/0",
+      "Fee collection: D → QA",
+      "Name: 100 equity nonual (copy) → Equity TESTER"
+     ],
+     "holdings": [
+      {
+       "t": "SCHD",
+       "w": 20,
+       "proxy": "IVE"
+      },
+      {
+       "t": "RSP",
+       "w": 10
+      },
+      {
+       "t": "SPY",
+       "w": 10
+      },
+      {
+       "t": "QQQ",
+       "w": 20
+      },
+      {
+       "t": "VOE",
+       "w": 4.97
+      },
+      {
+       "t": "IMCG",
+       "w": 4.97
+      },
+      {
+       "t": "FESM",
+       "w": 5.97,
+       "proxy": "IWM"
+      },
+      {
+       "t": "SMH",
+       "w": 2.98
+      },
+      {
+       "t": "BAI",
+       "w": 2.98,
+       "proxy": "XLK"
+      },
+      {
+       "t": "FNDF",
+       "w": 11.94,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7.46,
+       "proxy": "EEM"
+      },
+      {
+       "t": "CASH",
+       "w": 0.53
+      }
+     ]
+    },
     {
      "at": "2026-11-30T03:10:44.562Z",
      "note": "",
