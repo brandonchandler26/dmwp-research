@@ -1,16 +1,18 @@
 {
- "at": "2026-12-07T03:26:07Z",
- "ok": 146,
+ "at": "2026-12-07T15:13:37Z",
+ "ok": 147,
  "missing": [
   "@DMWP"
  ],
- "guarded": [],
+ "guarded": [
+  "BTC=F: new download older than saved data (2026-12-04 < 2026-12-06); kept saved"
+ ],
  "fmpRejected": [
   "BTC=F: median close gap 0.352%, return gap 0.457%"
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 130,
+  "FMP": 131,
   "Tiingo": 14,
   "Yahoo": 2
  }
