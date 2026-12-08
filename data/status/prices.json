@@ -1,12 +1,10 @@
 {
- "at": "2026-12-07T15:13:37Z",
+ "at": "2026-12-08T02:14:08Z",
  "ok": 147,
  "missing": [
   "@DMWP"
  ],
- "guarded": [
-  "BTC=F: new download older than saved data (2026-12-04 < 2026-12-06); kept saved"
- ],
+ "guarded": [],
  "fmpRejected": [
   "BTC=F: median close gap 0.352%, return gap 0.457%"
  ],
