@@ -139,7 +139,7 @@
  },
  {
   "date": "2026-12-07",
-  "at": "2026-12-08T02:17:23Z",
+  "at": "2026-12-08T02:37:13Z",
   "parts": [
    "intraday",
    "research",
@@ -156,7 +156,7 @@
    "raw"
   ],
   "log": {
-   "intraday": "13738 bars",
+   "intraday": "0 bars",
    "research": "33 stocks",
    "estimates": "251 rows",
    "funds": "89 funds",
