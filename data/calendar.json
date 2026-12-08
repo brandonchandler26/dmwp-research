@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T02:16:19Z",
+ "at": "2026-12-08T02:34:52Z",
  "earnings": [
   {
    "symbol": "AVAV",
@@ -732,16 +732,16 @@
  "economic": [
   {
    "date": "2026-12-07 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
-   "previous": -52.2,
+   "previous": 157.3,
    "unit": "K"
   },
   {
    "date": "2026-12-07 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 14.4,
+   "previous": -52.2,
    "unit": "K"
   },
   {
@@ -753,10 +753,17 @@
   },
   {
    "date": "2026-12-07 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": 157.3,
+   "previous": 14.4,
    "unit": "K"
+  },
+  {
+   "date": "2026-12-08 13:30:00",
+   "event": "Imports (Oct)",
+   "impact": "Medium",
+   "previous": 426.6,
+   "unit": "B"
   },
   {
    "date": "2026-12-08 13:30:00",
@@ -771,14 +778,6 @@
    "event": "Exports (Oct)",
    "impact": "Medium",
    "previous": 321.5,
-   "unit": "B"
-  },
-  {
-   "date": "2026-12-08 13:30:00",
-   "event": "Imports (Oct)",
-   "impact": "Medium",
-   "previous": 426.6,
-   "estimate": 447.1,
    "unit": "B"
   },
   {
@@ -854,18 +853,10 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Core Inflation Rate MoM (Nov)",
+   "event": "Core Inflation Rate YoY (Nov)",
    "impact": "High",
-   "previous": 0.3,
-   "estimate": 0.2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate MoM (Nov)",
-   "impact": "High",
-   "previous": 0.4,
-   "estimate": -0.1,
+   "previous": 2.6,
+   "estimate": 2.9,
    "unit": "%"
   },
   {
@@ -878,10 +869,10 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Core Inflation Rate YoY (Nov)",
+   "event": "Inflation Rate YoY (Nov)",
    "impact": "High",
-   "previous": 2.6,
-   "estimate": 2.9,
+   "previous": 3.7,
+   "estimate": 3.7,
    "unit": "%"
   },
   {
@@ -893,10 +884,18 @@
   },
   {
    "date": "2026-12-10 13:30:00",
-   "event": "Inflation Rate YoY (Nov)",
+   "event": "Inflation Rate MoM (Nov)",
    "impact": "High",
-   "previous": 3.7,
-   "estimate": 3.7,
+   "previous": 0.4,
+   "estimate": -0.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-10 13:30:00",
+   "event": "Core Inflation Rate MoM (Nov)",
+   "impact": "High",
+   "previous": 0.3,
+   "estimate": 0.2,
    "unit": "%"
   },
   {
@@ -942,13 +941,6 @@
   },
   {
    "date": "2026-12-11 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 41.6,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-11 20:30:00",
    "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
    "previous": 15.8,
@@ -962,28 +954,34 @@
    "unit": "K"
   },
   {
+   "date": "2026-12-11 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 41.6,
+   "unit": "K"
+  },
+  {
    "date": "2026-12-14 00:00:00",
    "event": "G20 Meeting",
    "impact": "High"
   },
   {
    "date": "2026-12-15 13:30:00",
-   "event": "Core PPI MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-15 13:30:00",
    "event": "NY Empire State Manufacturing Index (Dec)",
    "impact": "Medium",
-   "previous": 7.8,
-   "estimate": 6
+   "previous": 7.8
   },
   {
    "date": "2026-12-15 13:30:00",
    "event": "Producer Price Index MoM (Nov)",
    "impact": "High",
+   "previous": 0.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-15 13:30:00",
+   "event": "Core PPI MoM (Nov)",
+   "impact": "Medium",
    "previous": 0.3,
    "unit": "%"
   },
@@ -1007,6 +1005,13 @@
   },
   {
    "date": "2026-12-16 13:30:00",
+   "event": "Retail Sales Ex Autos MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.6,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-16 13:30:00",
    "event": "Retail Sales Control Group MoM (Nov)",
    "impact": "Medium",
    "previous": 0.6
@@ -1019,10 +1024,10 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales Ex Autos MoM (Nov)",
+   "date": "2026-12-16 14:15:00",
+   "event": "Industrial Production YoY (Nov)",
    "impact": "Medium",
-   "previous": 0.6,
+   "previous": 1.7,
    "unit": "%"
   },
   {
@@ -1041,16 +1046,16 @@
   },
   {
    "date": "2026-12-16 14:45:00",
-   "event": "S&P Global Composite PMI (Dec)",
-   "impact": "Medium",
-   "previous": 53.7,
+   "event": "S&P Global Services PMI (Dec)",
+   "impact": "High",
+   "previous": 53.8,
    "unit": "Points"
   },
   {
    "date": "2026-12-16 14:45:00",
-   "event": "S&P Global Services PMI (Dec)",
-   "impact": "High",
-   "previous": 53.8,
+   "event": "S&P Global Composite PMI (Dec)",
+   "impact": "Medium",
+   "previous": 53.7,
    "unit": "Points"
   },
   {
@@ -1079,6 +1084,20 @@
   },
   {
    "date": "2026-12-17 13:30:00",
+   "event": "Housing Starts (Nov)",
+   "impact": "Medium",
+   "previous": 1.309,
+   "unit": "M"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Import Prices MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
    "event": "Philadelphia Fed Manufacturing Index (Dec)",
    "impact": "Medium",
    "previous": 6.3,
@@ -1093,16 +1112,16 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Initial Jobless Claims (Dec/12)",
-   "impact": "Medium",
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Import Prices MoM (Nov)",
+   "event": "Philly Fed Employment (Dec)",
    "impact": "Medium",
    "previous": 1.1,
    "unit": "%"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Initial Jobless Claims (Dec/12)",
+   "impact": "Medium",
+   "unit": "K"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -1112,24 +1131,17 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts (Nov)",
+   "date": "2026-12-17 15:00:00",
+   "event": "Pending Home Sales YoY (Nov)",
    "impact": "Medium",
-   "previous": 1.309,
-   "unit": "M"
+   "previous": -16.7,
+   "unit": "%"
   },
   {
    "date": "2026-12-17 15:00:00",
    "event": "Pending Home Sales MoM (Nov)",
    "impact": "Medium",
    "previous": -4.7,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 15:00:00",
-   "event": "Pending Home Sales YoY (Nov)",
-   "impact": "Medium",
-   "previous": -16.7,
    "unit": "%"
   },
   {
