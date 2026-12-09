@@ -434,9 +434,25 @@ const JV_AI = {
   gemini: { nm: 'Gemini', by: 'Google', col: '#1A73E8',
     async models(k) { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(k)); if (!r.ok) throw new Error('Gemini ' + r.status); return (await r.json()).models.filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/.test(m.name)).map(m => m.name.replace(/^models\//, '')).sort().reverse(); },
     async chat(k, model, sys, user, json) { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...(json ? { generationConfig: { responseMimeType: 'application/json' } } : {}) }) }); const j = await r.json(); if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + ((j.error && j.error.message) || '')); return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join(''); } },
+  /* OpenRouter: one key, hundreds of models (Claude, GPT, Gemini, Llama, DeepSeek, Grok…), OpenAI-compatible.
+     Slots 2 and 3 reuse the first slot's key, so one OpenRouter key can seat a whole committee. */
+  openrouter: { nm: 'OpenRouter', by: 'OpenRouter', col: '#6467F2', or: 1 },
+  openrouter2: { nm: 'OpenRouter #2', by: 'OpenRouter', col: '#9333EA', or: 2 },
+  openrouter3: { nm: 'OpenRouter #3', by: 'OpenRouter', col: '#DB2777', or: 3 },
 };
+const JV_OR = {
+  async models(k) { const r = await fetch('https://openrouter.ai/api/v1/models', { headers: k ? { Authorization: 'Bearer ' + k } : {} }); if (!r.ok) throw new Error('OpenRouter ' + r.status); return (await r.json()).data.filter(m => !m.architecture || (m.architecture.output_modalities || ['text']).includes('text')).map(m => m.id).sort(); },
+  async chat(k, model, sys, user, json) {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json', 'HTTP-Referer': location.origin, 'X-Title': 'DMWP Research' },
+      body: JSON.stringify({ model, max_tokens: 3000, messages: [{ role: 'system', content: sys }, { role: 'user', content: user + (json ? '\n\nReply with the JSON object only.' : '') }], ...(json ? { response_format: { type: 'json_object' } } : {}) }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error('OpenRouter ' + r.status + ': ' + ((j.error && j.error.message) || ''));
+    const m = ((j.choices || [])[0] || {}).message || {}; return typeof m.content === 'string' ? m.content : (m.content || []).map(c => c.text || '').join(''); },
+};
+Object.values(JV_AI).forEach(a => { if (a.or) { a.models = JV_OR.models; a.chat = JV_OR.chat; } });
 const jvAiCfg = () => { WS.settings.ai = WS.settings.ai || {}; return WS.settings.ai; };
-const jvAiOn = () => { const c = jvAiCfg(); return !c.off && Object.keys(JV_AI).filter(k => c[k] && c[k].key && c[k].model && c[k].use !== false); };
+/* OpenRouter #2/#3 fall back to the first OpenRouter key */
+const jvKey = k => { const c = jvAiCfg(), x = c[k] || {}; return x.key || (JV_AI[k] && JV_AI[k].or > 1 && c.openrouter && c.openrouter.key) || ''; };
+const jvAiOn = () => { const c = jvAiCfg(); return !c.off && Object.keys(JV_AI).filter(k => c[k] && jvKey(k) && c[k].model && c[k].use !== false); };
 function jvJSON(t) { t = String(t || '').replace(/^```(?:json)?\s*|\s*```$/g, ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); return JSON.parse(a >= 0 ? t.slice(a, b + 1) : t); }
 function jvPlannerPrompt() {
   const cat = Object.entries(JV_CAT || {}).map(([ep, x]) => `${ep} | params e.g. ${JSON.stringify(x.p)} | fields: ${(x.f || []).join(', ')}`).join('\n');
@@ -528,7 +544,7 @@ async function jvAsk(q, o = {}) {
 function jvHist(q, how) { const h = LS.get('dmwp:jvhist', []).filter(x => x.q !== q); h.unshift({ q, how, at: new Date().toISOString() }); LS.set('dmwp:jvhist', h.slice(0, 40)); }
 function jvResultHTML(q, plan, how, ai) {
   const head = jvHeadline(plan);
-  const answers = ai && ai.answers ? `<div class="grid ${ai.answers.length > 1 ? 'g' + Math.min(3, ai.answers.length) : ''}">${ai.answers.map(a => `<div class="card" style="border-top:3px solid ${JV_AI[a.k].col}"><h3 style="margin:0 0 6px;color:${JV_AI[a.k].col}">${JV_AI[a.k].nm}</h3>${a.err ? `<p class="small down">${esc(a.err)}</p>` : `<div class="small" style="line-height:1.55">${esc(a.text).replace(/\n/g, '<br>')}</div>`}</div>`).join('')}</div>` : '';
+  const answers = ai && ai.answers ? `<div class="grid ${ai.answers.length > 1 ? 'g' + Math.min(3, ai.answers.length) : ''}">${ai.answers.map(a => `<div class="card" style="border-top:3px solid ${JV_AI[a.k].col}"><h3 style="margin:0 0 6px;color:${JV_AI[a.k].col}">${JV_AI[a.k].nm}${JV_AI[a.k].or ? ` <span class="tiny muted">${esc((jvAiCfg()[a.k] || {}).model || '')}</span>` : ''}</h3>${a.err ? `<p class="small down">${esc(a.err)}</p>` : `<div class="small" style="line-height:1.55">${esc(a.text).replace(/\n/g, '<br>')}</div>`}</div>`).join('')}</div>` : '';
   const notes = ai && ai.notes ? `<div class="card"><h3 style="margin:0 0 6px">Committee notes <span class="tiny muted">by ${esc(JV_AI[ai.lead].nm)}</span></h3><div class="small" style="line-height:1.55">${esc(ai.notes).replace(/\n/g, '<br>')}</div></div>` : '';
   const learned = ai && ai.rule ? `<p class="tiny muted">✓ Saved as a learned rule — your work computer can now answer questions like this without AI. <a href="#" id="jvUndo">Undo</a></p>` : '';
   const html = `<div class="card"><div class="row between" style="flex-wrap:wrap"><b>${esc(q)}</b><span class="tiny muted">Answered by: ${esc(how)}</span></div>${head ? `<p style="margin:8px 0 0;font-size:16px">${head}</p>` : ''}${learned}</div>${answers}${notes}
@@ -543,7 +559,7 @@ async function jvAskAI(q, ais) {
   status(`Asking ${ais.map(k => JV_AI[k].nm).join(', ')} to plan the data pull…`);
   const sys = jvPlannerPrompt(), T = await jvTickers(q);
   const user = `Question: ${q}\nTickers the app detected: ${T.join(', ') || 'none'}`;
-  const plans = await Promise.all(ais.map(async k => { try { return { k, plan: jvJSON(await JV_AI[k].chat(c[k].key, c[k].model, sys, user, true)) }; } catch (e) { return { k, err: e.message }; } }));
+  const plans = await Promise.all(ais.map(async k => { try { return { k, plan: jvJSON(await JV_AI[k].chat(jvKey(k), c[k].model, sys, user, true)) }; } catch (e) { return { k, err: e.message }; } }));
   // run each distinct plan; one retry per model if its plan found nothing
   status('Pulling the data from FMP…');
   const ran = [];
@@ -554,7 +570,7 @@ async function jvAskAI(q, ais) {
     await jvRun(plan);
     if (!plan.steps.some(s => s.ok)) {
       try {
-        const fix = jvJSON(await JV_AI[p.k].chat(c[p.k].key, c[p.k].model, sys, `${user}\nYour previous plan returned no data:\n${plan.steps.map(s => `${s.ep} ${JSON.stringify(s.p)} -> ${s.err || 'empty'}`).join('\n')}\nReturn a corrected plan.`, true));
+        const fix = jvJSON(await JV_AI[p.k].chat(jvKey(p.k), c[p.k].model, sys, `${user}\nYour previous plan returned no data:\n${plan.steps.map(s => `${s.ep} ${JSON.stringify(s.p)} -> ${s.err || 'empty'}`).join('\n')}\nReturn a corrected plan.`, true));
         if (fix.steps && fix.steps.length) { Object.assign(plan, { ...fix, tickers: fix.tickers || T, steps: fix.steps.slice(0, 6).map(s => ({ ...s, fields: s.fields || [] })) }); await jvRun(plan); }
       } catch (e) { }
     }
@@ -575,11 +591,11 @@ async function jvAskAI(q, ais) {
   merged.steps.forEach(x => delete x._k);
   status(`${ais.length > 1 ? 'Each AI is' : JV_AI[ais[0]].nm + ' is'} reading the data…`);
   const data = jvDataForAI(merged);
-  const answers = await Promise.all(ais.map(async k => { try { return { k, text: await JV_AI[k].chat(c[k].key, c[k].model, JV_ANSWER_SYS, `Question: ${q}\n\nDATA:\n${data}`, false) }; } catch (e) { return { k, err: e.message }; } }));
+  const answers = await Promise.all(ais.map(async k => { try { return { k, text: await JV_AI[k].chat(jvKey(k), c[k].model, JV_ANSWER_SYS, `Question: ${q}\n\nDATA:\n${data}`, false) }; } catch (e) { return { k, err: e.message }; } }));
   let notes = null; const lead = ais[0];
   const okA = answers.filter(a => a.text);
   if (okA.length > 1) {
-    try { notes = await JV_AI[lead].chat(c[lead].key, c[lead].model, 'You are the lead of a small AI investment committee. Compare the answers below to the same question from the same data. In 2–4 sentences: where they agree, any number or reading they disagree on (check against DATA), and the single best combined answer. Use only the DATA.', `Question: ${q}\n\nDATA:\n${data}\n\nANSWERS:\n${okA.map(a => `${JV_AI[a.k].nm}: ${a.text}`).join('\n\n')}`, false); } catch (e) { }
+    try { notes = await JV_AI[lead].chat(jvKey(lead), c[lead].model, 'You are the lead of a small AI investment committee. Compare the answers below to the same question from the same data. In 2–4 sentences: where they agree, any number or reading they disagree on (check against DATA), and the single best combined answer. Use only the DATA.', `Question: ${q}\n\nDATA:\n${data}\n\nANSWERS:\n${okA.map(a => `${JV_AI[a.k].nm}: ${a.text}`).join('\n\n')}`, false); } catch (e) { }
   }
   // learn: save each successful plan as a rule for the built-in index
   let rule = null; for (const g of good) { const r = jvLearn(q, g.plan, g.by); rule = rule || r; }
@@ -591,10 +607,10 @@ async function jvAskAI(q, ais) {
 function jvSettingsHTML() {
   const c = jvAiCfg();
   return `<div class="card"><h2>Ask Jeeves — AI keys <span class="tiny muted">this device only</span></h2>
-    <p class="small">Optional. With a key, Jeeves uses that AI to plan any question the built-in index doesn't know, and saves what worked as a rule that syncs to your other devices (the rules sync; keys never do). Add more than one and they plan, answer and compare notes together. Market data only.</p>
+    <p class="small">Optional. With a key, Jeeves uses that AI to plan any question the built-in index doesn't know, and saves what worked as a rule that syncs to your other devices (the rules sync; keys never do). Add more than one and they plan, answer and compare notes together. <b>OpenRouter</b> is one key for hundreds of models (e.g. <span class="tiny">anthropic/claude-…, openai/gpt-…, google/gemini-…, deepseek/…</span>) on one bill; fill #2 and #3 with different models to run a whole committee off that one key. Market data only.</p>
     <label class="small"><input type="checkbox" id="jvOff" ${c.off ? 'checked' : ''}> <b>Never use AI on this device</b> (e.g. the work computer) — built-in index and learned rules only</label>
     ${Object.entries(JV_AI).map(([k, a]) => { const x = c[k] || {}; return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="row between"><b style="color:${a.col}">${a.nm} <span class="tiny muted">${a.by}</span></b><label class="tiny"><input type="checkbox" data-use="${k}" ${x.use !== false ? 'checked' : ''}> use</label></div>
-      <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><input class="in" type="password" data-key="${k}" placeholder="${a.by} API key" value="${esc(x.key || '')}" style="flex:1;min-width:180px">
+      <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><input class="in" type="password" data-key="${k}" placeholder="${a.or > 1 ? 'uses the OpenRouter key above (or paste another)' : a.by + ' API key'}" value="${esc(x.key || '')}" style="flex:1;min-width:180px">
       <select class="in" data-model="${k}" style="max-width:240px">${x.model ? `<option>${esc(x.model)}</option>` : '<option value="">— load models —</option>'}</select><button class="btn sm" data-load="${k}">Load models</button></div><p class="tiny muted" data-msg="${k}"></p></div>`; }).join('')}
     <div class="row" style="margin-top:10px"><button class="btn pri" id="jvSave">Save AI settings</button></div></div>`;
 }
@@ -602,7 +618,7 @@ function jvSettingsWire() {
   if (!$('#jvSave')) return;
   const c = jvAiCfg();
   $$('[data-load]').forEach(b => b.onclick = async () => {
-    const k = b.dataset.load, key = $(`[data-key="${k}"]`).value.trim(), msg = $(`[data-msg="${k}"]`); if (!key) { msg.textContent = 'Paste a key first.'; return; }
+    const k = b.dataset.load, key = $(`[data-key="${k}"]`).value.trim() || (JV_AI[k].or > 1 ? (($('[data-key="openrouter"]') || {}).value || '').trim() : ''), msg = $(`[data-msg="${k}"]`); if (!key) { msg.textContent = 'Paste a key first.'; return; }
     msg.textContent = 'Loading…';
     try { const ms = await JV_AI[k].models(key); const cur = $(`[data-model="${k}"]`).value; $(`[data-model="${k}"]`).innerHTML = ms.map(m => `<option ${m === cur ? 'selected' : ''}>${esc(m)}</option>`).join(''); msg.textContent = `${ms.length} models. Pick one (a fast, inexpensive model works well for planning), then Save.`; }
     catch (e) { msg.textContent = 'Couldn\'t load models: ' + e.message; }
