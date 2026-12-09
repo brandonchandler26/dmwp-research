@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "entries": [
+  {
+   "id": "ubz1qas",
+   "kind": "universe",
+   "text": "Semiconductor tickers tracked on HL: NVDA, AVGO, MU, INTC, AMD, SMH, XLK, QQQ, SKHY, SOXL, SOXS, SNDK, SKHX, NBIS, CRWV as of 2026-12-09.",
+   "tags": [
+    "semiconductors",
+    "hyperliquid"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "[Overnight & 24/7] What stands out here?",
+   "at": "2026-12-09T11:15:49.361Z",
+   "u": 1796814949361,
+   "votes": 0,
+   "uses": 0
+  },
+  {
+   "id": "zql5zd3",
+   "kind": "tip",
+   "text": "Hyperliquid funding = hourly rate × 24 × 365; positive = longs pay shorts (bullish crowding), negative = shorts pay longs.",
+   "tags": [
+    "hyperliquid",
+    "funding"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "[Overnight & 24/7] What stands out here?",
+   "at": "2026-12-09T11:15:49.361Z",
+   "u": 1796814949361,
+   "votes": 0,
+   "uses": 0
+  },
+  {
+   "id": "urn4qcr",
+   "kind": "recipe",
+   "text": "Join pre-market movers (p2) with Hyperliquid 24/7 (p3) on ticker to spot divergences; parse 'VS LAST CLOSE' for HL vs official close.",
+   "tags": [
+    "overnight",
+    "hyperliquid",
+    "pre-market"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "[Overnight & 24/7] What stands out here?",
+   "at": "2026-12-09T11:15:49.361Z",
+   "u": 1796814949361,
+   "votes": 0,
+   "uses": 0
+  }
+ ],
+ "tomb": []
+}
