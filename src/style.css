@@ -312,11 +312,19 @@ textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inhe
 }
 header.top a.iconbtn{text-decoration:none}
 
-/* ===== "Ask about this page" pill + sheet ===== */
-.pxPill{position:fixed;right:max(14px, env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;border:1px solid var(--gold)}
+/* ===== "Ask about this page" pill + sheet =====
+   Both live in #pxLayer, a fixed layer that JS keeps on top of the *visual* viewport (pinch-zoom, keyboard), so they
+   stay in the bottom-right corner of what you see. Units inside are % of the layer, not vh. */
+.pxLayer{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none;z-index:25}
+.pxLayer > *{pointer-events:auto}
+.pxPill{position:absolute;right:max(14px, env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:10px 16px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;border:1px solid var(--gold);transition:padding .15s}
 .pxPill span{color:var(--gold)}
+.pxPill em{font-style:normal}
+.pxPill.mini{padding:0;width:44px;height:44px;justify-content:center;font-size:18px}
+.pxPill.mini em{display:none}
+@media (hover:hover){.pxPill.mini:hover{width:auto;padding:10px 16px;font-size:13px}.pxPill.mini:hover em{display:inline}}
 .pxPill[hidden]{display:none}
-.pxSheet{position:fixed;z-index:30;right:max(14px, env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px, calc(100vw - 28px));max-height:min(78vh, 900px);display:flex;flex-direction:column;background:var(--bg, #F7F6F2);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);overflow:hidden}
+.pxSheet{position:absolute;right:max(14px, env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px, calc(100% - 28px));max-height:min(calc(100% - 90px), 900px);display:flex;flex-direction:column;background:var(--bg, #F7F6F2);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);overflow:hidden}
 .pxSheet[hidden]{display:none}
 .pxHead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);cursor:default}
 .pxBody{padding:12px;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -326,7 +334,7 @@ header.top a.iconbtn{text-decoration:none}
 .pxSheet .grid.g2{grid-template-columns:minmax(0,1fr)}
 @media (max-width:900px){
   .pxPill{bottom:calc(66px + env(safe-area-inset-bottom));right:max(10px, env(safe-area-inset-right));padding:8px 13px;font-size:12px}
-  .pxSheet{left:max(6px, env(safe-area-inset-left));right:max(6px, env(safe-area-inset-right));width:auto;bottom:calc(60px + env(safe-area-inset-bottom));max-height:calc(100vh - 140px - env(safe-area-inset-bottom));max-height:calc(100dvh - 140px - env(safe-area-inset-bottom))}
+  .pxSheet{left:max(6px, env(safe-area-inset-left));right:max(6px, env(safe-area-inset-right));width:auto;bottom:calc(60px + env(safe-area-inset-bottom));max-height:calc(100% - 140px - env(safe-area-inset-bottom))}
   body.px-on main{padding-bottom:140px}
 }
-@media print{.pxPill,.pxSheet{display:none!important}}
+@media print{.pxLayer{display:none!important}}

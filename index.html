@@ -328,11 +328,19 @@ textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inhe
 }
 header.top a.iconbtn{text-decoration:none}
 
-/* ===== "Ask about this page" pill + sheet ===== */
-.pxPill{position:fixed;right:max(14px, env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 16px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;border:1px solid var(--gold)}
+/* ===== "Ask about this page" pill + sheet =====
+   Both live in #pxLayer, a fixed layer that JS keeps on top of the *visual* viewport (pinch-zoom, keyboard), so they
+   stay in the bottom-right corner of what you see. Units inside are % of the layer, not vh. */
+.pxLayer{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none;z-index:25}
+.pxLayer > *{pointer-events:auto}
+.pxPill{position:absolute;right:max(14px, env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:10px 16px;background:var(--navy);color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;border:1px solid var(--gold);transition:padding .15s}
 .pxPill span{color:var(--gold)}
+.pxPill em{font-style:normal}
+.pxPill.mini{padding:0;width:44px;height:44px;justify-content:center;font-size:18px}
+.pxPill.mini em{display:none}
+@media (hover:hover){.pxPill.mini:hover{width:auto;padding:10px 16px;font-size:13px}.pxPill.mini:hover em{display:inline}}
 .pxPill[hidden]{display:none}
-.pxSheet{position:fixed;z-index:30;right:max(14px, env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px, calc(100vw - 28px));max-height:min(78vh, 900px);display:flex;flex-direction:column;background:var(--bg, #F7F6F2);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);overflow:hidden}
+.pxSheet{position:absolute;right:max(14px, env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px, calc(100% - 28px));max-height:min(calc(100% - 90px), 900px);display:flex;flex-direction:column;background:var(--bg, #F7F6F2);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);overflow:hidden}
 .pxSheet[hidden]{display:none}
 .pxHead{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);cursor:default}
 .pxBody{padding:12px;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -342,10 +350,10 @@ header.top a.iconbtn{text-decoration:none}
 .pxSheet .grid.g2{grid-template-columns:minmax(0,1fr)}
 @media (max-width:900px){
   .pxPill{bottom:calc(66px + env(safe-area-inset-bottom));right:max(10px, env(safe-area-inset-right));padding:8px 13px;font-size:12px}
-  .pxSheet{left:max(6px, env(safe-area-inset-left));right:max(6px, env(safe-area-inset-right));width:auto;bottom:calc(60px + env(safe-area-inset-bottom));max-height:calc(100vh - 140px - env(safe-area-inset-bottom));max-height:calc(100dvh - 140px - env(safe-area-inset-bottom))}
+  .pxSheet{left:max(6px, env(safe-area-inset-left));right:max(6px, env(safe-area-inset-right));width:auto;bottom:calc(60px + env(safe-area-inset-bottom));max-height:calc(100% - 140px - env(safe-area-inset-bottom))}
   body.px-on main{padding-bottom:140px}
 }
-@media print{.pxPill,.pxSheet{display:none!important}}
+@media print{.pxLayer{display:none!important}}
 
 </style>
 </head>
@@ -378,6 +386,7 @@ header.top a.iconbtn{text-decoration:none}
     <a href="#/changes" data-v="changes"><span class="ic">⇅</span>Holdings changes</a>
     <a href="#/bonds" data-v="bonds"><span class="ic">◇</span>Bonds &amp; CDs</a>
     <a href="#/history" data-v="history"><span class="ic">⌛</span>Historical prices</a>
+    <a href="#/dod" data-v="dod"><span class="ic">⚖</span>Date-of-death valuation</a>
     <a href="#/alerts" data-v="alerts"><span class="ic">🔔</span>Alerts</a>
     <a href="#/methodology" data-v="methodology"><span class="ic">ⓘ</span>How numbers are calculated</a>
     <a href="#/settings" data-v="settings"><span class="ic">⚙</span>Settings</a>
@@ -4788,7 +4797,7 @@ async function whoHolds(el, tk) {
 
 /* ===== Historical prices · Prices on dates · Date-of-death valuation ===== */
 const actionsOf = t => cachedJSON(`data/actions/${safeT(t)}.json`);
-const HTABS = ['Price history', 'Prices on dates', 'Date-of-death valuation'];
+const HTABS = ['Price history', 'Prices on dates'];   // the date-of-death worksheet is its own page (#/dod) so it never sits next to the AI box
 const p2 = v => isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : '—';
 const usd = v => isNum(v) ? v.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '—';
 const fmtD = ds => ds ? new Date(ds + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
@@ -4799,12 +4808,17 @@ async function ensureLoaded(ts, el, retry) { const miss = ts.filter(pending); if
 async function vHistory(arg) {
   const tab = HTABS.includes(LS.get('dmwp:htab', HTABS[0])) ? LS.get('dmwp:htab', HTABS[0]) : HTABS[0];
   main().innerHTML = `<div class="row between"><h1>Historical prices</h1></div>
-    <div class="ktabs" id="hTabs" style="margin-bottom:12px">${HTABS.map(x => `<button class="${x === tab ? 'on' : ''}">${x}</button>`).join('')}</div><div id="hOut"></div>`;
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="ktabs" id="hTabs">${HTABS.map(x => `<button class="${x === tab ? 'on' : ''}">${x}</button>`).join('')}</div><a class="small" href="#/dod">Date-of-death valuation →</a></div><div id="hOut"></div>`;
   $$('#hTabs button').forEach(b => b.onclick = () => { LS.set('dmwp:htab', b.textContent); vHistory(); });
   const out = $('#hOut');
   if (tab === 'Price history') return histOne(out, arg);
-  if (tab === 'Prices on dates') return histDates(out);
-  return histDOD(out);
+  return histDates(out);
+}
+/* Date-of-death valuation: its own page, local-only, and never offered to the AI (data-noai="page") */
+async function vDOD() {
+  main().innerHTML = `<div data-noai="page"><div class="row between"><h1>Date-of-death valuation</h1><a class="small" href="#/history">← Historical prices</a></div>
+    <p class="tiny muted" style="margin-top:-4px">Saved on this device only and never synced. The AI box is turned off on this page.</p><div id="hOut"></div></div>`;
+  return histDOD($('#hOut'));
 }
 
 /* ---------- one ticker, every day ---------- */
@@ -8404,14 +8418,15 @@ THIS QUESTION IS ABOUT THE SCREEN THE ADVISOR IS LOOKING AT. Everything on that 
    Only on devices with an AI key; the work computer (AI off) never shows it. */
 
 const PX = {
-  // pages that never go to an AI: settings (keys, tokens), historical prices (date-of-death worksheet), Jeeves (own box), free-edition setup
-  BLOCK: ['settings', 'history', 'jeeves', 'setup', 'more'],
+  // pages that never go to an AI: settings (keys, tokens), the date-of-death worksheet (names, estates), Jeeves (own box), free-edition setup, the More menu.
+  // Any page can opt out with data-noai="page"; any section, column or cell with data-noai is left out of what's sent.
+  BLOCK: ['settings', 'dod', 'jeeves', 'setup', 'more'],
   last: {},   // route -> last answer html, so closing and reopening the sheet keeps it
   view() { return (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'markets'; },
-  allowed() { const c = jvAiCfg(); return !c.off && jvAiOn().length > 0 && !PX.BLOCK.includes(PX.view()) && !document.querySelector('main [data-noai]'); },
+  allowed() { const c = jvAiCfg(); return !c.off && jvAiOn().length > 0 && !PX.BLOCK.includes(PX.view()) && !document.querySelector('main [data-noai="page"]'); },
 
   /* ---------- what's on screen ---------- */
-  visible(el) { if (!el || !el.isConnected) return false; if (el.closest('details:not([open])') && !el.closest('summary')) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; },
+  visible(el) { if (!el || !el.isConnected || el.closest('[data-noai]')) return false; if (el.closest('details:not([open])') && !el.closest('summary')) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; },
   titleOf(el) {
     let n = el;
     for (let i = 0; i < 6 && n; i++) { n = n.parentElement; if (!n) break; const h = n.querySelector(':scope > h2, :scope > h3, :scope > .row h2, :scope > .row h3, :scope > b, :scope > summary'); if (h && h.textContent.trim()) return h.textContent.trim().replace(/\s+/g, ' ').slice(0, 80); }
@@ -8426,7 +8441,8 @@ const PX = {
     const body = rows.filter(r => r !== hr && !(r.cells.length && [...r.cells].every(c => c.tagName === 'TH')));
     if (!heads) { const n = Math.max(0, ...body.map(r => r.cells.length)); heads = Array.from({ length: n }, (_, i) => 'col' + (i + 1)); }
     const seen = {}; heads = heads.map(h => { seen[h] = (seen[h] || 0) + 1; return seen[h] > 1 ? h + ' ' + seen[h] : h; });
-    return body.map(r => { const o = {}; [...r.cells].forEach((c, i) => { const v = txt(c); if (v !== '' && heads[i] != null) o[heads[i]] = v; }); return o; }).filter(o => Object.keys(o).length);
+    const skip = new Set(heads.map((h, i) => /^(my )?notes?$/i.test(h) ? i : -1).filter(i => i >= 0));   // your own free-text notes never go to an AI
+    return body.map(r => { const o = {}; [...r.cells].forEach((c, i) => { if (skip.has(i) || c.closest('[data-noai]')) return; const v = txt(c); if (v !== '' && heads[i] != null) o[heads[i]] = v; }); return o; }).filter(o => Object.keys(o).length);
   },
   chart(box) {
     const ch = box.__chart, cfg = ch && ch.cfg; if (!cfg || !Array.isArray(cfg.x) || !cfg.x.length) return null;
@@ -8462,7 +8478,7 @@ const PX = {
     const kvs = $$('.kv', m).filter(PX.visible).flatMap(b => [...b.children].map(d => { const val = d.querySelector('b'); return val ? { stat: d.innerText.replace(val.innerText, '').trim(), value: val.innerText.trim(), section: PX.titleOf(b) } : null; }).filter(Boolean));
     if (kvs.length) add('Key stats on screen', kvs, null);
     // visible text, without tables/charts (already above), inputs or the sheet itself
-    const cl = m.cloneNode(true); cl.querySelectorAll('table, .chartbox, script, style, input, textarea, select, button, .tkbar, details:not([open]) > :not(summary)').forEach(n => n.remove());
+    const cl = m.cloneNode(true); cl.querySelectorAll('[data-noai], table, .chartbox, script, style, input, textarea, select, button, .tkbar, details:not([open]) > :not(summary)').forEach(n => n.remove());
     let text = cl.innerText.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+/g, ' ').trim();
     if (text.length > 12000) text = text.slice(0, 12000) + ' …(page text cut)';
     const h1 = m.querySelector('h1'), name = (h1 ? h1.innerText.trim() : v) + (arg && !/^(compare|composite)$/.test(arg) ? ` — ${arg}` : '');
@@ -8473,12 +8489,13 @@ const PX = {
   /* ---------- UI ---------- */
   mount() {
     if ($('#pxPill')) return;
-    document.body.insertAdjacentHTML('beforeend', `<button id="pxPill" class="pxPill" type="button" aria-label="Ask about this page"><span aria-hidden="true">✦</span> Ask about this page</button>
+    document.body.insertAdjacentHTML('beforeend', `<div id="pxLayer" class="pxLayer"><button id="pxPill" class="pxPill" type="button" aria-label="Ask about this page" title="Ask about this page"><span aria-hidden="true">✦</span><em> Ask about this page</em></button>
       <div id="pxSheet" class="pxSheet" role="dialog" aria-label="Ask about this page" hidden>
         <div class="pxHead"><b style="white-space:nowrap">Ask about this page</b><span class="tiny muted" id="pxWhat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn sm" id="pxMin" type="button" title="Shrink">▾</button><button class="btn sm" id="pxClose" type="button" title="Close">✕</button></div>
         <div class="pxBody"><div class="row" style="gap:8px;align-items:flex-start"><textarea class="in jaGrow" id="pxQ" rows="1" enterkeyhint="send" placeholder="What do you want to know about your data?" style="flex:1;font-size:16px"></textarea><button class="btn pri" id="pxGo" type="button">Ask</button></div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px" id="pxSug"></div>
-          <div id="pxOut" style="margin-top:8px"></div></div></div>`);
+          <div id="pxOut" style="margin-top:8px"></div></div></div></div>`);
+    PX.pinInit();
     const sheet = $('#pxSheet');
     $('#pxPill').onclick = () => PX.open();
     $('#pxClose').onclick = () => PX.close();
@@ -8488,6 +8505,22 @@ const PX = {
     $('#pxGo').onclick = () => PX.ask();
     jaWire($('#pxOut'), q => { $('#pxQ').value = q; jaGrow.fit($('#pxQ')); PX.ask(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) PX.close(); });
+  },
+  /* Keep the pill and sheet glued to what you can actually see. iOS pins position:fixed to the layout viewport, so when the
+     page is pinch-zoomed (or zoomed to fit something wide) "fixed" things slide around as you scroll. The layer follows the
+     visual viewport instead (and lifts above the keyboard). */
+  pinInit() {
+    const vv = window.visualViewport, layer = $('#pxLayer'); if (!vv || !layer) return;
+    let raf = 0;
+    const pin = () => { raf = 0; const s = vv.scale || 1;
+      layer.style.width = (vv.width * s) + 'px'; layer.style.height = (vv.height * s) + 'px';
+      layer.style.transform = `translate(${vv.offsetLeft}px, ${vv.offsetTop}px) scale(${1 / s})`; };
+    const req = () => { if (!raf) raf = requestAnimationFrame(pin); };
+    vv.addEventListener('resize', req); vv.addEventListener('scroll', req); window.addEventListener('scroll', req, { passive: true }); window.addEventListener('orientationchange', () => setTimeout(pin, 300));
+    pin();
+    // the pill shrinks to a small ✦ once you scroll, so it covers less of the page
+    const mini = () => $('#pxPill') && $('#pxPill').classList.toggle('mini', (window.scrollY || document.documentElement.scrollTop) > 120);
+    window.addEventListener('scroll', mini, { passive: true }); mini();
   },
   sync() {   // after every route
     PX.mount();
@@ -9293,7 +9326,7 @@ const FIND = [
   ['Bond / CD calculator', 'Bonds & CDs', '#/bonds', 'bond cd cusip yield to maturity calculator', {}],
   ['Historical prices', 'Historical prices', '#/history', 'price history old prices', { ls: { 'dmwp:htab': 'Price history' } }],
   ['Prices on specific dates', 'Historical prices', '#/history', 'price on date cost basis', { ls: { 'dmwp:htab': 'Prices on dates' } }],
-  ['Date-of-death valuation', 'Historical prices', '#/history', 'dod date of death step up estate valuation high low mean', { ls: { 'dmwp:htab': 'Date-of-death valuation' } }],
+  ['Date-of-death valuation', 'Date-of-death valuation', '#/dod', 'dod date of death step up estate valuation high low mean', {}],
   ['Alerts', 'Alerts', '#/alerts', 'price alerts notifications', {}],
   ['AI investment committee', 'AI investment committee', '#/committee', 'ai committee opinions', {}],
   ['Ask Jeeves (ask for any data point)', 'Ask Jeeves', '#/jeeves', 'ask question ai plain english', {}],
@@ -9371,7 +9404,7 @@ async function findAsk(q) {
 }
 
 /* ===== DMWP Research — boot + router ===== */
-const VIEWS = { overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
+const VIEWS = { dod: vDOD, overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
 const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];
 function editionNav() {

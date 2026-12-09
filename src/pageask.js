@@ -6,14 +6,15 @@
    Only on devices with an AI key; the work computer (AI off) never shows it. */
 
 const PX = {
-  // pages that never go to an AI: settings (keys, tokens), historical prices (date-of-death worksheet), Jeeves (own box), free-edition setup
-  BLOCK: ['settings', 'history', 'jeeves', 'setup', 'more'],
+  // pages that never go to an AI: settings (keys, tokens), the date-of-death worksheet (names, estates), Jeeves (own box), free-edition setup, the More menu.
+  // Any page can opt out with data-noai="page"; any section, column or cell with data-noai is left out of what's sent.
+  BLOCK: ['settings', 'dod', 'jeeves', 'setup', 'more'],
   last: {},   // route -> last answer html, so closing and reopening the sheet keeps it
   view() { return (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'markets'; },
-  allowed() { const c = jvAiCfg(); return !c.off && jvAiOn().length > 0 && !PX.BLOCK.includes(PX.view()) && !document.querySelector('main [data-noai]'); },
+  allowed() { const c = jvAiCfg(); return !c.off && jvAiOn().length > 0 && !PX.BLOCK.includes(PX.view()) && !document.querySelector('main [data-noai="page"]'); },
 
   /* ---------- what's on screen ---------- */
-  visible(el) { if (!el || !el.isConnected) return false; if (el.closest('details:not([open])') && !el.closest('summary')) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; },
+  visible(el) { if (!el || !el.isConnected || el.closest('[data-noai]')) return false; if (el.closest('details:not([open])') && !el.closest('summary')) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; },
   titleOf(el) {
     let n = el;
     for (let i = 0; i < 6 && n; i++) { n = n.parentElement; if (!n) break; const h = n.querySelector(':scope > h2, :scope > h3, :scope > .row h2, :scope > .row h3, :scope > b, :scope > summary'); if (h && h.textContent.trim()) return h.textContent.trim().replace(/\s+/g, ' ').slice(0, 80); }
@@ -28,7 +29,8 @@ const PX = {
     const body = rows.filter(r => r !== hr && !(r.cells.length && [...r.cells].every(c => c.tagName === 'TH')));
     if (!heads) { const n = Math.max(0, ...body.map(r => r.cells.length)); heads = Array.from({ length: n }, (_, i) => 'col' + (i + 1)); }
     const seen = {}; heads = heads.map(h => { seen[h] = (seen[h] || 0) + 1; return seen[h] > 1 ? h + ' ' + seen[h] : h; });
-    return body.map(r => { const o = {}; [...r.cells].forEach((c, i) => { const v = txt(c); if (v !== '' && heads[i] != null) o[heads[i]] = v; }); return o; }).filter(o => Object.keys(o).length);
+    const skip = new Set(heads.map((h, i) => /^(my )?notes?$/i.test(h) ? i : -1).filter(i => i >= 0));   // your own free-text notes never go to an AI
+    return body.map(r => { const o = {}; [...r.cells].forEach((c, i) => { if (skip.has(i) || c.closest('[data-noai]')) return; const v = txt(c); if (v !== '' && heads[i] != null) o[heads[i]] = v; }); return o; }).filter(o => Object.keys(o).length);
   },
   chart(box) {
     const ch = box.__chart, cfg = ch && ch.cfg; if (!cfg || !Array.isArray(cfg.x) || !cfg.x.length) return null;
@@ -64,7 +66,7 @@ const PX = {
     const kvs = $$('.kv', m).filter(PX.visible).flatMap(b => [...b.children].map(d => { const val = d.querySelector('b'); return val ? { stat: d.innerText.replace(val.innerText, '').trim(), value: val.innerText.trim(), section: PX.titleOf(b) } : null; }).filter(Boolean));
     if (kvs.length) add('Key stats on screen', kvs, null);
     // visible text, without tables/charts (already above), inputs or the sheet itself
-    const cl = m.cloneNode(true); cl.querySelectorAll('table, .chartbox, script, style, input, textarea, select, button, .tkbar, details:not([open]) > :not(summary)').forEach(n => n.remove());
+    const cl = m.cloneNode(true); cl.querySelectorAll('[data-noai], table, .chartbox, script, style, input, textarea, select, button, .tkbar, details:not([open]) > :not(summary)').forEach(n => n.remove());
     let text = cl.innerText.replace(/\n{3,}/g, '\n\n').replace(/[ \t]+/g, ' ').trim();
     if (text.length > 12000) text = text.slice(0, 12000) + ' …(page text cut)';
     const h1 = m.querySelector('h1'), name = (h1 ? h1.innerText.trim() : v) + (arg && !/^(compare|composite)$/.test(arg) ? ` — ${arg}` : '');
@@ -75,12 +77,13 @@ const PX = {
   /* ---------- UI ---------- */
   mount() {
     if ($('#pxPill')) return;
-    document.body.insertAdjacentHTML('beforeend', `<button id="pxPill" class="pxPill" type="button" aria-label="Ask about this page"><span aria-hidden="true">✦</span> Ask about this page</button>
+    document.body.insertAdjacentHTML('beforeend', `<div id="pxLayer" class="pxLayer"><button id="pxPill" class="pxPill" type="button" aria-label="Ask about this page" title="Ask about this page"><span aria-hidden="true">✦</span><em> Ask about this page</em></button>
       <div id="pxSheet" class="pxSheet" role="dialog" aria-label="Ask about this page" hidden>
         <div class="pxHead"><b style="white-space:nowrap">Ask about this page</b><span class="tiny muted" id="pxWhat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn sm" id="pxMin" type="button" title="Shrink">▾</button><button class="btn sm" id="pxClose" type="button" title="Close">✕</button></div>
         <div class="pxBody"><div class="row" style="gap:8px;align-items:flex-start"><textarea class="in jaGrow" id="pxQ" rows="1" enterkeyhint="send" placeholder="What do you want to know about your data?" style="flex:1;font-size:16px"></textarea><button class="btn pri" id="pxGo" type="button">Ask</button></div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px" id="pxSug"></div>
-          <div id="pxOut" style="margin-top:8px"></div></div></div>`);
+          <div id="pxOut" style="margin-top:8px"></div></div></div></div>`);
+    PX.pinInit();
     const sheet = $('#pxSheet');
     $('#pxPill').onclick = () => PX.open();
     $('#pxClose').onclick = () => PX.close();
@@ -90,6 +93,22 @@ const PX = {
     $('#pxGo').onclick = () => PX.ask();
     jaWire($('#pxOut'), q => { $('#pxQ').value = q; jaGrow.fit($('#pxQ')); PX.ask(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) PX.close(); });
+  },
+  /* Keep the pill and sheet glued to what you can actually see. iOS pins position:fixed to the layout viewport, so when the
+     page is pinch-zoomed (or zoomed to fit something wide) "fixed" things slide around as you scroll. The layer follows the
+     visual viewport instead (and lifts above the keyboard). */
+  pinInit() {
+    const vv = window.visualViewport, layer = $('#pxLayer'); if (!vv || !layer) return;
+    let raf = 0;
+    const pin = () => { raf = 0; const s = vv.scale || 1;
+      layer.style.width = (vv.width * s) + 'px'; layer.style.height = (vv.height * s) + 'px';
+      layer.style.transform = `translate(${vv.offsetLeft}px, ${vv.offsetTop}px) scale(${1 / s})`; };
+    const req = () => { if (!raf) raf = requestAnimationFrame(pin); };
+    vv.addEventListener('resize', req); vv.addEventListener('scroll', req); window.addEventListener('scroll', req, { passive: true }); window.addEventListener('orientationchange', () => setTimeout(pin, 300));
+    pin();
+    // the pill shrinks to a small ✦ once you scroll, so it covers less of the page
+    const mini = () => $('#pxPill') && $('#pxPill').classList.toggle('mini', (window.scrollY || document.documentElement.scrollTop) > 120);
+    window.addEventListener('scroll', mini, { passive: true }); mini();
   },
   sync() {   // after every route
     PX.mount();

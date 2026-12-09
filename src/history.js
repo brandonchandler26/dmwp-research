@@ -1,6 +1,6 @@
 /* ===== Historical prices · Prices on dates · Date-of-death valuation ===== */
 const actionsOf = t => cachedJSON(`data/actions/${safeT(t)}.json`);
-const HTABS = ['Price history', 'Prices on dates', 'Date-of-death valuation'];
+const HTABS = ['Price history', 'Prices on dates'];   // the date-of-death worksheet is its own page (#/dod) so it never sits next to the AI box
 const p2 = v => isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : '—';
 const usd = v => isNum(v) ? v.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '—';
 const fmtD = ds => ds ? new Date(ds + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
@@ -11,12 +11,17 @@ async function ensureLoaded(ts, el, retry) { const miss = ts.filter(pending); if
 async function vHistory(arg) {
   const tab = HTABS.includes(LS.get('dmwp:htab', HTABS[0])) ? LS.get('dmwp:htab', HTABS[0]) : HTABS[0];
   main().innerHTML = `<div class="row between"><h1>Historical prices</h1></div>
-    <div class="ktabs" id="hTabs" style="margin-bottom:12px">${HTABS.map(x => `<button class="${x === tab ? 'on' : ''}">${x}</button>`).join('')}</div><div id="hOut"></div>`;
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="ktabs" id="hTabs">${HTABS.map(x => `<button class="${x === tab ? 'on' : ''}">${x}</button>`).join('')}</div><a class="small" href="#/dod">Date-of-death valuation →</a></div><div id="hOut"></div>`;
   $$('#hTabs button').forEach(b => b.onclick = () => { LS.set('dmwp:htab', b.textContent); vHistory(); });
   const out = $('#hOut');
   if (tab === 'Price history') return histOne(out, arg);
-  if (tab === 'Prices on dates') return histDates(out);
-  return histDOD(out);
+  return histDates(out);
+}
+/* Date-of-death valuation: its own page, local-only, and never offered to the AI (data-noai="page") */
+async function vDOD() {
+  main().innerHTML = `<div data-noai="page"><div class="row between"><h1>Date-of-death valuation</h1><a class="small" href="#/history">← Historical prices</a></div>
+    <p class="tiny muted" style="margin-top:-4px">Saved on this device only and never synced. The AI box is turned off on this page.</p><div id="hOut"></div></div>`;
+  return histDOD($('#hOut'));
 }
 
 /* ---------- one ticker, every day ---------- */

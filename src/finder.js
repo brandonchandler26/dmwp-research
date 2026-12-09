@@ -93,7 +93,7 @@ const FIND = [
   ['Bond / CD calculator', 'Bonds & CDs', '#/bonds', 'bond cd cusip yield to maturity calculator', {}],
   ['Historical prices', 'Historical prices', '#/history', 'price history old prices', { ls: { 'dmwp:htab': 'Price history' } }],
   ['Prices on specific dates', 'Historical prices', '#/history', 'price on date cost basis', { ls: { 'dmwp:htab': 'Prices on dates' } }],
-  ['Date-of-death valuation', 'Historical prices', '#/history', 'dod date of death step up estate valuation high low mean', { ls: { 'dmwp:htab': 'Date-of-death valuation' } }],
+  ['Date-of-death valuation', 'Date-of-death valuation', '#/dod', 'dod date of death step up estate valuation high low mean', {}],
   ['Alerts', 'Alerts', '#/alerts', 'price alerts notifications', {}],
   ['AI investment committee', 'AI investment committee', '#/committee', 'ai committee opinions', {}],
   ['Ask Jeeves (ask for any data point)', 'Ask Jeeves', '#/jeeves', 'ask question ai plain english', {}],
