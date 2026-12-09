@@ -156,3 +156,12 @@ document.addEventListener('keydown', e => {
   if (typing && !(e.metaKey || e.ctrlKey)) return;
   e.preventDefault(); location.hash = '#/settings';
 });
+
+/* narrow phones: ⌕ opens the search across the header; it closes when you leave the box empty or pick a result */
+(() => {
+  const btn = document.getElementById('sBtn'), hdr = document.querySelector('header.top'), inp = document.getElementById('gsearch');
+  if (!btn || !hdr || !inp) return;
+  btn.onclick = () => { hdr.classList.add('srch'); inp.focus(); };
+  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) hdr.classList.remove('srch'); }, 150));
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') { inp.value = ''; inp.blur(); } });
+})();

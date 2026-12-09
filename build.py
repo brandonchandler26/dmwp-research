@@ -14,7 +14,7 @@ js = js.replace("/*EDITION*/'full'", json.dumps(EDITION))
 if EDITION == "free":
     js = (src / "seal.js").read_text() + "\n" + js            # encrypts the user's keys into their own repo's Actions secrets
     # generic branding: same colors, no firm name, no tagline
-    for a, b in [('<b class="bfull">Defining Moments</b><b class="bshort">DMWP</b><span class="bsub">Research</span>', '<b class="bfull">Research Terminal</b><b class="bshort">Research</b>'),
+    for a, b in [('<span class="bwm">/*WORDMARK*/</span>', '<b class="bfull">Research Terminal</b><b class="bshort">Research</b>'),
                  ('content="DMWP Research"', 'content="Research"'), ("<title>DMWP Research</title>", "<title>Research Terminal</title>")]:
         assert a in html, a
         html = html.replace(a, b)
@@ -42,6 +42,8 @@ def jeeves_catalog():
         cat[ep] = {"p": {k: v for k, v in (r.get("params") or {}).items()}, "f": [f for f in (r.get("fields") or []) if isinstance(f, str)][:70]}
     return cat
 js = js.replace("/*JVCAT*/null", json.dumps(jeeves_catalog(), separators=(",", ":")))
+# brand wordmark (Defining Moments Wealth Planners, white), inlined so the page stays one file
+html = html.replace("/*WORDMARK*/", (Path(__file__).parent / "icons" / "wordmark.svg").read_text().strip())
 html = html.replace("/*CSS*/", css).replace("/*JS*/", js)
 (Path(__file__).parent / "index.html").write_text(html)
 print(f"index.html ({EDITION} edition): {len(html) / 1024:.0f} KB")

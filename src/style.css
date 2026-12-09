@@ -288,3 +288,26 @@ nav.bottom a[data-v="settings"] .syncdot{position:absolute;top:-2px;right:-8px}
 }
 @media (max-width:380px){nav.bottom a{font-size:9px}}
 textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inherit;overflow-y:hidden}
+
+/* brand wordmark (traced from the DMWP logo, white) */
+.brand{align-items:center}
+.bwm{display:block;line-height:0}
+.bwm svg{height:38px;width:auto;display:block}
+@media (max-width:900px){.bwm svg{height:32px}}
+@media (max-width:480px){.bwm svg{height:29px}}
+/* narrow phones: search collapses to ⌕ and opens across the header */
+.sbtn{display:none!important}
+@media (max-width:480px){
+  header.top .search{flex:1;min-width:0}
+  header.top:not(.srch) .search{display:none}
+  header.top:not(.srch) .sbtn{display:inline-flex!important;margin-left:auto}
+  header.top.srch > :not(.search){display:none!important}
+  header.top.srch .search{display:block;margin-left:0}
+}
+@media (max-width:400px){
+  header.top{gap:4px}
+  header.top .iconbtn{min-width:36px}
+  .bwm svg{height:26px}
+  .modebadge{font-size:9px;letter-spacing:.04em;padding:3px 6px}
+}
+header.top a.iconbtn{text-decoration:none}
