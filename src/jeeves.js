@@ -427,7 +427,7 @@ function jvHeadline(plan) {
 const JV_AI = {
   claude: { nm: 'Claude', by: 'Anthropic', col: '#C2410C',
     async models(k) { const r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } }); if (!r.ok) throw new Error('Anthropic ' + r.status); return (await r.json()).data.map(m => m.id); },
-    async chat(k, model, sys, user, json) { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' }, body: JSON.stringify({ model, max_tokens: 3000, system: sys, messages: [{ role: 'user', content: user + (json ? '\n\nReply with the JSON object only.' : '') }] }) }); const j = await r.json(); if (!r.ok) throw new Error('Anthropic ' + r.status + ': ' + ((j.error && j.error.message) || '')); return (j.content || []).map(c => c.text || '').join(''); } },
+    async chat(k, model, sys, user, json) { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' }, body: JSON.stringify({ model, max_tokens: 8000, system: sys, messages: [{ role: 'user', content: user + (json ? '\n\nReply with the JSON object only.' : '') }] }) }); const j = await r.json(); if (!r.ok) throw new Error('Anthropic ' + r.status + ': ' + ((j.error && j.error.message) || '')); return (j.content || []).map(c => c.text || '').join(''); } },
   gpt: { nm: 'ChatGPT', by: 'OpenAI', col: '#10A37F',
     async models(k) { const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + k } }); if (!r.ok) throw new Error('OpenAI ' + r.status); return (await r.json()).data.map(m => m.id).filter(id => /^(gpt|o\d|chatgpt)/.test(id) && !/audio|realtime|image|tts|transcribe|search|embedding/.test(id)).sort().reverse(); },
     async chat(k, model, sys, user, json) { const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], ...(json ? { response_format: { type: 'json_object' } } : {}) }) }); const j = await r.json(); if (!r.ok) throw new Error('OpenAI ' + r.status + ': ' + ((j.error && j.error.message) || '')); return j.choices[0].message.content || ''; } },
@@ -444,7 +444,7 @@ const JV_AI = {
 const JV_OR = {
   async models(k) { const r = await fetch('https://openrouter.ai/api/v1/models', { headers: k ? { Authorization: 'Bearer ' + k } : {} }); if (!r.ok) throw new Error('OpenRouter ' + r.status); return (await r.json()).data.filter(m => !m.architecture || (m.architecture.output_modalities || ['text']).includes('text')).map(m => m.id).sort(); },
   async chat(k, model, sys, user, json) {
-    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json', 'HTTP-Referer': location.origin, 'X-Title': 'DMWP Research' },
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json', 'HTTP-Referer': location.origin, 'X-Title': document.title || 'Research' },
       body: JSON.stringify({ model, max_tokens: 16000, messages: [{ role: 'system', content: sys }, { role: 'user', content: user + (json ? '\n\nReply with the JSON object only.' : '') }], ...(json ? { response_format: { type: 'json_object' } } : {}) }) });
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error('OpenRouter ' + r.status + ': ' + ((j.error && j.error.message) || ''));
     const m = ((j.choices || [])[0] || {}).message || {}; return typeof m.content === 'string' ? m.content : (m.content || []).map(c => c.text || '').join(''); },
@@ -455,22 +455,6 @@ const jvAiCfg = () => { WS.settings.ai = WS.settings.ai || {}; return WS.setting
 const jvKey = k => { const c = jvAiCfg(), x = c[k] || {}; return x.key || (JV_AI[k] && JV_AI[k].or > 1 && c.openrouter && c.openrouter.key) || ''; };
 const jvAiOn = () => { const c = jvAiCfg(); return !c.off && Object.keys(JV_AI).filter(k => c[k] && jvKey(k) && c[k].model && c[k].use !== false); };
 function jvJSON(t) { t = String(t || '').replace(/^```(?:json)?\s*|\s*```$/g, ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); return JSON.parse(a >= 0 ? t.slice(a, b + 1) : t); }
-function jvPlannerPrompt() {
-  const cat = Object.entries(JV_CAT || {}).map(([ep, x]) => `${ep} | params e.g. ${JSON.stringify(x.p)} | fields: ${(x.f || []).join(', ')}`).join('\n');
-  return `You turn a financial-markets question into a data-retrieval plan against the Financial Modeling Prep "stable" API. You never answer from memory; the app fetches the data.
-Today is ${new Date().toISOString().slice(0, 10)}. Market data only.
-Return ONE JSON object: {"title": short title, "tickers": [symbols in the order they appear in the question], "steps": [{"ep": endpoint, "p": {params}, "fields": [fields to show, or [] for all], "label": short label, "filter": {"year": n, "quarter": n, "keyword": "words", "last": n} (optional), "list": max rows (optional), "sources": "filings" for income/balance/cash-flow/key-metrics/ratios rows so the app links each row's 10-K/10-Q}]}.
-Use at most 6 steps. Prefer the fewest calls that fully answer the question. Use real ticker symbols (indexes: ^GSPC, ^IXIC, ^DJI, ^VIX, ^TNX). For statements use "period": "annual" or "quarter" and a "limit". For a transcript question use ep "transcript" with p {"symbol"} and filter {"keyword", "year", "quarter"}. For "all filings" use ep "filings" with p {"symbol"}. For forward P/E use ep "fpe" with p {"symbol"}. Dates are YYYY-MM-DD.
-If the API cannot answer, return {"title": "...", "tickers": [], "steps": [], "why": "what's missing"}.
-Endpoints this subscription has (params are examples; fields are what comes back):
-${cat}
-Also available: ratios (annual ratios history: params symbol, period, limit), key-metrics (annual/quarter history).`;
-}
-const JV_ANSWER_SYS = `You are Ask Jeeves inside an advisor's market-research tool. Answer the question ONLY from the DATA provided (fetched from Financial Modeling Prep and SEC filings). Never use outside knowledge for numbers. Cite the step number like [1] after each figure. If the data doesn't answer part of the question, say so plainly. 2–6 sentences, plain English, no investment advice, no hedging filler.`;
-function jvDataForAI(plan) {
-  return plan.steps.map((s, i) => `[${i + 1}] ${s.label || s.ep} — ${s.ok ? `${s.via || 'FMP'} ${s.ep} ${JSON.stringify(s.p)}\n${JSON.stringify((s.rows || []).slice(0, 30).map(r => { const { _src, ...x } = r; return _src ? { ...x, primarySource: _src.form } : x; }))}` : 'NO DATA: ' + (s.err || 'empty')}`).join('\n\n').slice(0, 60000);
-}
-
 /* ---------- page ---------- */
 const JV = { busy: false };
 /* quick buttons: the data point is built in, the ticker is whatever's typed in the Ticker box (one or several) */
@@ -484,15 +468,17 @@ const JV_BTNS = [
 ];
 const JV_MKT_BTNS = [['Treasury yields', 'treasury yields'], ['Inflation', 'inflation rate'], ['Unemployment', 'unemployment rate'], ['Fed funds', 'fed funds rate'], ['Jobless claims', 'jobless claims'], ['Recession odds', 'recession probability'], ['Equity risk premium', 'equity risk premium'], ['Sector P/E', 'sector p/e'], ['Sectors today', 'sector performance'], ['Gainers', 'top gainers'], ['Losers', 'top losers'], ['Earnings this week', 'earnings this week'], ['Economic calendar', 'economic calendar'], ['IPOs', 'ipos coming'], ['VIX', 'VIX'], ['S&P 500', 'S&P 500']];
 function vJeeves() {
-  const on = jvAiOn(), c = jvAiCfg(), hist = LS.get('dmwp:jvhist', []);
+  const on = jvAiOn(), c = jvAiCfg(), hist = LS.get('dmwp:jvhist', []), runs = LS.get('dmwp:jvruns', []);
   main().innerHTML = `<div class="row between"><h1>Ask Jeeves</h1><span class="small muted">${c.off ? '<b>Built-in index only</b> — AI is turned off on this device' : on.length ? `AI on this device: ${on.map(k => `<b style="color:${JV_AI[k].col}">${JV_AI[k].nm}</b>`).join(' · ')}` : '<b>Built-in index</b> (no AI keys on this device)'} · ${(WS.jeeves || []).length} learned rules</span></div>
-  <p class="small muted" style="margin-top:-6px">Ask for any market data point in plain English, or type a ticker and tap a button. Numbers come straight from FMP, with links to the 10-K/10-Q, transcript or release they came from. Market data only.</p>
-  <div class="card"><div class="row" style="gap:8px"><input class="in" id="jvQ" placeholder="Ask anything, e.g. how has free cash flow trended vs. buybacks?" style="flex:1;font-size:16px" autocomplete="off"><button class="btn pri" id="jvGo">Ask</button></div>
-    ${on.length && !c.off ? `<div class="row small" style="gap:12px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="jvIdx"> Built-in index only for this question</label>${on.length > 1 ? `<span class="muted">${on.length} AIs will plan, answer from the same data, and compare notes</span>` : ''}</div>` : ''}</div>
+  <p class="small muted" style="margin-top:4px">${on.length && !c.off ? 'Ask anything — the AI researches it in rounds: pulls FMP data, runs its own math on the full datasets, and writes it up with tables and charts. Every figure cites the data it came from. It learns as it goes (Jeeves memory).' : 'Ask for any market data point in plain English, or type a ticker and tap a button.'} Numbers come straight from FMP, with links to the 10-K/10-Q, transcript or release they came from. Market data only.</p>
+  <div class="card"><div class="row" style="gap:8px"><input class="in" id="jvQ" placeholder="${on.length && !c.off ? 'Ask anything, e.g. which stocks do the active large-cap growth ETFs share, and what\'s driving them this year?' : 'Ask anything, e.g. how has free cash flow trended vs. buybacks?'}" style="flex:1;font-size:16px" autocomplete="off"><button class="btn pri" id="jvGo">Ask</button></div>
+    ${on.length && !c.off ? `<div class="row small" style="gap:12px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="jvIdx"> Built-in index only for this question</label><span class="muted">${on.length > 1 ? `${on.length} AIs research it side by side, then compare notes` : `${esc(jaName(on[0]))} researches it`} · up to ${jaCfg().rounds} rounds</span></div>` : ''}</div>
+  <div id="jvOut"></div>
   <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>Ticker</b><input class="in" id="jvT" placeholder="e.g. NVDA  or  NVDA, AMD, AVGO" value="${esc(LS.get('dmwp:jvT', ''))}" autocapitalize="characters" autocomplete="off" style="width:240px;font-size:16px"><span class="tiny muted">Tap any button to pull that data for the ticker(s) — or use the ticker in your own question above. Several tickers = a comparison.</span></div>
     ${JV_BTNS.map(([g, bs]) => `<div style="margin-top:10px"><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">${esc(g)}</div><div class="row" style="gap:6px;flex-wrap:wrap">${bs.map(([l, ph]) => `<button class="chip" data-ph="${esc(ph)}">${esc(l)}</button>`).join('')}</div></div>`).join('')}
     <div style="margin-top:12px"><div class="tiny muted" style="text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Market-wide (no ticker needed)</div><div class="row" style="gap:6px;flex-wrap:wrap">${JV_MKT_BTNS.map(([l, ph]) => `<button class="chip" data-mq="${esc(ph)}">${esc(l)}</button>`).join('')}</div></div></div>
-  <div id="jvOut"></div>
+  ${runs.length ? `<details class="card"><summary class="small"><b>Saved analyses (${runs.length})</b> <span class="muted">— the last AI research results on this device, reopen without re-running</span></summary>${runs.map((r, i) => `<div class="small" style="padding:4px 0"><a href="#" data-run="${i}">${esc(r.q)}</a> <span class="tiny muted">${esc(String(r.at).slice(0, 16).replace('T', ' '))}</span></div>`).join('')}</details>` : ''}
+  <details class="card" id="jaMem"><summary class="small"><b>Jeeves memory (<span id="jaMemN">${((JM.file || LS.get('dmwp:jvmem', null) || { entries: [] }).entries || []).length}</span> lessons)</b> <span class="muted">— what the AIs learned from earlier questions, plus your corrections; shared through GitHub with every device and every model</span></summary><p class="tiny muted">Stored in <code>memory/jeeves.json</code> in your repo, which is <b>public</b> — lessons are market methods only (no numbers as facts, nothing about people or clients; entries that look personal are blocked). Delete anything you don't want.</p><div id="jaMemList"></div></details>
   ${hist.length ? `<details class="card"><summary class="small"><b>Recent questions</b></summary>${hist.slice(0, 20).map(h => `<div class="small" style="padding:4px 0"><a href="#" data-hq="${esc(h.q)}">${esc(h.q)}</a> <span class="tiny muted">${esc(h.how)} · ${esc(String(h.at).slice(0, 16).replace('T', ' '))}</span></div>`).join('')}</details>` : ''}
   <details class="card" id="jvRules"><summary class="small"><b>Learned rules (${(WS.jeeves || []).length})</b> <span class="muted">— questions an AI answered on your personal computer, saved so the built-in index can answer them anywhere</span></summary><div id="jvRuleList"></div></details>`;
   const ask = () => { const q = $('#jvQ').value.trim(); if (q) jvAsk(q, { indexOnly: $('#jvIdx') && $('#jvIdx').checked }); };
@@ -501,11 +487,15 @@ function vJeeves() {
   $('#jvT').oninput = () => LS.set('dmwp:jvT', $('#jvT').value);
   $$('[data-ph]').forEach(b => b.onclick = () => {
     const T = tick(); if (!T.length) { $('#jvT').focus(); toast('Type a ticker first'); return; }
-    const q = `${T.map(t => '$' + t).join(' ')} ${b.dataset.ph}`.trim(); $('#jvQ').value = q; jvAsk(q, { indexOnly: true });
+    const q = `${T.map(t => '$' + t).join(' ')} ${b.dataset.ph}`.trim(); $('#jvQ').value = q; jvAsk(q, { quick: true });
   });
-  $$('[data-mq]').forEach(b => b.onclick = () => { $('#jvQ').value = b.dataset.mq; jvAsk(b.dataset.mq, { indexOnly: true }); });
+  $$('[data-mq]').forEach(b => b.onclick = () => { $('#jvQ').value = b.dataset.mq; jvAsk(b.dataset.mq, { quick: true }); });
   $$('[data-hq]').forEach(a => a.onclick = e => { e.preventDefault(); $('#jvQ').value = a.dataset.hq; ask(); });
   $('#jvRules').ontoggle = () => jvDrawRules();
+  $('#jaMem').ontoggle = () => { if ($('#jaMem').open) { jaMemWire(); JM.load(true).then(() => { jaMemWire(); const n = $('#jaMemN'); if (n) n.textContent = JM.file.entries.length; }); } };
+  $$('[data-run]').forEach(a => a.onclick = e => { e.preventDefault(); const r = runs[+a.dataset.run]; if (!r) return; $('#jvQ').value = r.q; $('#jvOut').innerHTML = `<p class="tiny muted">Saved analysis from ${esc(String(r.at).slice(0, 16).replace('T', ' '))} — ask again for fresh data.</p>` + r.html; $('#jvOut').scrollIntoView({ behavior: 'smooth' }); });
+  jaWire();
+  if (on.length && !c.off) JM.load().then(() => { const n = $('#jaMemN'); if (n) n.textContent = JM.file.entries.length; }).catch(() => { });
 }
 function jvDrawRules() {
   const el = $('#jvRuleList'); if (!el) return;
@@ -520,15 +510,15 @@ async function jvAsk(q, o = {}) {
   const ais = o.indexOnly ? [] : jvAiOn(); let plan = null, how = '';
   try {
     // 1) learned rule (strong match) -> 2) built-in index -> 3) AI -> 4) weaker learned match -> 5) overview fallback
-    if (o.forceAI && ais.length) return await jvAskAI(q, ais);
+    // with an AI on this device, every typed question goes to the research agent; buttons and "index only" stay instant and free
+    if (ais.length && (o.forceAI || !o.quick)) return await jaAsk(q, ais);
     plan = await jvLearned(q, 0.8);
     if (plan) how = `learned rule (${Math.round(plan.sim * 100)}% match)`;
     // with an AI available, analytical or multi-part questions go to the AI; quick lookups stay on the free index
-    if (!plan && ais.length && (jvNorm(q, await jvTickers(q)).filter(w => !/^\{/.test(w)).length > 5 || /\b(why|trend(ed|ing)?|versus|vs\.?|against|relative|explain|over time|correlat|impact|driv(e|en|ing)|outlook|guidance|risk)\b/i.test(q))) return await jvAskAI(q, ais);
     let fb = null;
     if (!plan) { const p = await jvIndexPlan(q); if (p && p.steps.length) { if (p.fallback) fb = p; else { plan = p; how = 'built-in index'; } } }
     if (plan) { await jvRun(plan); if (!plan.steps.some(s => s.ok) && ais.length) plan = null; }   // understood but found nothing: let the AI try
-    if (!plan && ais.length) return await jvAskAI(q, ais);
+    if (!plan && ais.length) return await jaAsk(q, ais);
     if (!plan) { plan = await jvLearned(q, 0.55); if (plan) { how = `learned rule (${Math.round(plan.sim * 100)}% match)`; await jvRun(plan); } }
     if (!plan && fb) { plan = fb; how = 'built-in index (overview — the specific data point wasn\'t recognized)'; await jvRun(plan); }
     if (!plan) {
@@ -536,7 +526,7 @@ async function jvAsk(q, o = {}) {
       out.innerHTML = `<div class="card"><p><b>Jeeves didn't recognize that yet.</b> ${T.length ? `I found ${T.map(esc).join(', ')} but not which data point you want.` : 'Name a company or ticker, or ask about yields, inflation, sectors, earnings dates or index levels.'}</p><p class="small muted">Try wording like the examples above. ${jvAiCfg().off ? '' : 'On a device with an AI key, Jeeves can answer this and save it as a rule your work computer will use.'}</p></div>`;
       jvHist(q, 'not recognized'); return;
     }
-    out.innerHTML = jvResultHTML(q, plan, how, null) + (ais.length ? `<p class="small"><button class="btn sm" id="jvAskAI">Ask ${ais.map(k => JV_AI[k].nm).join(' + ')} instead</button></p>` : '');
+    out.innerHTML = jvResultHTML(q, plan, how, null) + (ais.length ? `<p class="small"><button class="btn sm" id="jvAskAI">Research this with ${ais.map(jaName).join(' + ')}</button></p>` : '');
     if ($('#jvAskAI')) $('#jvAskAI').onclick = () => { JV.busy = false; jvAsk(q, { forceAI: true }); };
     jvHist(q, how);
   } catch (e) { console.error(e); out.innerHTML = `<div class="notice warn">Something went wrong: ${esc(e.message)}</div>`; }
@@ -554,56 +544,6 @@ function jvResultHTML(q, plan, how, ai) {
   if (ai && ai.rule) setTimeout(() => { const u = $('#jvUndo'); if (u) u.onclick = e => { e.preventDefault(); WS.jeeves = (WS.jeeves || []).filter(r => r.id !== ai.rule.id); saveWS(); u.parentElement.textContent = 'Rule removed.'; }; }, 0);
   return html;
 }
-async function jvAskAI(q, ais) {
-  const out = $('#jvOut'), c = jvAiCfg();
-  const status = m => { out.innerHTML = `<div class="card"><p class="muted small">${m}</p></div>`; };
-  status(`Asking ${ais.map(k => JV_AI[k].nm).join(', ')} to plan the data pull…`);
-  const sys = jvPlannerPrompt(), T = await jvTickers(q);
-  const user = `Question: ${q}\nTickers the app detected: ${T.join(', ') || 'none'}`;
-  const plans = await Promise.all(ais.map(async k => { try { return { k, plan: jvJSON(await JV_AI[k].chat(jvKey(k), c[k].model, sys, user, true)) }; } catch (e) { return { k, err: e.message }; } }));
-  // run each distinct plan; one retry per model if its plan found nothing
-  status('Pulling the data from FMP…');
-  const ran = [];
-  for (const p of plans.filter(p => p.plan && Array.isArray(p.plan.steps) && p.plan.steps.length)) {
-    const sig = JSON.stringify(p.plan.steps.map(s => [s.ep, s.p]));
-    const same = ran.find(r => r.sig === sig); if (same) { same.by.push(p.k); continue; }
-    const plan = { ...p.plan, tickers: p.plan.tickers || T, steps: p.plan.steps.slice(0, 6).map(s => ({ ...s, fields: s.fields || [] })) };
-    await jvRun(plan);
-    if (!plan.steps.some(s => s.ok)) {
-      try {
-        const fix = jvJSON(await JV_AI[p.k].chat(jvKey(p.k), c[p.k].model, sys, `${user}\nYour previous plan returned no data:\n${plan.steps.map(s => `${s.ep} ${JSON.stringify(s.p)} -> ${s.err || 'empty'}`).join('\n')}\nReturn a corrected plan.`, true));
-        if (fix.steps && fix.steps.length) { Object.assign(plan, { ...fix, tickers: fix.tickers || T, steps: fix.steps.slice(0, 6).map(s => ({ ...s, fields: s.fields || [] })) }); await jvRun(plan); }
-      } catch (e) { }
-    }
-    ran.push({ sig, by: [p.k], plan });
-  }
-  const good = ran.filter(r => r.plan.steps.some(s => s.ok));
-  if (!good.length) {
-    const why = plans.map(p => `<b>${JV_AI[p.k].nm}:</b> ${esc(p.err || (p.plan && p.plan.why) || 'its plan found no data')}`).join('<br>');
-    out.innerHTML = `<div class="card"><p><b>No data found for that.</b></p><p class="small">${why}</p></div>`; jvHist(q, 'AI: no data'); JV.busy = false; return;
-  }
-  // merge every successful step into one plan the models answer from
-  const merged = { title: good[0].plan.title, tickers: good[0].plan.tickers, steps: [] };
-  for (const g of good) for (const s of g.plan.steps) {   // same endpoint + company + period from two models: keep the one with more rows
-    const { limit, ...pp } = s.p || {}, k = JSON.stringify([s.ep, pp, s.filter || {}]);
-    const i = merged.steps.findIndex(x => x._k === k);
-    if (i < 0) merged.steps.push({ ...s, _k: k }); else if ((s.rows || []).length > (merged.steps[i].rows || []).length) merged.steps[i] = { ...s, _k: k };
-  }
-  merged.steps.forEach(x => delete x._k);
-  status(`${ais.length > 1 ? 'Each AI is' : JV_AI[ais[0]].nm + ' is'} reading the data…`);
-  const data = jvDataForAI(merged);
-  const answers = await Promise.all(ais.map(async k => { try { return { k, text: await JV_AI[k].chat(jvKey(k), c[k].model, JV_ANSWER_SYS, `Question: ${q}\n\nDATA:\n${data}`, false) }; } catch (e) { return { k, err: e.message }; } }));
-  let notes = null; const lead = ais[0];
-  const okA = answers.filter(a => a.text);
-  if (okA.length > 1) {
-    try { notes = await JV_AI[lead].chat(jvKey(lead), c[lead].model, 'You are the lead of a small AI investment committee. Compare the answers below to the same question from the same data. In 2–4 sentences: where they agree, any number or reading they disagree on (check against DATA), and the single best combined answer. Use only the DATA.', `Question: ${q}\n\nDATA:\n${data}\n\nANSWERS:\n${okA.map(a => `${JV_AI[a.k].nm}: ${a.text}`).join('\n\n')}`, false); } catch (e) { }
-  }
-  // learn: save each successful plan as a rule for the built-in index
-  let rule = null; for (const g of good) { const r = jvLearn(q, g.plan, g.by); rule = rule || r; }
-  out.innerHTML = jvResultHTML(q, merged, `AI — ${ais.map(k => JV_AI[k].nm).join(', ')}`, { answers, notes, lead, rule });
-  jvHist(q, 'AI'); JV.busy = false;
-}
-
 /* ---------- settings card (AI keys: this device only) ---------- */
 function jvSettingsHTML() {
   const c = jvAiCfg();
@@ -613,6 +553,10 @@ function jvSettingsHTML() {
     ${Object.entries(JV_AI).map(([k, a]) => { const x = c[k] || {}; return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="row between"><b style="color:${a.col}">${a.nm} <span class="tiny muted">${a.by}</span></b><label class="tiny"><input type="checkbox" data-use="${k}" ${x.use !== false ? 'checked' : ''}> use</label></div>
       <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><input class="in" type="password" data-key="${k}" placeholder="${a.or > 1 ? 'uses the OpenRouter key above (or paste another)' : a.by + ' API key'}" value="${esc(x.key || '')}" style="flex:1;min-width:180px">
       <select class="in" data-model="${k}" style="max-width:240px">${x.model ? `<option>${esc(x.model)}</option>` : '<option value="">— load models —</option>'}</select><button class="btn sm" data-load="${k}">Load models</button></div><p class="tiny muted" data-msg="${k}"></p></div>`; }).join('')}
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>Research agent</b>
+      <div class="row small" style="gap:10px;margin-top:6px;flex-wrap:wrap;align-items:center"><label>Max rounds per question <input class="in" type="number" id="jaRounds" min="1" max="20" step="1" value="${esc(String(jaCfg().rounds))}" style="width:70px"></label>
+      <label><input type="checkbox" id="jaMemOn" ${jaCfg().mem ? 'checked' : ''}> Save what the AIs learn to GitHub (<code>memory/jeeves.json</code> — public repo, market methods only)</label></div>
+      <p class="tiny muted">Each round the AI can pull data and run calculations. More rounds = deeper answers, more tokens. With memory on, every device and every model shares the lessons; with it off, lessons stay on this device.</p></div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="jvSave">Save AI settings</button></div></div>`;
 }
 function jvSettingsWire() {
@@ -627,6 +571,8 @@ function jvSettingsWire() {
   $('#jvSave').onclick = () => {
     c.off = $('#jvOff').checked;
     for (const k of Object.keys(JV_AI)) c[k] = { key: $(`[data-key="${k}"]`).value.trim(), model: $(`[data-model="${k}"]`).value, use: $(`[data-use="${k}"]`).checked };
+    c.agent = { rounds: Math.max(1, Math.min(20, Math.round(+$('#jaRounds').value || 8))), mem: $('#jaMemOn').checked };
+    if (c.agent.mem && JM.file && JM.dirty) JM.save('jeeves memory: upload lessons saved on this device');
     saveWS(false); toast('AI settings saved on this device');
   };
 }
