@@ -434,7 +434,8 @@ const JV_AI = {
   gemini: { nm: 'Gemini', by: 'Google', col: '#1A73E8',
     async models(k) { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(k)); if (!r.ok) throw new Error('Gemini ' + r.status); return (await r.json()).models.filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/.test(m.name)).map(m => m.name.replace(/^models\//, '')).sort().reverse(); },
     async chat(k, model, sys, user, json) { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...(json ? { generationConfig: { responseMimeType: 'application/json' } } : {}) }) }); const j = await r.json(); if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + ((j.error && j.error.message) || '')); return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join(''); } },
-  /* OpenRouter: one key, hundreds of models (Claude, GPT, Gemini, Llama, DeepSeek, Grok…), OpenAI-compatible.
+  /* OpenRouter: one key, hundreds of models. max_tokens is high because reasoning models (Nemotron, DeepSeek R*, o-series) spend part of it thinking.
+      (Claude, GPT, Gemini, Llama, DeepSeek, Grok…), OpenAI-compatible.
      Slots 2 and 3 reuse the first slot's key, so one OpenRouter key can seat a whole committee. */
   openrouter: { nm: 'OpenRouter', by: 'OpenRouter', col: '#6467F2', or: 1 },
   openrouter2: { nm: 'OpenRouter #2', by: 'OpenRouter', col: '#9333EA', or: 2 },
@@ -444,7 +445,7 @@ const JV_OR = {
   async models(k) { const r = await fetch('https://openrouter.ai/api/v1/models', { headers: k ? { Authorization: 'Bearer ' + k } : {} }); if (!r.ok) throw new Error('OpenRouter ' + r.status); return (await r.json()).data.filter(m => !m.architecture || (m.architecture.output_modalities || ['text']).includes('text')).map(m => m.id).sort(); },
   async chat(k, model, sys, user, json) {
     const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json', 'HTTP-Referer': location.origin, 'X-Title': 'DMWP Research' },
-      body: JSON.stringify({ model, max_tokens: 3000, messages: [{ role: 'system', content: sys }, { role: 'user', content: user + (json ? '\n\nReply with the JSON object only.' : '') }], ...(json ? { response_format: { type: 'json_object' } } : {}) }) });
+      body: JSON.stringify({ model, max_tokens: 16000, messages: [{ role: 'system', content: sys }, { role: 'user', content: user + (json ? '\n\nReply with the JSON object only.' : '') }], ...(json ? { response_format: { type: 'json_object' } } : {}) }) });
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error('OpenRouter ' + r.status + ': ' + ((j.error && j.error.message) || ''));
     const m = ((j.choices || [])[0] || {}).message || {}; return typeof m.content === 'string' ? m.content : (m.content || []).map(c => c.text || '').join(''); },
 };
