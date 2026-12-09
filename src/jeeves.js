@@ -471,7 +471,7 @@ function vJeeves() {
   const on = jvAiOn(), c = jvAiCfg(), hist = LS.get('dmwp:jvhist', []), runs = LS.get('dmwp:jvruns', []);
   main().innerHTML = `<div class="row between"><h1>Ask Jeeves</h1><span class="small muted">${c.off ? '<b>Built-in index only</b> — AI is turned off on this device' : on.length ? `AI on this device: ${on.map(k => `<b style="color:${JV_AI[k].col}">${JV_AI[k].nm}</b>`).join(' · ')}` : '<b>Built-in index</b> (no AI keys on this device)'} · ${(WS.jeeves || []).length} learned rules</span></div>
   <p class="small muted" style="margin-top:4px">${on.length && !c.off ? 'Ask anything — the AI researches it in rounds: pulls FMP data, runs its own math on the full datasets, and writes it up with tables and charts. Every figure cites the data it came from. It learns as it goes (Jeeves memory).' : 'Ask for any market data point in plain English, or type a ticker and tap a button.'} Numbers come straight from FMP, with links to the 10-K/10-Q, transcript or release they came from. Market data only.</p>
-  <div class="card"><div class="row" style="gap:8px"><input class="in" id="jvQ" placeholder="${on.length && !c.off ? 'Ask anything, e.g. which stocks do the active large-cap growth ETFs share, and what\'s driving them this year?' : 'Ask anything, e.g. how has free cash flow trended vs. buybacks?'}" style="flex:1;font-size:16px" autocomplete="off"><button class="btn pri" id="jvGo">Ask</button></div>
+  <div class="card"><div class="row" style="gap:8px;align-items:flex-start"><textarea class="in jaGrow" id="jvQ" rows="1" enterkeyhint="send" placeholder="${on.length && !c.off ? 'Ask anything, e.g. which stocks do the active large-cap growth ETFs share, and what\'s driving them this year?' : 'Ask anything, e.g. how has free cash flow trended vs. buybacks?'}" style="flex:1;font-size:16px" autocomplete="off" autocapitalize="sentences"></textarea><button class="btn pri" id="jvGo">Ask</button></div>
     ${on.length && !c.off ? `<div class="row small" style="gap:12px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="jvIdx"> Built-in index only for this question</label><span class="muted">${on.length > 1 ? `${on.length} AIs research it side by side, then compare notes` : `${esc(jaName(on[0]))} researches it`} · up to ${jaCfg().rounds} rounds</span></div>` : ''}</div>
   <div id="jvOut"></div>
   <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>Ticker</b><input class="in" id="jvT" placeholder="e.g. NVDA  or  NVDA, AMD, AVGO" value="${esc(LS.get('dmwp:jvT', ''))}" autocapitalize="characters" autocomplete="off" style="width:240px;font-size:16px"><span class="tiny muted">Tap any button to pull that data for the ticker(s) — or use the ticker in your own question above. Several tickers = a comparison.</span></div>
@@ -482,18 +482,18 @@ function vJeeves() {
   ${hist.length ? `<details class="card"><summary class="small"><b>Recent questions</b></summary>${hist.slice(0, 20).map(h => `<div class="small" style="padding:4px 0"><a href="#" data-hq="${esc(h.q)}">${esc(h.q)}</a> <span class="tiny muted">${esc(h.how)} · ${esc(String(h.at).slice(0, 16).replace('T', ' '))}</span></div>`).join('')}</details>` : ''}
   <details class="card" id="jvRules"><summary class="small"><b>Learned rules (${(WS.jeeves || []).length})</b> <span class="muted">— questions an AI answered on your personal computer, saved so the built-in index can answer them anywhere</span></summary><div id="jvRuleList"></div></details>`;
   const ask = () => { const q = $('#jvQ').value.trim(); if (q) jvAsk(q, { indexOnly: $('#jvIdx') && $('#jvIdx').checked }); };
-  $('#jvGo').onclick = ask; $('#jvQ').onkeydown = e => { if (e.key === 'Enter') ask(); };
+  $('#jvGo').onclick = ask; jaGrow($('#jvQ'), ask);
   const tick = () => $('#jvT').value.toUpperCase().split(/[\s,;]+/).map(t => t.replace(/^\$/, '').trim()).filter(Boolean);
   $('#jvT').oninput = () => LS.set('dmwp:jvT', $('#jvT').value);
   $$('[data-ph]').forEach(b => b.onclick = () => {
     const T = tick(); if (!T.length) { $('#jvT').focus(); toast('Type a ticker first'); return; }
-    const q = `${T.map(t => '$' + t).join(' ')} ${b.dataset.ph}`.trim(); $('#jvQ').value = q; jvAsk(q, { quick: true });
+    const q = `${T.map(t => '$' + t).join(' ')} ${b.dataset.ph}`.trim(); $('#jvQ').value = q; jaGrow.fit($('#jvQ')); jvAsk(q, { quick: true });
   });
-  $$('[data-mq]').forEach(b => b.onclick = () => { $('#jvQ').value = b.dataset.mq; jvAsk(b.dataset.mq, { quick: true }); });
-  $$('[data-hq]').forEach(a => a.onclick = e => { e.preventDefault(); $('#jvQ').value = a.dataset.hq; ask(); });
+  $$('[data-mq]').forEach(b => b.onclick = () => { $('#jvQ').value = b.dataset.mq; jaGrow.fit($('#jvQ')); jvAsk(b.dataset.mq, { quick: true }); });
+  $$('[data-hq]').forEach(a => a.onclick = e => { e.preventDefault(); $('#jvQ').value = a.dataset.hq; jaGrow.fit($('#jvQ')); ask(); });
   $('#jvRules').ontoggle = () => jvDrawRules();
   $('#jaMem').ontoggle = () => { if ($('#jaMem').open) { jaMemWire(); JM.load(true).then(() => { jaMemWire(); const n = $('#jaMemN'); if (n) n.textContent = JM.file.entries.length; }); } };
-  $$('[data-run]').forEach(a => a.onclick = e => { e.preventDefault(); const r = runs[+a.dataset.run]; if (!r) return; $('#jvQ').value = r.q; $('#jvOut').innerHTML = `<p class="tiny muted">Saved analysis from ${esc(String(r.at).slice(0, 16).replace('T', ' '))} — ask again for fresh data.</p>` + r.html; $('#jvOut').scrollIntoView({ behavior: 'smooth' }); });
+  $$('[data-run]').forEach(a => a.onclick = e => { e.preventDefault(); const r = runs[+a.dataset.run]; if (!r) return; $('#jvQ').value = r.q; jaGrow.fit($('#jvQ')); $('#jvOut').innerHTML = `<p class="tiny muted">Saved analysis from ${esc(String(r.at).slice(0, 16).replace('T', ' '))} — ask again for fresh data.</p>` + r.html; $('#jvOut').scrollIntoView({ behavior: 'smooth' }); });
   jaWire();
   if (on.length && !c.off) JM.load().then(() => { const n = $('#jaMemN'); if (n) n.textContent = JM.file.entries.length; }).catch(() => { });
 }

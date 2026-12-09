@@ -708,7 +708,7 @@ async function vSmart() {
 
 /* ======================= MORE (phone menu) ======================= */
 function vMore() {
-  const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]);
+  const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]).sort((a, b) => (b[0] === '#/settings') - (a[0] === '#/settings'));
   main().innerHTML = `<h1>All pages</h1><div class="tiles">${items.map(([h, l]) => `<a class="tile" href="${h}" style="text-decoration:none;color:var(--ink);font-weight:600;display:flex;gap:8px;align-items:center">${l}</a>`).join('')}</div>`;
 }
 

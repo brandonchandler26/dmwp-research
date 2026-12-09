@@ -286,6 +286,25 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
 /* header search on a phone: the dropdown spans the screen under the header, not just the narrow box */
 @media (max-width:720px){header.top .search{position:static}header.top .search .dd{left:8px;right:8px;margin-top:2px;max-height:min(460px,72vh)}}
 
+/* ===== phone ergonomics: Dynamic Island / camera corners, foldables, landscape =====
+   - per-device "header buttons" side: body.hdrL moves ↻ and ⚙ next to the logo (default on touch screens), away from the
+     top-right corner where the Dynamic Island / camera pill floats on some phones and foldables
+   - safe-area padding on every edge so landscape notches don't cover the header, pages or the bottom bar
+   - Settings also lives in the bottom bar (phones) and stays pinned at the bottom of the side nav (tablet/desktop/landscape) */
+body.hdrL header.top .brand{order:-4}
+body.hdrL header.top .iconbtn{order:-3}
+body.hdrL header.top .modebadge{order:-2}
+header.top{padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right))}
+header.top .iconbtn{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+nav.side a[data-v="settings"]{position:sticky;bottom:0;background:var(--panel);box-shadow:0 -6px 10px -8px rgba(0,0,0,.25)}
+nav.bottom a[data-v="settings"] .syncdot{position:absolute;top:-2px;right:-8px}
+@media (max-width:900px){
+  nav.bottom{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  main{padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right))}
+}
+@media (max-width:380px){nav.bottom a{font-size:9px}}
+textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inherit;overflow-y:hidden}
+
 </style>
 </head>
 <body>
@@ -294,7 +313,7 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
   <span class="modebadge" id="modeBadge">…</span>
   <div class="search"><input id="gsearch" placeholder="Ticker, company, CUSIP — or data (e.g. advance decline)…" autocomplete="off" autocapitalize="characters"><div class="dd hide" id="gdd"></div></div>
   <button class="iconbtn fresh" id="freshBtn" title="Get fresh data: live quotes now, and restart the data robot"><span class="fic">↻</span><span class="flab"> Fresh data</span></button>
-  <a class="iconbtn" href="#/settings" title="Settings">⚙<i id="gearDot" class="syncdot"></i></a>
+  <a class="iconbtn gear" href="#/settings" title="Settings (shortcut: ,)" aria-label="Settings">⚙<i id="gearDot" class="syncdot"></i></a>
 </header>
 <div class="shell">
   <nav class="side">
@@ -330,6 +349,7 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
   <a href="#/models" data-v="models"><span class="ic">◧</span>Models</a>
   <a href="#/funds" data-v="funds"><span class="ic">▤</span>Funds</a>
   <a href="#/more" data-v="more"><span class="ic">⋯</span>More</a>
+  <a href="#/settings" data-v="settings" aria-label="Settings"><span class="ic" style="position:relative">⚙<i id="gearDot2" class="syncdot"></i></span>Settings</a>
 </nav>
 <script>
 /* ===== DMWP Research — core: utils, workspace, data layer, demo data, indicators, portfolio engine ===== */
@@ -645,7 +665,7 @@ const GH = {
   },
 };
 // little status dot on the gear: green = backed up, amber = waiting to upload, red = last upload failed
-function syncDot() { const g = document.getElementById('gearDot'); if (!g) return; g.className = 'syncdot ' + (!GH.ok() ? 'off' : GH.lastErr ? 'bad' : WS.dirty ? 'wait' : 'ok'); g.title = !GH.ok() ? 'Not connected to GitHub — data lives only on this device' : GH.lastErr ? 'Last GitHub save failed: ' + GH.lastErr : WS.dirty ? 'Changes waiting to upload' : 'Backed up to GitHub'; }
+function syncDot() { ['gearDot', 'gearDot2'].forEach(id => { const g = document.getElementById(id); if (!g) return; g.className = 'syncdot ' + (!GH.ok() ? 'off' : GH.lastErr ? 'bad' : WS.dirty ? 'wait' : 'ok'); g.title = !GH.ok() ? 'Not connected to GitHub — data lives only on this device' : GH.lastErr ? 'Last GitHub save failed: ' + GH.lastErr : WS.dirty ? 'Changes waiting to upload' : 'Backed up to GitHub';}); }
 if (typeof window !== 'undefined') window.addEventListener('online', () => { if (WS.dirty) GH.autoPush(); });
 GH.autoPush = debounce(() => { syncDot(); if (GH.ok() && WS.settings.gh.auto) GH.push(true); }, 4000);
 
@@ -3627,7 +3647,7 @@ function vSettings() {
     <p class="tiny muted">Your models and watchlists live in three places: this device, your GitHub repo (every save is a permanent, dated version in its history), and the rolling version list below. Syncing merges the two devices item by item, so an edit on one never wipes out an edit on the other.</p>
     <details><summary class="small">Version history on this device (${(LS.get('dmwp:wshist', [])).length})</summary><table class="t small">${LS.get('dmwp:wshist', []).slice().reverse().map((h, i, arr) => `<tr><td class="txt l">${esc(new Date(h.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="txt l muted">${esc(h.label)}</td><td class="txt l">${h.data.models.length} models · ${h.data.watchlists.length} lists</td><td><button class="btn sm" data-restore="${arr.length - 1 - i}">Restore</button></td></tr>`).join('')}</table></details>
     ${GH.ok() ? `<p class="tiny muted">Older versions: <a href="https://github.com/${esc(g.owner)}/${esc(g.repo)}/commits/${esc(g.branch || 'main')}/config/workspace.json" target="_blank" rel="noopener">every saved copy on GitHub →</a></p>` : ''}</div>
-  <div class="card"><h2>Appearance &amp; backup</h2><div class="row" style="margin-bottom:10px;align-items:center"><label class="small muted">Time zone for times shown</label><select class="in sm" id="sTz">${[['auto', `This device (${Intl.DateTimeFormat().resolvedOptions().timeZone || '?'})`], ['America/New_York', 'Eastern — market time'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['UTC', 'UTC']].map(([k, l]) => `<option value="${k}" ${LS.get('dmwp:tz', 'auto') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><span class="tiny muted">Chart times, quote stamps and session hours. Saved on this device. Market logic (sessions, closes) always runs on exchange time.</span></div><div class="row"><div class="seg" id="sTheme">${[['auto', 'Auto (match device)'], ['light', 'Light (brand)'], ['dark', 'Terminal (dark)']].map(([k, l]) => `<button data-k="${k}" class="${((WS.settings.theme === 'dark' || (WS.settings.theme === 'light' && WS.settings.themePicked)) ? WS.settings.theme : 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+  <div class="card"><h2>Appearance &amp; backup</h2><div class="row" style="margin-bottom:10px;align-items:center;gap:8px;flex-wrap:wrap"><label class="small muted" for="sHdr">Header buttons (↻ ⚙) on this device</label><select class="in sm" id="sHdr">${[['auto', 'Auto (left on touch screens)'], ['left', 'Left, next to the logo'], ['right', 'Right corner']].map(([v, l]) => `<option value="${v}" ${LS.get('dmwp:hdrpos', 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="tiny muted">Keeps them clear of the Dynamic Island / camera. Settings is also in the bottom bar, in More, and on the , key.</span></div><div class="row" style="margin-bottom:10px;align-items:center"><label class="small muted">Time zone for times shown</label><select class="in sm" id="sTz">${[['auto', `This device (${Intl.DateTimeFormat().resolvedOptions().timeZone || '?'})`], ['America/New_York', 'Eastern — market time'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['UTC', 'UTC']].map(([k, l]) => `<option value="${k}" ${LS.get('dmwp:tz', 'auto') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><span class="tiny muted">Chart times, quote stamps and session hours. Saved on this device. Market logic (sessions, closes) always runs on exchange time.</span></div><div class="row"><div class="seg" id="sTheme">${[['auto', 'Auto (match device)'], ['light', 'Light (brand)'], ['dark', 'Terminal (dark)']].map(([k, l]) => `<button data-k="${k}" class="${((WS.settings.theme === 'dark' || (WS.settings.theme === 'light' && WS.settings.themePicked)) ? WS.settings.theme : 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="sExp">Back up to file</button><label class="btn">Restore from file<input type="file" id="sImp" accept=".json" hidden></label><button class="btn danger" id="sReset">Reset to samples</button></div></div>
   ${jvSettingsHTML()}</div><div>
   <div class="card"><h2>Data status</h2><div class="tbl-wrap"><table class="t small wrapt" style="table-layout:auto;word-break:break-word"><tr><td class="txt">Mode</td><td class="txt l"><b>${D.mode === 'demo' ? 'Demo (synthetic data)' : 'Live (GitHub data robot)'}</b></td></tr>
@@ -3665,6 +3685,7 @@ function vSettings() {
     el.innerHTML += WSX.persisted === false ? '<br><span class="tiny muted">Tip: on iPhone, Share → Add to Home Screen so Safari never clears this app\'s storage.</span>' : ''; };
   safe();
   $$('[data-restore]').forEach(b => b.onclick = async () => { const h = LS.get('dmwp:wshist', [])[+b.dataset.restore]; if (h && await sure(`Restore the version from ${new Date(h.at).toLocaleString()}? Your current version is saved to the history first.`)) { WSX.restore(h.data); toast('Restored'); vSettings(); } });
+  $('#sHdr').onchange = e => { LS.set('dmwp:hdrpos', e.target.value); hdrSide(); toast('Header buttons moved'); };
   $('#sTz').onchange = e => { LS.set('dmwp:tz', e.target.value); toast('Time zone saved — reloading'); setTimeout(() => location.reload(), 400); };
   $$('#sTheme button').forEach(b => b.onclick = () => { WS.settings.theme = b.dataset.k; WS.settings.themePicked = b.dataset.k !== 'auto'; saveWS(false); applyTheme(); vSettings(); });
   $('#sExp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(GH.payload(), null, 1)], { type: 'application/json' })); a.download = 'dmwp-research-workspace.json'; a.click(); };
@@ -5582,7 +5603,7 @@ async function vSmart() {
 
 /* ======================= MORE (phone menu) ======================= */
 function vMore() {
-  const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]);
+  const items = $$('nav.side a[data-v]').map(a => [a.getAttribute('href'), a.innerHTML]).sort((a, b) => (b[0] === '#/settings') - (a[0] === '#/settings'));
   main().innerHTML = `<h1>All pages</h1><div class="tiles">${items.map(([h, l]) => `<a class="tile" href="${h}" style="text-decoration:none;color:var(--ink);font-weight:600;display:flex;gap:8px;align-items:center">${l}</a>`).join('')}</div>`;
 }
 
@@ -7786,7 +7807,7 @@ function vJeeves() {
   const on = jvAiOn(), c = jvAiCfg(), hist = LS.get('dmwp:jvhist', []), runs = LS.get('dmwp:jvruns', []);
   main().innerHTML = `<div class="row between"><h1>Ask Jeeves</h1><span class="small muted">${c.off ? '<b>Built-in index only</b> — AI is turned off on this device' : on.length ? `AI on this device: ${on.map(k => `<b style="color:${JV_AI[k].col}">${JV_AI[k].nm}</b>`).join(' · ')}` : '<b>Built-in index</b> (no AI keys on this device)'} · ${(WS.jeeves || []).length} learned rules</span></div>
   <p class="small muted" style="margin-top:4px">${on.length && !c.off ? 'Ask anything — the AI researches it in rounds: pulls FMP data, runs its own math on the full datasets, and writes it up with tables and charts. Every figure cites the data it came from. It learns as it goes (Jeeves memory).' : 'Ask for any market data point in plain English, or type a ticker and tap a button.'} Numbers come straight from FMP, with links to the 10-K/10-Q, transcript or release they came from. Market data only.</p>
-  <div class="card"><div class="row" style="gap:8px"><input class="in" id="jvQ" placeholder="${on.length && !c.off ? 'Ask anything, e.g. which stocks do the active large-cap growth ETFs share, and what\'s driving them this year?' : 'Ask anything, e.g. how has free cash flow trended vs. buybacks?'}" style="flex:1;font-size:16px" autocomplete="off"><button class="btn pri" id="jvGo">Ask</button></div>
+  <div class="card"><div class="row" style="gap:8px;align-items:flex-start"><textarea class="in jaGrow" id="jvQ" rows="1" enterkeyhint="send" placeholder="${on.length && !c.off ? 'Ask anything, e.g. which stocks do the active large-cap growth ETFs share, and what\'s driving them this year?' : 'Ask anything, e.g. how has free cash flow trended vs. buybacks?'}" style="flex:1;font-size:16px" autocomplete="off" autocapitalize="sentences"></textarea><button class="btn pri" id="jvGo">Ask</button></div>
     ${on.length && !c.off ? `<div class="row small" style="gap:12px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="jvIdx"> Built-in index only for this question</label><span class="muted">${on.length > 1 ? `${on.length} AIs research it side by side, then compare notes` : `${esc(jaName(on[0]))} researches it`} · up to ${jaCfg().rounds} rounds</span></div>` : ''}</div>
   <div id="jvOut"></div>
   <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>Ticker</b><input class="in" id="jvT" placeholder="e.g. NVDA  or  NVDA, AMD, AVGO" value="${esc(LS.get('dmwp:jvT', ''))}" autocapitalize="characters" autocomplete="off" style="width:240px;font-size:16px"><span class="tiny muted">Tap any button to pull that data for the ticker(s) — or use the ticker in your own question above. Several tickers = a comparison.</span></div>
@@ -7797,18 +7818,18 @@ function vJeeves() {
   ${hist.length ? `<details class="card"><summary class="small"><b>Recent questions</b></summary>${hist.slice(0, 20).map(h => `<div class="small" style="padding:4px 0"><a href="#" data-hq="${esc(h.q)}">${esc(h.q)}</a> <span class="tiny muted">${esc(h.how)} · ${esc(String(h.at).slice(0, 16).replace('T', ' '))}</span></div>`).join('')}</details>` : ''}
   <details class="card" id="jvRules"><summary class="small"><b>Learned rules (${(WS.jeeves || []).length})</b> <span class="muted">— questions an AI answered on your personal computer, saved so the built-in index can answer them anywhere</span></summary><div id="jvRuleList"></div></details>`;
   const ask = () => { const q = $('#jvQ').value.trim(); if (q) jvAsk(q, { indexOnly: $('#jvIdx') && $('#jvIdx').checked }); };
-  $('#jvGo').onclick = ask; $('#jvQ').onkeydown = e => { if (e.key === 'Enter') ask(); };
+  $('#jvGo').onclick = ask; jaGrow($('#jvQ'), ask);
   const tick = () => $('#jvT').value.toUpperCase().split(/[\s,;]+/).map(t => t.replace(/^\$/, '').trim()).filter(Boolean);
   $('#jvT').oninput = () => LS.set('dmwp:jvT', $('#jvT').value);
   $$('[data-ph]').forEach(b => b.onclick = () => {
     const T = tick(); if (!T.length) { $('#jvT').focus(); toast('Type a ticker first'); return; }
-    const q = `${T.map(t => '$' + t).join(' ')} ${b.dataset.ph}`.trim(); $('#jvQ').value = q; jvAsk(q, { quick: true });
+    const q = `${T.map(t => '$' + t).join(' ')} ${b.dataset.ph}`.trim(); $('#jvQ').value = q; jaGrow.fit($('#jvQ')); jvAsk(q, { quick: true });
   });
-  $$('[data-mq]').forEach(b => b.onclick = () => { $('#jvQ').value = b.dataset.mq; jvAsk(b.dataset.mq, { quick: true }); });
-  $$('[data-hq]').forEach(a => a.onclick = e => { e.preventDefault(); $('#jvQ').value = a.dataset.hq; ask(); });
+  $$('[data-mq]').forEach(b => b.onclick = () => { $('#jvQ').value = b.dataset.mq; jaGrow.fit($('#jvQ')); jvAsk(b.dataset.mq, { quick: true }); });
+  $$('[data-hq]').forEach(a => a.onclick = e => { e.preventDefault(); $('#jvQ').value = a.dataset.hq; jaGrow.fit($('#jvQ')); ask(); });
   $('#jvRules').ontoggle = () => jvDrawRules();
   $('#jaMem').ontoggle = () => { if ($('#jaMem').open) { jaMemWire(); JM.load(true).then(() => { jaMemWire(); const n = $('#jaMemN'); if (n) n.textContent = JM.file.entries.length; }); } };
-  $$('[data-run]').forEach(a => a.onclick = e => { e.preventDefault(); const r = runs[+a.dataset.run]; if (!r) return; $('#jvQ').value = r.q; $('#jvOut').innerHTML = `<p class="tiny muted">Saved analysis from ${esc(String(r.at).slice(0, 16).replace('T', ' '))} — ask again for fresh data.</p>` + r.html; $('#jvOut').scrollIntoView({ behavior: 'smooth' }); });
+  $$('[data-run]').forEach(a => a.onclick = e => { e.preventDefault(); const r = runs[+a.dataset.run]; if (!r) return; $('#jvQ').value = r.q; jaGrow.fit($('#jvQ')); $('#jvOut').innerHTML = `<p class="tiny muted">Saved analysis from ${esc(String(r.at).slice(0, 16).replace('T', ' '))} — ask again for fresh data.</p>` + r.html; $('#jvOut').scrollIntoView({ behavior: 'smooth' }); });
   jaWire();
   if (on.length && !c.off) JM.load().then(() => { const n = $('#jaMemN'); if (n) n.textContent = JM.file.entries.length; }).catch(() => { });
 }
@@ -8200,18 +8221,19 @@ function jaResultHTML(S, agents, notes, lead, memMsg, rule) {
   return `${cards && multi ? `<div class="grid g${Math.min(2, agents.length)}">${cards}</div>` : cards}
     ${notes ? `<div class="card"><h3 style="margin:0 0 6px">Committee notes <span class="tiny muted">by ${esc(jaName(lead))}</span></h3><div class="small" style="line-height:1.55">${jaMd(notes, lead)}</div></div>` : ''}
     <div class="card jaFb" data-used="${esc(used)}" data-new="${esc(nw)}" data-q="${esc(S.q)}"><div class="row between" style="flex-wrap:wrap;gap:8px"><span class="small">Was this right? <button class="btn sm" data-fb="1">👍</button> <button class="btn sm" data-fb="-1">👎</button></span><span class="tiny muted">${memLine} ${S.mem.length} earlier lesson${S.mem.length === 1 ? '' : 's'} used. ${rule ? 'Also saved as a learned rule for the built-in index.' : ''}</span></div>
-      <div class="row" style="gap:6px;margin-top:8px"><input class="in" data-teach placeholder="Teach Jeeves: a correction or tip for next time (market methods only)" style="flex:1;font-size:16px"><button class="btn sm" data-teachgo>Save</button></div>
+      <div class="row" style="gap:6px;margin-top:8px;align-items:flex-start"><textarea class="in jaGrow" data-teach rows="1" placeholder="Teach Jeeves: a correction or tip for next time (market methods only)" style="flex:1;font-size:16px"></textarea><button class="btn sm" data-teachgo>Save</button></div>
       <p class="tiny muted" style="margin:6px 0 0">Figures come from FMP or from the AI's code run on FMP data (each one cites its source; open "Data & calculations" to check). AI-generated research for internal use. Hypothetical and approximate methods are labeled as such.</p></div>`;
 }
 function jaSaveRun(q, html) { if (html.length > 600000) return; const r = LS.get('dmwp:jvruns', []).filter(x => x.q !== q); r.unshift({ q, at: new Date().toISOString(), html }); while (r.length > 6 || (r.length > 1 && !LS.set('dmwp:jvruns', r))) r.pop(); LS.set('dmwp:jvruns', r); }
 /* delegated handlers on #jvOut (survive re-opening a saved analysis) */
 function jaWire() {
   const out = $('#jvOut'); if (!out || out.dataset.ja) return; out.dataset.ja = 1;
+  out.addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.jaGrow')) jaGrow.fit(e.target); });
   out.addEventListener('click', async e => {
     const cite = e.target.closest('.jaCite');
     if (cite) { e.preventDefault(); const el = document.getElementById(`ja-${cite.dataset.k}-${cite.dataset.id}`); if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => el.style.outline = '', 1600); } return; }
     const fol = e.target.closest('.jaFollow');
-    if (fol) { $('#jvQ').value = fol.dataset.q; window.scrollTo({ top: 0, behavior: 'smooth' }); jvAsk(fol.dataset.q); return; }
+    if (fol) { $('#jvQ').value = fol.dataset.q; jaGrow.fit($('#jvQ')); window.scrollTo({ top: 0, behavior: 'smooth' }); jvAsk(fol.dataset.q); return; }
     const box = e.target.closest('.jaFb'); if (!box) return;
     const ids = [...box.dataset.used.split(','), ...box.dataset.new.split(',')].filter(Boolean);
     if (e.target.dataset.fb) {
@@ -8315,6 +8337,16 @@ function jaMemWire() {
   el.innerHTML = jaMemHTML();
   $$('[data-mdel]', el).forEach(b => b.onclick = async () => { JM.del(b.dataset.mdel); jaMemWire(); const r = await JM.save('jeeves memory: delete a lesson'); if (r !== 'github' && r !== 'local') toast('Deleted here; GitHub: ' + r); });
 }
+
+/* expanding text boxes: grow with the text (up to ~12 lines, then scroll; drag the corner for more).
+   Enter sends; Shift/Alt/Ctrl+Enter adds a new line. */
+function jaGrow(el, send) {
+  if (!el) return;
+  el.addEventListener('input', () => jaGrow.fit(el));
+  if (send) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing) { e.preventDefault(); send(); } });
+  jaGrow.fit(el);
+}
+jaGrow.fit = el => { if (!el || el.tagName !== 'TEXTAREA') return; el.style.height = 'auto'; const max = Math.round(window.innerHeight * 0.45); el.style.height = Math.min(el.scrollHeight + 2, Math.max(160, max)) + 'px'; el.style.overflowY = el.scrollHeight + 2 > Math.max(160, max) ? 'auto' : 'hidden'; };
 
 /* ===== Portfolio optimizer: mean-variance efficient frontier with weight constraints =====
    Pure math first (tested against an independent solver in tests/test_optim.*), UI below.
@@ -9149,7 +9181,7 @@ async function findGo(e) {
 /* fallback when nothing matches: hand the question to Ask Jeeves */
 async function findAsk(q) {
   nav('#/jeeves');
-  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 150)); const inp = $('#jvQ'); if (inp) { inp.value = q; const b = $('#jvGo'); if (b) b.click(); return; } }
+  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 150)); const inp = $('#jvQ'); if (inp) { inp.value = q; if (typeof jaGrow === 'function') jaGrow.fit(inp); const b = $('#jvGo'); if (b) b.click(); return; } }
 }
 
 /* ===== DMWP Research — boot + router ===== */
@@ -9296,6 +9328,20 @@ function addEyes(root) {
   });
 }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) addEyes(n.matches && n.matches('input[type=password]') ? n.parentNode : n); }))).observe(document.documentElement, { childList: true, subtree: true });
+
+/* header buttons side (this device only) + "," opens Settings */
+function hdrSide() {
+  const pos = LS.get('dmwp:hdrpos', 'auto');
+  const left = pos === 'left' || (pos === 'auto' && window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  document.body.classList.toggle('hdrL', !!left);
+}
+hdrSide();
+document.addEventListener('keydown', e => {
+  if (e.key !== ',') return;
+  const t = e.target, typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+  if (typing && !(e.metaKey || e.ctrlKey)) return;
+  e.preventDefault(); location.hash = '#/settings';
+});
 
 </script>
 </body>

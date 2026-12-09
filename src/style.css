@@ -269,3 +269,22 @@ table.t th[data-tk-dir]:not([data-tk-dir=""])::after{content:" " attr(data-tk-di
 .only-sm{display:none}
 /* header search on a phone: the dropdown spans the screen under the header, not just the narrow box */
 @media (max-width:720px){header.top .search{position:static}header.top .search .dd{left:8px;right:8px;margin-top:2px;max-height:min(460px,72vh)}}
+
+/* ===== phone ergonomics: Dynamic Island / camera corners, foldables, landscape =====
+   - per-device "header buttons" side: body.hdrL moves ↻ and ⚙ next to the logo (default on touch screens), away from the
+     top-right corner where the Dynamic Island / camera pill floats on some phones and foldables
+   - safe-area padding on every edge so landscape notches don't cover the header, pages or the bottom bar
+   - Settings also lives in the bottom bar (phones) and stays pinned at the bottom of the side nav (tablet/desktop/landscape) */
+body.hdrL header.top .brand{order:-4}
+body.hdrL header.top .iconbtn{order:-3}
+body.hdrL header.top .modebadge{order:-2}
+header.top{padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right))}
+header.top .iconbtn{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+nav.side a[data-v="settings"]{position:sticky;bottom:0;background:var(--panel);box-shadow:0 -6px 10px -8px rgba(0,0,0,.25)}
+nav.bottom a[data-v="settings"] .syncdot{position:absolute;top:-2px;right:-8px}
+@media (max-width:900px){
+  nav.bottom{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  main{padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right))}
+}
+@media (max-width:380px){nav.bottom a{font-size:9px}}
+textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inherit;overflow-y:hidden}

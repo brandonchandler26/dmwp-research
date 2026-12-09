@@ -306,18 +306,19 @@ function jaResultHTML(S, agents, notes, lead, memMsg, rule) {
   return `${cards && multi ? `<div class="grid g${Math.min(2, agents.length)}">${cards}</div>` : cards}
     ${notes ? `<div class="card"><h3 style="margin:0 0 6px">Committee notes <span class="tiny muted">by ${esc(jaName(lead))}</span></h3><div class="small" style="line-height:1.55">${jaMd(notes, lead)}</div></div>` : ''}
     <div class="card jaFb" data-used="${esc(used)}" data-new="${esc(nw)}" data-q="${esc(S.q)}"><div class="row between" style="flex-wrap:wrap;gap:8px"><span class="small">Was this right? <button class="btn sm" data-fb="1">👍</button> <button class="btn sm" data-fb="-1">👎</button></span><span class="tiny muted">${memLine} ${S.mem.length} earlier lesson${S.mem.length === 1 ? '' : 's'} used. ${rule ? 'Also saved as a learned rule for the built-in index.' : ''}</span></div>
-      <div class="row" style="gap:6px;margin-top:8px"><input class="in" data-teach placeholder="Teach Jeeves: a correction or tip for next time (market methods only)" style="flex:1;font-size:16px"><button class="btn sm" data-teachgo>Save</button></div>
+      <div class="row" style="gap:6px;margin-top:8px;align-items:flex-start"><textarea class="in jaGrow" data-teach rows="1" placeholder="Teach Jeeves: a correction or tip for next time (market methods only)" style="flex:1;font-size:16px"></textarea><button class="btn sm" data-teachgo>Save</button></div>
       <p class="tiny muted" style="margin:6px 0 0">Figures come from FMP or from the AI's code run on FMP data (each one cites its source; open "Data & calculations" to check). AI-generated research for internal use. Hypothetical and approximate methods are labeled as such.</p></div>`;
 }
 function jaSaveRun(q, html) { if (html.length > 600000) return; const r = LS.get('dmwp:jvruns', []).filter(x => x.q !== q); r.unshift({ q, at: new Date().toISOString(), html }); while (r.length > 6 || (r.length > 1 && !LS.set('dmwp:jvruns', r))) r.pop(); LS.set('dmwp:jvruns', r); }
 /* delegated handlers on #jvOut (survive re-opening a saved analysis) */
 function jaWire() {
   const out = $('#jvOut'); if (!out || out.dataset.ja) return; out.dataset.ja = 1;
+  out.addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.jaGrow')) jaGrow.fit(e.target); });
   out.addEventListener('click', async e => {
     const cite = e.target.closest('.jaCite');
     if (cite) { e.preventDefault(); const el = document.getElementById(`ja-${cite.dataset.k}-${cite.dataset.id}`); if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => el.style.outline = '', 1600); } return; }
     const fol = e.target.closest('.jaFollow');
-    if (fol) { $('#jvQ').value = fol.dataset.q; window.scrollTo({ top: 0, behavior: 'smooth' }); jvAsk(fol.dataset.q); return; }
+    if (fol) { $('#jvQ').value = fol.dataset.q; jaGrow.fit($('#jvQ')); window.scrollTo({ top: 0, behavior: 'smooth' }); jvAsk(fol.dataset.q); return; }
     const box = e.target.closest('.jaFb'); if (!box) return;
     const ids = [...box.dataset.used.split(','), ...box.dataset.new.split(',')].filter(Boolean);
     if (e.target.dataset.fb) {
@@ -421,3 +422,13 @@ function jaMemWire() {
   el.innerHTML = jaMemHTML();
   $$('[data-mdel]', el).forEach(b => b.onclick = async () => { JM.del(b.dataset.mdel); jaMemWire(); const r = await JM.save('jeeves memory: delete a lesson'); if (r !== 'github' && r !== 'local') toast('Deleted here; GitHub: ' + r); });
 }
+
+/* expanding text boxes: grow with the text (up to ~12 lines, then scroll; drag the corner for more).
+   Enter sends; Shift/Alt/Ctrl+Enter adds a new line. */
+function jaGrow(el, send) {
+  if (!el) return;
+  el.addEventListener('input', () => jaGrow.fit(el));
+  if (send) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing) { e.preventDefault(); send(); } });
+  jaGrow.fit(el);
+}
+jaGrow.fit = el => { if (!el || el.tagName !== 'TEXTAREA') return; el.style.height = 'auto'; const max = Math.round(window.innerHeight * 0.45); el.style.height = Math.min(el.scrollHeight + 2, Math.max(160, max)) + 'px'; el.style.overflowY = el.scrollHeight + 2 > Math.max(160, max) ? 'auto' : 'hidden'; };

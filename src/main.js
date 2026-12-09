@@ -142,3 +142,17 @@ function addEyes(root) {
   });
 }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) addEyes(n.matches && n.matches('input[type=password]') ? n.parentNode : n); }))).observe(document.documentElement, { childList: true, subtree: true });
+
+/* header buttons side (this device only) + "," opens Settings */
+function hdrSide() {
+  const pos = LS.get('dmwp:hdrpos', 'auto');
+  const left = pos === 'left' || (pos === 'auto' && window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  document.body.classList.toggle('hdrL', !!left);
+}
+hdrSide();
+document.addEventListener('keydown', e => {
+  if (e.key !== ',') return;
+  const t = e.target, typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+  if (typing && !(e.metaKey || e.ctrlKey)) return;
+  e.preventDefault(); location.hash = '#/settings';
+});

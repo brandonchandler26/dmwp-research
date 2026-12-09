@@ -167,5 +167,5 @@ async function findGo(e) {
 /* fallback when nothing matches: hand the question to Ask Jeeves */
 async function findAsk(q) {
   nav('#/jeeves');
-  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 150)); const inp = $('#jvQ'); if (inp) { inp.value = q; const b = $('#jvGo'); if (b) b.click(); return; } }
+  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 150)); const inp = $('#jvQ'); if (inp) { inp.value = q; if (typeof jaGrow === 'function') jaGrow.fit(inp); const b = $('#jvGo'); if (b) b.click(); return; } }
 }
