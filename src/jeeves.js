@@ -573,6 +573,6 @@ function jvSettingsWire() {
     for (const k of Object.keys(JV_AI)) c[k] = { key: $(`[data-key="${k}"]`).value.trim(), model: $(`[data-model="${k}"]`).value, use: $(`[data-use="${k}"]`).checked };
     c.agent = { rounds: Math.max(1, Math.min(20, Math.round(+$('#jaRounds').value || 8))), mem: $('#jaMemOn').checked };
     if (c.agent.mem && JM.file && JM.dirty) JM.save('jeeves memory: upload lessons saved on this device');
-    saveWS(false); toast('AI settings saved on this device');
+    saveWS(false); toast('AI settings saved on this device'); try { PX.sync(); } catch (e) { }
   };
 }

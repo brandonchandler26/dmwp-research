@@ -53,12 +53,12 @@ function jaMemText(hits) {
   if (!hits.length) return '';
   return `\n\nJEEVES MEMORY — lessons saved from earlier questions (verify; re-fetch any numbers; "you" = the advisor's own corrections, which outrank everything):\n${hits.map(m => `[m:${m.id}] (${m.kind}${m.by === 'you' ? ', from the advisor' : ''}, ${String(m.at).slice(0, 10)}${m.votes ? `, ${m.votes > 0 ? '+' : ''}${m.votes}` : ''}) ${m.text}`).join('\n')}`;
 }
-function jaUser(q, turns, forceFinal) {
+function jaUser(q, turns, forceFinal, page) {
   let hist = turns.map((t, i) => `--- ROUND ${i + 1} — you sent:\n${JSON.stringify(t.sent)}\n--- RESULTS:\n${t.obs}`);
   // keep the conversation inside a sane size: shrink the oldest results first
   let size = hist.reduce((a, h) => a + h.length, 0);
   for (let i = 0; i < hist.length - 1 && size > 140000; i++) { const cut = hist[i].slice(0, 2500) + '\n…(older results trimmed; the data is still in DATA for compute)'; size -= hist[i].length - cut.length; hist[i] = cut; }
-  return `QUESTION: ${q}\n\n${hist.length ? hist.join('\n\n') + '\n\n' : ''}${forceFinal ? 'You are out of rounds. Reply now with final only, from what you have, and say what is missing.' : `Round ${turns.length + 1}: reply with one JSON object.`}`;
+  return `${page ? page.intro + '\n\n' : ''}QUESTION: ${q}\n\n${hist.length ? hist.join('\n\n') + '\n\n' : ''}${forceFinal ? 'You are out of rounds. Reply now with final only, from what you have, and say what is missing.' : `Round ${turns.length + 1}: reply with one JSON object.`}`;
 }
 
 /* ---------- fetch executor (shared cache across AIs; pooled) ---------- */
@@ -145,8 +145,9 @@ async function jaCompute(A, cmp) {
 
 /* ---------- the loop (one AI) ---------- */
 async function jaAgent(S, k, q) {
-  const c = jvAiCfg(), cfg = jaCfg(), sys = jaSys() + jaMemText(S.mem);
+  const c = jvAiCfg(), cfg = jaCfg(), sys = jaSys() + (S.page ? JA_PAGE_SYS : '') + jaMemText(S.mem);
   const A = { k, data: {}, comp: {}, turns: [], calls: 0, rounds: 0 };
+  if (S.page) for (const d of S.page.datasets) A.data[d.id] = { ...d, rows: d.rows.slice(), errs: [], each: null, ep: 'on screen', p: {} };
   S.agents[k] = A;
   const rounds = Math.max(1, Math.min(20, +cfg.rounds || 8));
   for (let round = 1; round <= rounds + 1; round++) {
@@ -154,7 +155,7 @@ async function jaAgent(S, k, q) {
     const last = round > rounds;
     S.log(k, last ? 'writing the answer (out of rounds)…' : `round ${round}: thinking…`);
     let msg;
-    try { msg = jvJSON(await JV_AI[k].chat(jvKey(k), c[k].model, sys, jaUser(q, A.turns, last), true)); }
+    try { msg = jvJSON(await JV_AI[k].chat(jvKey(k), c[k].model, sys, jaUser(q, A.turns, last, S.page), true)); }
     catch (e) {
       if (/JSON|Unexpected|token/i.test(e.message) && !A.badJson) { A.badJson = 1; A.turns.push({ sent: { note: 'invalid JSON' }, obs: 'Your last reply was not a valid JSON object (' + e.message + '). Reply with exactly one JSON object.' }); continue; }
       A.err = e.message; break;
@@ -179,17 +180,17 @@ async function jaAgent(S, k, q) {
 }
 
 /* ---------- run a question (all enabled AIs in parallel, shared data cache) ---------- */
-async function jaAsk(q, ais) {
-  const out = $('#jvOut'), runId = uid();
+async function jaAsk(q, ais, o = {}) {
+  const out = o.out || $('#jvOut'), runId = uid(), page = o.page || null;
   JA.stop = false;
   const mem = await JM.load().catch(() => JM.file || { entries: [] });
-  const S = { id: runId, q, ais, cache: new Map(), calls: 0, agents: {}, mem: JM.retrieve(q), lines: [] };
+  const S = { id: runId, q, ais, cache: new Map(), calls: 0, agents: {}, mem: JM.retrieve((page ? page.name + ' ' : '') + q), lines: [], page };
   JA.runs[runId] = S;
-  out.innerHTML = `<div class="card"><div class="row between"><b>${esc(q)}</b><button class="btn sm" id="jaStop">Stop</button></div>
-    <p class="tiny muted" style="margin:4px 0 8px">${ais.map(k => `<b style="color:${JV_AI[k].col}">${esc(jaName(k))}</b>`).join(' · ')} researching · ${S.mem.length} memory lesson${S.mem.length === 1 ? '' : 's'} in play${FMPX.on() ? '' : ' · <span class="down">no FMP key in this browser: only tickers the robot tracks</span>'}</p>
-    <div id="jaLog" class="small" style="max-height:260px;overflow:auto;line-height:1.5"></div></div>`;
-  $('#jaStop').onclick = () => { JA.stop = true; $('#jaStop').textContent = 'Stopping…'; };
-  S.log = (k, m, thought) => { S.lines.push({ k, m, thought }); const el = $('#jaLog'); if (el) { el.innerHTML = S.lines.slice(-60).map(l => `<div><b style="color:${JV_AI[l.k].col}">${esc(jaName(l.k))}</b> ${l.thought ? `<i>${esc(l.m)}</i>` : `<span class="muted">${esc(l.m)}</span>`}</div>`).join(''); el.scrollTop = 1e6; } };
+  out.innerHTML = `<div class="card"><div class="row between"><b>${esc(q)}</b><button class="btn sm jaStopB" id="jaStop">Stop</button></div>
+    <p class="tiny muted" style="margin:4px 0 8px">${ais.map(k => `<b style="color:${JV_AI[k].col}">${esc(jaName(k))}</b>`).join(' · ')} ${page ? `reading ${esc(page.name)} (${page.datasets.length} on-screen dataset${page.datasets.length === 1 ? '' : 's'})` : 'researching'} · ${S.mem.length} memory lesson${S.mem.length === 1 ? '' : 's'} in play${FMPX.on() ? '' : ' · <span class="down">no FMP key in this browser: only tickers the robot tracks</span>'}</p>
+    <div class="jaLog small" style="max-height:260px;overflow:auto;line-height:1.5"></div></div>`;
+  const stopB = out.querySelector('.jaStopB') || $('#jaStop', out); stopB.onclick = () => { JA.stop = true; stopB.textContent = 'Stopping…'; };
+  S.log = (k, m, thought) => { S.lines.push({ k, m, thought }); const el = $('.jaLog', out); if (el) { el.innerHTML = S.lines.slice(-60).map(l => `<div><b style="color:${JV_AI[l.k].col}">${esc(jaName(l.k))}</b> ${l.thought ? `<i>${esc(l.m)}</i>` : `<span class="muted">${esc(l.m)}</span>`}</div>`).join(''); el.scrollTop = 1e6; } };
   const agents = await Promise.all(ais.map(k => jaAgent(S, k, q).catch(e => ({ k, err: e.message, data: {}, comp: {} }))));
   const done = agents.filter(a => a.final);
   // committee notes when more than one AI finished
@@ -202,13 +203,13 @@ async function jaAsk(q, ais) {
   }
   // memory: collect lessons from every AI, save once
   const fresh = [];
-  for (const a of done) for (const m of (Array.isArray(a.final.memory) ? a.final.memory : []).slice(0, 5)) { const e = JM.make(m, jaModel(a.k), q); if (e) fresh.push(e); }
+  for (const a of done) for (const m of (Array.isArray(a.final.memory) ? a.final.memory : []).slice(0, 5)) { const e = JM.make(m, jaModel(a.k), (page ? `[${page.name}] ` : '') + q); if (e) fresh.push(e); }
   const added = JM.add(fresh); S.memNew = added.map(e => e.id);
   let memMsg = '';
   if (added.length) { const r = await JM.save(`jeeves memory: +${added.length} from "${q.slice(0, 60)}"`); memMsg = r; }
   // learned rule for the built-in index: a single round of plain fetches, no code
   let rule = null;
-  for (const a of done) {
+  if (!page) for (const a of done) {
     const t = a.turns || [];
     if (t.length === 1 && !(t[0].sent.compute || []).length && (t[0].sent.fetch || []).length <= 6 && (t[0].sent.fetch || []).every(f => !f.each && !['toolret', 'tooltech', 'transcript', 'fpe'].includes(f.ep))) {
       const steps = t[0].sent.fetch.map(f => ({ ep: f.ep, p: f.p || {}, fields: f.fields || [], label: f.label || f.ep, ...(f.list ? { list: f.list } : {}), ok: (a.data[f.id] || {}).rows && a.data[f.id].rows.length > 0 }));
@@ -216,8 +217,7 @@ async function jaAsk(q, ais) {
     }
   }
   out.innerHTML = jaResultHTML(S, agents, notes, lead, memMsg, rule);
-  jaSaveRun(q, out.innerHTML);
-  jvHist(q, 'AI research');
+  if (!page) { jaSaveRun(q, out.innerHTML); jvHist(q, 'AI research'); }
 }
 const jaModel = k => (jvAiCfg()[k] || {}).model || k;
 const jaName = k => JV_AI[k].or ? (jvAiCfg()[k] || {}).model || JV_AI[k].nm : JV_AI[k].nm;
@@ -311,13 +311,14 @@ function jaResultHTML(S, agents, notes, lead, memMsg, rule) {
 }
 function jaSaveRun(q, html) { if (html.length > 600000) return; const r = LS.get('dmwp:jvruns', []).filter(x => x.q !== q); r.unshift({ q, at: new Date().toISOString(), html }); while (r.length > 6 || (r.length > 1 && !LS.set('dmwp:jvruns', r))) r.pop(); LS.set('dmwp:jvruns', r); }
 /* delegated handlers on #jvOut (survive re-opening a saved analysis) */
-function jaWire() {
-  const out = $('#jvOut'); if (!out || out.dataset.ja) return; out.dataset.ja = 1;
+function jaWire(out = $('#jvOut'), onFollow) {
+  if (!out || out.dataset.ja) return; out.dataset.ja = 1;
   out.addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.jaGrow')) jaGrow.fit(e.target); });
   out.addEventListener('click', async e => {
     const cite = e.target.closest('.jaCite');
-    if (cite) { e.preventDefault(); const el = document.getElementById(`ja-${cite.dataset.k}-${cite.dataset.id}`); if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => el.style.outline = '', 1600); } return; }
+    if (cite) { e.preventDefault(); const onPage = document.getElementById('px-' + cite.dataset.id); if (onPage && out.closest('#pxSheet')) { PX.show(onPage); return; } const el = document.getElementById(`ja-${cite.dataset.k}-${cite.dataset.id}`); if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => el.style.outline = '', 1600); } return; }
     const fol = e.target.closest('.jaFollow');
+    if (fol && onFollow) { onFollow(fol.dataset.q); return; }
     if (fol) { $('#jvQ').value = fol.dataset.q; jaGrow.fit($('#jvQ')); window.scrollTo({ top: 0, behavior: 'smooth' }); jvAsk(fol.dataset.q); return; }
     const box = e.target.closest('.jaFb'); if (!box) return;
     const ids = [...box.dataset.used.split(','), ...box.dataset.new.split(',')].filter(Boolean);
@@ -432,3 +433,7 @@ function jaGrow(el, send) {
   jaGrow.fit(el);
 }
 jaGrow.fit = el => { if (!el || el.tagName !== 'TEXTAREA') return; el.style.height = 'auto'; const max = Math.round(window.innerHeight * 0.45); el.style.height = Math.min(el.scrollHeight + 2, Math.max(160, max)) + 'px'; el.style.overflowY = el.scrollHeight + 2 > Math.max(160, max) ? 'auto' : 'hidden'; };
+
+const JA_PAGE_SYS = `
+
+THIS QUESTION IS ABOUT THE SCREEN THE ADVISOR IS LOOKING AT. Everything on that screen is preloaded: datasets p1, p2… (tables, chart series, the model being viewed) are already in DATA for compute, and the page's visible text is in the first message. Answer from them first and cite them like [p2]. Chart series may be thinned to keep size down (the note says so); fetch the full history only if the question needs it. Fetch more from FMP whenever the screen doesn't hold what's needed (e.g. sector or factor data to explain a move, holdings behind a fund, a benchmark), and say what you added. Numbers on screen may be formatted text (e.g. "+12.3%", "$1.2B"): use H.num() to parse.`;

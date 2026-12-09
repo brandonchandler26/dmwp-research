@@ -11,7 +11,7 @@ cfg = {
 function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 class Chart {
   constructor(el) {
-    this.el = el; el.classList.add('chartbox', 'chartcard');   // every chart draws on the white chart card, in either theme
+    this.el = el; el.__chart = this; el.classList.add('chartbox', 'chartcard');   // __chart: lets "Ask about this page" read the series behind the drawing   // every chart draws on the white chart card, in either theme
     el.innerHTML = '<div class="tip"></div><div class="cv"><canvas></canvas><canvas></canvas></div>';
     [this.cb, this.co] = el.querySelectorAll('canvas'); this.tip = el.querySelector('.tip'); this.cv = el.querySelector('.cv');
     /* Measure a move between two dates (like Apple Stocks):

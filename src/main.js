@@ -18,6 +18,7 @@ async function route() {
   window.scrollTo(0, 0);
   try { await VIEWS[view](decodeURIComponent(parts.slice(1).join('/') || '')); }
   catch (e) { console.error(e); main().innerHTML = `<div class="notice warn">Something went wrong drawing this page: ${esc(e.message)}</div>`; }
+  try { PX.sync(); } catch (e) { console.error(e); }
 }
 /* "Get fresh data" (header ↻): drop every quote, bar and robot file cached in this browser and redraw from live FMP;
    then ask the robot (GitHub Actions, repository_dispatch "refresh") to pull a fresh round right away instead of waiting
