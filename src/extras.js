@@ -140,9 +140,10 @@ function modelDiff(a, b) {
   [['benchmark', 'Benchmark'], ['rebalance', 'Rebalancing'], ['fee', 'Advisory fee'], ['feeFreq', 'Fee collection'], ['feeAccrue', 'Accrue unbilled fee'], ['name', 'Name']].forEach(([k, l]) => { if ((a[k] ?? '') !== (b[k] ?? '') && !(k === 'fee' && +a[k] === +b[k])) ch.push(`${l}: ${a[k] ?? '—'} → ${b[k] ?? '—'}`); });
   return ch;
 }
-function logModelChange(m, before, note) {
+function logModelChange(m, before, note, eff) {
   const changes = modelDiff(before, m); if (!changes.length && !note) return;
-  m.log = m.log || []; m.log.unshift({ at: new Date().toISOString(), note: note || '', changes, holdings: JSON.parse(JSON.stringify(m.holdings)) }); m.log = m.log.slice(0, 300);
+  // eff = effective date picked in the editor (YYYY-MM-DD); Version History starts the new version there instead of the save date
+  m.log = m.log || []; m.log.unshift({ at: new Date().toISOString(), note: note || '', changes, holdings: JSON.parse(JSON.stringify(m.holdings)), ...(eff ? { eff } : {}) }); m.log = m.log.slice(0, 300);
 }
 async function logTab(m, out) {
   const L = m.log || [];

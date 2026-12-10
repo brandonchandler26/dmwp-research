@@ -97,7 +97,7 @@ class Chart {
     const logPct = cfg.log && cfg.pct;
     const tf = (arr) => {
       if (!cfg.pct || !arr) return arr;
-      const b = arr.find(v => v !== null && v !== undefined); return arr.map(v => v === null || v === undefined ? null : logPct ? v / b : (v / b - 1) * 100);
+      const b = cfg.pctBase || arr.find(v => v !== null && v !== undefined); return arr.map(v => v === null || v === undefined ? null : logPct ? v / b : (v / b - 1) * 100);
     };
     const asPct = v => logPct ? (v - 1) * 100 : v;
     const S = cfg.series.map(s => ({ ...s, y: tf(s.y || s.c), o: cfg.pct ? null : s.o, h: cfg.pct ? null : s.h, l: cfg.pct ? null : s.l, c: cfg.pct ? null : s.c }));
@@ -144,6 +144,9 @@ class Chart {
       for (let i = 0; i < n; i++) { const v = cfg.vol.v[i]; if (!v) continue; const h = v / vmax * volH; g.fillStyle = cfg.vol.up[i] ? col.up : col.down; g.globalAlpha = 0.28; g.fillRect(X(i) - Math.max(0.5, step * 0.35), base - h, Math.max(1, step * 0.7), h); }
       g.globalAlpha = 1;
     }
+    // vertical event markers: cfg.marks = [{i, label, color}]
+    (cfg.marks || []).forEach(mk => { if (!(mk.i >= 0 && mk.i < n)) return; const x = Math.round(X(mk.i)) + 0.5; g.strokeStyle = mk.color || col.muted; g.globalAlpha = 0.55; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, padT); g.lineTo(x, padT + mainH); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      if (mk.label) { g.font = '600 10px ' + cssv('--sans'); const tw = g.measureText(mk.label).width + 8; g.fillStyle = mk.color || col.muted; g.fillRect(x - tw / 2, padT, tw, 15); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(mk.label, x, padT + 8); g.textAlign = 'left'; g.font = '11px ' + cssv('--mono'); } });
     // bands
     B.forEach(b => {
       g.fillStyle = b.color; g.globalAlpha = 0.08; g.beginPath(); let started = false;
@@ -179,7 +182,11 @@ class Chart {
         const base = cfg.zero && !useLog ? Y(0) : padT + mainH;
         if (f >= 0) { g.lineTo(X(last), base); g.lineTo(X(f), base); g.closePath(); g.fillStyle = cfg.zero ? hexA(c, .30) : grd; g.fill(); }
         line(g, s.y, X, Y, c, 1.6);
-      } else line(g, s.y, X, Y, c, si === 0 ? 1.8 : 1.5);
+      } else if (Number.isFinite(s.dashFrom)) {
+        // solid up to dashFrom (e.g. while a model version was live), dashed after (the road not taken)
+        const k = s.dashFrom, w = s.width || 1.5;
+        line(g, s.y.map((v, i) => i <= k ? v : null), X, Y, c, w); line(g, s.y.map((v, i) => i >= k ? v : null), X, Y, c, w, s.dash || [5, 4]);
+      } else line(g, s.y, X, Y, c, s.width || (si === 0 ? 1.8 : 1.5), s.dash);
     });
     O.forEach(o => line(g, o.y, X, Y, o.color, o.width || 1.3, o.dash));
     // last value tags

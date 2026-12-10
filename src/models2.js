@@ -1,7 +1,7 @@
 /* ===== Model portfolio tabs, Koyfin layout =====
    Summary · Exposure · Performance Chart · Returns Analysis · Historical Returns · Risk · Analysis · Holdings Matrix · Scatter Plot */
-const MTABS2 = ['Summary', 'Exposure', 'Performance Chart', 'Returns Analysis', 'Historical Returns', 'Risk', 'Analysis', 'Holdings Matrix', 'Scatter Plot', 'Efficient Frontier', 'Notes & Log'];
-const RANGE_TABS = new Set(['Performance Chart', 'Returns Analysis', 'Risk', 'Analysis', 'Scatter Plot']);
+const MTABS2 = ['Summary', 'Exposure', 'Performance Chart', 'Returns Analysis', 'Historical Returns', 'Risk', 'Analysis', 'Holdings Matrix', 'Scatter Plot', 'Efficient Frontier', 'Version History', 'Notes & Log'];
+const RANGE_TABS = new Set(['Version History', 'Performance Chart', 'Returns Analysis', 'Risk', 'Analysis', 'Scatter Plot']);
 function mTabNow() {
   let t = LS.get('dmwp:mtab', 'Summary');
   t = ({ Performance: 'Performance Chart', Contribution: 'Returns Analysis', 'Stress & factors': 'Analysis', Correlation: 'Analysis', Holdings: 'Holdings Matrix', 'Look-through': 'Holdings Matrix' })[t] || t;
@@ -36,6 +36,7 @@ async function analyze(m) {
   const missM = allTickersDeep(m).filter(pending);
   if (missM.length) return loadPanel(out, missM, () => analyze(m));
   const base = m.name.replace(/[^\w]+/g, '-');
+  $$('#mPer button').forEach(b => b.classList.toggle('on', b.textContent === LS.get('dmwp:mper', '1Y')));   // Version History may have cleared these
   try {
     if (tab === 'Summary') await tabSummary(m, out);
     else if (tab === 'Exposure') await tabExposure(m, out);
@@ -48,6 +49,7 @@ async function analyze(m) {
     else if (tab === 'Holdings Matrix') await analyzeLegacy(m, 'Holdings');
     else if (tab === 'Scatter Plot') await tabScatter(m, out);
     else if (tab === 'Efficient Frontier') await tabOptimize(m, out);
+    else if (tab === 'Version History') await tabVersions(m, out);
   } catch (e) { console.error(e); out.innerHTML = `<div class="notice warn">Couldn't build this tab: ${esc(e.message)}</div>`; }
   wireSub(out, m); wireDl(out, base);
 }

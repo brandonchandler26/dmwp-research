@@ -496,7 +496,7 @@ async function vModels(arg) {
     } else if (m.versions && m.versions.length) { const last = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0]; last.holdings = nh; }
     const bm = $('#mBench').value.trim(); m.name = $('#mName').value.trim() || 'Untitled'; m.benchmark = (bm.startsWith('@') ? bm : bm.toUpperCase()) || 'SPY'; if (ed.composite && m.benchmark !== before.benchmark) m.compBench = false; m.rebalance = $('#mReb').value; m.holdings = nh;
     m.initial = +$('#mInit').value || 10000; m.fee = +$('#mFee').value || 0; m.feeFreq = $('#mFeeF').value; m.feeAccrue = $('#mFeeAcc').checked;
-    logModelChange(m, before, $('#mChgNote').value.trim());
+    logModelChange(m, before, $('#mChgNote').value.trim(), !ed.composite && $('#mVerOn').checked ? $('#mVerDate').value : null);
     saveWS(); toast('Model saved'); vModels(m.id);
   };
   $$('.verDel').forEach(b => b.onclick = async () => { if (!(await sure('Remove this allocation change?'))) return; m.versions = m.versions.filter(x => x.from !== b.dataset.f); if (m.versions.length === 1) { m.holdings = m.versions[0].holdings; m.versions = []; } else m.holdings = m.versions.slice().sort((a, b) => a.from < b.from ? 1 : -1)[0].holdings; saveWS(); vModels(m.id); });
