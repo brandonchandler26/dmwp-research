@@ -194,7 +194,15 @@ table.wl tr.tot2 td{font-weight:600;color:var(--muted)}
 
 /* Koyfin-style model page */
 .ktabs-row{justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);margin:8px 0 4px;flex-wrap:wrap;gap:6px}
-.ktabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.ktabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;min-width:0;max-width:100%;padding-bottom:3px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ktabs::-webkit-scrollbar{height:5px}.ktabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.ktabs::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+.ktabs.dragging{cursor:grabbing;user-select:none}.ktabs.dragging button{cursor:grabbing}
+.ktwrap{position:relative;flex:1 1 0;min-width:0;max-width:100%;display:flex}
+.ktabs-row>.ktwrap{flex:1 1 320px}
+.ktarr{position:absolute;top:0;bottom:3px;width:30px;border:none;font:700 20px var(--sans);color:var(--navy);cursor:pointer;z-index:2;padding:0}
+.ktarr.l{left:0;background:linear-gradient(90deg,var(--panel) 55%,transparent);text-align:left;padding-left:4px}
+.ktarr.r{right:0;background:linear-gradient(270deg,var(--panel) 55%,transparent);text-align:right;padding-right:4px}
+.ktarr:hover{color:var(--accent)}
 .ktabs button{background:var(--panel2);border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;padding:8px 14px;font:600 13px var(--sans);color:var(--muted);white-space:nowrap;cursor:pointer}
 .ktabs button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 2px 0 var(--navy)}
 .subtabs{display:inline-flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}
