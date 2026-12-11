@@ -1,16 +1,16 @@
 {
- "at": "2026-12-11T00:03:38Z",
- "ok": 148,
+ "at": "2026-12-11T06:08:14Z",
+ "ok": 150,
  "missing": [
   "@DMWP"
  ],
  "guarded": [],
  "fmpRejected": [
-  "BTC=F: median close gap 0.352%, return gap 0.430%"
+  "BTC=F: median close gap 0.335%, return gap 0.416%"
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 132,
+  "FMP": 134,
   "Tiingo": 14,
   "Yahoo": 2
  }
