@@ -1,12 +1,12 @@
 {
- "at": "2026-12-11T06:08:14Z",
+ "at": "2026-12-11T11:10:10Z",
  "ok": 150,
  "missing": [
   "@DMWP"
  ],
  "guarded": [],
  "fmpRejected": [
-  "BTC=F: median close gap 0.335%, return gap 0.416%"
+  "BTC=F: median close gap 0.352%, return gap 0.430%"
  ],
  "bulkFilled": [],
  "sources": {
