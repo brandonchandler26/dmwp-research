@@ -64,6 +64,12 @@ jobs:
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_market.py fast
+      - name: FOMC decision-day clock (picks up the 2:00 pm ET decision; does nothing on other days)
+        if: steps.gate.outputs.stock == '1'
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fetch_fomc.py --if-due
+        continue-on-error: true
       - name: Price / big-move alerts
         if: steps.gate.outputs.stock == '1'
         continue-on-error: true

@@ -57,6 +57,11 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/fetch_macro.py
         continue-on-error: true
+      - name: FOMC decisions + meeting schedule (FMP calendar; FRED target-range cross-check)
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: python scripts/fetch_fomc.py
+        continue-on-error: true
       - name: Treasury yield history back to 1962 (FRED H.15; FMP overlay)
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}

@@ -55,6 +55,7 @@ const FIND = [
   ['Yields by maturity', 'Economy', '#/economy', 'treasury yields tenor maturity 10 year 2 year rates', { h: 'Yields by maturity' }],
   ['Treasury yield history as a ticker (US10Y, US2Y … US30Y, UST = all)', 'Historical prices', '#/history', 'us10y us2y us5y us30y us3m us1y ust tnx tyx fvx irx 10 year yield history treasury yield ticker zfusd ztusd znusd zbusd actual yield', { ls: { 'dmwp:htab': 'Price history' } }],
   ['Historical yields by maturity (back to 1962)', 'Economy', '#/economy', 'treasury yield history historical rates on a date curve 1962 1980s 2008 10 year 2 year 5 year 30 year past yields zfusd ztusd znusd zbusd', { h: 'Historical yields by maturity' }],
+  ['Fed funds rate decisions (FOMC hikes, cuts, holds) vs price moves', 'Economy › Fed funds rate', '#/economy', 'fomc fed decision decisions rate hike cut hold meeting powell warsh dot plot federal funds target range rate changes reaction spy after fed', { h: 'Fed funds rate decisions', ls: { 'dmwp:eck': 'federalFunds', 'dmwp:fed': { open: true } } }],
   ['Equity risk premium', 'Economy', '#/economy', 'erp equity risk premium damodaran', { h: 'Equity risk premium' }],
   ['CPI, year over year (inflation rate)', 'Economy › Inflation', '#/economy', 'cpi yoy inflation rate consumer prices', { ls: { 'dmwp:eck': 'CPIyoy' } }],
   ['Economic calendar', 'Economy · Calendars', '#/calendar', 'economic releases cpi jobs report fomc fed calendar data releases', { ls: { 'dmwp:caltab': 'eco' } }],

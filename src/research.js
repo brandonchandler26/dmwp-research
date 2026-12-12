@@ -486,7 +486,7 @@ function qTable(rows, d = 2, link = false) {
 /* ======================= ECONOMY ======================= */
 async function vEconomy() {
   main().innerHTML = `<h1>Economy</h1><div id="ecBody"><p class="muted small">Loading…</p></div>`;
-  const [E, Y, C] = await Promise.all([dataFile('data/macro/econ.json'), yields(), dataFile('data/calendar.json')]);
+  const [E, Y, C] = await Promise.all([dataFile('data/macro/econ.json'), yields(), dataFile('data/calendar.json'), fomcData(true)]);
   if (!$('#ecBody')) return;
   if (!E) { $('#ecBody').innerHTML = '<div class="notice">Economic data appears after the next daily robot run with your FMP key.</div>'; return; }
   const S = { ...(E.series || {}) };
@@ -506,7 +506,7 @@ async function vEconomy() {
   const ev = (C && C.economic) || [];
   const erp = E.erp;
   const erpCard = erp ? `<div class="card"><h2>Equity risk premium (U.S.)</h2><div class="kv"><div>Total equity risk premium<b>${fmt.w(erp.totalEquityRiskPremium)}</b></div><div>Country risk premium<b>${fmt.w(erp.countryRiskPremium)}</b></div></div><p class="tiny muted">Expected stock return above the risk-free rate (FMP, Damodaran method).</p></div>` : '';
-  $('#ecBody').innerHTML = `<div class="card chartcard"><div class="row between"><h2 id="ecTitle">—</h2>${segHTML('ecRng', [['2', '2Y'], ['5', '5Y'], ['10', '10Y'], ['30', 'Max']], LS.get('dmwp:ecrng', '10'))}</div><div class="chartbox" id="ecCh" style="height:300px"></div><p class="tiny muted" id="ecNote"></p></div>
+  $('#ecBody').innerHTML = `<div class="card chartcard"><div class="row between"><h2 id="ecTitle">—</h2>${segHTML('ecRng', [['2', '2Y'], ['5', '5Y'], ['10', '10Y'], ['30', 'Max']], LS.get('dmwp:ecrng', '10'))}</div><div class="chartbox" id="ecCh" style="height:300px"></div><p class="tiny muted" id="ecNote"></p><div id="ecFed" style="margin-top:6px"></div></div><div id="fedBox"></div>
     ${order.map(g => { const ks = Object.keys(S).filter(k => S[k].grp === g && S[k].v && S[k].v.length); return ks.length ? `<h2 style="margin:16px 0 8px">${g}</h2><div class="tiles">${ks.map(k => card(k, S[k])).join('')}</div>` : ''; }).join('')}
     ${yc ? `<div class="grid g2" style="margin-top:14px"><div class="card chartcard"><h2>Treasury yield curve</h2>${yieldCurveSVG(yc)}</div><div class="card chartcard"><h2>Curve spreads</h2><div class="chartbox" id="ecSpr" style="height:260px"></div><p class="tiny muted">Below zero = inverted curve, historically an early recession warning.</p></div></div>
       <div class="grid g2"><div class="card"><h2>Yields by maturity</h2>${tbl(['*Tenor', 'Now', '1M ago', '1Y ago', 'Δ 1Y'], yc.tenors.map((t, j) => { const a = ycRow(yc.d.length - 1)[j], b = ycRow(back(30))[j], c = ycRow(back(365))[j]; return tr([t, fmt.x(a), fmt.x(b), fmt.x(c), `<span class="${cls(a - c)}">${isNum(a) && isNum(c) ? ((a - c) * 100 > 0 ? '+' : '') + ((a - c) * 100).toFixed(0) + ' bp' : '—'}</span>`]); }))}<p class="tiny muted">As of ${dshort(yc.d[yc.d.length - 1])} · ${esc(yc.src || 'FRED')}</p></div>${erp ? erpCard : '<div></div>'}</div>` : ''}
@@ -518,12 +518,16 @@ async function vEconomy() {
   const drawE = () => {
     const s = S[cur]; if (!s) return; const yrs = +LS.get('dmwp:ecrng', '10'); const from = String(new Date().getFullYear() - yrs) + ymd(new Date()).slice(4);
     const i0 = Math.max(0, s.d.findIndex(d => d >= from)); $('#ecTitle').textContent = s.label;
-    new Chart($('#ecCh')).set({ x: s.d.slice(i0), series: [{ name: s.label, y: s.v.slice(i0), type: 'area' }], yfmt: v => fv(v, s.unit), endLabels: true });
+    const isFF = cur === 'federalFunds', x = s.d.slice(i0);
+    new Chart($('#ecCh')).set({ x, series: [{ name: s.label, y: s.v.slice(i0), type: 'area' }], yfmt: v => fv(v, s.unit), endLabels: true, ...(isFF ? { marks: fedMarks(x) } : {}) });
+    $('#ecFed').innerHTML = isFF ? fedBtnHTML() : ''; if (isFF) wireFedBtn(drawE);
+    if (isFF) fedPanel(); else if ($('#fedBox')) $('#fedBox').innerHTML = '';
     $('#ecNote').textContent = `${s.d.length} observations since ${s.d[0]} · tap any tile to chart it`;
     $$('.tiles .tile[data-k]').forEach(t => t.style.borderColor = t.dataset.k === cur ? 'var(--accent)' : '');
   };
   $$('.tiles .tile[data-k]').forEach(t => t.onclick = () => { cur = t.dataset.k; LS.set('dmwp:eck', cur); drawE(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   wireSeg('ecRng', k => { LS.set('dmwp:ecrng', k); drawE(); }); drawE();
+  fedCheckLive().then(got => { if (got && $('#ecCh') && cur === 'federalFunds') drawE(); }).catch(() => { });   // decision-day clock: a statement out but not in the robot's file yet
   wireYieldHist();
   if (yc && $('#ecSpr')) { const ix = t => yc.tenors.indexOf(t); const sp = (a, b) => yc.d.map((_, i) => isNum(yc.s[a][i]) && isNum(yc.s[b][i]) ? +(yc.s[a][i] - yc.s[b][i]).toFixed(3) : null); if (ix('10Y') >= 0 && ix('2Y') >= 0) new Chart($('#ecSpr')).set({ x: yc.d, series: [{ name: '10Y − 2Y', y: sp('10Y', '2Y'), type: 'line', color: RPAL[0] }, ...(ix('3M') >= 0 ? [{ name: '10Y − 3M', y: sp('10Y', '3M'), type: 'line', color: RPAL[1] }] : [])], yfmt: v => v.toFixed(2), zero: true, endLabels: true }); }
 }
