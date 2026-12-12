@@ -2,6 +2,54 @@
  "v": 1,
  "entries": [
   {
+   "id": "v08xv01",
+   "kind": "universe",
+   "text": "Brent Crude continuous front-month futures symbol: BZUSD (NYMEX/COMMODITY). 52-wk range 58.72–119.40 as of 2026-12-12.",
+   "tags": [
+    "brent",
+    "universe",
+    "2026-12-12"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "BRENT CRUDE",
+   "at": "2026-12-12T16:03:47.793Z",
+   "u": 1797091427793,
+   "votes": 0,
+   "uses": 0
+  },
+  {
+   "id": "e6zljv1",
+   "kind": "tip",
+   "text": "BZUSD quote shows marketCap=null (normal for futures). Volume is contract volume, not shares.",
+   "tags": [
+    "brent",
+    "quote",
+    "volume"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "BRENT CRUDE",
+   "at": "2026-12-12T16:03:47.790Z",
+   "u": 1797091427790,
+   "votes": 0,
+   "uses": 0
+  },
+  {
+   "id": "nnb3enh",
+   "kind": "recipe",
+   "text": "For commodities on FMP, use symbols like BZUSD (Brent), CLUSD (WTI), NGUSD (NatGas) on COMMODITY exchange. toolret and tooltech work on these symbols.",
+   "tags": [
+    "commodities",
+    "brent",
+    "symbols"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "BRENT CRUDE",
+   "at": "2026-12-12T16:03:47.790Z",
+   "u": 1797091427790,
+   "votes": 0,
+   "uses": 0
+  },
+  {
    "id": "ubz1qas",
    "kind": "universe",
    "text": "Semiconductor tickers tracked on HL: NVDA, AVGO, MU, INTC, AMD, SMH, XLK, QQQ, SKHY, SOXL, SOXS, SNDK, SKHX, NBIS, CRWV as of 2026-12-09.",
