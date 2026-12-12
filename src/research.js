@@ -542,9 +542,20 @@ function yhParseDates(txt) {
 }
 async function yieldHist() {
   if (D.yieldHist !== undefined) return D.yieldHist;
-  try { const h = await getJSON('data/macro/yields_hist.json'); h.d = h.rows.map(r => r[0]); D.yieldHist = h; } catch (e) { D.yieldHist = null; }
+  try { const h = await getJSON('data/macro/yields_hist.json'); h.d = h.rows.map(r => r[0]); D.yieldHist = h; }
+  catch (e) {   // full history not built yet: fall back to the ~3 years in yields.json so the page still answers
+    const y = await yields();
+    if (y && y.d && y.d.length) { const T = y.tenors, rows = y.d.map((d, i) => [d, ...T.map(t => isNum(y.s[t][i]) ? y.s[t][i] : null)]);
+      D.yieldHist = { tenors: T, rows, d: y.d.slice(), first: Object.fromEntries(T.map(t => [t, y.d[0]])), n: rows.length, from: y.d[0], to: y.d[y.d.length - 1], src: (y.src || 'FMP') + ' — last 3 years only; the full history back to 1962 arrives with the next daily robot run (or tap Fresh data)', partial: true }; }
+    else D.yieldHist = null; }
   return D.yieldHist;
 }
+/* Yield "tickers" for Historical prices: US10Y = 10-year Treasury yield in percent (not a futures price). UST = every tenor. */
+const YIELD_TK = (() => { const m = {}; ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y'].forEach(t => { const n = t.replace('M', 'MO').replace(/Y$/, ''); ['US' + t, 'UST' + t, 'US' + t + 'T', 'DGS' + n].forEach(k => m[k] = t); });
+  Object.assign(m, { '^IRX': '3M', 'IRX': '3M', '^FVX': '5Y', 'FVX': '5Y', '^TNX': '10Y', 'TNX': '10Y', '^TYX': '30Y', 'TYX': '30Y', 'UST': '*', 'USYIELDS': '*', 'YIELDS': '*', 'TREASURY': '*', 'TREASURIES': '*' }); return m; })();
+const YIELD_FUT = { 'ZT=F': 'US2Y', 'ZTUSD': 'US2Y', 'ZTUSX': 'US2Y', 'ZF=F': 'US5Y', 'ZFUSD': 'US5Y', 'ZFUSX': 'US5Y', 'ZN=F': 'US10Y', 'ZNUSD': 'US10Y', 'ZNUSX': 'US10Y', 'ZB=F': 'US30Y', 'ZBUSD': 'US30Y', 'ZBUSX': 'US30Y' };
+const yieldTenor = t => YIELD_TK[String(t || '').toUpperCase()] || null;
+const YIELD_HELP = 'Treasury yields: US1M, US3M, US6M, US1Y, US2Y, US3Y, US5Y, US7Y, US10Y, US20Y, US30Y — or UST for every tenor side by side.';
 function yhCardHTML() {
   const st = LS.get('dmwp:yh', {});
   return `<div class="card" id="yhCard"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Historical yields by maturity</h2>${segHTML('yhMode', [['dates', 'On dates'], ['range', 'Date range']], st.mode || 'dates')}</div><div id="yhBody" style="margin-top:10px"><p class="muted small">Loading yield history…</p></div></div>`;

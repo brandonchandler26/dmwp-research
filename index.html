@@ -5116,11 +5116,14 @@ async function histOne(out, arg) {
     <label class="small muted">To<br><input class="in" type="date" id="hoTo" value="${esc(st.to)}"></label>
     <label class="small muted">Frequency<br><select class="in" id="hoQ">${['Daily', 'Weekly', 'Monthly', 'Yearly'].map(x => `<option ${x === st.freq ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
     <label class="small" title="As traded = the actual prices on each day. Split-adjusted = divided by later stock splits, like charts show."><input type="checkbox" id="hoTr" ${st.traded ? 'checked' : ''}> As traded (undo later splits)</label>
-    <button class="btn pri" id="hoGo">Show</button><span class="spacer"></span><button class="btn sm" id="hoCsv">⤓ CSV (all rows)</button></div></div><div id="hoRes"></div>`;
+    <button class="btn pri" id="hoGo">Show</button><span class="spacer"></span><button class="btn sm" id="hoCsv">⤓ CSV (all rows)</button></div>
+    <p class="tiny muted" style="margin:8px 0 0">${esc(YIELD_HELP)} <a href="#" id="hoUST">Show all Treasury yields</a></p></div><div id="hoRes"></div>`;
+  $('#hoUST').onclick = e => { e.preventDefault(); $('#hoT').value = 'UST'; go(); };
   const go = async () => {
     if (!$('#hoT')) return;
     Object.assign(st, { t: $('#hoT').value.trim().toUpperCase() || 'SPY', from: $('#hoF').value, to: $('#hoTo').value, freq: $('#hoQ').value, traded: $('#hoTr').checked }); LS.set('dmwp:hone', st);
     const res = $('#hoRes'); if (!res) return; res.innerHTML = '<p class="muted">Loading…</p>';
+    if (yieldTenor(st.t)) return histYield(res, st);
     if (!(await ensureLoaded([st.t], res, go))) return;
     const s = await prices(st.t); if (!$('#hoRes')) return; if (!s) { res.innerHTML = `<p class="muted">No price data for ${esc(st.t)}.</p>`; return; }
     const acts = await actionsOf(st.t);
@@ -5133,16 +5136,37 @@ async function histOne(out, arg) {
     rows.forEach((r, k) => { r.chg = k ? r.c / rows[k - 1].c - 1 : null; r.tr = k ? r.ac / rows[k - 1].ac - 1 : null; });
     const sp = (acts && acts.splits) || [], dv = (acts && acts.divs) || [];
     const shown = rows.slice().reverse().slice(0, 1500);
-    res.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">${esc(st.t)} <span class="muted small">${esc(nameOf(st.t) || '')}</span></h2><span class="tiny muted">${rows.length.toLocaleString()} ${st.freq.toLowerCase()} rows · ${esc(s.d[0])} → ${esc(s.d[s.d.length - 1])} · source ${esc(s.src || '')}</span></div>
+    res.innerHTML = (YIELD_FUT[st.t] ? `<div class="notice">${esc(st.t)} is a Treasury <b>futures price</b>. For the actual yield, type <a href="#" class="yhGoT" data-t="${YIELD_FUT[st.t]}"><b>${YIELD_FUT[st.t]}</b></a> (or <a href="#" class="yhGoT" data-t="UST"><b>UST</b></a> for every tenor).</div>` : '') + `<div class="card"><div class="row between"><h2 style="margin:0">${esc(st.t)} <span class="muted small">${esc(nameOf(st.t) || '')}</span></h2><span class="tiny muted">${rows.length.toLocaleString()} ${st.freq.toLowerCase()} rows · ${esc(s.d[0])} → ${esc(s.d[s.d.length - 1])} · source ${esc(s.src || '')}</span></div>
       ${sp.length ? `<p class="tiny muted">Stock splits: ${sp.map(([d, r]) => `${esc(d)} (${fmtN(r)}-for-1)`).join(', ')}. ${st.traded ? 'Prices are shown as they actually traded.' : 'Prices are split-adjusted (divided by later splits).'}</p>` : ''}
       <div class="tbl-wrap" style="max-height:70vh"><table class="t" id="hoTbl"><tr><th class="l">${st.freq === 'Daily' ? 'Date' : 'Period ending'}</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Mean (H+L)/2</th><th>Change</th><th title="Includes dividends">Total return</th><th>Volume</th></tr>
       ${shown.map(r => { const div = dv.filter(([d]) => d > r.from && d <= r.d || d === r.d); return `<tr><td class="txt l">${esc(st.freq === 'Daily' ? fmtD(r.d) : r.d)}${div.length ? ` <span class="tag" title="Ex-dividend">div ${div.map(([, a]) => '$' + (a * (st.traded ? splitFactorAfter(acts, r.d) : 1)).toFixed(4)).join(', ')}</span>` : ''}</td><td>${p2(r.o)}</td><td>${p2(r.h)}</td><td>${p2(r.l)}</td><td><b>${p2(r.c)}</b></td><td>${p2(isNum(r.h) && isNum(r.l) ? (r.h + r.l) / 2 : null)}</td><td class="${cls(r.chg)}">${isNum(r.chg) ? fmt.pct(r.chg, 2) : ''}</td><td class="${cls(r.tr)}">${isNum(r.tr) ? fmt.pct(r.tr, 2) : ''}</td><td>${r.v ? fmt.big(r.v) : '—'}</td></tr>`; }).join('')}</table></div>
       ${rows.length > shown.length ? `<p class="tiny muted">Showing the latest ${shown.length.toLocaleString()} rows — narrow the dates or download the CSV for everything.</p>` : ''}
       <p class="tiny muted">Mutual funds have one price a day (NAV), so open, high, low and close are the same. Data: ${esc(s.src || 'Yahoo')}; verify anything used for tax filings against an official source.</p></div>`;
+    $$('#hoRes .yhGoT').forEach(a => a.onclick = e => { e.preventDefault(); $('#hoT').value = a.dataset.t; go(); });
     $('#hoCsv').onclick = () => dlCsv(`${st.t} ${st.freq} prices.csv`, [['Date', 'Open', 'High', 'Low', 'Close', 'Mean H-L', 'Adj close (total return)', 'Volume']].concat(rows.map(r => [r.d, r.o, r.h, r.l, r.c, isNum(r.h) && isNum(r.l) ? ((r.h + r.l) / 2).toFixed(4) : '', r.ac, r.v])));
   };
   $('#hoGo').onclick = go; $('#hoT').onkeydown = e => { if (e.key === 'Enter') go(); };
   go();
+}
+/* ---------- Treasury yields as a "ticker": US10Y etc. (percent, from data/macro/yields_hist.json); UST = all tenors ---------- */
+async function histYield(res, st) {
+  const H = await yieldHist(); if (!$('#hoRes')) return;
+  if (!H) { res.innerHTML = '<p class="muted">Treasury yield data isn\'t available yet.</p>'; return; }
+  const ten = yieldTenor(st.t), T = ten === '*' ? H.tenors : [ten], J = T.map(t => H.tenors.indexOf(t) + 1);
+  const key = d => st.freq === 'Weekly' ? (() => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return ymd(t); })() : st.freq === 'Monthly' ? d.slice(0, 7) : st.freq === 'Yearly' ? d.slice(0, 4) : d;
+  const groups = []; H.rows.forEach((r, i) => { const d = r[0]; if ((st.from && d < st.from) || (st.to && d > st.to)) return; if (J.every(j => !isNum(r[j]))) return; const k = key(d), g = groups[groups.length - 1]; if (g && g.k === k) g.i.push(i); else groups.push({ k, i: [i] }); });
+  const rows = groups.map(g => { const r = H.rows[g.i[g.i.length - 1]], vs = J.map(j => r[j]);
+    return { d: r[0], v: vs, hi: J.map(j => { const a = g.i.map(i => H.rows[i][j]).filter(isNum); return a.length ? Math.max(...a) : null; }), lo: J.map(j => { const a = g.i.map(i => H.rows[i][j]).filter(isNum); return a.length ? Math.min(...a) : null; }), avg: J.map(j => { const a = g.i.map(i => H.rows[i][j]).filter(isNum); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }) }; });
+  rows.forEach((r, k) => { r.ch = k ? r.v.map((v, q) => isNum(v) && isNum(rows[k - 1].v[q]) ? v - rows[k - 1].v[q] : null) : r.v.map(() => null); });
+  const y2 = v => isNum(v) ? v.toFixed(2) : '—', bpc = v => isNum(v) ? `<span class="${cls(v)}">${v > 0 ? '+' : ''}${Math.round(v * 100)}</span>` : '—';
+  const shown = rows.slice().reverse().slice(0, 1500), lab = st.freq === 'Daily' ? 'Date' : 'Period ending', one = T.length === 1;
+  const name = one ? `${T[0].replace('M', '-month').replace('Y', '-year')} Treasury yield` : 'Treasury yields by maturity';
+  res.innerHTML = `<div class="card"><div class="row between"><h2 style="margin:0">${esc(st.t)} <span class="muted small">${esc(name)} (%)</span></h2><span class="tiny muted">${rows.length.toLocaleString()} ${st.freq.toLowerCase()} rows · since ${esc(one ? H.first[T[0]] || H.from : H.from)}</span></div>
+    <div class="tbl-wrap" style="max-height:70vh;margin-top:8px"><table class="t"><tr><th class="l">${lab}</th>${one ? `<th>Yield</th><th>Change (bp)</th>${st.freq !== 'Daily' ? '<th>High</th><th>Low</th><th>Average</th>' : ''}` : T.map(t => `<th>${t}</th>`).join('') + '<th>10Y − 2Y</th>'}</tr>
+    ${shown.map(r => `<tr><td class="txt l">${esc(st.freq === 'Daily' ? fmtD(r.d) : r.d)}</td>${one ? `<td><b>${y2(r.v[0])}</b></td><td>${bpc(r.ch[0])}</td>${st.freq !== 'Daily' ? `<td>${y2(r.hi[0])}</td><td>${y2(r.lo[0])}</td><td>${y2(r.avg[0])}</td>` : ''}` : r.v.map(v => `<td>${y2(v)}</td>`).join('') + `<td>${(() => { const a = r.v[T.indexOf('10Y')], b = r.v[T.indexOf('2Y')]; return isNum(a) && isNum(b) ? bpc(a - b) + ' bp' : '—'; })()}</td>`}</tr>`).join('')}</table></div>
+    ${rows.length > shown.length ? `<p class="tiny muted">Showing the latest ${shown.length.toLocaleString()} rows — narrow the dates or download the CSV for everything.</p>` : ''}
+    <p class="tiny muted">Constant-maturity Treasury yields in percent (bond-equivalent), one value per trading day; weekly/monthly/yearly rows show the last trading day of the period. ${esc(H.src || '')}. <a href="#/economy">Compare dates and chart tenors on Economy →</a></p></div>`;
+  $('#hoCsv').onclick = () => dlCsv(`${st.t} ${st.freq} yields.csv`, [[lab, ...(one ? [T[0] + ' yield (%)', 'Change (bp)', ...(st.freq !== 'Daily' ? ['High', 'Low', 'Average'] : [])] : T.map(t => t + ' (%)'))]].concat(rows.map(r => [r.d, ...(one ? [r.v[0], isNum(r.ch[0]) ? Math.round(r.ch[0] * 100) : '', ...(st.freq !== 'Daily' ? [r.hi[0], r.lo[0], isNum(r.avg[0]) ? +r.avg[0].toFixed(3) : ''] : [])] : r.v)])));
 }
 function dlCsv(name, rows) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(x => { const s = x === null || x === undefined ? '' : String(x); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n')], { type: 'text/csv' })); a.download = name; a.click(); }
 
@@ -5150,7 +5174,7 @@ function dlCsv(name, rows) { const a = document.createElement('a'); a.href = URL
 async function histDates(out) {
   const st = LS.get('dmwp:hdates', { t: 'SPY, QQQ, VTI', d: '', traded: true });
   out.innerHTML = `<div class="card"><div class="grid g2">
-    <label class="small muted">Tickers (comma, space or one per line)<textarea class="in" id="hdT" style="width:100%;min-height:90px;text-transform:uppercase">${esc(st.t)}</textarea></label>
+    <label class="small muted">Tickers (comma, space or one per line; US10Y etc. for Treasury yields, UST for all)<textarea class="in" id="hdT" style="width:100%;min-height:90px;text-transform:uppercase">${esc(st.t)}</textarea></label>
     <label class="small muted">Dates (YYYY-MM-DD or MM/DD/YYYY, one per line)<textarea class="in" id="hdD" style="width:100%;min-height:90px" placeholder="12/31/2025&#10;2026-06-30">${esc(st.d)}</textarea></label></div>
     <div class="row" style="margin-top:8px;gap:10px"><label class="small"><input type="checkbox" id="hdTr" ${st.traded ? 'checked' : ''}> As traded (undo later splits)</label><button class="btn pri" id="hdGo">Look up</button><span class="spacer"></span><button class="btn sm" id="hdCsv">⤓ CSV</button></div>
     <p class="tiny muted">When a date isn't a trading day, the table shows the nearest trading day before and after it.</p></div><div id="hdRes"></div>`;
@@ -5160,9 +5184,20 @@ async function histDates(out) {
     Object.assign(st, { t: $('#hdT').value, d: $('#hdD').value, traded: $('#hdTr').checked }); LS.set('dmwp:hdates', st);
     const ts = parseTickers(st.t), ds = parseDates(st.d), res = $('#hdRes'); if (!res) return;
     if (!ts.length || !ds.length) { res.innerHTML = '<p class="muted small">Enter at least one ticker and one date.</p>'; return; }
-    if (!(await ensureLoaded(ts, res, go))) return;
-    const rows = [];
-    for (const t of ts) {
+    const yts = ts.filter(yieldTenor), pts = ts.filter(t => !yieldTenor(t));
+    if (pts.length && !(await ensureLoaded(pts, res, go))) return;
+    const rows = [], YH = yts.length ? await yieldHist() : null;
+    for (const t of yts) {   // Treasury yields: the value goes in Close (percent); UST expands to every tenor
+      const tens = yieldTenor(t) === '*' ? (YH ? YH.tenors : []) : [yieldTenor(t)];
+      for (const ten of tens) { const lab = 'US' + ten, j = YH ? YH.tenors.indexOf(ten) + 1 : 0;
+        for (const d of ds) {
+          if (!YH || !j) { rows.push({ t: lab, req: d, note: 'No yield data' }); continue; }
+          let k = _onOrBefore(YH.d, d); while (k >= 0 && !isNum(YH.rows[k][j])) k--;
+          if (k < 0) { rows.push({ t: lab, req: d, note: `${ten} yield starts ${YH.first[ten] || YH.from}` }); continue; }
+          const v = YH.rows[k][j]; rows.push({ t: lab, req: d, yld: true, b: { d: YH.d[k], o: null, h: null, l: null, c: v, f: 1 }, note: (YH.d[k] === d ? '' : 'Not a trading day — prior trading day · ') + 'Yield, %' });
+        } }
+    }
+    for (const t of pts) {
       const s = await prices(t), acts = await actionsOf(t);
       for (const d of ds) {
         if (!s || d < s.d[0] || d > s.d[s.d.length - 1]) { rows.push({ t, req: d, note: !s ? 'No data' : d < s.d[0] ? `History starts ${s.d[0]}` : `Latest price ${s.d[s.d.length - 1]}` }); continue; }
@@ -5173,7 +5208,7 @@ async function histDates(out) {
     }
     last = rows; if (!$('#hdRes')) return;
     res.innerHTML = `<div class="card"><div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Date asked</th><th class="l">Trading day</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Mean (H+L)/2</th><th class="l">Note</th></tr>
-      ${rows.map(r => `<tr><td>${tkLink(r.t)}</td><td class="txt l">${esc(r.req)}</td><td class="txt l">${r.b ? esc(fmtD(r.b.d)) : ''}</td><td>${r.b ? p2(r.b.o) : ''}</td><td>${r.b ? p2(r.b.h) : ''}</td><td>${r.b ? p2(r.b.l) : ''}</td><td><b>${r.b ? p2(r.b.c) : ''}</b></td><td>${r.b && isNum(r.b.h) && isNum(r.b.l) ? p2((r.b.h + r.b.l) / 2) : ''}</td><td class="txt l tiny muted">${esc(r.note || '')}${r.b && r.b.f !== 1 ? ` (×${fmtN(r.b.f)} for later splits)` : ''}</td></tr>`).join('')}</table></div></div>`;
+      ${rows.map(r => `<tr><td>${r.yld ? `<b>${esc(r.t)}</b>` : tkLink(r.t)}</td><td class="txt l">${esc(r.req)}</td><td class="txt l">${r.b ? esc(fmtD(r.b.d)) : ''}</td><td>${r.b ? p2(r.b.o) : ''}</td><td>${r.b ? p2(r.b.h) : ''}</td><td>${r.b ? p2(r.b.l) : ''}</td><td><b>${r.b ? p2(r.b.c) : ''}</b></td><td>${r.b && isNum(r.b.h) && isNum(r.b.l) ? p2((r.b.h + r.b.l) / 2) : ''}</td><td class="txt l tiny muted">${esc(r.note || '')}${r.b && r.b.f !== 1 ? ` (×${fmtN(r.b.f)} for later splits)` : ''}</td></tr>`).join('')}</table></div></div>`;
   };
   $('#hdGo').onclick = go;
   $('#hdCsv').onclick = () => dlCsv('prices on dates.csv', [['Ticker', 'Date asked', 'Trading day', 'Open', 'High', 'Low', 'Close', 'Mean H-L', 'Note']].concat(last.map(r => [r.t, r.req, r.b ? r.b.d : '', r.b ? r.b.o : '', r.b ? r.b.h : '', r.b ? r.b.l : '', r.b ? r.b.c : '', r.b && isNum(r.b.h) ? ((r.b.h + r.b.l) / 2).toFixed(4) : '', r.note || ''])));
@@ -5779,9 +5814,20 @@ function yhParseDates(txt) {
 }
 async function yieldHist() {
   if (D.yieldHist !== undefined) return D.yieldHist;
-  try { const h = await getJSON('data/macro/yields_hist.json'); h.d = h.rows.map(r => r[0]); D.yieldHist = h; } catch (e) { D.yieldHist = null; }
+  try { const h = await getJSON('data/macro/yields_hist.json'); h.d = h.rows.map(r => r[0]); D.yieldHist = h; }
+  catch (e) {   // full history not built yet: fall back to the ~3 years in yields.json so the page still answers
+    const y = await yields();
+    if (y && y.d && y.d.length) { const T = y.tenors, rows = y.d.map((d, i) => [d, ...T.map(t => isNum(y.s[t][i]) ? y.s[t][i] : null)]);
+      D.yieldHist = { tenors: T, rows, d: y.d.slice(), first: Object.fromEntries(T.map(t => [t, y.d[0]])), n: rows.length, from: y.d[0], to: y.d[y.d.length - 1], src: (y.src || 'FMP') + ' — last 3 years only; the full history back to 1962 arrives with the next daily robot run (or tap Fresh data)', partial: true }; }
+    else D.yieldHist = null; }
   return D.yieldHist;
 }
+/* Yield "tickers" for Historical prices: US10Y = 10-year Treasury yield in percent (not a futures price). UST = every tenor. */
+const YIELD_TK = (() => { const m = {}; ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y'].forEach(t => { const n = t.replace('M', 'MO').replace(/Y$/, ''); ['US' + t, 'UST' + t, 'US' + t + 'T', 'DGS' + n].forEach(k => m[k] = t); });
+  Object.assign(m, { '^IRX': '3M', 'IRX': '3M', '^FVX': '5Y', 'FVX': '5Y', '^TNX': '10Y', 'TNX': '10Y', '^TYX': '30Y', 'TYX': '30Y', 'UST': '*', 'USYIELDS': '*', 'YIELDS': '*', 'TREASURY': '*', 'TREASURIES': '*' }); return m; })();
+const YIELD_FUT = { 'ZT=F': 'US2Y', 'ZTUSD': 'US2Y', 'ZTUSX': 'US2Y', 'ZF=F': 'US5Y', 'ZFUSD': 'US5Y', 'ZFUSX': 'US5Y', 'ZN=F': 'US10Y', 'ZNUSD': 'US10Y', 'ZNUSX': 'US10Y', 'ZB=F': 'US30Y', 'ZBUSD': 'US30Y', 'ZBUSX': 'US30Y' };
+const yieldTenor = t => YIELD_TK[String(t || '').toUpperCase()] || null;
+const YIELD_HELP = 'Treasury yields: US1M, US3M, US6M, US1Y, US2Y, US3Y, US5Y, US7Y, US10Y, US20Y, US30Y — or UST for every tenor side by side.';
 function yhCardHTML() {
   const st = LS.get('dmwp:yh', {});
   return `<div class="card" id="yhCard"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Historical yields by maturity</h2>${segHTML('yhMode', [['dates', 'On dates'], ['range', 'Date range']], st.mode || 'dates')}</div><div id="yhBody" style="margin-top:10px"><p class="muted small">Loading yield history…</p></div></div>`;
@@ -9667,6 +9713,7 @@ const FIND = [
   ['Treasury yield curve', 'Economy', '#/economy', 'yield curve treasuries rates inversion 2s10s', { h: 'Treasury yield curve' }],
   ['Curve spreads (10Y−2Y, 10Y−3M)', 'Economy', '#/economy', '2s10s 10y 2y 3m spread inversion recession', { h: 'Curve spreads' }],
   ['Yields by maturity', 'Economy', '#/economy', 'treasury yields tenor maturity 10 year 2 year rates', { h: 'Yields by maturity' }],
+  ['Treasury yield history as a ticker (US10Y, US2Y … US30Y, UST = all)', 'Historical prices', '#/history', 'us10y us2y us5y us30y us3m us1y ust tnx tyx fvx irx 10 year yield history treasury yield ticker zfusd ztusd znusd zbusd actual yield', { ls: { 'dmwp:htab': 'Price history' } }],
   ['Historical yields by maturity (back to 1962)', 'Economy', '#/economy', 'treasury yield history historical rates on a date curve 1962 1980s 2008 10 year 2 year 5 year 30 year past yields zfusd ztusd znusd zbusd', { h: 'Historical yields by maturity' }],
   ['Equity risk premium', 'Economy', '#/economy', 'erp equity risk premium damodaran', { h: 'Equity risk premium' }],
   ['CPI, year over year (inflation rate)', 'Economy › Inflation', '#/economy', 'cpi yoy inflation rate consumer prices', { ls: { 'dmwp:eck': 'CPIyoy' } }],

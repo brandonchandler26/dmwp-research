@@ -53,6 +53,7 @@ const FIND = [
   ['Treasury yield curve', 'Economy', '#/economy', 'yield curve treasuries rates inversion 2s10s', { h: 'Treasury yield curve' }],
   ['Curve spreads (10Y−2Y, 10Y−3M)', 'Economy', '#/economy', '2s10s 10y 2y 3m spread inversion recession', { h: 'Curve spreads' }],
   ['Yields by maturity', 'Economy', '#/economy', 'treasury yields tenor maturity 10 year 2 year rates', { h: 'Yields by maturity' }],
+  ['Treasury yield history as a ticker (US10Y, US2Y … US30Y, UST = all)', 'Historical prices', '#/history', 'us10y us2y us5y us30y us3m us1y ust tnx tyx fvx irx 10 year yield history treasury yield ticker zfusd ztusd znusd zbusd actual yield', { ls: { 'dmwp:htab': 'Price history' } }],
   ['Historical yields by maturity (back to 1962)', 'Economy', '#/economy', 'treasury yield history historical rates on a date curve 1962 1980s 2008 10 year 2 year 5 year 30 year past yields zfusd ztusd znusd zbusd', { h: 'Historical yields by maturity' }],
   ['Equity risk premium', 'Economy', '#/economy', 'erp equity risk premium damodaran', { h: 'Equity risk premium' }],
   ['CPI, year over year (inflation rate)', 'Economy › Inflation', '#/economy', 'cpi yoy inflation rate consumer prices', { ls: { 'dmwp:eck': 'CPIyoy' } }],
