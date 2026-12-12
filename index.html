@@ -5748,6 +5748,7 @@ async function vEconomy() {
     ${yc ? `<div class="grid g2" style="margin-top:14px"><div class="card chartcard"><h2>Treasury yield curve</h2>${yieldCurveSVG(yc)}</div><div class="card chartcard"><h2>Curve spreads</h2><div class="chartbox" id="ecSpr" style="height:260px"></div><p class="tiny muted">Below zero = inverted curve, historically an early recession warning.</p></div></div>
       <div class="grid g2"><div class="card"><h2>Yields by maturity</h2>${tbl(['*Tenor', 'Now', '1M ago', '1Y ago', 'Δ 1Y'], yc.tenors.map((t, j) => { const a = ycRow(yc.d.length - 1)[j], b = ycRow(back(30))[j], c = ycRow(back(365))[j]; return tr([t, fmt.x(a), fmt.x(b), fmt.x(c), `<span class="${cls(a - c)}">${isNum(a) && isNum(c) ? ((a - c) * 100 > 0 ? '+' : '') + ((a - c) * 100).toFixed(0) + ' bp' : '—'}</span>`]); }))}<p class="tiny muted">As of ${dshort(yc.d[yc.d.length - 1])} · ${esc(yc.src || 'FRED')}</p></div>${erp ? erpCard : '<div></div>'}</div>` : ''}
     ${!yc && erp ? erpCard : ''}
+    ${yhCardHTML()}
     <div class="card"><h2>Economic calendar <span class="tiny muted">U.S., high &amp; medium impact</span></h2>${econCal(ev)}<p class="small"><a href="#/calendar">All calendars →</a></p></div>
     <p class="tiny muted">Source: FMP economic indicators (from the Fed, BLS, BEA and Census) · updated ${esc(new Date(E.at).toLocaleString())}.</p>`;
   let cur = LS.get('dmwp:eck', 'unemploymentRate'); if (!S[cur]) cur = Object.keys(S)[0];
@@ -5760,7 +5761,102 @@ async function vEconomy() {
   };
   $$('.tiles .tile[data-k]').forEach(t => t.onclick = () => { cur = t.dataset.k; LS.set('dmwp:eck', cur); drawE(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   wireSeg('ecRng', k => { LS.set('dmwp:ecrng', k); drawE(); }); drawE();
+  wireYieldHist();
   if (yc && $('#ecSpr')) { const ix = t => yc.tenors.indexOf(t); const sp = (a, b) => yc.d.map((_, i) => isNum(yc.s[a][i]) && isNum(yc.s[b][i]) ? +(yc.s[a][i] - yc.s[b][i]).toFixed(3) : null); if (ix('10Y') >= 0 && ix('2Y') >= 0) new Chart($('#ecSpr')).set({ x: yc.d, series: [{ name: '10Y − 2Y', y: sp('10Y', '2Y'), type: 'line', color: RPAL[0] }, ...(ix('3M') >= 0 ? [{ name: '10Y − 3M', y: sp('10Y', '3M'), type: 'line', color: RPAL[1] }] : [])], yfmt: v => v.toFixed(2), zero: true, endLabels: true }); }
+}
+/* ---------- Historical yields by maturity: the Treasury curve on any date back to 1962 (data/macro/yields_hist.json) ----------
+   Quoted as yields in percent by tenor (1M … 30Y), not as futures tickers (ZTUSD/ZFUSD). A requested date that wasn't a
+   trading day uses the last trading day on or before it. Range view: daily/weekly/monthly/yearly, period-end or average. */
+const YH_PICKS = [['0', 'Latest'], ['1m', '1M ago'], ['1y', '1Y ago'], ['5y', '5Y ago'], ['10y', '10Y ago'], ['20y', '20Y ago'], ['30y', '30Y ago']];
+function yhParseDates(txt) {
+  const yy = new Date().getFullYear() % 100;
+  return [...new Set(String(txt || '').split(/[,;\n]+|\s{2,}|\s(?=\d{4}-)/).map(x => x.trim()).filter(Boolean).flatMap(x => x.split(/\s+/).every(p => /^[\d/\-.]+$/.test(p)) ? x.split(/\s+/) : [x]).map(x => {
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(x); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    m = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})$/.exec(x); if (m) { const y = m[3].length === 4 ? m[3] : (+m[3] > yy ? '19' : '20') + m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+    m = /^(\d{4})$/.exec(x); if (m) return `${m[1]}-12-31`;                                   // a bare year = year-end
+    const t = Date.parse(x + ' 12:00 UTC'); return isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null;
+  }).filter(Boolean))];
+}
+async function yieldHist() {
+  if (D.yieldHist !== undefined) return D.yieldHist;
+  try { const h = await getJSON('data/macro/yields_hist.json'); h.d = h.rows.map(r => r[0]); D.yieldHist = h; } catch (e) { D.yieldHist = null; }
+  return D.yieldHist;
+}
+function yhCardHTML() {
+  const st = LS.get('dmwp:yh', {});
+  return `<div class="card" id="yhCard"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Historical yields by maturity</h2>${segHTML('yhMode', [['dates', 'On dates'], ['range', 'Date range']], st.mode || 'dates')}</div><div id="yhBody" style="margin-top:10px"><p class="muted small">Loading yield history…</p></div></div>`;
+}
+async function wireYieldHist() {
+  const H = await yieldHist(); const body = $('#yhBody'); if (!body) return;
+  if (!H || !H.rows || !H.rows.length) { body.innerHTML = '<div class="notice">The full yield history (back to 1962) appears after the next daily robot run.</div>'; return; }
+  const T = H.tenors, last = H.d[H.d.length - 1];
+  const st = Object.assign({ mode: 'dates', dates: '', from: '', to: '', freq: 'Monthly', agg: 'end', ten: ['2Y', '10Y', '30Y'] }, LS.get('dmwp:yh', {}));
+  const save = () => LS.set('dmwp:yh', st);
+  const atOrBefore = ds => { let lo = 0, hi = H.d.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (H.d[m] <= ds) { k = m; lo = m + 1; } else hi = m - 1; } return k; };
+  const ago = code => { if (code === '0') return last; const d = new Date(last + 'T12:00:00Z'), n = +code.slice(0, -1); if (code.endsWith('m')) d.setUTCMonth(d.getUTCMonth() - n); else d.setUTCFullYear(d.getUTCFullYear() - n); return ymd(d); };
+  const yv = v => isNum(v) ? v.toFixed(2) : '—';
+  const bp = v => isNum(v) ? `<span class="${cls(v)}">${v > 0 ? '+' : ''}${Math.round(v * 100)} bp</span>` : '—';
+  const firstLine = `<p class="tiny muted">Each tenor starts when Treasury began publishing it: ${T.map(t => `${t} ${esc(String(H.first[t] || '').slice(0, 4))}`).join(' · ')}. Gaps are real (no 30Y Feb 2002–Feb 2006, no 20Y 1987–1993). ${H.n.toLocaleString()} trading days, ${esc(H.from)} to ${esc(H.to)} · ${esc(H.src || 'FRED')}.</p>`;
+
+  const drawDates = () => {
+    if (!st.dates) st.dates = ['0', '1y', '5y', '10y'].map(ago).join(', ');
+    body.innerHTML = `<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+      <label class="small muted" style="flex:1;min-width:220px">Dates (comma-separated; 2008-09-15, 10/19/87, Mar 9 2009, 1981)<br><input class="in" id="yhD" value="${esc(st.dates)}" style="width:100%"></label>
+      <label class="small muted">Add a date<br><input class="in" type="date" id="yhPick" min="${esc(H.from)}" max="${esc(last)}"></label>
+      <button class="btn pri" id="yhGo">Show</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${YH_PICKS.map(([k, l]) => `<span class="chip" data-k="${k}">+ ${l}</span>`).join('')}<span class="chip" data-k="clr">Clear</span></div>
+      <div id="yhT"></div>${firstLine}`;
+    const show = () => {
+      st.dates = $('#yhD').value; save();
+      const want = yhParseDates(st.dates).sort().reverse().slice(0, 24);
+      if (!want.length) { $('#yhT').innerHTML = '<p class="muted small">Enter at least one date.</p>'; return; }
+      const cols = want.map(w => { const k = atOrBefore(w); return { w, k, d: k >= 0 ? H.d[k] : null }; });
+      const head = ['*Tenor', ...cols.map(c => c.d ? (c.d === c.w ? esc(c.d) : `${esc(c.w)}<br><span class="tiny muted">→ ${esc(c.d)}</span>`) : `${esc(c.w)}<br><span class="tiny muted">before data</span>`)];
+      const ok = cols.filter(c => c.k >= 0), a = ok[0], b = ok[ok.length - 1], diff = ok.length > 1;
+      if (diff) head.push(`Δ ${esc(a.d.slice(0, 10))} vs ${esc(b.d.slice(0, 10))}`);
+      const rows = T.map((t, j) => tr([t, ...cols.map(c => c.k >= 0 ? yv(H.rows[c.k][j + 1]) : '—'), ...(diff ? [bp(isNum(H.rows[a.k][j + 1]) && isNum(H.rows[b.k][j + 1]) ? H.rows[a.k][j + 1] - H.rows[b.k][j + 1] : null)] : [])]));
+      const sprd = (x, y) => tr([`${x} − ${y}`, ...cols.map(c => { const r = c.k >= 0 ? H.rows[c.k] : null, p = r && r[T.indexOf(x) + 1], q = r && r[T.indexOf(y) + 1]; return isNum(p) && isNum(q) ? bp(p - q) : '—'; }), ...(diff ? [''] : [])]);
+      $('#yhT').innerHTML = tbl(head, [...rows, ...(T.includes('10Y') && T.includes('2Y') ? [sprd('10Y', '2Y')] : []), ...(T.includes('10Y') && T.includes('3M') ? [sprd('10Y', '3M')] : [])]) + `<p class="tiny muted">Yields in percent (constant maturity, bond-equivalent). A date that wasn't a trading day uses the last trading day before it (shown under the date).</p>`;
+    };
+    $('#yhGo').onclick = show; $('#yhD').onkeydown = e => { if (e.key === 'Enter') show(); };
+    $('#yhPick').onchange = e => { if (e.target.value) { $('#yhD').value = ($('#yhD').value.trim() ? $('#yhD').value.trim() + ', ' : '') + e.target.value; e.target.value = ''; show(); } };
+    $$('#yhBody .chip[data-k]').forEach(c => c.onclick = () => { const k = c.dataset.k; if (k === 'clr') { $('#yhD').value = ''; $('#yhT').innerHTML = ''; st.dates = ' '; save(); return; } $('#yhD').value = ($('#yhD').value.trim() ? $('#yhD').value.trim() + ', ' : '') + ago(k); show(); });
+    show();
+  };
+
+  const drawRange = () => {
+    body.innerHTML = `<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+      <label class="small muted">From<br><input class="in" type="date" id="yhF" value="${esc(st.from || H.from)}" min="${esc(H.from)}" max="${esc(last)}"></label>
+      <label class="small muted">To<br><input class="in" type="date" id="yhTo" value="${esc(st.to || last)}" min="${esc(H.from)}" max="${esc(last)}"></label>
+      <label class="small muted">Frequency<br><select class="in" id="yhQ">${['Daily', 'Weekly', 'Monthly', 'Yearly'].map(x => `<option ${x === st.freq ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label class="small muted">Value<br><select class="in" id="yhA"><option value="end" ${st.agg === 'end' ? 'selected' : ''}>Period end</option><option value="avg" ${st.agg === 'avg' ? 'selected' : ''}>Period average</option></select></label>
+      <button class="btn pri" id="yhGo">Show</button><span class="spacer"></span><button class="btn sm" id="yhCsv">⤓ CSV (all rows)</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0 4px">${T.map((t, j) => `<span class="chip ${st.ten.includes(t) ? 'on' : ''}" data-t="${t}"><span class="sw" style="background:${RPAL[j % RPAL.length]}"></span>${t}</span>`).join('')}</div>
+      <div class="chartcard" style="padding:0;border:0"><div class="chartbox" id="yhCh" style="height:300px"></div></div><div id="yhT"></div>${firstLine}`;
+    let rows = [];
+    const build = () => {
+      Object.assign(st, { from: $('#yhF').value || H.from, to: $('#yhTo').value || last, freq: $('#yhQ').value, agg: $('#yhA').value }); save();
+      const key = d => st.freq === 'Weekly' ? (() => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return ymd(t); })() : st.freq === 'Monthly' ? d.slice(0, 7) : st.freq === 'Yearly' ? d.slice(0, 4) : d;
+      const groups = []; for (let i = 0; i < H.d.length; i++) { const d = H.d[i]; if (d < st.from || d > st.to) continue; const k = key(d), g = groups[groups.length - 1]; if (g && g.k === k) g.i.push(i); else groups.push({ k, i: [i] }); }
+      rows = groups.map(g => { const ix = g.i; return [H.d[ix[ix.length - 1]], ...T.map((t, j) => { if (st.agg === 'end') { for (let q = ix.length - 1; q >= 0; q--) { const v = H.rows[ix[q]][j + 1]; if (isNum(v)) return v; } return null; } const vs = ix.map(q => H.rows[q][j + 1]).filter(isNum); return vs.length ? +(vs.reduce((a, b) => a + b, 0) / vs.length).toFixed(3) : null; })]; });
+    };
+    const chart = () => {
+      if (!$('#yhCh')) return; const on = T.filter(t => st.ten.includes(t));
+      new Chart($('#yhCh')).set({ x: rows.map(r => r[0]), series: on.map(t => ({ name: t, y: rows.map(r => r[T.indexOf(t) + 1]), type: 'line', color: RPAL[T.indexOf(t) % RPAL.length] })), yfmt: v => v.toFixed(2) + '%', endLabels: true });
+    };
+    const table = () => {
+      const shown = rows.slice().reverse().slice(0, 1500), lab = st.freq === 'Daily' ? 'Date' : 'Period ending';
+      $('#yhT').innerHTML = `<p class="tiny muted" style="margin:6px 0">${rows.length.toLocaleString()} ${st.freq.toLowerCase()} rows${st.freq !== 'Daily' ? ` · ${st.agg === 'avg' ? 'average of the trading days in each period' : 'last trading day of each period'}` : ''}</p><div class="tbl-wrap" style="max-height:60vh">${tbl([lab, ...T], shown.map(r => tr([esc(r[0]), ...r.slice(1).map(yv)])))}</div>` +
+        (rows.length > shown.length ? `<p class="tiny muted">Showing the latest ${shown.length.toLocaleString()} rows — narrow the dates, switch to weekly/monthly, or download the CSV for everything.</p>` : '');
+    };
+    const go = () => { build(); chart(); table(); };
+    $('#yhGo').onclick = go; ['#yhQ', '#yhA'].forEach(s => $(s).onchange = go);
+    $$('#yhBody .chip[data-t]').forEach(c => c.onclick = () => { const t = c.dataset.t; st.ten = st.ten.includes(t) ? st.ten.filter(x => x !== t) : [...st.ten, t]; c.classList.toggle('on', st.ten.includes(t)); save(); chart(); });
+    $('#yhCsv').onclick = () => { build(); dlCsv(`Treasury yields ${st.freq} ${st.agg === 'avg' ? 'avg ' : ''}${st.from} to ${st.to}.csv`, [[st.freq === 'Daily' ? 'Date' : 'Period ending', ...T.map(t => t + ' (%)')], ...rows]); };
+    go();
+  };
+  wireSeg('yhMode', k => { st.mode = k; save(); (k === 'range' ? drawRange : drawDates)(); });
+  (st.mode === 'range' ? drawRange : drawDates)();
 }
 function econCal(ev) {
   if (!ev.length) return '<p class="muted small">No releases on file.</p>';
@@ -9571,6 +9667,7 @@ const FIND = [
   ['Treasury yield curve', 'Economy', '#/economy', 'yield curve treasuries rates inversion 2s10s', { h: 'Treasury yield curve' }],
   ['Curve spreads (10Y−2Y, 10Y−3M)', 'Economy', '#/economy', '2s10s 10y 2y 3m spread inversion recession', { h: 'Curve spreads' }],
   ['Yields by maturity', 'Economy', '#/economy', 'treasury yields tenor maturity 10 year 2 year rates', { h: 'Yields by maturity' }],
+  ['Historical yields by maturity (back to 1962)', 'Economy', '#/economy', 'treasury yield history historical rates on a date curve 1962 1980s 2008 10 year 2 year 5 year 30 year past yields zfusd ztusd znusd zbusd', { h: 'Historical yields by maturity' }],
   ['Equity risk premium', 'Economy', '#/economy', 'erp equity risk premium damodaran', { h: 'Equity risk premium' }],
   ['CPI, year over year (inflation rate)', 'Economy › Inflation', '#/economy', 'cpi yoy inflation rate consumer prices', { ls: { 'dmwp:eck': 'CPIyoy' } }],
   ['Economic calendar', 'Economy · Calendars', '#/calendar', 'economic releases cpi jobs report fomc fed calendar data releases', { ls: { 'dmwp:caltab': 'eco' } }],
