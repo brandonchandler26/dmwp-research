@@ -14,7 +14,7 @@ async function vSetup() {
       ['Markets: world indexes, futures, FX, crypto, sectors', 'Yahoo Finance', 'Full, end of day'],
       ['Market mechanics: VIX curve, vol-control, CTA levels, breadth & drill-downs, put/call, COT, calendar flows, gaps', 'Yahoo, Cboe, CFTC (public), Finnhub', 'Full'],
       ['ETF holdings & daily changes', 'Issuer files where published', 'Partial'], ['Bonds & CDs by CUSIP', 'TreasuryDirect, OpenFIGI', 'Full'],
-      ['Company research, screener, Congress/13F/insiders, transcripts', '—', 'Add an FMP key in Settings to unlock'], ['Dealer gamma (options)', 'Massive (your key)', 'Optional']].map(r => tr(r.map((c, i) => i ? { l: 1, h: esc(c) } : esc(c)))))}</div>`;
+      ['Company research, screener, Congress/13F/insiders, transcripts', '—', 'Add an FMP key in Settings to unlock'], ['Dealer gamma & options flow', 'Tradytics (free key) or Massive (your key)', 'Optional']].map(r => tr(r.map((c, i) => i ? { l: 1, h: esc(c) } : esc(c)))))}</div>`;
   $('#suKeys').onclick = () => freeGate();
   // live checks
   const st = $('#suStatus'), out = [];

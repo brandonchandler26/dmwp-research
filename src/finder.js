@@ -21,7 +21,9 @@ const FIND = [
   // ---- Market mechanics, other tabs
   ['Deployment conditions score', 'Market mechanics › Conditions', '#/mechanics/score', 'conditions score supportive fragile stretched pacing deploy cash tranche', { h: 'Deployment conditions' }],
   ['Dealer gamma (GEX), flip level, call & put walls', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'gamma gex dealer flip call wall put wall options positioning 0dte', {}],
-  ['Unusual options trades', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'unusual options flow sweeps', { h: 'Unusual options trades' }],
+  ['Unusual options trades', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'unusual options trades sweeps', { h: 'Unusual options trades' }],
+  ['Options flow (sweeps, bought vs sold, opening orders)', 'Market mechanics › Options flow', '#/mechanics/flow', 'options flow tradytics sweeps splits unusual premium bullish bearish calls bought puts bought opening orders', {}],
+  ['Tradytics API key', 'Settings', '#/settings', 'tradytics key options flow api', { h: 'Live data in this browser' }],
   ['VIX term structure (VIX ÷ VIX3M)', 'Market mechanics › Volatility', '#/mechanics/vol', 'vix vix3m vix9d term structure contango backwardation inverted volatility curve', { h: 'Term structure' }],
   ['Implied vs realized volatility', 'Market mechanics › Volatility', '#/mechanics/vol', 'implied realized volatility vix vol risk premium', { h: 'Implied (VIX) vs realized' }],
   ['Volatility-control funds exposure', 'Market mechanics › Volatility', '#/mechanics/vol', 'vol control target volatility funds risk parity exposure', { h: 'Volatility-control funds' }],

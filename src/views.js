@@ -1392,6 +1392,9 @@ function vSettings() {
     <p class="small" style="margin-top:12px"><b>Massive</b> options key (formerly Polygon.io) — dealer gamma, open interest and options flow on Market mechanics</p>
     <div class="row"><input class="in" id="sMv" type="password" placeholder="Massive API key" value="${esc(WS.settings.massive || '')}" style="flex:1"><button class="btn pri" id="sMvSave">Save</button><button class="btn" id="sMvTest">Test</button></div>
     <p class="tiny muted" id="sMvMsg">massive.com → Dashboard → API keys. Options Starter or higher is needed for the chain snapshot. Stored only in this browser, never synced.</p>
+    <p class="small" style="margin-top:12px"><b>Tradytics</b> key — options flow (sweeps &amp; splits, bought vs sold, opening orders) and ready-made dealer gamma, walls and flip for about 2,500 tickers</p>
+    <div class="row"><input class="in" id="sTy" type="password" placeholder="Tradytics API key (tdy_…)" value="${esc(WS.settings.tradytics || '')}" style="flex:1" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri" id="sTySave">Save</button><button class="btn" id="sTyTest">Test</button></div>
+    <p class="tiny muted" id="sTyMsg">tradytics.com → Developer → <a href="https://tradytics.com/developer/keys" target="_blank" rel="noopener">API keys</a> (give the key the <i>options</i> scope). Free plan: 50 calls a day, 5 a minute, previous session's data — answers are kept 15 minutes (flow 5) so reloading doesn't spend calls; a Dealer gamma load uses 3–4. Shows on Market mechanics › Options flow, and as a source on Dealer gamma next to Massive. Stored only in this browser, never synced.</p>
     <p class="small" style="margin-top:12px"><b>Finnhub</b> (backup, used only when there's no FMP key here)</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
     <p class="tiny muted"><b>Tiingo key:</b> not entered here — it lives in your GitHub repo as the secret <code>TIINGO_API_KEY</code>, where the data robot uses it for daily prices. ${D.status && D.status.prices ? 'Last price run: ' + esc(new Date(D.status.prices.at).toLocaleString()) + '.' : ''}</p></div>
@@ -1422,13 +1425,19 @@ function vSettings() {
     <tr><td class="txt l">Treasury yields</td><td class="txt l">FMP · FRED backup</td></tr>
     <tr><td class="txt l">Company research, calendars, economy, screener, Congress / insiders / 13F</td><td class="txt l">FMP</td></tr>
     <tr><td class="txt l">Bond / Treasury CUSIPs</td><td class="txt l">TreasuryDirect, OpenFIGI (FMP covers stock &amp; fund CUSIPs only)</td></tr>
-    <tr><td class="txt l">Hyperliquid perps</td><td class="txt l">Hyperliquid's own API</td></tr></table></div>
+    <tr><td class="txt l">Hyperliquid perps</td><td class="txt l">Hyperliquid's own API</td></tr>
+    <tr><td class="txt l">Options: dealer gamma, options flow</td><td class="txt l">Massive and/or Tradytics, with your keys, live in this browser (never saved to the repo)</td></tr></table></div>
     <p class="tiny muted">FMP is a licensed commercial feed. Even so, for client-facing material follow RBC compliance on approved data sources.</p></div>
   </div></div>`;
   $('#sMvSave').onclick = () => { WS.settings.massive = $('#sMv').value.trim(); saveWS(false); MV.host = null; toast('Saved'); };
   $('#sMvTest').onclick = async () => { WS.settings.massive = $('#sMv').value.trim(); MV.host = null; const m = $('#sMvMsg'); m.textContent = 'Testing…';
     try { const j = await MV.get('/v3/snapshot/options/SPY', { limit: 1 }); const r = (j.results || [])[0]; m.innerHTML = r ? `<span class="up">✓ Working</span> — option chain snapshot OK (${esc(r.details && r.details.ticker || '')}${isNum(r.open_interest) ? ', open interest ' + r.open_interest.toLocaleString() : ''}). Click Save to keep it.` : '<span class="down">✕ Connected, but no contracts came back.</span>'; }
     catch (e) { m.innerHTML = String(e.message).startsWith('AUTH') ? `<span class="down">✕ Massive refused: ${esc(e.message.slice(5))}</span> — the chain snapshot needs Options Starter or higher.` : `<span class="down">✕ ${esc(e.message)}</span>`; } };
+  $('#sTySave').onclick = () => { WS.settings.tradytics = $('#sTy').value.trim(); saveWS(false); toast('Saved'); };
+  $('#sTyTest').onclick = async () => { WS.settings.tradytics = $('#sTy').value.trim(); const m = $('#sTyMsg'); m.textContent = 'Testing…';
+    try { const j = await TY.get('/options/exposure', { symbol: 'SPY', greek: 'gamma', by: 'strike', limit: 1 }, 0); const d = j.data || j, lv = d.levels || {};
+      m.innerHTML = `<span class="up">✓ Working</span> — SPY dealer gamma${d.date ? ' for ' + esc(dshort(d.date)) : ''}${isNum(lv.flip) ? ', flip ' + fmt.p(lv.flip) : ''}${isNum(lv.call_wall) ? ', call wall ' + fmt.p(lv.call_wall, 0) : ''}. ${esc(TY.useText())}. Click Save to keep it.`; }
+    catch (e) { m.innerHTML = `<span class="down">✕</span> ${TY.errHTML(e)}`; } };
   $('#sFhSave').onclick = () => { WS.settings.finnhub = $('#sFh').value.trim(); saveWS(false); D.quotes = {}; toast('Saved'); };
   jvSettingsWire();
   $('#sFmpSave').onclick = () => { WS.settings.fmp = $('#sFmp').value.trim(); saveWS(false); D.quotes = {}; FMPX._c.clear(); toast('Saved'); };

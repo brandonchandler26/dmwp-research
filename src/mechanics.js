@@ -1,7 +1,7 @@
 /* ===== Market mechanics: flows and positioning that move markets without any change in fundamentals =====
    Robot file: data/market/mechanics.json (scripts/fetch_mechanics.py, daily after the close).
    Live (with the browser FMP key): volatility indexes, futures, leveraged-ETF rebalance estimate, implied opening gap. */
-const MX_TABS = [['score', 'Conditions'], ['gex', 'Dealer gamma'], ['vol', 'Volatility'], ['pos', 'Positioning & forced flows'], ['opt', 'Put/call'], ['breadth', 'Breadth & credit'], ['cal', 'Calendar flows'], ['gap', 'Overnight & gaps']];
+const MX_TABS = [['score', 'Conditions'], ['gex', 'Dealer gamma'], ['flow', 'Options flow'], ['vol', 'Volatility'], ['pos', 'Positioning & forced flows'], ['opt', 'Put/call'], ['breadth', 'Breadth & credit'], ['cal', 'Calendar flows'], ['gap', 'Overnight & gaps']];
 let MX = null, MXtimer = null;
 const mxNum = (v, d = 2) => isNum(v) ? (+v).toFixed(d) : '—';
 const mxPP = (v, d = 2) => isNum(v) ? (v > 0 ? '+' : '') + (+v).toFixed(d) + '%' : '—';
@@ -28,7 +28,7 @@ async function vMechanics(tab) {
 function mxDraw(tab) {
   clearInterval(MXtimer);
   const B = $('#mxBody'); if (!B) return;
-  const fn = { score: mxScore, gex: mxGex, vol: mxVol, pos: mxPos, opt: mxOpt, breadth: mxBreadth, cal: mxCal, gap: mxGap }[tab] || mxScore;
+  const fn = { score: mxScore, gex: mxGex, flow: mxFlow, vol: mxVol, pos: mxPos, opt: mxOpt, breadth: mxBreadth, cal: mxCal, gap: mxGap }[tab] || mxScore;
   fn(B);
   B.insertAdjacentHTML('beforeend', `<p class="tiny muted" style="margin-top:12px">Robot data as of ${esc(new Date(MX.at).toLocaleString())} · sources: FMP (prices, volatility indexes, CFTC Commitments of Traders, ETF data, earnings calendar), Cboe daily market statistics (put/call). Every flow figure is a model estimate from public data, not a record of actual trades.${FMPX.on() ? ' Live figures update from your FMP key.' : ' Add your FMP key in Settings for live figures.'}</p>`);
 }
@@ -272,8 +272,8 @@ async function mxLiveGap() {
 
 function mxGexCard() {
   const g = LS.get('dmwp:gexsum', null);
-  if (!MV.on()) return `<div class="card"><h2>Dealer gamma <span class="tiny muted">needs a Massive options key</span></h2><p class="small">Add your Massive key in <a href="#/settings">Settings</a> to see whether dealers are long gamma (moves dampened) or short gamma (moves amplified), the flip level, call/put walls and unusual options flow on the <a href="#/mechanics/gex">Dealer gamma</a> tab.</p></div>`;
+  if (!MV.on() && !TY.on()) return `<div class="card"><h2>Dealer gamma <span class="tiny muted">needs an options key</span></h2><p class="small">Add a Tradytics (free plan works) or Massive key in <a href="#/settings">Settings</a> to see whether dealers are long gamma (moves dampened) or short gamma (moves amplified), the flip level, call/put walls and unusual options flow on the <a href="#/mechanics/gex">Dealer gamma</a> tab.</p></div>`;
   if (!g) return `<div class="card"><h2>Dealer gamma</h2><p class="small"><a href="#/mechanics/gex">Open the Dealer gamma tab →</a> to load the option chain.</p></div>`;
   const pos = g.net >= 0;
-  return `<div class="card"><h2>Dealer gamma <span class="tiny muted">${esc(g.sym)} · loaded ${esc(new Date(g.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span></h2><div class="kv"><div>Regime<b class="${pos ? 'up' : 'down'}">${pos ? 'Long gamma (dampened)' : 'Short gamma (amplified)'}</b></div><div>Flip level<b>${g.flip ? fmt.p(g.flip) : '—'}</b></div><div>Call wall<b>${g.cw ? fmt.p(g.cw, 0) : '—'}</b></div><div>Put wall<b>${g.pw ? fmt.p(g.pw, 0) : '—'}</b></div></div><p class="small"><a href="#/mechanics/gex">Refresh on the Dealer gamma tab →</a></p></div>`;
+  return `<div class="card"><h2>Dealer gamma <span class="tiny muted">${esc(g.sym)}${g.src ? ' · ' + esc(g.src) : ''} · loaded ${esc(new Date(g.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span></h2><div class="kv"><div>Regime<b class="${pos ? 'up' : 'down'}">${pos ? 'Long gamma (dampened)' : 'Short gamma (amplified)'}</b></div><div>Flip level<b>${g.flip ? fmt.p(g.flip) : '—'}</b></div><div>Call wall<b>${g.cw ? fmt.p(g.cw, 0) : '—'}</b></div><div>Put wall<b>${g.pw ? fmt.p(g.pw, 0) : '—'}</b></div></div><p class="small"><a href="#/mechanics/gex">Refresh on the Dealer gamma tab →</a></p></div>`;
 }

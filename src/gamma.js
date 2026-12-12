@@ -147,7 +147,7 @@ function gexProfileSVG(G) {
   const W = 360, H = 170, p = G.prof, g = G.grid, mn = Math.min(0, ...p), mx = Math.max(0, ...p), X = i => 30 + i / (g.length - 1) * (W - 40), Y = v => 10 + (mx - v) / ((mx - mn) || 1) * (H - 30);
   const xs = x => 30 + (x - g[0]) / (g[g.length - 1] - g[0]) * (W - 40);
   const path = p.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-  const ticks = [0, 20, 40, 60, 80].map(i => `<text x="${X(i)}" y="${H - 6}" font-size="9" text-anchor="middle" fill="#5B6474">${fmt.p(g[i], 0)}</text>`).join('');
+  const ticks = [0, .25, .5, .75, 1].map(f => Math.round(f * (g.length - 1))).map(i => `<text x="${X(i)}" y="${H - 6}" font-size="9" text-anchor="middle" fill="#5B6474">${fmt.p(g[i], 0)}</text>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fff;border-radius:8px"><line x1="30" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999" stroke-dasharray="2 3"/>
     <path d="${path}" fill="none" stroke="#00205B" stroke-width="1.8"/><line x1="${xs(G.S)}" x2="${xs(G.S)}" y1="8" y2="${H - 18}" stroke="#D4A017" stroke-dasharray="4 3"/>
     ${G.flip ? `<line x1="${xs(G.flip)}" x2="${xs(G.flip)}" y1="8" y2="${H - 18}" stroke="#7A5AA6" stroke-dasharray="4 3"/>` : ''}${ticks}
@@ -156,15 +156,20 @@ function gexProfileSVG(G) {
 
 const gexBn = v => isNum(v) ? (v < 0 ? '−$' : '$') + (Math.abs(v) / 1e9).toFixed(2) + 'B' : '—';
 async function mxGex(B) {
-  const st = Object.assign({ sym: 'SPY', days: '45' }, LS.get('dmwp:gex', {}));
-  if (!MV.on()) {
-    B.innerHTML = `<div class="card"><h2>Dealer gamma</h2><p class="small">Add your <b>Massive</b> options key in <a href="#/settings">Settings</a> (Options Starter or higher — the chain snapshot isn't on the free Basic plan). It stays in this browser only, like your FMP key, and everything is computed here: nothing from Massive goes into the public repo.</p></div>`;
+  const st = Object.assign({ sym: 'SPY', days: '45', src: '' }, LS.get('dmwp:gex', {}));
+  const mv = MV.on(), ty = typeof TY !== 'undefined' && TY.on();
+  if (!mv && !ty) {
+    B.innerHTML = `<div class="card"><h2>Dealer gamma</h2><p class="small">Add an options key in <a href="#/settings">Settings</a>: <b>Tradytics</b> (free plan works — ready-made dealer gamma, walls and flip for about 2,500 tickers, plus options flow) or <b>Massive</b> (Options Starter or higher — the app computes gamma from the raw option chain). Keys stay in this browser only, like your FMP key: nothing from either goes into the public repo.</p></div>`;
     return;
   }
-  B.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${segHTML('gxSym', Object.keys(GEX_UL).map(k => [k, k]), st.sym)}${segHTML('gxDays', [['0', 'Today (0DTE)'], ['7', '1 week'], ['45', '45 days']], st.days)}<button class="btn sm" id="gxGo">↻ Reload</button></div>
-    <div id="gxOut"><p class="muted small">Loading the option chain…</p></div>`;
+  if ((st.src === 'massive' && !mv) || (st.src === 'tradytics' && !ty) || !st.src) st.src = mv ? 'massive' : 'tradytics';
+  if (st.src === 'massive' && !GEX_UL[st.sym]) st.sym = 'SPY';
+  const isTy = st.src === 'tradytics', custom = isTy && !GEX_UL[st.sym];
+  B.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">${mv && ty ? `<span class="tiny muted">Source</span>${segHTML('gxSrc', [['massive', 'Massive'], ['tradytics', 'Tradytics']], st.src)}` : ''}${segHTML('gxSym', Object.keys(GEX_UL).map(k => [k, k]), custom ? '' : st.sym)}${isTy ? `<input class="in sm" id="gxTk" placeholder="Any ticker" value="${custom ? esc(st.sym) : ''}" style="width:96px" autocapitalize="characters" autocorrect="off" spellcheck="false">` : ''}${segHTML('gxDays', [['0', 'Today (0DTE)'], ['7', '1 week'], ['45', '45 days']], st.days)}<button class="btn sm" id="gxGo">↻ Reload</button></div>
+    <div id="gxOut"><p class="muted small">Loading…</p></div>`;
   const go = async () => {
     const out = $('#gxOut'); if (!out) return;
+    if (st.src === 'tradytics') return tyGexDraw(st, out);
     out.innerHTML = '<p class="muted small" id="gxProg">Loading the option chain…</p>';
     try {
       const R = await gexLoad(st.sym, +st.days, n => { const p = $('#gxProg'); if (p) p.textContent = `Loading the option chain… ${n.toLocaleString()} contracts`; });
@@ -172,7 +177,7 @@ async function mxGex(B) {
       if (!R.C.length) { out.innerHTML = '<div class="notice">No contracts came back. Check that your Massive plan includes options snapshots.</div>'; return; }
       const G = gexCompute(R.C, R.S);
       const oi = st.days === '45' ? gexOiStore(st.sym, R.C) : null;
-      LS.set('dmwp:gexsum', { at: R.at, sym: st.sym, net: G.net, flip: G.flip, S: G.S, cw: G.callWall && G.callWall.k, pw: G.putWall && G.putWall.k, days: st.days });
+      LS.set('dmwp:gexsum', { at: R.at, sym: st.sym, net: G.net, flip: G.flip, S: G.S, cw: G.callWall && G.callWall.k, pw: G.putWall && G.putWall.k, days: st.days, src: 'Massive' });
       const pos = G.net >= 0, dFlip = G.flip ? (G.flip / G.S - 1) * 100 : null;
       const oiRows = oi && oi.prev ? Object.keys({ ...oi.cur.p, ...oi.prev.p }).map(k => ({ k: +k, now: oi.cur.p[k] || 0, was: oi.prev.p[k] || 0 })).map(r => ({ ...r, ch: r.now - r.was })).filter(r => r.ch).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 12) : null;
       out.innerHTML = `<div class="grid g2"><div class="card"><h2>${esc(st.sym)} dealer gamma <span class="tiny muted">${new Date(R.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${G.n.toLocaleString()} contracts</span></h2>
@@ -195,7 +200,9 @@ async function mxGex(B) {
       o.innerHTML = String(e.message).startsWith('AUTH') ? `<div class="notice warn">Massive refused the key: ${esc(e.message.slice(5))}. The chain snapshot needs Options Starter or higher; check the key in Settings.</div>` : `<div class="notice warn">Couldn't load the chain: ${esc(e.message)}.</div>`;
     }
   };
-  wireSeg('gxSym', k => { st.sym = k; LS.set('dmwp:gex', st); go(); });
+  wireSeg('gxSym', k => { st.sym = k; LS.set('dmwp:gex', st); const t = $('#gxTk'); if (t) t.value = ''; go(); });
+  wireSeg('gxSrc', k => { st.src = k; LS.set('dmwp:gex', st); mxGex(B); });
+  const tk = $('#gxTk'); if (tk) tk.onkeydown = ev => { if (ev.key !== 'Enter') return; const v = tk.value.trim().toUpperCase(); if (!/^[A-Z.^]{1,8}$/.test(v)) return; st.sym = v; LS.set('dmwp:gex', st); $$('#gxSym button').forEach(b => b.classList.toggle('on', b.dataset.k === v)); go(); };
   wireSeg('gxDays', k => { st.days = k; LS.set('dmwp:gex', st); go(); });
   $('#gxGo').onclick = go;
   go();
@@ -222,6 +229,41 @@ async function gexFlow(sym, box) {
       ${tbl(['Time', 'Expiration', 'Strike', '*Type', 'Contracts', 'Price', 'Premium', '*Flags'], day.slice().sort((a, b) => b.prem - a.prem).slice(0, 40).map(x => tr([new Date(x.sip_timestamp / 1e6).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), dshort(x.o.exp), fmt.p(x.o.k, x.o.k % 1 ? 1 : 0), { l: 1, h: `<b class="${x.o.type === 'call' ? 'up' : 'down'}">${x.o.type}</b> <span class="tiny muted">${esc(x.root || x.o.root)}</span>` }, (x.size || 0).toLocaleString(), fmt.p(x.price), `<b>${mxUsd(x.prem)}</b>`, { l: 1, h: `<span class="tiny">${esc((x.flags || []).map(f => f === 'iso' ? 'sweep' : f === 'block_premium' ? '$100k+' : f === 'block_size' ? '1,000+ contracts' : f).join(' · '))}</span>` }])))}
       <p class="tiny muted">Largest trades by premium. A trade print doesn't say whether the buyer or seller started it, so read big put premium as "hedging activity", not necessarily bearish bets. Sweeps (orders split across exchanges for speed) signal urgency.</p>`;
   } catch (e) {
+    if (String(e.message).startsWith('AUTH') && typeof TY !== 'undefined' && TY.on()) return tyFlowBox(sym, box);
     box.innerHTML = String(e.message).startsWith('AUTH') ? '<p class="small muted">Unusual options trades need Massive\'s <b>Options Advanced</b> plan; your key doesn\'t include them. Everything else on this tab works on Options Starter.</p>' : `<p class="small muted">Couldn't load unusual trades: ${esc(e.message)}.</p>`;
+  }
+}
+
+/* Dealer gamma tab, Tradytics source: modeled dealer gamma (side inferred from 66 sessions of bought/sold flow) */
+async function tyGexDraw(st, out) {
+  out.innerHTML = '<p class="muted small">Loading dealer gamma from Tradytics…</p>';
+  const sym = st.sym;
+  try {
+    const { G, at, cached } = await tyGexLoad(sym, st.days);
+    if (!$('#gxOut') || st.sym !== sym) return;
+    if (!G.strikes.length) { out.innerHTML = `<div class="notice">Tradytics returned no strikes for ${esc(sym)}${st.days === '0' ? ' expiring today (try "1 week")' : ''}.</div>`; return; }
+    LS.set('dmwp:gexsum', { at, sym, net: G.net, flip: G.flip, S: G.S, cw: G.callWall && G.callWall.k, pw: G.putWall && G.putWall.k, days: st.days, src: 'Tradytics', date: G.date });
+    const pos = G.net >= 0, dFlip = G.flip && G.S ? (G.flip / G.S - 1) * 100 : null;
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    const sess = G.date ? `session ${dshort(G.date)}` : '';
+    const wd = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' }), stale = G.date && G.date < today && !['Sat', 'Sun'].includes(wd) && (typeof isHoliday !== 'function' || !isHoliday(today));
+    out.innerHTML = `<div class="grid g2"><div class="card"><h2>${esc(sym)} dealer gamma <span class="tiny muted">Tradytics · ${esc(sess)}${G.time ? ' · model run ' + esc(new Date(G.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) : ''} · ${G.n.toLocaleString()} strikes</span></h2>
+        <div class="p ${pos ? 'up' : 'down'}" style="font-size:24px;font-weight:700">${pos ? 'Long gamma — moves dampened' : 'Short gamma — moves amplified'}</div>
+        <div class="kv" style="margin-top:8px"><div>Spot<b>${G.S ? fmt.p(G.S) : '—'}</b></div><div>Net gamma ($ per 1% move)<b class="${cls(G.net)}">${gexBn(G.net)}</b></div>
+          <div>Gamma flip level<b>${G.flip ? fmt.p(G.flip) + (isNum(dFlip) ? ` <span class="tiny ${cls(-dFlip)}">${mxPP(dFlip, 1)}</span>` : '') : 'outside ±5%'}</b></div>
+          ${G.nearFlip ? `<div>Flip, next 6 days only<b>${fmt.p(G.nearFlip)}</b></div>` : ''}
+          <div>Call wall (resistance)<b>${G.callWall ? fmt.p(G.callWall.k, 0) : '—'}</b></div><div>Put wall (support)<b>${G.putWall ? fmt.p(G.putWall.k, 0) : '—'}</b></div>
+          <div>Biggest + gamma strike<b>${G.majorPos ? fmt.p(G.majorPos.k, 0) : '—'}</b></div><div>Biggest − gamma strike<b>${G.majorNeg ? fmt.p(G.majorNeg.k, 0) : '—'}</b></div>
+          <div>Expiring today (0DTE) share<b>${mxNum(G.zeroDte * 100, 0)}%</b></div><div>Max pain<b>${G.maxPain ? fmt.p(G.maxPain.k, 0) : '—'}</b></div></div>
+        ${stale ? `<p class="tiny" style="color:#B7791F">Latest session Tradytics served is ${dshort(G.date)} — the free plan gives the previous session; Plus/Pro refresh every 5 minutes.</p>` : ''}
+        <p class="tiny muted">Above the flip, dealers hedge against the move (sell rallies, buy dips) and the market tends to grind. Below it they hedge with the move — the setup for air pockets <i>and</i> squeezes. Tradytics models dealer positions from trades tagged bought or sold over 66 sessions, rather than assuming customers are long puts and short calls (the Massive tab's convention), so the two sources can disagree. ${cached ? `Answer from ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} (kept 15 minutes). ` : ''}${esc(TY.useText())}.</p></div>
+      <div class="card"><h2>Gamma profile <span class="tiny muted">total dealer gamma if ${esc(sym)} moved ±5%</span></h2>${G.prof.length > 2 ? gexProfileSVG(G) + '<p class="tiny muted">Gold = spot, purple = flip. Where the line crosses zero, hedging flips from dampening to amplifying.</p>' : '<p class="small muted">No profile came back for this ticker.</p>'}</div></div>
+      <div class="grid g2"><div class="card"><h2>Net gamma by strike <span class="tiny muted">±4% of spot</span></h2>${G.S ? gexBarsSVG(G) : ''}<p class="tiny muted">Green = dealers long gamma at that strike (price tends to stall/pin there). Red = dealers short gamma (moves accelerate through them).</p></div>
+        <div class="card"><h2>Gamma by expiration</h2>${G.exps.length ? tbl(['*Expiration', 'Share of gamma', '$ per 1%'], G.exps.slice(0, 12).map(e => tr([dshort(e.d), `<b>${mxNum(e.share * 100, 0)}%</b>`, gexBn(e.v)]))) : '<p class="small muted">No expiry breakdown came back.</p>'}<p class="tiny muted">A big share in one expiration means the hedging support (or pressure) disappears after it.</p></div></div>
+      <div class="card"><h2>Biggest strikes</h2>${tbl(['Strike', 'Net gamma', 'Call gamma', 'Put gamma'], G.strikes.slice().sort((a, b) => Math.abs(b.net) - Math.abs(a.net)).slice(0, 20).map(s => tr([fmt.p(s.k, s.k % 1 ? 1 : 0), `<b class="${cls(s.net)}">${gexBn(s.net)}</b>`, gexBn(s.call), gexBn(s.put)])))}</div>
+      <div class="card"><h2>Options flow <span class="tiny muted">${esc(sym)}, $250k+ orders</span></h2><div id="gxFlow"></div></div>`;
+    if ($('#gxFlow')) tyFlowBox(sym === 'SPX' ? 'SPX' : sym, $('#gxFlow'));
+  } catch (e) {
+    const o = $('#gxOut'); if (o) o.innerHTML = `<div class="notice warn">${TY.errHTML(e)}</div>`;
   }
 }
