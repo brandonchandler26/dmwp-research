@@ -18,7 +18,8 @@ function subSeg(key, opts, def) {
   const cur = opts.includes(LS.get(key, def)) ? LS.get(key, def) : def;
   return { cur, html: `<div class="subtabs" data-k="${key}">${opts.map(o => `<button class="${o === cur ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>` };
 }
-function wireSub(root, m) { $$('.subtabs', root).forEach(s => $$('button', s).forEach(b => b.onclick = () => { LS.set(s.dataset.k, b.textContent); analyze(m); })); }
+/* only subSeg rows (data-k): tabs with their own button rows, like the Efficient Frontier presets, wire themselves */
+function wireSub(root, m) { $$('.subtabs[data-k]', root).forEach(s => $$('button', s).forEach(b => b.onclick = () => { LS.set(s.dataset.k, b.textContent); analyze(m); })); }
 const nm = t => t === 'CASH' ? 'Cash' : t === 'FEE' ? 'Advisor fees' : t.startsWith('@') ? 'Model sleeve' : (nameOf(t) || '');
 const tkCell = t => t.startsWith('@') ? `<b>◧ ${esc(t.slice(1))}</b>` : t === 'CASH' ? '<b>CASH</b>' : tkLink(t);
 const csvBtn = (id) => `<button class="btn sm ghost dl" data-dl="${id}">⤓ Download</button>`;
