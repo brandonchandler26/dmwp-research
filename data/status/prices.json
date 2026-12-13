@@ -1,12 +1,14 @@
 {
- "at": "2026-12-13T03:06:34Z",
+ "at": "2026-12-13T13:22:04Z",
  "ok": 157,
  "missing": [
   "@NQ"
  ],
- "guarded": [],
+ "guarded": [
+  "BTC=F: new download older than saved data (2026-12-11 < 2026-12-12); kept saved"
+ ],
  "fmpRejected": [
-  "BTC=F: median close gap 0.359%, return gap 0.568%"
+  "BTC=F: median close gap 0.361%, return gap 0.568%"
  ],
  "bulkFilled": [],
  "sources": {
