@@ -158,7 +158,7 @@ def alert(problems, same):
     except Exception as e:  # noqa
         print("issue lookup failed", e)
         return
-    body = "The DMWP data watchdog found:\n\n" + "\n".join(f"- {p}" for p in problems) + \
+    body = "The BC Research data watchdog found:\n\n" + "\n".join(f"- {p}" for p in problems) + \
         "\n\nIt has already re-run the affected job where it could. This issue closes itself when everything checks out."
     if problems and not issues:
         gh("POST", "/issues", {"title": "Data health alert", "body": body, "labels": ["data-health"]})

@@ -1,4 +1,4 @@
-/* ===== DMWP Research — core: utils, workspace, data layer, demo data, indicators, portfolio engine ===== */
+/* ===== BC Research — core: utils, workspace, data layer, demo data, indicators, portfolio engine ===== */
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

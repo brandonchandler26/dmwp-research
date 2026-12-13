@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-12T13:35:31.917Z",
+ "savedAt": "2026-12-13T02:52:38.000Z",
  "models": [
   {
    "id": "m1",
@@ -430,7 +430,7 @@
   },
   {
    "id": "zzobzbd",
-   "name": "DMWP 100/0",
+   "name": "NQ 100/0",
    "benchmark": "SPY 100",
    "rebalance": "A",
    "holdings": [
@@ -603,11 +603,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "lnbeehv",
-   "name": "DMWP 90/10",
+   "name": "NQ 90/10",
    "benchmark": "SPY 90, AGG 10",
    "rebalance": "A",
    "holdings": [
@@ -829,11 +829,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "2sdx8ow",
-   "name": "DMWP 80/20",
+   "name": "NQ 80/20",
    "benchmark": "SPY 80, AGG 20",
    "rebalance": "A",
    "holdings": [
@@ -1055,11 +1055,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "07x9bll",
-   "name": "DMWP 70/30",
+   "name": "NQ 70/30",
    "benchmark": "SPY 70, AGG 30",
    "rebalance": "A",
    "holdings": [
@@ -1281,11 +1281,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "eypw6tf",
-   "name": "DMWP 60/40",
+   "name": "NQ 60/40",
    "benchmark": "SPY 60, AGG 40",
    "rebalance": "A",
    "holdings": [
@@ -1507,11 +1507,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "uazi3zd",
-   "name": "DMWP 50/50",
+   "name": "NQ 50/50",
    "benchmark": "SPY 50, AGG 50",
    "rebalance": "A",
    "holdings": [
@@ -1733,11 +1733,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "zfaiyqw",
-   "name": "DMWP 40/60",
+   "name": "NQ 40/60",
    "benchmark": "AGG 60, SPY 40",
    "rebalance": "A",
    "holdings": [
@@ -1959,11 +1959,11 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "6r0oahb",
-   "name": "DMWP 30/70",
+   "name": "NQ 30/70",
    "benchmark": "AGG 70, SPY 30",
    "rebalance": "A",
    "holdings": [
@@ -2185,7 +2185,7 @@
      ]
     }
    ],
-   "u": 1796044503285
+   "u": 1797130358898
   },
   {
    "id": "mr0ywo4",
@@ -2208,7 +2208,7 @@
   {
    "id": "5cjijo0",
    "name": "Equity TESTER",
-   "benchmark": "@DMWP 100/0",
+   "benchmark": "@NQ 100/0",
    "rebalance": "A",
    "holdings": [
     {
@@ -2262,7 +2262,7 @@
     }
    ],
    "notes": "",
-   "u": 1796496670060,
+   "u": 1797130358898,
    "initial": 100000,
    "fee": 1,
    "feeFreq": "QA",
@@ -2346,7 +2346,7 @@
       "Removed SCHG (was 11.94%)",
       "Removed WINN (was 4.47%)",
       "Removed DYNF (was 5.97%)",
-      "Benchmark: SPY → @DMWP 100/0",
+      "Benchmark: SPY → @NQ 100/0",
       "Fee collection: D → QA",
       "Name: 100 equity nonual (copy) → Equity TESTER"
      ],

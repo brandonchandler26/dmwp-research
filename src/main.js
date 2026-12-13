@@ -1,4 +1,4 @@
-/* ===== DMWP Research — boot + router ===== */
+/* ===== BC Research — boot + router ===== */
 const VIEWS = { dod: vDOD, overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
 const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];

@@ -297,12 +297,11 @@ nav.bottom a[data-v="settings"] .syncdot{position:absolute;top:-2px;right:-8px}
 @media (max-width:380px){nav.bottom a{font-size:9px}}
 textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inherit;overflow-y:hidden}
 
-/* brand wordmark (traced from the DMWP logo, white) */
+/* brand: "BC" in the serif, RESEARCH in gold small caps */
 .brand{align-items:center}
-.bwm{display:block;line-height:0}
-.bwm svg{height:38px;width:auto;display:block}
-@media (max-width:900px){.bwm svg{height:32px}}
-@media (max-width:480px){.bwm svg{height:29px}}
+.brand b.bmk{font-size:26px;line-height:1;letter-spacing:.5px}
+.brand .bsub2{font-size:11px}
+@media (max-width:480px){.brand b.bmk{font-size:23px}.brand .bsub2{font-size:10px;letter-spacing:.12em}}
 /* narrow phones: search collapses to ⌕ and opens across the header */
 .sbtn{display:none!important}
 @media (max-width:480px){
@@ -315,7 +314,6 @@ textarea.jaGrow{resize:vertical;min-height:42px;line-height:1.4;font-family:inhe
 @media (max-width:400px){
   header.top{gap:4px}
   header.top .iconbtn{min-width:36px}
-  .bwm svg{height:26px}
   .modebadge{font-size:9px;letter-spacing:.04em;padding:3px 6px}
 }
 header.top a.iconbtn{text-decoration:none}

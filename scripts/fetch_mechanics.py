@@ -588,7 +588,7 @@ def build_breadth(today):
 
 def cboe_day(d):
     try:
-        r = requests.get(CBOE.format(d=d), timeout=20, headers={"User-Agent": "Mozilla/5.0 (DMWP research robot)"})
+        r = requests.get(CBOE.format(d=d), timeout=20, headers={"User-Agent": "Mozilla/5.0 (BC Research robot)"})
         if r.status_code != 200 or not r.headers.get("content-type", "").startswith("application/json"):
             return None
         p = parse_cboe(r.json())

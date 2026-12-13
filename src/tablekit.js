@@ -67,7 +67,7 @@ const TK = {
   },
   file(tbl, ext, txt) {
     const card = tbl.closest('.card, .kpanel'), h = card && card.querySelector('h2, h3');
-    const name = [(document.querySelector('#main h1') || {}).textContent || 'DMWP', h ? h.textContent : ''].join(' ').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    const name = [(document.querySelector('#main h1') || {}).textContent || 'BC-Research', h ? h.textContent : ''].join(' ').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], { type: ext === 'csv' ? 'text/csv' : 'text/tab-separated-values' }));
     a.download = `${name || 'table'}-${ymd(new Date())}.${ext}`; document.body.appendChild(a); a.click(); a.remove();

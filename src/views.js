@@ -1,4 +1,4 @@
-/* ===== DMWP Research — views ===== */
+/* ===== BC Research — views ===== */
 const main = () => $('#main');
 const nav = (h) => { location.hash = h; };
 const qspan = (t, f, extra = '') => `<span data-q="${esc(t)}" data-f="${f}" ${extra}>…</span>`;
@@ -1058,7 +1058,8 @@ const DEFAULT_DISC = 'This report is for informational purposes only and is not 
 async function vReport(id) {
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
   const cfg = LS.get('dmwp:report', {}); cfg.order = cfg.order && cfg.order.length === REPORT_SECTIONS.length ? cfg.order : REPORT_SECTIONS.map(s => s[0]); cfg.on = cfg.on || Object.fromEntries(REPORT_SECTIONS.map(s => [s[0], true]));
-  cfg.prepared = cfg.prepared ?? 'Defining Moments Wealth Planners'; cfg.disc = cfg.disc ?? DEFAULT_DISC; cfg.accent = cfg.accent || '#D4AF37'; cfg.per = cfg.per || '5Y';
+  if (/^Defining Moments/.test(cfg.prepared || '')) cfg.prepared = undefined;   // old default from before the rename
+  cfg.prepared = cfg.prepared ?? 'Brandon Chandler'; cfg.disc = cfg.disc ?? DEFAULT_DISC; cfg.accent = cfg.accent || '#D4AF37'; cfg.per = cfg.per || '5Y';
   const save = () => LS.set('dmwp:report', cfg);
   main().innerHTML = `<div class="noprint"><a class="small muted" href="#/models/${id}">← ${esc(m.name)}</a><h1 style="margin:4px 0 10px">Report builder</h1>
     <div class="card"><div class="grid g3">
@@ -1103,7 +1104,7 @@ async function vReport(id) {
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
       disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(cfg.disc)}</p>`),
     };
-    doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">Defining Moments</div><div style="letter-spacing:.18em;font-size:11px;color:${A};text-transform:uppercase">Wealth Planners · Walking with you through life's defining moments</div></div>
+    doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
       <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
     if (cfg.on.growth && $('#rG')) new Chart($('#rG')).set({ log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
@@ -1428,7 +1429,7 @@ function vSettings() {
     <tr><td class="txt l">Bond / Treasury CUSIPs</td><td class="txt l">TreasuryDirect, OpenFIGI (FMP covers stock &amp; fund CUSIPs only)</td></tr>
     <tr><td class="txt l">Hyperliquid perps</td><td class="txt l">Hyperliquid's own API</td></tr>
     <tr><td class="txt l">Options: dealer gamma, options flow</td><td class="txt l">Massive and/or Tradytics, with your keys, live in this browser (never saved to the repo)</td></tr></table></div>
-    <p class="tiny muted">FMP is a licensed commercial feed. Even so, for client-facing material follow RBC compliance on approved data sources.</p></div>
+    <p class="tiny muted">FMP is a licensed commercial feed. Even so, keep anything client-facing to approved data sources.</p></div>
   </div></div>`;
   $('#sMvSave').onclick = () => { WS.settings.massive = $('#sMv').value.trim(); saveWS(false); MV.host = null; toast('Saved'); };
   $('#sMvTest').onclick = async () => { WS.settings.massive = $('#sMv').value.trim(); MV.host = null; const m = $('#sMvMsg'); m.textContent = 'Testing…';

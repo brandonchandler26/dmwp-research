@@ -2,7 +2,7 @@
 
 ---
 
-You're joining a 36-hour build sprint as the second engineer on **DMWP Research**. It's a Koyfin-style research terminal for Defining Moments Wealth Planners, a financial advisory team at RBC Wealth Management. The owner is Brandon Chandler, CFP®. He describes himself as a "vibe coder": he directs, reviews results, and pastes code between assistants. **Claude built v1.** Your job is to harden it and extend it without breaking what works. Brandon decides by Monday whether this replaces a ~$2,000/yr Koyfin subscription, so reliability of real data matters more than new features.
+You're joining a 36-hour build sprint as the second engineer on **BC Research**. It's Brandon Chandler's personal Koyfin-style research terminal. The owner is Brandon Chandler, CFP®. He describes himself as a "vibe coder": he directs, reviews results, and pastes code between assistants. **Claude built v1.** Your job is to harden it and extend it without breaking what works. Brandon decides by Monday whether this replaces a ~$2,000/yr Koyfin subscription, so reliability of real data matters more than new features.
 
 ## What exists (read before changing anything)
 

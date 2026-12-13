@@ -1,6 +1,6 @@
-# DMWP Research
+# BC Research
 
-A research terminal in the style of Koyfin, branded for **Defining Moments Wealth Planners**. One web address works on a phone and a desktop. It runs on free GitHub hosting with free data sources.
+Brandon Chandler's personal research terminal, in the style of Koyfin. One web address works on a phone and a desktop. It runs on free GitHub hosting with free data sources.
 
 **What's in it**
 
@@ -48,7 +48,7 @@ There's no server to run and nothing to pay for. Models and watchlists stay in e
 7. **Optional: licensed prices.** Create a Tiingo key (free tier, or $30/mo Power). Add it under repo **Settings → Secrets and variables → Actions** as `TIINGO_API_KEY`.
 8. **Phone.** Open the URL in Safari, tap **Share → Add to Home Screen**, and it opens like an app.
 
-**Work computer:** first, just open the URL. If RBC's network blocks `github.io` or outside APIs, that settles where you can use it. Either way, check with compliance before using it for anything that touches clients.
+**Work computer:** first, just open the URL. If your work network blocks `github.io` or outside APIs, that settles where you can use it. Either way, check with compliance before using it for anything that touches clients.
 
 ## Adding funds to holdings tracking
 

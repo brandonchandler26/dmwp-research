@@ -349,9 +349,9 @@ def part_raw(A, day):
     return f"{n} files"
 
 
-README = """# DMWP data library
+README = """# BC Research data library
 
-A permanent, point-in-time archive of what the DMWP Research data robot pulls. Built nightly (weekdays after the
+A permanent, point-in-time archive of what the BC Research data robot pulls. Built nightly (weekdays after the
 close) by `scripts/archive.py` from the files the robot already fetched; it makes no extra data calls. Files only
 ever grow: a day is never rewritten except to re-run that same day.
 

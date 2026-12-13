@@ -1,4 +1,4 @@
-"""Shared helpers for the DMWP Research data robot."""
+"""Shared helpers for the BC Research data robot."""
 import json
 import math
 import os

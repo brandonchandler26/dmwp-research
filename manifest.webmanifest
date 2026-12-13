@@ -1,6 +1,6 @@
 {
-  "name": "DMWP Research",
-  "short_name": "DMWP",
+  "name": "BC Research",
+  "short_name": "BC Research",
   "start_url": "./index.html#/markets",
   "display": "standalone",
   "background_color": "#00205B",

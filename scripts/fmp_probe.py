@@ -163,7 +163,7 @@ def main():
                       ("html", "https://www.cboe.com/us/options/market_statistics/daily/?dt=2026-11-27"),
                       ("htmlNew", "https://www.cboe.com/markets/us/options/market-statistics/daily?dt=2026-11-27")]:
         try:
-            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (DMWP research robot)"})
+            r = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (BC Research robot)"})
             t = r.text or ""
             i = t.find("PUT/CALL")
             cb[name] = {"status": r.status_code, "ctype": r.headers.get("content-type"), "len": len(t), "head": t[:1500],
