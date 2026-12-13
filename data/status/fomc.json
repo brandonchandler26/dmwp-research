@@ -1,11 +1,12 @@
 {
- "at": "2026-12-12T15:40:53Z",
- "ok": 156,
+ "at": "2026-12-13T00:04:15Z",
+ "ok": 199,
  "fmp_new": 0,
  "fred_new": 0,
  "waiting": [],
  "notes": [
-  "FRED fail: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Max retries exceeded with url: /graph/fredgraph.csv?id=DFEDTARU&cosd=2008-12-16 (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))"
+  "FRED 2015-12-16: matched 2015-12-16 (date offset)",
+  "FRED 2016-12-14: matched 2016-12-14 (date offset)"
  ],
  "mode": "full"
 }

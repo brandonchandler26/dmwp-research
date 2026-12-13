@@ -1,6 +1,14 @@
 {
  "items": [
   {
+   "at": "2026-12-13T00:07:42Z",
+   "id": "aqfoeqt2",
+   "msg": "QQQ holdings changed 2026-12-13: NEW FER (+0.21 pts)",
+   "via": [
+    "github"
+   ]
+  },
+  {
    "at": "2026-12-12T05:02:45Z",
    "id": "aqfoeqt2",
    "msg": "QQQ holdings changed 2026-12-12: EXIT FER (-0.21 pts)",
