@@ -104,6 +104,36 @@ function setupSearch() {
   };
   inp.onblur = () => setTimeout(() => dd.classList.add('hide'), 150);
 }
+/* ---------- "New version — tap to update" ----------
+   A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
+   deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
+   differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
+const BUILD = /*BUILD*/'';
+const UPD = {
+  shown: false, last: 0, latest: null,
+  async check(force) {
+    if (!BUILD || location.protocol === 'file:' || (!force && Date.now() - UPD.last < 60e3)) return null;
+    UPD.last = Date.now();
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null;
+      const v = await r.json(); UPD.latest = v.build || null;
+      if (v.build && v.build !== BUILD) { UPD.show(v.build); return 'new'; }
+      return 'same';
+    } catch (e) { return null; }
+  },
+  go(b) { location.replace(location.pathname + '?v=' + encodeURIComponent(b || Date.now()) + location.hash); },
+  show(b) {
+    if (UPD.shown) return; UPD.shown = true;
+    const d = document.createElement('div'); d.className = 'updbar'; d.id = 'updBar';
+    d.innerHTML = '<span>A new version of this app is ready.</span><button class="btn sm pri" id="updGo">Tap to update</button><button class="btn sm" id="updX" aria-label="Later">✕</button>';
+    document.body.appendChild(d);
+    $('#updGo').onclick = () => { $('#updGo').textContent = 'Updating…'; UPD.go(b); };
+    $('#updX').onclick = () => d.remove();
+  },
+};
+// after an update, drop the ?v= from the address so bookmarks stay clean
+if (/[?&]v=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+
 (async function boot() {
   applyTheme();
   setupSearch();
@@ -129,6 +159,11 @@ function setupSearch() {
   TK.start();
   route();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) QW.tick(); });
+  // look for a newer deploy at launch, whenever the app comes back to the foreground, and every 20 minutes
+  UPD.check(true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) UPD.check(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) UPD.check(); });
+  setInterval(() => { if (!document.hidden) UPD.check(); }, 20 * 60e3);
 })();
 
 /* 👁 show/hide on every key or token field (any input type=password), wherever it appears */

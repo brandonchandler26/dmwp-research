@@ -363,6 +363,12 @@ header.top a.iconbtn{text-decoration:none}
 }
 @media print{.pxLayer{display:none!important}}
 
+/* "New version — tap to update" bar (src/main.js UPD) */
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:98;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:1px solid var(--gold);border-radius:10px;padding:8px 10px 8px 14px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 20px)}
+.updbar span{flex:1}
+.updbar #updX{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+@media (max-width:720px){.updbar{bottom:calc(70px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}}
+
 </style>
 </head>
 <body>
@@ -3718,6 +3724,7 @@ function vSettings() {
     <details><summary class="small">Version history on this device (${(LS.get('dmwp:wshist', [])).length})</summary><table class="t small">${LS.get('dmwp:wshist', []).slice().reverse().map((h, i, arr) => `<tr><td class="txt l">${esc(new Date(h.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="txt l muted">${esc(h.label)}</td><td class="txt l">${h.data.models.length} models · ${h.data.watchlists.length} lists</td><td><button class="btn sm" data-restore="${arr.length - 1 - i}">Restore</button></td></tr>`).join('')}</table></details>
     ${GH.ok() ? `<p class="tiny muted">Older versions: <a href="https://github.com/${esc(g.owner)}/${esc(g.repo)}/commits/${esc(g.branch || 'main')}/config/workspace.json" target="_blank" rel="noopener">every saved copy on GitHub →</a></p>` : ''}</div>
   <div class="card"><h2>Appearance &amp; backup</h2><div class="row" style="margin-bottom:10px;align-items:center;gap:8px;flex-wrap:wrap"><label class="small muted" for="sHdr">Header buttons (↻ ⚙) on this device</label><select class="in sm" id="sHdr">${[['auto', 'Auto (left on touch screens)'], ['left', 'Left, next to the logo'], ['right', 'Right corner']].map(([v, l]) => `<option value="${v}" ${LS.get('dmwp:hdrpos', 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="tiny muted">Keeps them clear of the Dynamic Island / camera. Settings is also in the bottom bar, in More, and on the , key.</span></div><div class="row" style="margin-bottom:10px;align-items:center"><label class="small muted">Time zone for times shown</label><select class="in sm" id="sTz">${[['auto', `This device (${Intl.DateTimeFormat().resolvedOptions().timeZone || '?'})`], ['America/New_York', 'Eastern — market time'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['UTC', 'UTC']].map(([k, l]) => `<option value="${k}" ${LS.get('dmwp:tz', 'auto') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><span class="tiny muted">Chart times, quote stamps and session hours. Saved on this device. Market logic (sessions, closes) always runs on exchange time.</span></div><div class="row"><div class="seg" id="sTheme">${[['auto', 'Auto (match device)'], ['light', 'Light (brand)'], ['dark', 'Terminal (dark)']].map(([k, l]) => `<button data-k="${k}" class="${((WS.settings.theme === 'dark' || (WS.settings.theme === 'light' && WS.settings.themePicked)) ? WS.settings.theme : 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span class="small muted">App version <code>${esc(BUILD || 'dev')}</code></span><button class="btn sm" id="sUpd">Check for update</button><span class="tiny muted" id="sUpdMsg">Home-screen icons keep their own copy of the page; this (and the "Tap to update" bar) loads the newest one.</span></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="sExp">Back up to file</button><label class="btn">Restore from file<input type="file" id="sImp" accept=".json" hidden></label><button class="btn danger" id="sReset">Reset to samples</button></div></div>
   ${jvSettingsHTML()}</div><div>
   <div class="card"><h2>Data status</h2><div class="tbl-wrap"><table class="t small wrapt" style="table-layout:auto;word-break:break-word"><tr><td class="txt">Mode</td><td class="txt l"><b>${D.mode === 'demo' ? 'Demo (synthetic data)' : 'Live (GitHub data robot)'}</b></td></tr>
@@ -3743,6 +3750,9 @@ function vSettings() {
   $('#sMvTest').onclick = async () => { WS.settings.massive = $('#sMv').value.trim(); MV.host = null; const m = $('#sMvMsg'); m.textContent = 'Testing…';
     try { const j = await MV.get('/v3/snapshot/options/SPY', { limit: 1 }); const r = (j.results || [])[0]; m.innerHTML = r ? `<span class="up">✓ Working</span> — option chain snapshot OK (${esc(r.details && r.details.ticker || '')}${isNum(r.open_interest) ? ', open interest ' + r.open_interest.toLocaleString() : ''}). Click Save to keep it.` : '<span class="down">✕ Connected, but no contracts came back.</span>'; }
     catch (e) { m.innerHTML = String(e.message).startsWith('AUTH') ? `<span class="down">✕ Massive refused: ${esc(e.message.slice(5))}</span> — the chain snapshot needs Options Starter or higher.` : `<span class="down">✕ ${esc(e.message)}</span>`; } };
+  $('#sUpd').onclick = async () => { const m = $('#sUpdMsg'); m.textContent = 'Checking…'; const r = await UPD.check(true);
+    m.innerHTML = r === 'new' ? '<span class="up">A newer version is posted — tap “Tap to update” below.</span>' : r === 'same' ? '✓ You have the newest version.' : 'Couldn\'t check right now. <a href="#" id="sUpdForce">Reload anyway</a>';
+    const f = $('#sUpdForce'); if (f) f.onclick = e => { e.preventDefault(); UPD.go(); }; };
   $('#sTySave').onclick = () => { WS.settings.tradytics = $('#sTy').value.trim(); saveWS(false); toast('Saved'); };
   $('#sTyTest').onclick = async () => { WS.settings.tradytics = $('#sTy').value.trim(); const m = $('#sTyMsg'); m.textContent = 'Testing…';
     try { const j = await TY.get('/options/exposure', { symbol: 'SPY', greek: 'gamma', by: 'strike', limit: 1 }, 0); const d = j.data || j, lv = d.levels || {};
@@ -10078,6 +10088,7 @@ const FIND = [
   ['Dealer gamma (GEX), flip level, call & put walls', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'gamma gex dealer flip call wall put wall options positioning 0dte', {}],
   ['Unusual options trades', 'Market mechanics › Dealer gamma', '#/mechanics/gex', 'unusual options trades sweeps', { h: 'Unusual options trades' }],
   ['Options flow (sweeps, bought vs sold, opening orders)', 'Market mechanics › Options flow', '#/mechanics/flow', 'options flow tradytics sweeps splits unusual premium bullish bearish calls bought puts bought opening orders', {}],
+  ['App version / check for update', 'Settings', '#/settings', 'update new version refresh reload home screen app version cache', { h: 'Appearance' }],
   ['Tradytics API key', 'Settings', '#/settings', 'tradytics key options flow api', { h: 'Live data in this browser' }],
   ['VIX term structure (VIX ÷ VIX3M)', 'Market mechanics › Volatility', '#/mechanics/vol', 'vix vix3m vix9d term structure contango backwardation inverted volatility curve', { h: 'Term structure' }],
   ['Implied vs realized volatility', 'Market mechanics › Volatility', '#/mechanics/vol', 'implied realized volatility vix vol risk premium', { h: 'Implied (VIX) vs realized' }],
@@ -10371,6 +10382,36 @@ function setupSearch() {
   };
   inp.onblur = () => setTimeout(() => dd.classList.add('hide'), 150);
 }
+/* ---------- "New version — tap to update" ----------
+   A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
+   deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
+   differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
+const BUILD = "46465077ee";
+const UPD = {
+  shown: false, last: 0, latest: null,
+  async check(force) {
+    if (!BUILD || location.protocol === 'file:' || (!force && Date.now() - UPD.last < 60e3)) return null;
+    UPD.last = Date.now();
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return null;
+      const v = await r.json(); UPD.latest = v.build || null;
+      if (v.build && v.build !== BUILD) { UPD.show(v.build); return 'new'; }
+      return 'same';
+    } catch (e) { return null; }
+  },
+  go(b) { location.replace(location.pathname + '?v=' + encodeURIComponent(b || Date.now()) + location.hash); },
+  show(b) {
+    if (UPD.shown) return; UPD.shown = true;
+    const d = document.createElement('div'); d.className = 'updbar'; d.id = 'updBar';
+    d.innerHTML = '<span>A new version of this app is ready.</span><button class="btn sm pri" id="updGo">Tap to update</button><button class="btn sm" id="updX" aria-label="Later">✕</button>';
+    document.body.appendChild(d);
+    $('#updGo').onclick = () => { $('#updGo').textContent = 'Updating…'; UPD.go(b); };
+    $('#updX').onclick = () => d.remove();
+  },
+};
+// after an update, drop the ?v= from the address so bookmarks stay clean
+if (/[?&]v=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+
 (async function boot() {
   applyTheme();
   setupSearch();
@@ -10396,6 +10437,11 @@ function setupSearch() {
   TK.start();
   route();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) QW.tick(); });
+  // look for a newer deploy at launch, whenever the app comes back to the foreground, and every 20 minutes
+  UPD.check(true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) UPD.check(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) UPD.check(); });
+  setInterval(() => { if (!document.hidden) UPD.check(); }, 20 * 60e3);
 })();
 
 /* 👁 show/hide on every key or token field (any input type=password), wherever it appears */

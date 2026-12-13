@@ -346,3 +346,9 @@ header.top a.iconbtn{text-decoration:none}
   body.px-on main{padding-bottom:140px}
 }
 @media print{.pxLayer{display:none!important}}
+
+/* "New version — tap to update" bar (src/main.js UPD) */
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:98;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:1px solid var(--gold);border-radius:10px;padding:8px 10px 8px 14px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 20px)}
+.updbar span{flex:1}
+.updbar #updX{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+@media (max-width:720px){.updbar{bottom:calc(70px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}}

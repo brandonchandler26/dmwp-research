@@ -45,5 +45,11 @@ js = js.replace("/*JVCAT*/null", json.dumps(jeeves_catalog(), separators=(",", "
 # brand wordmark (Defining Moments Wealth Planners, white), inlined so the page stays one file
 html = html.replace("/*WORDMARK*/", (Path(__file__).parent / "icons" / "wordmark.svg").read_text().strip())
 html = html.replace("/*CSS*/", css).replace("/*JS*/", js)
+# build id: the page compares it with version.json to offer "New version — tap to update" (home-screen apps keep old copies)
+import hashlib
+BUILD = hashlib.sha1(html.encode()).hexdigest()[:10]
+assert "/*BUILD*/''" in html
+html = html.replace("/*BUILD*/''", json.dumps(BUILD))
+(Path(__file__).parent / "version.json").write_text(json.dumps({"build": BUILD}) + "\n")
 (Path(__file__).parent / "index.html").write_text(html)
-print(f"index.html ({EDITION} edition): {len(html) / 1024:.0f} KB")
+print(f"index.html ({EDITION} edition, build {BUILD}): {len(html) / 1024:.0f} KB")
