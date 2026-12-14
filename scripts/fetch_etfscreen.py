@@ -675,5 +675,5 @@ def daily():
 if __name__ == "__main__":
     if not fmp.on():
         raise SystemExit("FMP_API_KEY missing")
-    mode = sys.argv[1] if len(sys.argv) > 1 else "daily"
+    mode = (sys.argv[1] if len(sys.argv) > 1 else "daily").strip().lower()
     full() if mode == "full" else daily()
