@@ -1,0 +1,44 @@
+name: ETF screener data
+
+on:
+  schedule:
+    - cron: "50 23 * * 1-5"     # weekday evenings, after the daily run's screener refresh: returns, technicals, flows
+    - cron: "15 14 * * 6"       # Saturday morning: full rebuild (facts, holdings cap mix, style, risk statistics)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full or daily"
+        required: true
+        default: "daily"
+
+concurrency:
+  group: robot-etfscreen
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  etfscreen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Build ETF screener data
+        env:
+          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "$(date -u +%u)" = "6" ]; then MODE=full; else MODE=daily; fi
+          fi
+          echo "mode: $MODE"
+          python scripts/fetch_etfscreen.py "$MODE"
+      - name: Save data
+        run: |
+          bash scripts/commit_push.sh "data: ETF screener" data/market data/status

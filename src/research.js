@@ -678,7 +678,7 @@ async function vCalendar() {
 
 /* ======================= SCREENER ======================= */
 const SCR_COLS = [['t', 'Ticker'], ['nm', 'Name'], ['sector', 'Sector'], ['industry', 'Industry'], ['mcap', 'Mkt cap'], ['px', 'Price'], ['yld', 'Div yield'], ['beta', 'Beta'], ['avgVol', 'Avg volume (sh)']];
-async function vScreener() {
+async function vScreener(arg) {
   main().innerHTML = `<h1>Screener</h1><div id="scBody"><p class="muted small">Loading…</p></div>`;
   const [S, IX] = await Promise.all([dataFile('data/market/screener.json'), dataFile('data/market/indexes.json')]);
   if (!$('#scBody')) return;
@@ -687,6 +687,7 @@ async function vScreener() {
   const all = S.rows.map(r => { const o = Object.fromEntries(S.cols.map((c, i) => [c, r[i]])); o.yld = o.px && o.div ? o.div / o.px * 100 : null; return o; });
   const sets = { sp500: new Set((IX && IX.sp500 || []).map(r => r[0])), nasdaq100: new Set((IX && IX.nasdaq100 || []).map(r => r[0])), dow30: new Set((IX && IX.dow30 || []).map(r => r[0])) };
   const F = Object.assign({ u: 'stocks', sector: '', mcap: 0, yld: '', bmin: '', bmax: '', pmin: '', q: '', sort: 'mcap', dir: -1 }, LS.get('dmwp:scr', {}));
+  const esArg = /^etf(\/|$)/.test(arg || '') ? (arg.replace(/^etf\/?/, '') || '') : null; if (esArg !== null) F.u = 'etf';
   const sectors = [...new Set(all.filter(r => r.type === 'S').map(r => r.sector).filter(Boolean))].sort();
   $('#scBody').innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px">${segHTML('scU', [['stocks', 'All stocks'], ['sp500', 'S&P 500'], ['nasdaq100', 'Nasdaq-100'], ['dow30', 'Dow 30'], ['etf', 'ETFs'], ['fund', 'Mutual funds'], ['chg', 'S&P 500 changes']], F.u)}</div>
     <div class="row" id="scF"><input class="in" id="scQ" placeholder="Name / ticker / industry" value="${esc(F.q)}" style="width:190px">
@@ -699,6 +700,7 @@ async function vScreener() {
   const run = () => {
     LS.set('dmwp:scr', F);
     if (F.u === 'chg') { $('#scF').style.display = 'none'; $('#scN').textContent = ''; $('#scT').innerHTML = tbl(['Date', '*Added', '*Removed', '*Reason'], ((IX && IX.sp500Changes) || []).map(c => tr([dshort(c.date), L(c.addedTicker ? `${coLink(c.addedTicker)} <span class="muted small">${esc(c.addedSecurity || '')}</span>` : '—'), L(c.removedTicker ? `<b>${esc(c.removedTicker)}</b> <span class="muted small">${esc(c.removedSecurity || '')}</span>` : '—'), L(`<span class="small" style="white-space:normal">${esc(c.reason || '')}</span>`)]))); return; }
+    if (F.u === 'etf') { $('#scF').style.display = 'none'; $('#scN').textContent = ''; vEtfScreen($('#scT'), S, esArg); return; }
     $('#scF').style.display = '';
     const q = F.q.trim().toLowerCase();
     cur = all.filter(r => (F.u === 'etf' ? r.type === 'E' : F.u === 'fund' ? r.type === 'F' : r.type === 'S' && (F.u === 'stocks' || sets[F.u].has(r.t)))
