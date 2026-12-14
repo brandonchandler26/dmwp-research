@@ -27,15 +27,29 @@ def test_drawdown_and_recovery():
 
 
 def test_classify():
-    c = F.classify("ProShares UltraShort QQQ", "seeks daily results that correspond to two times the inverse (-2x)", "Equity")
-    assert c["lev"] == -2
+    L = F.leverage
+    assert L("ProShares UltraShort QQQ", "two times the inverse (-2x)", "Leveraged/Inverse") == -2
+    assert L("ProShares UltraPro Short QQQ", "", "Leveraged/Inverse") == -3
+    assert L("Direxion Daily Semiconductor Bull 3X ETF", "the Bear fund seeks the inverse", "Leveraged/Inverse") == 3
+    assert L("ProShares - Ultra QQQ", "", "Leveraged/Inverse") == 2
+    assert L("ProShares Short S&P500", "seeks results that correspond to the inverse (-1x)", "Leveraged/Inverse") == -1
+    assert L("ProShares UltraShort 20+ Year Treasury", "", "Leveraged/Inverse") == -2
+    assert L("Dimensional Ultrashort Fixed Income ETF", "", "Ultrashort Bond") is None
+    assert L("iShares Short Treasury Bond ETF", "", "Fixed Income") is None
+    assert L("JPMorgan Ultra-Short Income ETF", "", "Fixed Income") is None
+    assert L("Vanguard S&P 500 ETF", "risks include leveraged positions", "Large Cap Equity") is None
+    assert F.asset_class("Large Cap Equity", "Vanguard Value ETF") == "Equity"
+    assert F.asset_class("Core Investment Grade Bond", "x") == "Fixed Income"
+    assert F.asset_class("Leveraged/Inverse", "ProShares UltraShort 20+ Year Treasury") == "Fixed Income"
+    assert F.asset_class("Commodity", "iShares Bitcoin Trust") == "Crypto"
     c = F.classify("iShares Short Treasury Bond ETF", "short-term treasury bills", "Fixed Income")
-    assert c["lev"] is None and c["btype"] == "Treasury" and c["bmat"] == "Ultra-short"
-    c = F.classify("JPMorgan Ultra-Short Income ETF", "", "Fixed Income")
-    assert c["lev"] is None
-    c = F.classify("ProShares Ultra S&P500", "2x daily", "Equity")
-    assert c["lev"] == 2
-    assert F.classify("iShares Bitcoin Trust", "", "Commodity")["ac"] == "Crypto"
+    assert c["btype"] == "Treasury" and c["bmat"] == "Ultra-short"
+
+
+def test_history_split_cut(monkeypatch):
+    rows = [{"date": f"2026-01-{d:02d}", "adjClose": c} for d, c in [(2, 10), (3, 11), (5, 40), (6, 41)]]
+    monkeypatch.setattr(F.fmp, "get", lambda *a, **k: rows)
+    assert [x[1] for x in F.history("X")] == [40, 41]
 
 
 def test_region():

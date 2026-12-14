@@ -87,8 +87,14 @@ def history(t, years=11):
     start = (TODAY - dt.timedelta(days=int(365.25 * years) + 40)).isoformat()
     rows = fmp.get("historical-price-eod/dividend-adjusted", symbol=t, **{"from": start}) or []
     out = sorted((r["date"][:10], float(r["adjClose"])) for r in rows if r.get("date") and num(r.get("adjClose")))
-    # drop bad prints (zero / negative)
-    return [x for x in out if x[1] > 0]
+    out = [x for x in out if x[1] > 0]
+    # a one-day jump past 2.5x / 0.4x is an unadjusted split or a bad print: keep only the clean stretch after the last one
+    cut = 0
+    for i in range(1, len(out)):
+        r = out[i][1] / out[i - 1][1]
+        if r > 2.5 or r < 0.4:
+            cut = i
+    return out[cut:]
 
 
 def month_ends(series, as_of):
@@ -306,31 +312,66 @@ def first(rules, text):
     return None
 
 
+def asset_class(raw, name):
+    """FMP's assetClass is a mix of broad classes and categories ('Large Cap Equity', 'Core Investment Grade Bond',
+    'Leveraged/Inverse' ...): map it to one broad class; the name decides when FMP's label doesn't."""
+    r, nl = (raw or "").lower(), (name or "").lower()
+    if re.search(r"bitcoin|ether(eum)?\b|crypto|solana|\bxrp\b|digital asset", nl) or re.search(r"crypto|digital", r):
+        return "Crypto"
+    by_name = ("Fixed Income" if re.search(r"\bbond|treasur|muni|fixed income|t-bill|credit|\bincome etf|loan|mortgage|\btips\b|aggregate", nl)
+               else "Commodity" if re.search(r"gold|silver|\boil\b|crude|commodit|natural gas|copper|platinum|palladium|agricultur", nl)
+               else "Currency" if re.search(r"currency|\bdollar\b|\byen\b|\beuro\b|franc", nl) else None)
+    if not r or r in ("other", "n/a", "none") or "leveraged" in r or "inverse" in r:
+        return by_name or "Equity"
+    if re.search(r"bond|fixed|treasur|muni|credit|loan|mortgage|preferred|inflation|government|corporate|high yield|ultrashort|money market|cash", r):
+        return "Fixed Income"
+    if "commodit" in r or "precious" in r or "energy commod" in r:
+        return "Commodity"
+    if "currenc" in r:
+        return "Currency"
+    if re.search(r"allocation|multi|balanced|target|conservative|moderate|aggressive", r):
+        return "Multi-asset"
+    if re.search(r"alternative|hedge|volatil|trading|market neutral|managed futures|long-short|long/short|options", r):
+        return "Alternative"
+    if re.search(r"equity|stock|cap|real estate|sector|dividend|growth|value", r):
+        return "Equity"
+    return by_name or raw
+
+
+def leverage(name, desc, raw):
+    """-> daily leverage factor (2, 3, -1, -2 …) or None. Name first; the description only for funds FMP calls
+    leveraged/inverse or whose name already says so (risk sections of ordinary funds mention 'leveraged')."""
+    nl, dl = (name or "").lower(), (desc or "").lower()
+    fixed_inc = re.search(r"fixed income|bond|treasur|muni|income etf|duration|maturity", nl)
+    inv = (bool(re.search(r"\b(bear|inverse|short (qqq|s&p|dow|russell|20\+|7-10|high yield|msci|ftse|financials|oil|real estate|smallcap|midcap))\b|-\d(\.\d+)?x\b", nl))
+           or "UltraShort" in (name or "")) and not re.search(r"\bbull\b", nl)
+    if fixed_inc and not inv:
+        return None
+    m = re.search(r"\b(\d(\.\d+)?)x\b", nl)
+    f = float(m.group(1)) if m else 3.0 if re.search(r"ultra ?pro", nl) else 2.0 if (re.search(r"\bultra\b(?![- ]?short)", nl) or "UltraShort" in (name or "")) else None
+    flagged = "leveraged" in (raw or "").lower() or "inverse" in (raw or "").lower() or f or inv or re.search(r"\bleveraged\b|\bbull\b", nl)
+    if not flagged:
+        return None
+    if f is None:
+        m2 = re.search(r"\b(\d(\.\d+)?)x\b|(two|three) times|(200|300)%", dl)
+        if m2:
+            f = float(m2.group(1)) if m2.group(1) else 2.0 if (m2.group(3) == "two" or m2.group(4) == "200") else 3.0
+    if not inv and not re.search(r"\bbull\b", nl) and re.search(r"seeks[^.]*inverse|-\d(\.\d+)?x|opposite of", dl):
+        inv = True
+    if f is None and not inv:
+        return None
+    f = f or 1.0
+    return -f if inv else f
+
+
 def classify(nm, desc, info_cls):
     name = nm or ""
     full = f"{name} {desc or ''}"
-    o = {}
-    ac = (info_cls or "").strip()
-    nl = name.lower()
-    if re.search(r"bitcoin|ether(eum)?\b|crypto|solana|xrp|digital asset", nl):
-        ac = "Crypto"
-    elif not ac or ac.lower() in ("other", "n/a", "none"):
-        if re.search(r"bond|treasury|muni|fixed income|t-bill|credit|income|loan|mortgage|tips", nl):
-            ac = "Fixed Income"
-        elif re.search(r"gold|silver|oil|commodit|natural gas|copper|platinum|palladium|agricultur", nl):
-            ac = "Commodity"
-        elif re.search(r"currency|dollar|yen|euro|franc", nl):
-            ac = "Currency"
-        else:
-            ac = "Equity"
-    ac = {"equity": "Equity", "fixed income": "Fixed Income", "bond": "Fixed Income", "commodity": "Commodity", "commodities": "Commodity",
-          "currency": "Currency", "multi-asset": "Multi-asset", "asset allocation": "Multi-asset", "alternatives": "Alternative",
-          "alternative": "Alternative", "real estate": "Equity", "crypto": "Crypto", "preferred stock": "Fixed Income"}.get(ac.lower(), ac)
+    o = {"cat": info_cls or None}
+    ac = asset_class(info_cls, name)
     o["ac"] = ac
-    lev = bool(RX["leveraged"].search(full))
-    inv = bool(RX["inverse"].search(full))
-    m = re.search(r"\b(-?\d(\.\d+)?)x\b", full)
-    o["lev"] = (-1 if inv else 1) * (abs(float(m.group(1))) if m and lev else 1) if (lev or inv) else None
+    o["lev"] = leverage(name, desc, info_cls)
+    lev = inv = bool(o["lev"])
     o["buf"] = 1 if RX["buffer"].search(full) else 0
     o["opt"] = 1 if RX["optionIncome"].search(full) else 0
     o["act"] = "Semi-transparent active" if RX["semiTransparent"].search(full) else "Active" if RX["active"].search(full) else "Passive"
@@ -431,11 +472,7 @@ def style_ref(screener_rows):
         y = ys(r[0])
         if y:
             ref.append((r[0], r[2], y[0], y[1]))
-    eys, bys = sorted(x[2] for x in ref), sorted(x[3] for x in ref)
-    def score(y):
-        return ((bisect_left(eys, y[0]) + bisect_right(eys, y[0])) / 2 / len(eys) + (bisect_left(bys, y[1]) + bisect_right(bys, y[1])) / 2 / len(bys)) / 2 * 100
     tot = sum(x[1] for x in ref)
-    M = sum(score((x[2], x[3])) * x[1] for x in ref) / tot
     # size breakpoints: the biggest stocks making up 70% of total cap = large, the next 20% = mid
     caps = sorted((x[1] for x in ref), reverse=True)
     acc, lbp, mbp = 0, None, None
@@ -445,8 +482,26 @@ def style_ref(screener_rows):
             lbp = c
         if mbp is None and acc >= 0.90 * tot:
             mbp = c; break
-    print(f"style ref: {len(ref)} stocks, market score {M:.1f}, size breakpoints large >= ${lbp/1e9:.1f}B, mid >= ${mbp/1e9:.1f}B")
-    return {"ys": ys, "score": score, "M": M, "lbp": lbp, "mbp": mbp}
+    cls_of = lambda mc: "L" if mc >= lbp else "M" if mc >= mbp else "S"
+    # value scores are ranked within each size class (small and foreign stocks are cheaper as a group; Morningstar
+    # also scores style within size), then centred on that class's cap-weighted average
+    tabs = {}
+    for c in "LMS":
+        grp = [x for x in ref if cls_of(x[1]) == c]
+        tabs[c] = (sorted(x[2] for x in grp), sorted(x[3] for x in grp))
+    def raw(y, c):
+        eys, bys = tabs[c]
+        return ((bisect_left(eys, y[0]) + bisect_right(eys, y[0])) / 2 / len(eys) + (bisect_left(bys, y[1]) + bisect_right(bys, y[1])) / 2 / len(bys)) / 2 * 100
+    centre = {}
+    for c in "LMS":
+        grp = [x for x in ref if cls_of(x[1]) == c]
+        w = sum(x[1] for x in grp)
+        centre[c] = sum(raw((x[2], x[3]), c) * x[1] for x in grp) / w
+    def dev(y, mc):
+        c = cls_of(mc)
+        return raw(y, c) - centre[c]
+    print(f"style ref: {len(ref)} stocks, class centres {({k: round(v, 1) for k, v in centre.items()})}, size breakpoints large >= ${lbp/1e9:.1f}B, mid >= ${mbp/1e9:.1f}B")
+    return {"ys": ys, "dev": dev, "M": 50.0, "lbp": lbp, "mbp": mbp}
 
 
 # ---------------------------------------------------------------- one fund (full)
@@ -485,7 +540,8 @@ def one_full(t, ctx):
     hs = [h for h in hs if h[3] > 0]
     if hs:
         ws = sorted((h[3] for h in hs), reverse=True)
-        o["top10"] = sum(ws[:10])
+        tw = sum(ws)
+        o["top10"] = sum(ws[:10]) / tw * 100 if tw > 150 else sum(ws[:10])   # some files list weights that don't add to 100
         o["topT"] = " ".join(h[0] for h in sorted(hs, key=lambda h: -h[3])[:5] if h[0])
     by_s, by_i, by_c = ctx["prof"]
     cov_w, buck, caps = 0.0, dict.fromkeys([b for b, _ in CAPB], 0.0), []
@@ -503,7 +559,7 @@ def one_full(t, ctx):
         if ctx["style"] and a:
             y = ctx["style"]["ys"](a)
             if y:
-                sty += ctx["style"]["score"](y) * w; sty_w += w
+                sty += ctx["style"]["dev"](y, mc) * w; sty_w += w
     tot_w = sum(h[3] for h in hs) or 0
     o["capCov"] = cov_w / tot_w * 100 if tot_w else None
     if cov_w >= 50 and tot_w:
@@ -519,7 +575,7 @@ def one_full(t, ctx):
             lbp, mbp = ctx["style"]["lbp"], ctx["style"]["mbp"]
             o["size"] = "Large" if o["wmed"] >= lbp else "Mid" if o["wmed"] >= mbp else "Small"
         if sty_w >= cov_w * 0.5:
-            o["vs"] = sty / sty_w
+            o["vs"] = 50 + sty / sty_w
     # distributions (TTM)
     yr_ago = (TODAY - dt.timedelta(days=365)).isoformat()
     two_ago = (TODAY - dt.timedelta(days=730)).isoformat()
@@ -540,7 +596,7 @@ def one_full(t, ctx):
         o["bm"] = bkey
         for yrs in (3, 5, 10):
             rk = risk(ser, rm, bm[bkey], bm["SPY"], bm["AGG"], bm["BIL"], yrs)
-            if rk:
+            if rk and (rk.get("sd") or 0) < 400:
                 for k in (RISK_KEYS if yrs == 3 else RISK_LONG):
                     o[f"{k}{yrs}"] = rk.get(k)
         # premium / discount on the NAV date FMP reports
@@ -549,7 +605,7 @@ def one_full(t, ctx):
 
 
 # ---------------------------------------------------------------- outputs
-FULL_COLS = (["t", "nm", "iss", "er", "aum", "inc", "nh", "ac", "lev", "buf", "opt", "act", "etn", "hdg", "idx", "wt", "fac", "theme",
+FULL_COLS = (["t", "nm", "cat", "iss", "er", "aum", "inc", "nh", "ac", "lev", "buf", "opt", "act", "etn", "hdg", "idx", "wt", "fac", "theme",
               "btype", "bcred", "bmat", "comm", "reg", "us", "dev", "em", "ctry", "ctryw", "sec", "top10", "topT", "capCov",
               "cm_mega", "cm_large", "cm_mid", "cm_small", "cm_micro", "wmed", "size", "vs", "sty", "dttm", "freq", "dg",
               "nav", "navd", "asOf", "r1d", "r1w", "r1m", "r3m", "r6m", "ytd", "r1y", "r3y", "r5y", "r10y", "cy", "hi52", "lo52", "s50", "s200", "bm"]
@@ -615,7 +671,7 @@ def full():
     print(f"etf_screen.json: {len(rows)} funds, {time.time() - t0:.0f}s")
 
 
-STYLE_BAND = 6.0
+STYLE_BAND = 4.0
 
 
 def flows(S):
