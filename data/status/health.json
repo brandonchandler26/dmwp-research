@@ -1,13 +1,16 @@
 {
- "at": "2026-12-14T22:23:07Z",
+ "at": "2026-12-15T16:43:31Z",
  "ok": false,
  "problems": [
   "Stale prices: NSVAX, PEIYX",
   "Tickers the last run could not download: @NQ",
-  "Hyperliquid snapshot is more than an hour old"
+  "Futures board is more than an hour old",
+  "Hyperliquid snapshot is more than an hour old",
+  "Intraday quotes are more than an hour old",
+  "Market pulse (movers, commodities, FX) is more than an hour old"
  ],
  "healed": {
-  "daily.yml": "2026-12-14T22:23:08Z",
-  "intraday.yml": "2026-12-14T22:23:10Z"
+  "daily.yml": "2026-12-15T16:43:32Z",
+  "intraday.yml": "2026-12-15T16:43:34Z"
  }
 }
