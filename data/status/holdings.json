@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T06:04:59Z",
+ "at": "2026-12-16T08:16:07Z",
  "log": [
   {
    "t": "SPY",
@@ -306,107 +306,27 @@
    "err": []
   },
   {
-   "t": "TDVG",
+   "t": "TOUS",
    "ok": true,
    "src": "fmp",
-   "n": 90,
+   "n": 183,
    "events": 0,
    "err": []
   },
   {
-   "t": "FMAG",
+   "t": "FDCF",
    "ok": true,
    "src": "fmp",
-   "n": 48,
-   "events": 24,
+   "n": 34,
+   "events": 5,
    "err": []
   },
   {
-   "t": "JEMA",
+   "t": "ARKG",
    "ok": true,
    "src": "fmp",
-   "n": 290,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "CGXU",
-   "ok": true,
-   "src": "fmp",
-   "n": 77,
-   "events": 24,
-   "err": []
-  },
-  {
-   "t": "FFLC",
-   "ok": true,
-   "src": "fmp",
-   "n": 116,
-   "events": 4,
-   "err": []
-  },
-  {
-   "t": "TCAL",
-   "ok": true,
-   "src": "fmp",
-   "n": 109,
-   "events": 1,
-   "err": []
-  },
-  {
-   "t": "FBCG",
-   "ok": true,
-   "src": "fmp",
-   "n": 205,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "FELG",
-   "ok": true,
-   "src": "fmp",
-   "n": 163,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "JIVE",
-   "ok": true,
-   "src": "fmp",
-   "n": 294,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "BALI",
-   "ok": true,
-   "src": "fmp",
-   "n": 200,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "JAVA",
-   "ok": true,
-   "src": "fmp",
-   "n": 157,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "ARKX",
-   "ok": true,
-   "src": "fmp",
-   "n": 28,
-   "events": 7,
-   "err": []
-  },
-  {
-   "t": "CGDV",
-   "ok": true,
-   "src": "fmp",
-   "n": 63,
-   "events": 20,
+   "n": 35,
+   "events": 13,
    "err": []
   },
   {
@@ -418,138 +338,18 @@
    "err": []
   },
   {
-   "t": "BLCV",
-   "ok": true,
-   "src": "fmp",
-   "n": 53,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "JEPI",
-   "ok": true,
-   "src": "fmp",
-   "n": 122,
-   "events": 4,
-   "err": []
-  },
-  {
-   "t": "THRO",
-   "ok": true,
-   "src": "fmp",
-   "n": 290,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "CGCV",
-   "ok": true,
-   "src": "fmp",
-   "n": 75,
-   "events": 20,
-   "err": []
-  },
-  {
-   "t": "TEQI",
-   "ok": true,
-   "src": "fmp",
-   "n": 111,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "CGNG",
-   "ok": true,
-   "src": "fmp",
-   "n": 226,
-   "events": 18,
-   "err": []
-  },
-  {
-   "t": "ARKQ",
-   "ok": true,
-   "src": "fmp",
-   "n": 37,
-   "events": 6,
-   "err": []
-  },
-  {
-   "t": "ARKW",
-   "ok": true,
-   "src": "fmp",
-   "n": 36,
-   "events": 6,
-   "err": []
-  },
-  {
-   "t": "CGIC",
-   "ok": true,
-   "src": "fmp",
-   "n": 195,
-   "events": 18,
-   "err": []
-  },
-  {
-   "t": "CGUS",
-   "ok": true,
-   "src": "fmp",
-   "n": 72,
-   "events": 30,
-   "err": []
-  },
-  {
-   "t": "FENI",
-   "ok": true,
-   "src": "fmp",
-   "n": 490,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "CGIE",
-   "ok": true,
-   "src": "fmp",
-   "n": 73,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "TGRT",
-   "ok": true,
-   "src": "fmp",
-   "n": 88,
-   "events": 11,
-   "err": []
-  },
-  {
-   "t": "THEQ",
-   "ok": true,
-   "src": "fmp",
-   "n": 120,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "JMEE",
-   "ok": true,
-   "src": "fmp",
-   "n": 672,
-   "events": 5,
-   "err": []
-  },
-  {
-   "t": "FELV",
-   "ok": true,
-   "src": "fmp",
-   "n": 406,
-   "events": 0,
-   "err": []
-  },
-  {
    "t": "JUSA",
    "ok": true,
    "src": "fmp",
    "n": 259,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "JAVA",
+   "ok": true,
+   "src": "fmp",
+   "n": 157,
    "events": 2,
    "err": []
   },
@@ -562,67 +362,51 @@
    "err": []
   },
   {
-   "t": "FDCF",
+   "t": "JGRO",
    "ok": true,
    "src": "fmp",
-   "n": 34,
+   "n": 133,
    "events": 5,
    "err": []
   },
   {
-   "t": "JIRE",
+   "t": "FELV",
    "ok": true,
    "src": "fmp",
-   "n": 195,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "TEK",
-   "ok": true,
-   "src": "fmp",
-   "n": 57,
+   "n": 406,
    "events": 0,
    "err": []
   },
   {
-   "t": "BIDD",
+   "t": "CGDV",
    "ok": true,
    "src": "fmp",
-   "n": 53,
+   "n": 63,
+   "events": 20,
+   "err": []
+  },
+  {
+   "t": "FELG",
+   "ok": true,
+   "src": "fmp",
+   "n": 163,
    "events": 0,
    "err": []
   },
   {
-   "t": "HELO",
+   "t": "CGUS",
    "ok": true,
    "src": "fmp",
-   "n": 152,
-   "events": 6,
+   "n": 72,
+   "events": 30,
    "err": []
   },
   {
-   "t": "ARKF",
+   "t": "CGVV",
    "ok": true,
    "src": "fmp",
-   "n": 33,
+   "n": 66,
    "events": 3,
-   "err": []
-  },
-  {
-   "t": "ARKG",
-   "ok": true,
-   "src": "fmp",
-   "n": 35,
-   "events": 13,
-   "err": []
-  },
-  {
-   "t": "FDTX",
-   "ok": true,
-   "src": "fmp",
-   "n": 44,
-   "events": 8,
    "err": []
   },
   {
@@ -634,27 +418,43 @@
    "err": []
   },
   {
-   "t": "TMSL",
+   "t": "JIRE",
    "ok": true,
    "src": "fmp",
-   "n": 276,
-   "events": 0,
+   "n": 195,
+   "events": 2,
    "err": []
   },
   {
-   "t": "BLCR",
+   "t": "CGGR",
    "ok": true,
    "src": "fmp",
-   "n": 55,
-   "events": 0,
+   "n": 100,
+   "events": 44,
    "err": []
   },
   {
-   "t": "JTEK",
+   "t": "JEPQ",
    "ok": true,
    "src": "fmp",
-   "n": 64,
-   "events": 6,
+   "n": 96,
+   "events": 1,
+   "err": []
+  },
+  {
+   "t": "CGIE",
+   "ok": true,
+   "src": "fmp",
+   "n": 73,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "CGCV",
+   "ok": true,
+   "src": "fmp",
+   "n": 75,
+   "events": 20,
    "err": []
   },
   {
@@ -666,27 +466,43 @@
    "err": []
   },
   {
-   "t": "JGRO",
+   "t": "BMED",
    "ok": true,
    "src": "fmp",
-   "n": 133,
-   "events": 5,
+   "n": 51,
+   "events": 0,
    "err": []
   },
   {
-   "t": "FBOT",
+   "t": "TEK",
    "ok": true,
    "src": "fmp",
-   "n": 48,
-   "events": 3,
+   "n": 57,
+   "events": 0,
    "err": []
   },
   {
-   "t": "CGDG",
+   "t": "THRO",
    "ok": true,
    "src": "fmp",
-   "n": 103,
-   "events": 5,
+   "n": 290,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "TCHP",
+   "ok": true,
+   "src": "fmp",
+   "n": 63,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "TMSL",
+   "ok": true,
+   "src": "fmp",
+   "n": 276,
+   "events": 0,
    "err": []
   },
   {
@@ -698,122 +514,10 @@
    "err": []
   },
   {
-   "t": "JPEF",
-   "ok": true,
-   "src": "fmp",
-   "n": 41,
-   "events": 6,
-   "err": []
-  },
-  {
-   "t": "FMDE",
-   "ok": true,
-   "src": "fmp",
-   "n": 560,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "BGRO",
-   "ok": true,
-   "src": "fmp",
-   "n": 43,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "TURF",
-   "ok": true,
-   "src": "fmp",
-   "n": 84,
-   "events": 4,
-   "err": []
-  },
-  {
-   "t": "TSPA",
-   "ok": true,
-   "src": "fmp",
-   "n": 341,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "TCAF",
-   "ok": true,
-   "src": "fmp",
-   "n": 95,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "TTEQ",
-   "ok": true,
-   "src": "fmp",
-   "n": 66,
-   "events": 8,
-   "err": []
-  },
-  {
-   "t": "CGGG",
-   "ok": true,
-   "src": "fmp",
-   "n": 44,
-   "events": 12,
-   "err": []
-  },
-  {
-   "t": "FEMR",
-   "ok": true,
-   "src": "fmp",
-   "n": 155,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "CGGE",
-   "ok": true,
-   "src": "fmp",
-   "n": 113,
-   "events": 2,
-   "err": []
-  },
-  {
-   "t": "JGLO",
-   "ok": true,
-   "src": "fmp",
-   "n": 79,
-   "events": 11,
-   "err": []
-  },
-  {
-   "t": "TVAL",
-   "ok": true,
-   "src": "fmp",
-   "n": 140,
-   "events": 10,
-   "err": []
-  },
-  {
    "t": "FELC",
    "ok": true,
    "src": "fmp",
    "n": 331,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "TGRW",
-   "ok": true,
-   "src": "fmp",
-   "n": 69,
-   "events": 0,
-   "err": []
-  },
-  {
-   "t": "BMED",
-   "ok": true,
-   "src": "fmp",
-   "n": 51,
    "events": 0,
    "err": []
   },
@@ -826,27 +530,179 @@
    "err": []
   },
   {
-   "t": "CGVV",
+   "t": "JEMA",
    "ok": true,
    "src": "fmp",
-   "n": 66,
+   "n": 290,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "ARKW",
+   "ok": true,
+   "src": "fmp",
+   "n": 36,
+   "events": 6,
+   "err": []
+  },
+  {
+   "t": "ARKF",
+   "ok": true,
+   "src": "fmp",
+   "n": 33,
    "events": 3,
    "err": []
   },
   {
-   "t": "JEPQ",
+   "t": "CGDG",
    "ok": true,
    "src": "fmp",
-   "n": 96,
+   "n": 103,
+   "events": 5,
+   "err": []
+  },
+  {
+   "t": "TGRW",
+   "ok": true,
+   "src": "fmp",
+   "n": 69,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "JEPI",
+   "ok": true,
+   "src": "fmp",
+   "n": 122,
+   "events": 4,
+   "err": []
+  },
+  {
+   "t": "FDTX",
+   "ok": true,
+   "src": "fmp",
+   "n": 44,
+   "events": 8,
+   "err": []
+  },
+  {
+   "t": "JMEE",
+   "ok": true,
+   "src": "fmp",
+   "n": 672,
+   "events": 5,
+   "err": []
+  },
+  {
+   "t": "BALI",
+   "ok": true,
+   "src": "fmp",
+   "n": 200,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "FFLC",
+   "ok": true,
+   "src": "fmp",
+   "n": 116,
+   "events": 4,
+   "err": []
+  },
+  {
+   "t": "TURF",
+   "ok": true,
+   "src": "fmp",
+   "n": 84,
+   "events": 4,
+   "err": []
+  },
+  {
+   "t": "CGXU",
+   "ok": true,
+   "src": "fmp",
+   "n": 77,
+   "events": 24,
+   "err": []
+  },
+  {
+   "t": "JTEK",
+   "ok": true,
+   "src": "fmp",
+   "n": 64,
+   "events": 6,
+   "err": []
+  },
+  {
+   "t": "ARKQ",
+   "ok": true,
+   "src": "fmp",
+   "n": 37,
+   "events": 6,
+   "err": []
+  },
+  {
+   "t": "TCAL",
+   "ok": true,
+   "src": "fmp",
+   "n": 109,
    "events": 1,
    "err": []
   },
   {
-   "t": "TCHP",
+   "t": "BIDD",
    "ok": true,
    "src": "fmp",
-   "n": 63,
+   "n": 53,
    "events": 0,
+   "err": []
+  },
+  {
+   "t": "TEQI",
+   "ok": true,
+   "src": "fmp",
+   "n": 111,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "BLCR",
+   "ok": true,
+   "src": "fmp",
+   "n": 55,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "TCAF",
+   "ok": true,
+   "src": "fmp",
+   "n": 95,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "TVAL",
+   "ok": true,
+   "src": "fmp",
+   "n": 140,
+   "events": 10,
+   "err": []
+  },
+  {
+   "t": "JPEF",
+   "ok": true,
+   "src": "fmp",
+   "n": 41,
+   "events": 6,
+   "err": []
+  },
+  {
+   "t": "TTEQ",
+   "ok": true,
+   "src": "fmp",
+   "n": 66,
+   "events": 8,
    "err": []
   },
   {
@@ -858,11 +714,139 @@
    "err": []
   },
   {
+   "t": "FMAG",
+   "ok": true,
+   "src": "fmp",
+   "n": 48,
+   "events": 24,
+   "err": []
+  },
+  {
+   "t": "BGRO",
+   "ok": true,
+   "src": "fmp",
+   "n": 43,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "FEMR",
+   "ok": true,
+   "src": "fmp",
+   "n": 155,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "TDVG",
+   "ok": true,
+   "src": "fmp",
+   "n": 90,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "HELO",
+   "ok": true,
+   "src": "fmp",
+   "n": 152,
+   "events": 6,
+   "err": []
+  },
+  {
+   "t": "CGNG",
+   "ok": true,
+   "src": "fmp",
+   "n": 226,
+   "events": 18,
+   "err": []
+  },
+  {
+   "t": "FMDE",
+   "ok": true,
+   "src": "fmp",
+   "n": 560,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "BLCV",
+   "ok": true,
+   "src": "fmp",
+   "n": 53,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "THEQ",
+   "ok": true,
+   "src": "fmp",
+   "n": 120,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "FBOT",
+   "ok": true,
+   "src": "fmp",
+   "n": 48,
+   "events": 3,
+   "err": []
+  },
+  {
+   "t": "FBCG",
+   "ok": true,
+   "src": "fmp",
+   "n": 205,
+   "events": 0,
+   "err": []
+  },
+  {
+   "t": "JIVE",
+   "ok": true,
+   "src": "fmp",
+   "n": 294,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "CGGE",
+   "ok": true,
+   "src": "fmp",
+   "n": 113,
+   "events": 2,
+   "err": []
+  },
+  {
+   "t": "TGRT",
+   "ok": true,
+   "src": "fmp",
+   "n": 88,
+   "events": 11,
+   "err": []
+  },
+  {
+   "t": "ARKX",
+   "ok": true,
+   "src": "fmp",
+   "n": 28,
+   "events": 7,
+   "err": []
+  },
+  {
    "t": "CGGO",
    "ok": true,
    "src": "fmp",
    "n": 100,
    "events": 2,
+   "err": []
+  },
+  {
+   "t": "CGGG",
+   "ok": true,
+   "src": "fmp",
+   "n": 44,
+   "events": 12,
    "err": []
   },
   {
@@ -874,11 +858,27 @@
    "err": []
   },
   {
-   "t": "TOUS",
+   "t": "CGIC",
    "ok": true,
    "src": "fmp",
-   "n": 183,
+   "n": 195,
+   "events": 18,
+   "err": []
+  },
+  {
+   "t": "TSPA",
+   "ok": true,
+   "src": "fmp",
+   "n": 341,
    "events": 0,
+   "err": []
+  },
+  {
+   "t": "JGLO",
+   "ok": true,
+   "src": "fmp",
+   "n": 79,
+   "events": 11,
    "err": []
   },
   {
@@ -890,11 +890,11 @@
    "err": []
   },
   {
-   "t": "CGGR",
+   "t": "FENI",
    "ok": true,
    "src": "fmp",
-   "n": 100,
-   "events": 44,
+   "n": 490,
+   "events": 0,
    "err": []
   }
  ]
