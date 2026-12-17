@@ -1,14 +1,15 @@
 {
- "at": "2026-12-17T07:24:05Z",
+ "at": "2026-12-17T15:15:27Z",
  "ok": 169,
  "missing": [
   "@NQ"
  ],
  "guarded": [
+  "CL=F: download truncated (starts 2000-08-23); spliced onto saved history from 1983-03-30",
   "CLUSD: rejected new download: 1 invalid closes"
  ],
  "fmpRejected": [
-  "BTC=F: median close gap 0.373%, return gap 0.568%"
+  "BTC=F: median close gap 0.361%, return gap 0.571%"
  ],
  "bulkFilled": [],
  "sources": {
