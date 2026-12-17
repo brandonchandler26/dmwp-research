@@ -2,6 +2,22 @@
  "v": 1,
  "entries": [
   {
+   "id": "jtl1hmq",
+   "kind": "recipe",
+   "text": "To get day-after-earnings prices: 1) pull earnings history (p1 or earnings endpoint), 2) fetch daily closes covering the window (historical-price-eod/full), 3) map each earnings date to its close, find the next trading date in the price series, compute return. Works for any symbol with earnings dates in the price history.",
+   "tags": [
+    "earnings",
+    "event-study",
+    "post-earnings-drift"
+   ],
+   "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "q": "[MU Micron Technology, Inc. — MU] Pull the stock prices the day after earnings for the last 8 earnings reports on Micron.",
+   "at": "2026-12-17T23:24:53.517Z",
+   "u": 1797549893517,
+   "votes": 0,
+   "uses": 0
+  },
+  {
    "id": "owit0bk",
    "kind": "tip",
    "text": "toolret returns fractions (0.34 = 34%). Periods: 1D,1M,3M,6M,YTD,1Y,3Y,5Y,10Y. Annualized flag only on multi-year rows.",
