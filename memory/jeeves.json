@@ -2,6 +2,18 @@
  "v": 1,
  "entries": [
   {
+   "id": "hesm9ov",
+   "kind": "correction",
+   "text": "Review the results and show how it's showing the percentage. I believe it's understating the percentage return, plus or minus.",
+   "tags": [],
+   "by": "you",
+   "q": "Pull the stock prices the day after earnings for the last 8 earnings reports on Micron.",
+   "at": "2026-12-17T23:26:24.830Z",
+   "u": 1797549984830,
+   "votes": 0,
+   "uses": 0
+  },
+  {
    "id": "jtl1hmq",
    "kind": "recipe",
    "text": "To get day-after-earnings prices: 1) pull earnings history (p1 or earnings endpoint), 2) fetch daily closes covering the window (historical-price-eod/full), 3) map each earnings date to its close, find the next trading date in the price series, compute return. Works for any symbol with earnings dates in the price history.",
