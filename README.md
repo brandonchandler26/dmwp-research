@@ -1,6 +1,6 @@
-# DMWP data library
+# BC Research data library
 
-A permanent, point-in-time archive of what the DMWP Research data robot pulls. Built nightly (weekdays after the
+A permanent, point-in-time archive of what the BC Research data robot pulls. Built nightly (weekdays after the
 close) by `scripts/archive.py` from the files the robot already fetched; it makes no extra data calls. Files only
 ever grow: a day is never rewritten except to re-run that same day.
 
@@ -25,4 +25,4 @@ or a filter on `ticker` gives a time series.
 Daily price history (OHLCV + total return, back to inception), dividends/splits and dated fund-holdings snapshots
 already live permanently on `main` under `data/prices`, `data/actions`, `data/holdings/<T>/hist`.
 
-Last run: 2026-12-11 (2026-12-12T04:55:00Z): intraday 0 bars; research 35 stocks; estimates 267 rows; funds 92 funds; mechanics score -1 (Neutral); sectors 11 sectors, 126 industries; putcall 269 days; etf_flows 374 rows; market 746 stocks from 5 bulk files; surprises 7649 reports; revisions 40750 rows; sector_pe 16038 rows; raw 9 files
+Last run: 2026-12-16 (2026-12-17T02:08:02Z): intraday 48567 bars; research 37 stocks; estimates 283 rows; funds 103 funds; mechanics score -2 (Neutral); sectors 11 sectors, 126 industries; putcall 272 days; etf_flows 486 rows; market 751 stocks from 5 bulk files; surprises 7572 reports; revisions 41606 rows; sector_pe 16038 rows; raw 8 files
