@@ -25,7 +25,7 @@ async function indexReturns(el) {
   let prox = ''; for (const [t, n] of INDEX_PROXIES) prox += await row(t, n, 'Total return', true);
   el.innerHTML = `<div class="tbl-wrap"><table class="t">${hdr}${body}<tr><td colspan="${K.length + 4}" class="txt l tiny muted" style="padding-top:10px"><b>Where the official index isn't free, its biggest ETF stands in</b> (shown as the ETF's total return, which includes its small expense ratio):</td></tr>${prox}</table></div>
     <div class="tiny muted">Index levels are price return unless marked: the S&P 500 Total Return index reinvests dividends, so compare it with the S&P 500 line to see the dividend effect. Licensed MSCI / Bloomberg index levels need a paid index feed (for example Massive's Indices plan).</div>`;
-  $$('tr[data-t]', el).forEach(tr => tr.onclick = () => nav('#/chart/' + encodeURIComponent(tr.dataset.t)));
+  $$('tr[data-t]', el).forEach(tr => tr.onclick = () => openT(tr.dataset.t));
   QW.watch([...INDEXES.map(x => x[0]), ...INDEX_PROXIES.map(x => x[0])]);
 }
 

@@ -406,7 +406,7 @@ async function vWatch() {
         if (ed.dataset.edit === 'note') { const v = await ask(`Note for ${t}`, nt.note || ''); if (v !== null) { nt.note = v; persist(); draw(); } }
         else { const v = await ask(`Target price for ${t}`, nt.target ?? ''); if (v !== null) { nt.target = v === '' ? null : +String(v).replace(/[$,]/g, ''); persist(); draw(); } }
         return; }
-      if (e.target.dataset.rm || e.target.closest('a')) return; nav('#/chart/' + encodeURIComponent(t));
+      if (e.target.dataset.rm || e.target.closest('a')) return; openT(t);
     });
     if (wl.virtual) $$('#wlT [data-rm]').forEach(b => b.remove());
     $$('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); wl.tickers = wl.tickers.filter(x => x !== b.dataset.rm); saveWS(); vWatch(); });

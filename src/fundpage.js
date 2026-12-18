@@ -187,7 +187,7 @@ const FS_RENDER = {
     const calc = (b, years) => { const A = fsAlign(C.s, b, ymd(new Date(Date.now() - years * 365.25 * 864e5))); if (A.f.length < 120) return null; const mf = fsMean(A.f), mb = fsMean(A.b); let c = 0, vf = 0, vb = 0; for (let i = 0; i < A.f.length; i++) { c += (A.f[i] - mf) * (A.b[i] - mb); vf += (A.f[i] - mf) ** 2; vb += (A.b[i] - mb) ** 2; } return { r: c / Math.sqrt(vf * vb), beta: c / vb }; };
     const rows = list.map((x, i) => S[i] ? [x, calc(S[i], 1), calc(S[i], 3), calc(S[i], 10)] : null).filter(Boolean);
     const cc = v => v ? `<span style="${heat(v.r, 1)}">${v.r.toFixed(2)}</span>` : '—';
-    el.innerHTML = tbl(['*Asset', '*', '1Y corr', '3Y corr', '10Y corr', 'Beta (3Y)'], rows.map(([x, a, b3, c10]) => tr([`<a href="#/chart/${encodeURIComponent(x)}"><b>${esc(x.replace('^', ''))}</b></a>`, { l: 1, h: `<span class="tiny muted">${esc(nameOf(x).slice(0, 28))}</span>` }, cc(a), cc(b3), cc(c10), b3 ? b3.beta.toFixed(2) : '—']))) + '<p class="tiny muted">Correlation of daily total returns: 1 = moves in lockstep, 0 = unrelated, −1 = opposite. Useful for spotting what actually diversifies this fund.</p>';
+    el.innerHTML = tbl(['*Asset', '*', '1Y corr', '3Y corr', '10Y corr', 'Beta (3Y)'], rows.map(([x, a, b3, c10]) => tr([`<a href="${openHref(x)}"><b>${esc(x.replace('^', ''))}</b></a>`, { l: 1, h: `<span class="tiny muted">${esc(nameOf(x).slice(0, 28))}</span>` }, cc(a), cc(b3), cc(c10), b3 ? b3.beta.toFixed(2) : '—']))) + '<p class="tiny muted">Correlation of daily total returns: 1 = moves in lockstep, 0 = unrelated, −1 = opposite. Useful for spotting what actually diversifies this fund.</p>';
   },
   async val(el, t, m, C) {
     const bmm = metaOf(C.bm) || {};

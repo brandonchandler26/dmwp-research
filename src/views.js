@@ -2,7 +2,31 @@
 const main = () => $('#main');
 const nav = (h) => { location.hash = h; };
 const qspan = (t, f, extra = '') => `<span data-q="${esc(t)}" data-f="${f}" ${extra}>…</span>`;
-const tkLink = t => `<a class="tk" href="#/chart/${encodeURIComponent(t)}">${esc(t)}</a>`;
+/* ---------- Where a ticker opens ----------
+   Every ticker click and the header search start on the research page: the fund page for ETFs, mutual funds and
+   money-market funds, company research for stocks. Indexes, futures, FX, crypto and models have no research page, so
+   they open the chart. Links point at #/open/T because the type often isn't known when the link is drawn; vOpen looks
+   it up (meta file, on-demand file, screener snapshot, live FMP profile) and replaces the address, so Back skips it. */
+const FUNDISH = new Set(['ETF', 'MUTUALFUND', 'MONEYMARKET']);
+const chartOnly = t => /^[\^@]|=F$|=X$|-USD$/.test(t);
+function openRoute(t) {
+  t = String(t || '').trim().toUpperCase(); const e = encodeURIComponent(t);
+  if (chartOnly(t)) return '#/chart/' + e;
+  const tp = D.meta[t] && D.meta[t].type;
+  if (FUNDISH.has(tp)) return '#/funds/' + e;
+  if (tp === 'INDEX' || tp === 'FUTURE' || tp === 'CRYPTO' || tp === 'FX') return '#/chart/' + e;
+  if (tp) return '#/company/' + e;
+  return /^[A-Z]{4}X$/.test(t) ? '#/funds/' + e : null;   // type unknown: vOpen looks it up
+}
+const openHref = t => openRoute(t) || '#/open/' + encodeURIComponent(String(t).toUpperCase());
+const openT = t => nav(openHref(t));
+async function vOpen(t) {
+  t = (t || '').trim().toUpperCase(); if (!t) return nav('#/markets');
+  let r = openRoute(t);
+  if (!r) { main().innerHTML = `<p class="muted small">Opening ${esc(t)}…</p>`; const h = location.hash; await metaFill([t]).catch(() => 0); if (location.hash !== h) return; r = openRoute(t) || '#/company/' + encodeURIComponent(t); }
+  location.replace(location.pathname + location.search + r);
+}
+const tkLink = t => `<a class="tk" href="${openHref(t)}">${esc(t)}</a>`;
 const pending = t => !OD.have(t);
 /* Loader card shown while a new ticker is fetched; re-runs `redo` when data lands */
 function loadPanel(el, tickers, redo) {
@@ -104,7 +128,7 @@ async function vMarkets() {
   <div class="tiles" id="tiles">${MKT_TILES.map(([t, n]) => `<div class="tile" data-t="${t}"><div class="row between"><b>${esc(n)}</b><span class="tiny muted">${esc(t.replace('^', '').replace('=F', '').replace('-Y.NYB', ''))}</span></div><div class="p">${qspan(t, 'p')}</div><div class="small">${qspan(t, 'pct')}</div><div class="spk" data-q="${esc(t)}" data-f="spark"></div></div>`).join('')}</div>
   <div class="card" style="margin-top:14px"><div class="row between"><h2>U.S. indexes &amp; benchmarks</h2><span class="tiny muted">tap a row for its chart</span></div><div id="idxTbl"><p class="muted small">Loading…</p></div></div>
   <div id="puBody"><p class="muted small">Loading…</p></div>`;
-  $$('#tiles .tile').forEach(el => el.onclick = () => nav('#/chart/' + encodeURIComponent(el.dataset.t)));
+  $$('#tiles .tile').forEach(el => el.onclick = () => openT(el.dataset.t));
   QW.watch(MKT_TILES.map(x => x[0]));
   prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'} ${mi('mkt.tiles')} <a class="tiny" href="#/methodology">How numbers are calculated</a>`; });
   indexReturns($('#idxTbl'));
@@ -1017,7 +1041,7 @@ async function vBonds(c) {
     if (!b) { out.innerHTML = '<div class="notice warn">Still waiting — check the repo\'s Actions tab.</div>'; return; }
   }
   if (!b.ok) { out.innerHTML = `<div class="notice warn">${esc(b.msg || 'Not found.')} You can enter the terms yourself below.</div><div id="bCalc"></div>`; return bondCalc($('#bCalc'), {}); }
-  if (b.sector === 'Equity') { out.innerHTML = `<div class="notice">${esc(c)} is <b>${esc(b.name)}</b> (${esc(b.type)}). <a href="#/chart/${encodeURIComponent(b.ticker)}">Open ${esc(b.ticker)} →</a></div>`; return; }
+  if (b.sector === 'Equity') { out.innerHTML = `<div class="notice">${esc(c)} is <b>${esc(b.name)}</b> (${esc(b.type)}). <a href="${openHref(b.ticker)}">Open ${esc(b.ticker)} →</a></div>`; return; }
   const matured = b.yearsToMaturity !== undefined && b.yearsToMaturity <= 0;
   out.innerHTML = `<div class="card"><h2>${esc(b.name || c)}</h2><div class="kv">${[['CUSIP', esc(c)], ['Description', esc(b.ticker || '—')], ['Type', esc([b.sector, b.type, b.term].filter(Boolean).join(' · '))], ['Coupon', isNum(b.coupon) ? b.coupon.toFixed(3) + '%' : '—'], ['Maturity', esc(b.maturity || '—') + (matured ? ' <span class="badge b-EXIT">matured</span>' : '')], ['Years to maturity', isNum(b.yearsToMaturity) && !matured ? b.yearsToMaturity.toFixed(2) : '—'], ['Issue date', esc(b.issueDate || '—')], ['Auction yield', b.auctionYield ? esc(b.auctionYield) + '%' : '—'], ['Treasury yield at this maturity', isNum(b.curveYield) ? b.curveYield.toFixed(2) + '% <span class="tiny muted">' + esc(b.curveDate) + '</span>' : '—'], ['Est. price (Treasury curve)', isNum(b.modelPrice) ? b.modelPrice.toFixed(3) : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
     <p class="tiny muted" style="margin-top:8px">Sources: OpenFIGI${b.treasury ? ', TreasuryDirect' : ''}, FRED. ${b.treasury ? 'Estimated price discounts the bond at the interpolated Treasury yield; actual quotes differ slightly.' : 'For a corporate or muni, the yield above is the Treasury benchmark — spread = your YTM minus it.'} Looked up ${esc((b.at || '').slice(0, 10))}.</p></div><div id="bCalc"></div>`;
@@ -1277,7 +1301,7 @@ async function vOvernight() {
     rows = rows.sort((a, c) => Math.abs(c.ch) - Math.abs(a.ch)).slice(0, 40);
     const note = src === 'live' ? `FMP real-time extended-hours trades (pre-market ${etClock(240, false)}–${etClock(570)}, after-hours from the close; the last after-hours trade stays up overnight). Change is vs the official close. Thin trading — prices can jump on small volume.` : `FMP extended-hours trades saved by the data robot every 15 min from ${etClock(240, false)} to ${etClock(1200)} on weekdays. Add your FMP key in Settings for live updates. Thin trading — prices can jump on small volume.`;
     if (!box.isConnected) return;
-    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Session</th><th>Close</th><th>Extended</th><th>Change</th><th class="hide-sm">As of</th></tr>${rows.map(x => `<tr class="click" onclick="nav('#/chart/${encodeURIComponent(x.t)}')"><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td class="txt l"><span class="badge ${x.kind === 'pre' ? 'b-ADD' : 'b-DRIFT'}">${extLabel(x.kind)}</span></td><td>${fmt.p(x.base)}</td><td><b>${fmt.p(x.p)}</b></td><td class="${cls(x.ch)}">${fmt.pct(x.ch)}</td><td class="hide-sm muted">${fmtTZ(x.ts * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`).join('')}</table></div><p class="tiny muted">${note}</p>` : `<p class="muted small">${!extKind() ? 'Regular session is open — pre-market and after-hours moves show here from the close until the next open.' : FMPX.on() ? 'None of the stocks or ETFs in this list have traded since the close yet.' : 'No pre-market or after-hours trades saved yet for this list. Add your FMP key in Settings for live extended-hours prices.'}</p>`;
+    box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Session</th><th>Close</th><th>Extended</th><th>Change</th><th class="hide-sm">As of</th></tr>${rows.map(x => `<tr class="click" onclick="nav('${openHref(x.t)}')"><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td class="txt l"><span class="badge ${x.kind === 'pre' ? 'b-ADD' : 'b-DRIFT'}">${extLabel(x.kind)}</span></td><td>${fmt.p(x.base)}</td><td><b>${fmt.p(x.p)}</b></td><td class="${cls(x.ch)}">${fmt.pct(x.ch)}</td><td class="hide-sm muted">${fmtTZ(x.ts * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`).join('')}</table></div><p class="tiny muted">${note}</p>` : `<p class="muted small">${!extKind() ? 'Regular session is open — pre-market and after-hours moves show here from the close until the next open.' : FMPX.on() ? 'None of the stocks or ETFs in this list have traded since the close yet.' : 'No pre-market or after-hours trades saved yet for this list. Add your FMP key in Settings for live extended-hours prices.'}</p>`;
   };
   const hyper = async () => {
     let main0, rest, dexs, src = 'live';
