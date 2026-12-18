@@ -397,3 +397,11 @@ body.rprint .report .rchart{height:380px!important}
   .report .rhead{border-radius:6px}
   .tkbar{display:none!important}
 }
+
+/* continued headers (see reportContHeads) */
+.report h2.rconth{position:relative;z-index:2;background:#fff}
+.report .rcontbox{position:relative;z-index:1}
+.report tr.rcont th{padding:0 0 6px!important;border-bottom:0;background:#fff;text-align:left;font-size:inherit;color:inherit}
+.report tr.rcont th>div{font-size:14px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.report thead{display:table-header-group}
+body.rprint .report .tkbar{display:none!important}

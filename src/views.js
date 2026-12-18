@@ -1078,14 +1078,42 @@ async function dataSourcesNote(tickers, withHoldings = true) {
 /* Print a report at full page width: lay it out at the printable width (Letter, 0.45 in margins), redraw its charts
    at that width, print, then restore. Also runs on the browser's own print command (beforeprint). */
 const RPRINT_W = 730;
+/* Sections that run onto the next printed page repeat their title ("Key statistics (continued)") and column headers.
+   The column-header row moves into a <thead> (browsers repeat it on every printed page) with a title row above it;
+   on the section's first page the real heading sits exactly over that title row, so "(continued)" only shows on the
+   following pages. Undone after printing so on-screen sorting/CSV see the table as built. */
+function reportContHeads(doc) {
+  doc.querySelectorAll('.rsec > h2').forEach(h2 => {
+    let wrap = h2.nextElementSibling; while (wrap && wrap.classList.contains('tkbar')) wrap = wrap.nextElementSibling;
+    const tbl = wrap && (wrap.matches('table.t') ? wrap : wrap.matches('.tbl-wrap') && wrap.querySelector(':scope > table.t'));
+    if (!tbl || tbl.tHead) return;
+    const hr = [...tbl.rows].find(r => r.cells.length && [...r.cells].every(c => c.tagName === 'TH')); if (!hr) return;
+    const ncol = [...hr.cells].reduce((a, c) => a + (c.colSpan || 1), 0), th = tbl.createTHead();
+    const cr = document.createElement('tr'); cr.className = 'rcont';
+    cr.innerHTML = `<th colspan="${ncol}" class="l"><div style="color:#00205B;${h2.getAttribute('style') || ''};margin:0">${esc(h2.textContent)} <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#5B6474">(continued)</span></div></th>`;
+    th.appendChild(cr); hr._home = [hr.parentElement, hr.nextSibling]; th.appendChild(hr);
+    const box = wrap, cell = cr.cells[0].firstElementChild;
+    cell.style.height = h2.offsetHeight + 'px'; cell.style.boxSizing = 'border-box';
+    const gap = box.getBoundingClientRect().top - h2.getBoundingClientRect().top;
+    box.dataset.mt = box.style.marginTop; box.style.marginTop = (-gap) + 'px'; box.classList.add('rcontbox'); h2.classList.add('rconth');
+    tbl._cont = { cr, hr };
+  });
+}
+function reportContUndo(doc) {
+  doc.querySelectorAll('table.t').forEach(tbl => { const c = tbl._cont; if (!c) return; const [par, nx] = c.hr._home; if (par && par.isConnected) par.insertBefore(c.hr, nx && nx.parentElement === par ? nx : par.firstChild); tbl.deleteTHead(); delete tbl._cont; });
+  doc.querySelectorAll('.rcontbox').forEach(b => { b.style.marginTop = b.dataset.mt || ''; b.classList.remove('rcontbox'); });
+  doc.querySelectorAll('.rconth').forEach(h => h.classList.remove('rconth'));
+}
 function reportPrintPrep() {
   const doc = document.querySelector('.report'); if (!doc || document.body.classList.contains('rprint')) return;
   document.body.classList.add('rprint'); doc.style.width = RPRINT_W + 'px';
   (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
+  try { reportContHeads(doc); } catch (e) { console.warn('continued headers', e); }
 }
 function reportPrintDone() {
   if (!document.body.classList.contains('rprint')) return;
   document.body.classList.remove('rprint'); const doc = document.querySelector('.report'); if (!doc) return;
+  try { reportContUndo(doc); } catch (e) {}
   doc.style.width = ''; (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
 }
 addEventListener('beforeprint', reportPrintPrep); addEventListener('afterprint', reportPrintDone);
