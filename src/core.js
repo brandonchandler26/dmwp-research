@@ -1158,6 +1158,38 @@ async function runModel(model, period, toDate) {
   if (bt.feeDaily) contrib.push({ t: 'FEE', target: 0, avgw: 0, ret: bt.feeDaily.reduce((a, x) => a * (1 + x), 1) - 1, ct: carino(bt.feeDaily, Rp, bt.r), act: carinoActive(bt.feeDaily, Rp, Rb, bt.r, bb.r) });
   return { bt, bb, sp, sb, contrib, al, i0, i1, rf, rfSrc: src, bench, full: periodFull(al.dates, period, i1), cal: calendarYears(bt), calB: calendarYears(bb) };
 }
+/* Several models on ONE common window (side-by-side comparison report). Every model and the benchmark run on the
+   same aligned dates, so the first date is set by the latest-starting ticker across all of them. */
+async function runModels(models, period, benchStr) {
+  const bench = parseBlend(benchStr || (models[0] && models[0].benchmark) || 'SPY');
+  const all = [...new Set([...models.flatMap(tickersOf), ...bench.map(b => b.t)])];
+  const al = await alignSeries(all, proxiesOf(models));
+  if (al.dates.length < 3) return { error: 'Not enough common price history yet for these models.', al };
+  const i1 = al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
+  const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
+  const bb = sliceBT(backtest(bg, al, 0, i1, 'M'), i0);
+  const { rf, src } = await riskFree(al, i0, i1);
+  const runs = models.map(m => { const bt = sliceBT(applyFee(backtest(scheduleOf(m), al, 0, i1, m.rebalance || 'Q'), m.fee, m.feeFreq, m.feeAccrue), i0); return { m, bt, sp: perfStats(bt, bb, rf), cal: calendarYears(bt) }; });
+  return { runs, bb, sb: perfStats(bb, null, rf), calB: calendarYears(bb), bench, al, i0, i1, rf, rfSrc: src, full: periodFull(al.dates, period, i1) };
+}
+/* Holdings side by side. lists = [[{t,w}...], ...] (weights in %, any total). Returns one row per ticker with each
+   list's weight (normalized to 100), the change vs the base list, and a status vs base; plus overlap/turnover per list. */
+function cmpHoldings(lists, base = 0) {
+  const norm = l => { const g = {}; (l || []).filter(h => h.t && +h.w > 0).forEach(h => g[h.t] = (g[h.t] || 0) + +h.w); const s = Object.values(g).reduce((a, b) => a + b, 0) || 1; Object.keys(g).forEach(k => g[k] = g[k] / s * 100); return g; };
+  const W = lists.map(norm), B = W[base] || {};
+  const keys = [...new Set(W.flatMap(Object.keys))];
+  const rows = keys.map(t => {
+    const w = W.map(g => g[t] || 0), d = w.map(x => x - (B[t] || 0));
+    const st = w.map((x, i) => i === base ? '' : !B[t] && x ? 'ADDED' : B[t] && !x ? 'REMOVED' : Math.abs(d[i]) < 0.005 ? '' : d[i] > 0 ? 'UP' : 'DOWN');
+    return { t, w, d, st, max: Math.max(...w) };
+  }).sort((a, b) => (b.w[base] - a.w[base]) || (b.max - a.max) || (a.t < b.t ? -1 : 1));
+  const sum = W.map((g, i) => {
+    const ks = new Set([...Object.keys(g), ...Object.keys(B)]); let ov = 0, ch = 0;
+    ks.forEach(k => { ov += Math.min(g[k] || 0, B[k] || 0); ch += Math.abs((g[k] || 0) - (B[k] || 0)); });
+    return { n: Object.keys(g).length, overlap: ov, turnover: ch / 2, added: rows.filter(r => r.st[i] === 'ADDED').length, removed: rows.filter(r => r.st[i] === 'REMOVED').length, changed: rows.filter(r => r.st[i] === 'UP' || r.st[i] === 'DOWN').length };
+  });
+  return { rows, sum };
+}
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
 function trailing(bt, key) {

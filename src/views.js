@@ -830,13 +830,14 @@ async function holdingsMatrix(m, out) {
 async function vCompare() {
   const sel = LS.get('dmwp:cmpSel', WS.models.slice(0, 3).map(m => m.id));
   const per = LS.get('dmwp:mper', '1Y');
-  main().innerHTML = `<div class="row between"><h1>Compare models</h1><a class="btn sm" href="#/models">← Models</a></div>
+  main().innerHTML = `<div class="row between"><h1>Compare models</h1><div class="row"><a class="btn pri sm" id="cRep" href="#/report/compare" title="Side-by-side report of the selected models: stats, holdings differences, exposures, risk">📄 Click Report</a><a class="btn sm" href="#/models">← Models</a></div></div>
   <div class="card"><div class="row" style="margin-bottom:8px">${modelsSorted().map(m => `<span class="chip ${sel.includes(m.id) ? 'on' : ''}" data-id="${m.id}">${esc(m.name)}</span>`).join('')}</div>
   <div class="seg" id="cPer">${PERIODS.map(([l]) => `<button class="${l === per ? 'on' : ''}">${l}</button>`).join('')}</div></div>
   <div class="card chartcard"><div id="cLeg"></div><div id="cChart" style="height:360px"></div></div><div class="card"><div class="tbl-wrap" id="cTbl"></div></div>`;
   $$('.chip[data-id]').forEach(c => c.onclick = () => { const s = new Set(sel); s.has(c.dataset.id) ? s.delete(c.dataset.id) : s.add(c.dataset.id); LS.set('dmwp:cmpSel', [...s]); vCompare(); });
   $$('#cPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); vCompare(); });
   const models = WS.models.filter(m => sel.includes(m.id) && m.holdings.length);
+  $('#cRep').onclick = e => { if (models.length < 2) { e.preventDefault(); toast('Select at least two models to build a comparison report'); } };
   if (!models.length) return;
   // common window: run all tickers together so every model starts on the same day
   const all = [...new Set(models.flatMap(m => m.holdings.map(h => h.t)))];
@@ -1056,6 +1057,7 @@ function bondCalc(el, o) {
 const REPORT_SECTIONS = [['stats', 'Key statistics'], ['growth', 'Growth chart'], ['alloc', 'Allocation'], ['calendar', 'Calendar-year returns'], ['asset', 'Asset allocation'], ['sector', 'Sector exposure'], ['top', 'Top underlying holdings'], ['risk', 'Risk statistics'], ['stress', 'Stress tests'], ['disc', 'Disclosures']];
 const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED. Please consult your financial advisor regarding your individual situation.';
 async function vReport(id) {
+  if (id === 'compare') return vCmpReport();
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
   const cfg = LS.get('dmwp:report', {}); cfg.order = cfg.order && cfg.order.length === REPORT_SECTIONS.length ? cfg.order : REPORT_SECTIONS.map(s => s[0]); cfg.on = cfg.on || Object.fromEntries(REPORT_SECTIONS.map(s => [s[0], true]));
   if (/^Defining Moments/.test(cfg.prepared || '')) cfg.prepared = undefined;   // old default from before the rename

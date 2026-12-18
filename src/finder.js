@@ -93,6 +93,7 @@ const FIND = [
   ['Holdings changes (fund buys & sells)', 'Holdings changes', '#/changes', 'fund holdings changes adds trims new positions', {}],
   ['Composite builder', 'Models', '#/models/composite', 'composite blend sleeves', {}],
   ['Compare models', 'Models', '#/models/compare', 'model comparison side by side', {}],
+  ['Model comparison report (holdings differences)', 'Models › Compare', '#/report/compare', 'click report compare models side by side holdings differences added removed overlap turnover print pdf', {}],
   ['Model version history (rate my past decisions)', 'Models › Version History', '#/models', 'version history versions past changes decisions what if never changed old allocation scorecard batting average rate', { ls: { 'dmwp:mtab': 'Version History' } }],
   ['Efficient frontier optimizer', 'Models › Efficient Frontier', '#/models', 'efficient frontier optimizer max sharpe min volatility mean variance', { ls: { 'dmwp:mtab': 'Efficient Frontier' } }],
   ['Model risk (volatility, drawdown, beta)', 'Models › Risk', '#/models', 'model risk drawdown volatility sharpe', { ls: { 'dmwp:mtab': 'Risk' } }],
