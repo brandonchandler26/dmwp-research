@@ -1055,7 +1055,45 @@ function bondCalc(el, o) {
 
 /* ---------- Branded model report (print / save as PDF) ---------- */
 const REPORT_SECTIONS = [['stats', 'Key statistics'], ['growth', 'Growth chart'], ['alloc', 'Allocation'], ['calendar', 'Calendar-year returns'], ['asset', 'Asset allocation'], ['sector', 'Sector exposure'], ['top', 'Top underlying holdings'], ['risk', 'Risk statistics'], ['stress', 'Stress tests'], ['disc', 'Disclosures']];
-const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED. Please consult your financial advisor regarding your individual situation.';
+/* The old default disclosure named sources the robot no longer uses for these numbers; drop that sentence from saved
+   text (the real sources are listed from the data under the disclosures, see dataSourcesNote). */
+const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED\./, '');
+/* "Data sources" line built from the files this report actually used: price file src, holdings file source, meta src. */
+async function dataSourcesNote(tickers, withHoldings = true) {
+  const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
+  const P = {}, Hs = {}, M = {}, add = (o, k, t) => (o[k] = o[k] || []).push(t);
+  const norm = x => !x ? 'unknown' : /^fmp/i.test(x) ? 'FMP' : /tiingo/i.test(x) ? 'Tiingo' : /yahoo|yf/i.test(x) ? 'Yahoo Finance' : /top10/i.test(x) ? 'Yahoo Finance (top 10 only)' : x;
+  for (const t of ts) {
+    const s = await prices(t); add(P, norm(s && s.src), t);
+    if (metaOf(t).erNet != null || metaOf(t).src) add(M, norm(metaOf(t).src), t);
+    if (withHoldings && !t.startsWith('^')) { const h = await holdingsOf(t); if (h) add(Hs, norm(h.source), t); }
+  }
+  const rf = await prices('^IRX');
+  const part = (label, o) => { const ks = Object.keys(o).sort((a, b) => (b === 'FMP') - (a === 'FMP') || o[b].length - o[a].length); if (!ks.length) return ''; const n = ks.reduce((a, k) => a + o[k].length, 0);
+    return `${label}: ` + ks.map(k => k === 'FMP' && ks.length === 1 ? 'FMP (all ' + n + ')' : `${k} (${o[k].length > 4 ? o[k].length + ' of ' + n : o[k].join(', ')})`).join('; '); };
+  const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
+  const bits = [part('daily prices and dividend-adjusted total returns', P), part('fund holdings', Hs), part('expense ratios and fund data', M), rf ? `risk-free rate: 13-week Treasury bill (^IRX, ${norm(rf.src)})` : ''].filter(Boolean).map(cap);
+  return 'Data sources: Financial Modeling Prep (FMP) is the primary source. ' + bits.join('. ') + '.';
+}
+/* Print a report at full page width: lay it out at the printable width (Letter, 0.45 in margins), redraw its charts
+   at that width, print, then restore. Also runs on the browser's own print command (beforeprint). */
+const RPRINT_W = 730;
+function reportPrintPrep() {
+  const doc = document.querySelector('.report'); if (!doc || document.body.classList.contains('rprint')) return;
+  document.body.classList.add('rprint'); doc.style.width = RPRINT_W + 'px';
+  (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
+}
+function reportPrintDone() {
+  if (!document.body.classList.contains('rprint')) return;
+  document.body.classList.remove('rprint'); const doc = document.querySelector('.report'); if (!doc) return;
+  doc.style.width = ''; (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
+}
+addEventListener('beforeprint', reportPrintPrep); addEventListener('afterprint', reportPrintDone);
+function reportPrint() {
+  reportPrintPrep();
+  setTimeout(() => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } setTimeout(reportPrintDone, 1500); }, 60);
+}
+const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Please consult your financial advisor regarding your individual situation.';
 async function vReport(id) {
   if (id === 'compare') return vCmpReport();
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
@@ -1069,7 +1107,7 @@ async function vReport(id) {
       <label class="small muted">Prepared for (optional)<br><input class="in" id="rFor" value="${esc(cfg.for || '')}" style="width:100%"></label>
       <div class="row" style="align-items:flex-end"><label class="small muted">Period<br><select class="in" id="rPer">${PERIODS.map(([l]) => `<option ${l === cfg.per ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="small muted">Accent ${swatch('rAccent', cfg.accent, 'Accent color')}</label><button class="btn pri" id="rPrint">Print / Save PDF</button></div></div>
     <h3 style="margin-top:12px">Pages &amp; order</h3><div id="rSecs"></div>
-    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="rDisc" rows="6" style="font-family:var(--sans)">${esc(cfg.disc)}</textarea></details></div></div>
+    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="rDisc" rows="6" style="font-family:var(--sans)">${esc(discText(cfg.disc))}</textarea></details></div></div>
     <div id="rDoc" class="report"><p class="muted">Building report…</p></div>`;
   const secs = () => { $('#rSecs').innerHTML = cfg.order.map((k, i) => `<div class="row" style="gap:6px;margin:3px 0"><label class="small" style="min-width:210px"><input type="checkbox" data-k="${k}" ${cfg.on[k] ? 'checked' : ''}> ${esc(REPORT_SECTIONS.find(s => s[0] === k)[1])}</label><button class="btn sm" data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button class="btn sm" data-dn="${i}" ${i < cfg.order.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
     $$('#rSecs input').forEach(c => c.onchange = () => { cfg.on[c.dataset.k] = c.checked; save(); build(); });
@@ -1077,10 +1115,10 @@ async function vReport(id) {
     $$('#rSecs [data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [cfg.order[i + 1], cfg.order[i]] = [cfg.order[i], cfg.order[i + 1]]; save(); secs(); build(); }); };
   $('#rPrep').oninput = e => { cfg.prepared = e.target.value; save(); $$('.rPrepOut').forEach(x => x.textContent = cfg.prepared); };
   $('#rFor').oninput = e => { cfg.for = e.target.value; save(); $$('.rForOut').forEach(x => x.textContent = cfg.for ? 'Prepared for ' + cfg.for : ''); };
-  $('#rDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#rDiscOut'); if (d) d.textContent = cfg.disc; };
+  $('#rDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#rDiscOut'); if (d) d.textContent = discText(cfg.disc); };
   $('#rPer').onchange = e => { cfg.per = e.target.value; save(); build(); };
   $('.noprint input[type=color]').oninput = e => { cfg.accent = e.target.value; e.target.parentElement.style.background = cfg.accent; save(); build(); };
-  $('#rPrint').onclick = () => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } };
+  $('#rPrint').onclick = reportPrint;
   const need = allTickersDeep(m).filter(pending);
   if (need.length) return loadPanel($('#rDoc'), need, () => vReport(id));
   let charts = [];
@@ -1090,13 +1128,14 @@ async function vReport(id) {
     if (r.error) { doc.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
     const E = await exposures(m.holdings), EB = await exposures(r.bench.map(b => ({ t: b.t, w: b.w })));
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;
+    const srcNote = cfg.on.disc ? await dataSourcesNote([...allTickersDeep(m), ...r.bench.map(b => b.t)]) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
     const lt = cfg.on.top ? await (async () => { const box = document.createElement('div'); await holdingsMatrix(m, box); return (box._rows || []).slice(0, 15); })() : [];
     const S = {
       stats: () => sec('Key statistics', `<div class="kv">${[['Period', `${r.bt.dates[0]} – ${r.bt.dates[r.bt.dates.length - 1]}`], ['Total return', fmt.pct(r.sp.R)], ['Annualized return', fmt.pct(r.sp.ann)], ['Benchmark annualized', fmt.pct(r.sb.ann)], ['Volatility', fmt.pct(r.sp.vol, 2, false)], ['Sharpe ratio', fmt.x(r.sp.sharpe)], ['Max drawdown', fmt.pct(r.sp.mdd)], ['Beta', fmt.x(k.beta)], ['Weighted expense ratio', isNum(wavg(E, 'er', 'erCov')) ? wavg(E, 'er', 'erCov').toFixed(3) + '%' : '—'], ['Advisory fee', m.fee ? (+m.fee).toFixed(2) + '%' : 'not deducted'], ['Rebalancing', ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[m.rebalance || 'Q']], ['Benchmark', esc(m.benchmark)]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')}</div>`),
-      growth: () => { const end = v => '$' + Math.round(v[v.length - 1] * init).toLocaleString('en-US'); return sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:14px;margin-bottom:4px"><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#00205B;margin-right:5px"></span>${esc(m.name)} <b>${end(r.bt.val)}</b> <span class="muted">(${fmt.pct(r.sp.R)})</span></span><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${A};margin-right:5px"></span>Benchmark <b>${end(r.bb.val)}</b> <span class="muted">(${fmt.pct(r.sb.R)})</span></span><span class="small muted">${esc(r.bt.dates[0])} – ${esc(r.bt.dates[r.bt.dates.length - 1])}</span></div><div id="rG" style="height:280px"></div>`); },
+      growth: () => { const end = v => '$' + Math.round(v[v.length - 1] * init).toLocaleString('en-US'); return sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:14px;margin-bottom:4px"><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#00205B;margin-right:5px"></span>${esc(m.name)} <b>${end(r.bt.val)}</b> <span class="muted">(${fmt.pct(r.sp.R)})</span></span><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${A};margin-right:5px"></span>Benchmark <b>${end(r.bb.val)}</b> <span class="muted">(${fmt.pct(r.sb.R)})</span></span><span class="small muted">${esc(r.bt.dates[0])} – ${esc(r.bt.dates[r.bt.dates.length - 1])}</span></div><div id="rG" class="rchart" style="height:340px"></div>`); },
       alloc: () => sec('Allocation', `<table class="t"><tr><th class="l">Holding</th><th class="l">Name</th><th>Weight</th></tr>${m.holdings.slice().sort((a, b) => b.w - a.w).map(h => `<tr><td class="txt l"><b>${esc(h.t.replace(/^@/, '◧ '))}</b></td><td class="txt l">${esc(nameOf(h.t).replace(/^Model: /, ''))}</td><td>${fmt.w(h.w, 2)}</td></tr>`).join('')}</table>`),
       calendar: () => sec('Calendar-year returns', `<table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${y === String(new Date().getFullYear()) ? ' YTD' : ''}</th>`).join('')}</tr><tr><td class="txt l">Model</td>${yrs.map(y => `<td>${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr><tr><td class="txt l">Benchmark</td>${yrs.map(y => `<td>${fmt.pct(r.calB[y], 1)}</td>`).join('')}</tr></table>`),
       asset: () => sec('Asset allocation vs benchmark', vsBars(E.asset, EB.asset, { label: 'Asset class' })),
@@ -1104,12 +1143,13 @@ async function vReport(id) {
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
       risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
-      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(cfg.disc)}</p>`),
+      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
       <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
-    if (cfg.on.growth && $('#rG')) new Chart($('#rG')).set({ fixed: true, log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
+    const rdoc = document.querySelector('.report'); if (rdoc) rdoc._charts = [];
+    if (cfg.on.growth && $('#rG')) (rdoc._charts[0] = new Chart($('#rG'))).set({ fixed: true, log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
   };
   secs(); build();
 }

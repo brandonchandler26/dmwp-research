@@ -392,6 +392,28 @@ table.est td.esn{max-width:260px;overflow:hidden;text-overflow:ellipsis}@media (
 
 .report table.cmpchg td,.report table.cmpchg th{border:1px solid #D5DAE1;padding:6px 9px}.report table.cmpchg{border-collapse:collapse;width:100%}.report table.cmpchg th{background:#EEF1F5}
 
+/* reports: column headers wrap (full model names), and print at full page width with no clipped columns */
+.report table.t th{white-space:normal;vertical-align:bottom;max-width:170px}
+.report .rsec.keep,.report .rsec:has(.rchart){break-inside:avoid}
+body.rprint .report>div:last-child{padding:12px 0!important}
+body.rprint .report .rchart{height:380px!important}
+@page{size:letter;margin:0.45in}
+@media print{
+  .report .tbl-wrap{overflow:visible!important}
+  .report table.t{width:100%;font-size:10.5px}
+  .report table.t th{position:static;font-size:9.5px}
+  .report table.t td,.report table.t th{padding:4px 6px}
+  .report .badge{font-size:8.5px;padding:1px 5px}
+  .report .rsec{break-inside:auto}
+  .report .rsec.keep,.report .rsec:has(.rchart){break-inside:avoid}
+  .report h2{break-after:avoid}
+  .report tr{break-inside:avoid}
+  .report{border-radius:0}
+  .report>div:last-child{padding:12px 0!important}
+  .report .rhead{border-radius:6px}
+  .tkbar{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -3428,7 +3450,45 @@ function bondCalc(el, o) {
 
 /* ---------- Branded model report (print / save as PDF) ---------- */
 const REPORT_SECTIONS = [['stats', 'Key statistics'], ['growth', 'Growth chart'], ['alloc', 'Allocation'], ['calendar', 'Calendar-year returns'], ['asset', 'Asset allocation'], ['sector', 'Sector exposure'], ['top', 'Top underlying holdings'], ['risk', 'Risk statistics'], ['stress', 'Stress tests'], ['disc', 'Disclosures']];
-const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED. Please consult your financial advisor regarding your individual situation.';
+/* The old default disclosure named sources the robot no longer uses for these numbers; drop that sentence from saved
+   text (the real sources are listed from the data under the disclosures, see dataSourcesNote). */
+const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED\./, '');
+/* "Data sources" line built from the files this report actually used: price file src, holdings file source, meta src. */
+async function dataSourcesNote(tickers, withHoldings = true) {
+  const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
+  const P = {}, Hs = {}, M = {}, add = (o, k, t) => (o[k] = o[k] || []).push(t);
+  const norm = x => !x ? 'unknown' : /^fmp/i.test(x) ? 'FMP' : /tiingo/i.test(x) ? 'Tiingo' : /yahoo|yf/i.test(x) ? 'Yahoo Finance' : /top10/i.test(x) ? 'Yahoo Finance (top 10 only)' : x;
+  for (const t of ts) {
+    const s = await prices(t); add(P, norm(s && s.src), t);
+    if (metaOf(t).erNet != null || metaOf(t).src) add(M, norm(metaOf(t).src), t);
+    if (withHoldings && !t.startsWith('^')) { const h = await holdingsOf(t); if (h) add(Hs, norm(h.source), t); }
+  }
+  const rf = await prices('^IRX');
+  const part = (label, o) => { const ks = Object.keys(o).sort((a, b) => (b === 'FMP') - (a === 'FMP') || o[b].length - o[a].length); if (!ks.length) return ''; const n = ks.reduce((a, k) => a + o[k].length, 0);
+    return `${label}: ` + ks.map(k => k === 'FMP' && ks.length === 1 ? 'FMP (all ' + n + ')' : `${k} (${o[k].length > 4 ? o[k].length + ' of ' + n : o[k].join(', ')})`).join('; '); };
+  const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
+  const bits = [part('daily prices and dividend-adjusted total returns', P), part('fund holdings', Hs), part('expense ratios and fund data', M), rf ? `risk-free rate: 13-week Treasury bill (^IRX, ${norm(rf.src)})` : ''].filter(Boolean).map(cap);
+  return 'Data sources: Financial Modeling Prep (FMP) is the primary source. ' + bits.join('. ') + '.';
+}
+/* Print a report at full page width: lay it out at the printable width (Letter, 0.45 in margins), redraw its charts
+   at that width, print, then restore. Also runs on the browser's own print command (beforeprint). */
+const RPRINT_W = 730;
+function reportPrintPrep() {
+  const doc = document.querySelector('.report'); if (!doc || document.body.classList.contains('rprint')) return;
+  document.body.classList.add('rprint'); doc.style.width = RPRINT_W + 'px';
+  (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
+}
+function reportPrintDone() {
+  if (!document.body.classList.contains('rprint')) return;
+  document.body.classList.remove('rprint'); const doc = document.querySelector('.report'); if (!doc) return;
+  doc.style.width = ''; (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
+}
+addEventListener('beforeprint', reportPrintPrep); addEventListener('afterprint', reportPrintDone);
+function reportPrint() {
+  reportPrintPrep();
+  setTimeout(() => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } setTimeout(reportPrintDone, 1500); }, 60);
+}
+const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Please consult your financial advisor regarding your individual situation.';
 async function vReport(id) {
   if (id === 'compare') return vCmpReport();
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
@@ -3442,7 +3502,7 @@ async function vReport(id) {
       <label class="small muted">Prepared for (optional)<br><input class="in" id="rFor" value="${esc(cfg.for || '')}" style="width:100%"></label>
       <div class="row" style="align-items:flex-end"><label class="small muted">Period<br><select class="in" id="rPer">${PERIODS.map(([l]) => `<option ${l === cfg.per ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="small muted">Accent ${swatch('rAccent', cfg.accent, 'Accent color')}</label><button class="btn pri" id="rPrint">Print / Save PDF</button></div></div>
     <h3 style="margin-top:12px">Pages &amp; order</h3><div id="rSecs"></div>
-    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="rDisc" rows="6" style="font-family:var(--sans)">${esc(cfg.disc)}</textarea></details></div></div>
+    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="rDisc" rows="6" style="font-family:var(--sans)">${esc(discText(cfg.disc))}</textarea></details></div></div>
     <div id="rDoc" class="report"><p class="muted">Building report…</p></div>`;
   const secs = () => { $('#rSecs').innerHTML = cfg.order.map((k, i) => `<div class="row" style="gap:6px;margin:3px 0"><label class="small" style="min-width:210px"><input type="checkbox" data-k="${k}" ${cfg.on[k] ? 'checked' : ''}> ${esc(REPORT_SECTIONS.find(s => s[0] === k)[1])}</label><button class="btn sm" data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button class="btn sm" data-dn="${i}" ${i < cfg.order.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
     $$('#rSecs input').forEach(c => c.onchange = () => { cfg.on[c.dataset.k] = c.checked; save(); build(); });
@@ -3450,10 +3510,10 @@ async function vReport(id) {
     $$('#rSecs [data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [cfg.order[i + 1], cfg.order[i]] = [cfg.order[i], cfg.order[i + 1]]; save(); secs(); build(); }); };
   $('#rPrep').oninput = e => { cfg.prepared = e.target.value; save(); $$('.rPrepOut').forEach(x => x.textContent = cfg.prepared); };
   $('#rFor').oninput = e => { cfg.for = e.target.value; save(); $$('.rForOut').forEach(x => x.textContent = cfg.for ? 'Prepared for ' + cfg.for : ''); };
-  $('#rDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#rDiscOut'); if (d) d.textContent = cfg.disc; };
+  $('#rDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#rDiscOut'); if (d) d.textContent = discText(cfg.disc); };
   $('#rPer').onchange = e => { cfg.per = e.target.value; save(); build(); };
   $('.noprint input[type=color]').oninput = e => { cfg.accent = e.target.value; e.target.parentElement.style.background = cfg.accent; save(); build(); };
-  $('#rPrint').onclick = () => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } };
+  $('#rPrint').onclick = reportPrint;
   const need = allTickersDeep(m).filter(pending);
   if (need.length) return loadPanel($('#rDoc'), need, () => vReport(id));
   let charts = [];
@@ -3463,13 +3523,14 @@ async function vReport(id) {
     if (r.error) { doc.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
     const E = await exposures(m.holdings), EB = await exposures(r.bench.map(b => ({ t: b.t, w: b.w })));
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;
+    const srcNote = cfg.on.disc ? await dataSourcesNote([...allTickersDeep(m), ...r.bench.map(b => b.t)]) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
     const lt = cfg.on.top ? await (async () => { const box = document.createElement('div'); await holdingsMatrix(m, box); return (box._rows || []).slice(0, 15); })() : [];
     const S = {
       stats: () => sec('Key statistics', `<div class="kv">${[['Period', `${r.bt.dates[0]} – ${r.bt.dates[r.bt.dates.length - 1]}`], ['Total return', fmt.pct(r.sp.R)], ['Annualized return', fmt.pct(r.sp.ann)], ['Benchmark annualized', fmt.pct(r.sb.ann)], ['Volatility', fmt.pct(r.sp.vol, 2, false)], ['Sharpe ratio', fmt.x(r.sp.sharpe)], ['Max drawdown', fmt.pct(r.sp.mdd)], ['Beta', fmt.x(k.beta)], ['Weighted expense ratio', isNum(wavg(E, 'er', 'erCov')) ? wavg(E, 'er', 'erCov').toFixed(3) + '%' : '—'], ['Advisory fee', m.fee ? (+m.fee).toFixed(2) + '%' : 'not deducted'], ['Rebalancing', ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[m.rebalance || 'Q']], ['Benchmark', esc(m.benchmark)]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')}</div>`),
-      growth: () => { const end = v => '$' + Math.round(v[v.length - 1] * init).toLocaleString('en-US'); return sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:14px;margin-bottom:4px"><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#00205B;margin-right:5px"></span>${esc(m.name)} <b>${end(r.bt.val)}</b> <span class="muted">(${fmt.pct(r.sp.R)})</span></span><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${A};margin-right:5px"></span>Benchmark <b>${end(r.bb.val)}</b> <span class="muted">(${fmt.pct(r.sb.R)})</span></span><span class="small muted">${esc(r.bt.dates[0])} – ${esc(r.bt.dates[r.bt.dates.length - 1])}</span></div><div id="rG" style="height:280px"></div>`); },
+      growth: () => { const end = v => '$' + Math.round(v[v.length - 1] * init).toLocaleString('en-US'); return sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:14px;margin-bottom:4px"><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#00205B;margin-right:5px"></span>${esc(m.name)} <b>${end(r.bt.val)}</b> <span class="muted">(${fmt.pct(r.sp.R)})</span></span><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${A};margin-right:5px"></span>Benchmark <b>${end(r.bb.val)}</b> <span class="muted">(${fmt.pct(r.sb.R)})</span></span><span class="small muted">${esc(r.bt.dates[0])} – ${esc(r.bt.dates[r.bt.dates.length - 1])}</span></div><div id="rG" class="rchart" style="height:340px"></div>`); },
       alloc: () => sec('Allocation', `<table class="t"><tr><th class="l">Holding</th><th class="l">Name</th><th>Weight</th></tr>${m.holdings.slice().sort((a, b) => b.w - a.w).map(h => `<tr><td class="txt l"><b>${esc(h.t.replace(/^@/, '◧ '))}</b></td><td class="txt l">${esc(nameOf(h.t).replace(/^Model: /, ''))}</td><td>${fmt.w(h.w, 2)}</td></tr>`).join('')}</table>`),
       calendar: () => sec('Calendar-year returns', `<table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${y === String(new Date().getFullYear()) ? ' YTD' : ''}</th>`).join('')}</tr><tr><td class="txt l">Model</td>${yrs.map(y => `<td>${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr><tr><td class="txt l">Benchmark</td>${yrs.map(y => `<td>${fmt.pct(r.calB[y], 1)}</td>`).join('')}</tr></table>`),
       asset: () => sec('Asset allocation vs benchmark', vsBars(E.asset, EB.asset, { label: 'Asset class' })),
@@ -3477,12 +3538,13 @@ async function vReport(id) {
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
       risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
-      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(cfg.disc)}</p>`),
+      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
       <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
-    if (cfg.on.growth && $('#rG')) new Chart($('#rG')).set({ fixed: true, log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
+    const rdoc = document.querySelector('.report'); if (rdoc) rdoc._charts = [];
+    if (cfg.on.growth && $('#rG')) (rdoc._charts[0] = new Chart($('#rG'))).set({ fixed: true, log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
   };
   secs(); build();
 }
@@ -5189,7 +5251,7 @@ async function vCmpReport() {
       <div class="row" style="align-items:flex-end"><label class="small muted">Accent ${swatch('qAccent', cfg.accent, 'Accent color')}</label><button class="btn pri" id="qPrint">Print / Save PDF</button></div></div>
     <p class="tiny muted" style="margin:8px 0 0">Comparing ${all.length} models: ${all.map(m => esc(m.name)).join(' · ')}. Change the selection on Compare models.</p>
     <h3 style="margin-top:12px">Pages &amp; order</h3><div id="qSecs"></div>
-    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="qDisc" rows="6" style="font-family:var(--sans)">${esc(cfg.disc)}</textarea></details></div></div>
+    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="qDisc" rows="6" style="font-family:var(--sans)">${esc(discText(cfg.disc))}</textarea></details></div></div>
     <div id="qDoc" class="report"><p class="muted" style="padding:16px">Building report…</p></div>`;
   const secs = () => { $('#qSecs').innerHTML = cfg.order.map((k, i) => `<div class="row" style="gap:6px;margin:3px 0"><label class="small" style="min-width:210px"><input type="checkbox" data-k="${k}" ${cfg.on[k] ? 'checked' : ''}> ${esc(CMPR_SECTIONS.find(s => s[0] === k)[1])}</label><button class="btn sm" data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button class="btn sm" data-dn="${i}" ${i < cfg.order.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
     $$('#qSecs input').forEach(c => c.onchange = () => { cfg.on[c.dataset.k] = c.checked; save(); build(); });
@@ -5197,13 +5259,13 @@ async function vCmpReport() {
     $$('#qSecs [data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [cfg.order[i + 1], cfg.order[i]] = [cfg.order[i], cfg.order[i + 1]]; save(); secs(); build(); }); };
   $('#qPrep').oninput = e => { cfg.prepared = e.target.value; save(); $$('.qPrepOut').forEach(x => x.textContent = cfg.prepared); };
   $('#qFor').oninput = e => { cfg.for = e.target.value; save(); $$('.qForOut').forEach(x => x.textContent = cfg.for ? 'Prepared for ' + cfg.for : ''); };
-  $('#qDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#qDiscOut'); if (d) d.textContent = cfg.disc; };
+  $('#qDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#qDiscOut'); if (d) d.textContent = discText(cfg.disc); };
   $('#qPer').onchange = e => { cfg.per = e.target.value; save(); build(); };
   $('#qBase').onchange = e => { cfg.base = e.target.value; save(); $('#qBench').placeholder = baseM().benchmark || 'SPY'; build(); };
   $('#qBench').onchange = e => { cfg.bench = e.target.value.trim().toUpperCase(); e.target.value = cfg.bench; save(); build(); };
   $('#qTop').onchange = e => { cfg.topN = Math.max(5, Math.min(200, +e.target.value || 25)); e.target.value = cfg.topN; save(); build(); };
   $('.noprint input[type=color]').oninput = e => { cfg.accent = e.target.value; e.target.parentElement.style.background = cfg.accent; save(); build(); };
-  $('#qPrint').onclick = () => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } };
+  $('#qPrint').onclick = reportPrint;
   const benchStr = () => cfg.bench || baseM().benchmark || 'SPY';
   const need = [...new Set([...all.flatMap(m => allTickersDeep(m)), ...parseBlend(benchStr()).map(b => b.t).filter(t => !t.startsWith('@'))])].filter(pending);
   if (need.length) return loadPanel($('#qDoc'), need, () => vCmpReport());
@@ -5221,14 +5283,16 @@ async function vCmpReport() {
     const LT = cfg.on.top || cfg.on.glance ? await Promise.all(runs.map(async r => { const box = document.createElement('div'); await holdingsMatrix(r.m, box); return box._rows || []; })) : runs.map(() => []);
     const st = cfg.on.stress ? await stressTable([...runs.map(r => ({ targets: scheduleOf(r.m), rebalance: r.m.rebalance, fee: r.m.fee, feeFreq: r.m.feeFreq })), { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al) : [];
     if (my !== seq || !$('#qDoc')) return;
+    const srcNote = cfg.on.disc ? await dataSourcesNote([...new Set([...runs.flatMap(r => allTickersDeep(r.m)), ...R.bench.map(b => b.t)])]) : '';
+    if (my !== seq || !$('#qDoc')) return;
     const H = cmpHoldings(runs.map(r => r.m.holdings), 0);
     const ltNames = {}; LT.forEach(rows => rows.forEach(x => { const k = x.tk || x.nm; if (k && !ltNames[k]) ltNames[k] = x.nm; }));
     const HL = cmpHoldings(LT.map(rows => rows.map(x => ({ t: x.tk || x.nm, w: x.tot * 100 }))), 0);
     const bName = R.bench.map(b => b.t + (R.bench.length > 1 ? ' ' + b.w : '')).join(', ');
     // ---- table helpers ----
     const dot = c => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:0"></span>`;
-    const short = s => s.length > 22 ? s.slice(0, 21) + '…' : s;
-    const mHead = () => runs.map((r, k) => `<th title="${esc(r.m.name)}">${dot(col[k])}${esc(short(r.m.name))}</th>`).join('');
+    const short = (s, n = 22) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+    const mHead = () => runs.map((r, k) => `<th title="${esc(r.m.name)}">${dot(col[k])}${esc(r.m.name)}</th>`).join('');
     const dHead = () => two ? `<th>Difference</th>` : runs.slice(1).map((r, k) => `<th title="${esc(r.m.name)} minus ${esc(runs[0].m.name)}">Δ ${esc(short(r.m.name))}</th>`).join('');
     const dCells = (v, df, dir) => runs.slice(1).map((r, k) => { const d = isNum(v[k + 1]) && isNum(v[0]) ? v[k + 1] - v[0] : null; return `<td class="${dir ? cls(isNum(d) ? d * dir : null) : ''}"><b>${isNum(d) ? df(d) : '—'}</b></td>`; }).join('');
     // rows: [label, values[], benchValue|undefined, formatter, diffFormatter|null, dir (1 higher is better, -1 lower is better, 0 neutral)]
@@ -5242,7 +5306,7 @@ async function vCmpReport() {
       return `<div class="tbl-wrap"><table class="t"><tr><th class="l">${label}</th>${mHead()}<th class="muted">Benchmark</th>${dHead()}</tr>${keys.map(k => `<tr><td class="txt l">${esc(k)}</td>${objs.map((o, j) => `<td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span style="display:inline-block;height:6px;width:${Math.round((o[k] || 0) / mx * 46)}px;background:${col[j]};border-radius:2px"></span>${fmt.w((o[k] || 0) * 100, 1)}</div></td>`).join('')}<td class="muted">${fmt.w((objB[k] || 0) * 100, 1)}</td>${dCells(objs.map(o => o[k] || 0), d => fmt.pp(d * 100, 1), 0)}</tr>`).join('')}</table></div>`;
     };
     const wCell = (w, st) => `<td>${w ? fmt.w(w, 2) : '<span class="muted">—</span>'}</td>`;
-    const holdGrid = (Hx, names, rows) => `<div class="tbl-wrap"><table class="t"><tr><th class="l">Holding</th>${mHead()}${dHead()}</tr>${rows.map(x => `<tr><td class="txt l"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="nm">${esc(short((names[x.t] || nameOf(x.t) || '').replace(/^Model: /, '')))}</span></td>${x.w.map(w => wCell(w)).join('')}${x.d.slice(1).map((d, k) => { const s = x.st[k + 1], b = CMPR_BADGE[s]; return `<td class="${cls(d)}">${s ? `<b>${fmt.pp(d, 2)}</b> <span class="badge ${b[0]}">${b[1]}</span>` : '<span class="muted">—</span>'}</td>`; }).join('')}</tr>`).join('')}
+    const holdGrid = (Hx, names, rows) => `<div class="tbl-wrap"><table class="t"><tr><th class="l">Holding</th>${mHead()}${dHead()}</tr>${rows.map(x => `<tr><td class="txt l"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="nm">${esc(short((names[x.t] || nameOf(x.t) || '').replace(/^Model: /, ''), 40))}</span></td>${x.w.map(w => wCell(w)).join('')}${x.d.slice(1).map((d, k) => { const s = x.st[k + 1], b = CMPR_BADGE[s]; return `<td class="${cls(d)}">${s ? `<b>${fmt.pp(d, 2)}</b> <span class="badge ${b[0]}">${b[1]}</span>` : '<span class="muted">—</span>'}</td>`; }).join('')}</tr>`).join('')}
       <tr class="tot"><td class="txt l">${Hx === H ? 'Positions' : 'Positions shown'}</td>${runs.map((r, k) => `<td>${Hx === H ? Hx.sum[k].n : rows.filter(x => x.w[k]).length}</td>`).join('')}${runs.slice(1).map((r, k) => `<td class="small">${Hx.sum[k + 1].added} added · ${Hx.sum[k + 1].removed} removed</td>`).join('')}</tr></table></div>`;
     const yrs = [...new Set([...Object.keys(R.calB), ...runs.flatMap(r => Object.keys(r.cal))])].sort().reverse().slice(0, 10);
     const thisY = String(new Date().getFullYear());
@@ -5279,7 +5343,7 @@ async function vCmpReport() {
         ['Advisory fee', runs.map(r => r.m.fee ? (+r.m.fee).toFixed(2) + '%' : 'not deducted'), '', null, null], ['Rebalancing', runs.map(r => ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']), 'Monthly', null, null],
         ['Holdings', H.sum.map(s => s.n), R.bench.length, v => String(v), d => fmt.pp(d, 0), 0], ['Underlying positions', LT.map(x => x.length || null), null, v => isNum(v) ? String(v) : '—', d => fmt.pp(d, 0), 0],
       ], true), `Period ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[R.bb.dates.length - 1])}, the same window for every model${R.al.limiter && R.i0 === 0 ? ` (start limited by ${esc(R.al.limiter)})` : ''}${R.full ? '' : ' — shorter than the period chosen'}. Benchmark: ${esc(bName)}. Beta, alpha, capture and tracking error are vs the benchmark. Risk-free: ${esc(R.rfSrc)}. Hypothetical back-test.`),
-      growth: () => sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:12px;margin-bottom:4px">${runs.map((r, k) => `<span class="small">${dot(col[k])}${esc(r.m.name)} <b>$${Math.round(r.bt.val[r.bt.val.length - 1] * init).toLocaleString('en-US')}</b></span>`).join('')}<span class="small muted">${dot('#8A93A3')}Benchmark $${Math.round(R.bb.val[R.bb.val.length - 1] * init).toLocaleString('en-US')}</span></div><div id="qG" style="height:300px"></div>`),
+      growth: () => sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:12px;margin-bottom:4px">${runs.map((r, k) => `<span class="small">${dot(col[k])}${esc(r.m.name)} <b>$${Math.round(r.bt.val[r.bt.val.length - 1] * init).toLocaleString('en-US')}</b></span>`).join('')}<span class="small muted">${dot('#8A93A3')}Benchmark $${Math.round(R.bb.val[R.bb.val.length - 1] * init).toLocaleString('en-US')}</span></div><div id="qG" class="rchart" style="height:340px"></div>`),
       holdings: () => sec('Holdings side by side', holdGrid(H, {}, H.rows), `Model weights as entered (normalized to 100%). Sorted by the ${esc(runs[0].m.name)} weight; holdings only in the other model${two ? '' : 's'} are listed after. ◧ = model sleeve.`),
       calendar: () => sec('Calendar-year returns', `<div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${y === thisY ? ' YTD' : ''}</th>`).join('')}</tr>${runs.map((r, k) => `<tr><td class="txt l">${dot(col[k])}${esc(short(r.m.name))}</td>${yrs.map(y => `<td>${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr>`).join('')}<tr><td class="txt l muted">Benchmark</td>${yrs.map(y => `<td class="muted">${fmt.pct(R.calB[y], 1)}</td>`).join('')}</tr>
         ${runs.slice(1).map(r => `<tr><td class="txt l"><b>${two ? 'Difference' : 'Δ ' + esc(short(r.m.name))}</b></td>${yrs.map(y => { const d = isNum(r.cal[y]) && isNum(runs[0].cal[y]) ? r.cal[y] - runs[0].cal[y] : null; return `<td class="${cls(d)}"><b>${isNum(d) ? fmt.pp(d * 100, 1) : '—'}</b></td>`; }).join('')}</tr>`).join('')}</table></div>`, `First and last years are partial when the window starts or ends mid-year. Differences in percentage points vs ${esc(runs[0].m.name)}.`),
@@ -5288,12 +5352,13 @@ async function vCmpReport() {
       top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); return sec('Look-through holdings', holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
       risk: () => sec('Risk statistics', grid([['Volatility', K.map(k => k.vol), KB.vol, Pu, dP, -1], ['Downside deviation', K.map(k => k.dn), KB.dn, Pu, dP, -1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1], ['Worst month', K.map(k => k.worst), KB.worst, P, dP, 1], ['Best month', K.map(k => k.best), KB.best, P, dP, 1], ['Positive months', K.map(k => k.pos), KB.pos, Pu, dP, 1], ['Monthly VaR (95%)', K.map(k => k.var95), KB.var95, P, dP, 1], ['Correlation to benchmark', runs.map(r => r.sp.corr), 1, X, dX, 0]], true)),
       stress: () => sec('Historical stress tests', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th>${mHead()}<th class="muted">Benchmark</th>${dHead()}</tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td>${runs.map((r, k) => `<td class="${cls(s.res[k].R)}">${fmt.pct(s.res[k].R, 1)}</td>`).join('')}<td class="muted">${fmt.pct(s.res[n].R, 1)}</td>${dCells(s.res.slice(0, n).map(x => x.R), d => fmt.pp(d * 100, 1), 1)}</tr>`).join('')}</table></div>`, 'Scenarios start only where every model and the benchmark have history. Back-tested at each model\'s current weights (or its recorded versions).'),
-      disc: () => sec('Important disclosures', `<p id="qDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(cfg.disc)}</p>`),
+      disc: () => sec('Important disclosures', `<p id="qDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
       <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model comparison report</div><h1 style="margin:2px 0">${runs.map(r => esc(r.m.name)).join(' <span class="muted" style="font-weight:400">vs</span> ')}</h1><div class="small qForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="qPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}<br><span class="muted">${esc(cfg.per)} · ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[R.bb.dates.length - 1])}</span></div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
-    if (cfg.on.growth && $('#qG')) new Chart($('#qG')).set({ fixed: true, log: true, bg: '#FFFFFF', x: R.bb.dates, series: [...runs.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * init), type: 'line', color: col[k] })), { name: 'Benchmark', y: R.bb.val.map(v => v * init), type: 'line', color: '#8A93A3', dash: [5, 4], width: 1.2 }], yfmt: usdK });
+    doc._charts = [];
+    if (cfg.on.growth && $('#qG')) (doc._charts[0] = new Chart($('#qG'))).set({ fixed: true, log: true, bg: '#FFFFFF', x: R.bb.dates, series: [...runs.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * init), type: 'line', color: col[k] })), { name: 'Benchmark', y: R.bb.val.map(v => v * init), type: 'line', color: '#8A93A3', dash: [5, 4], width: 1.2 }], yfmt: usdK });
   };
   secs(); build();
 }
@@ -10935,7 +11000,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "c70fa243e3";
+const BUILD = "16cc714ffd";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

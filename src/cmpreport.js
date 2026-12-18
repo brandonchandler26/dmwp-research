@@ -27,7 +27,7 @@ async function vCmpReport() {
       <div class="row" style="align-items:flex-end"><label class="small muted">Accent ${swatch('qAccent', cfg.accent, 'Accent color')}</label><button class="btn pri" id="qPrint">Print / Save PDF</button></div></div>
     <p class="tiny muted" style="margin:8px 0 0">Comparing ${all.length} models: ${all.map(m => esc(m.name)).join(' · ')}. Change the selection on Compare models.</p>
     <h3 style="margin-top:12px">Pages &amp; order</h3><div id="qSecs"></div>
-    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="qDisc" rows="6" style="font-family:var(--sans)">${esc(cfg.disc)}</textarea></details></div></div>
+    <details style="margin-top:8px"><summary class="small">Disclosures text</summary><textarea class="in" id="qDisc" rows="6" style="font-family:var(--sans)">${esc(discText(cfg.disc))}</textarea></details></div></div>
     <div id="qDoc" class="report"><p class="muted" style="padding:16px">Building report…</p></div>`;
   const secs = () => { $('#qSecs').innerHTML = cfg.order.map((k, i) => `<div class="row" style="gap:6px;margin:3px 0"><label class="small" style="min-width:210px"><input type="checkbox" data-k="${k}" ${cfg.on[k] ? 'checked' : ''}> ${esc(CMPR_SECTIONS.find(s => s[0] === k)[1])}</label><button class="btn sm" data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button class="btn sm" data-dn="${i}" ${i < cfg.order.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
     $$('#qSecs input').forEach(c => c.onchange = () => { cfg.on[c.dataset.k] = c.checked; save(); build(); });
@@ -35,13 +35,13 @@ async function vCmpReport() {
     $$('#qSecs [data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [cfg.order[i + 1], cfg.order[i]] = [cfg.order[i], cfg.order[i + 1]]; save(); secs(); build(); }); };
   $('#qPrep').oninput = e => { cfg.prepared = e.target.value; save(); $$('.qPrepOut').forEach(x => x.textContent = cfg.prepared); };
   $('#qFor').oninput = e => { cfg.for = e.target.value; save(); $$('.qForOut').forEach(x => x.textContent = cfg.for ? 'Prepared for ' + cfg.for : ''); };
-  $('#qDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#qDiscOut'); if (d) d.textContent = cfg.disc; };
+  $('#qDisc').oninput = e => { cfg.disc = e.target.value; save(); const d = $('#qDiscOut'); if (d) d.textContent = discText(cfg.disc); };
   $('#qPer').onchange = e => { cfg.per = e.target.value; save(); build(); };
   $('#qBase').onchange = e => { cfg.base = e.target.value; save(); $('#qBench').placeholder = baseM().benchmark || 'SPY'; build(); };
   $('#qBench').onchange = e => { cfg.bench = e.target.value.trim().toUpperCase(); e.target.value = cfg.bench; save(); build(); };
   $('#qTop').onchange = e => { cfg.topN = Math.max(5, Math.min(200, +e.target.value || 25)); e.target.value = cfg.topN; save(); build(); };
   $('.noprint input[type=color]').oninput = e => { cfg.accent = e.target.value; e.target.parentElement.style.background = cfg.accent; save(); build(); };
-  $('#qPrint').onclick = () => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } };
+  $('#qPrint').onclick = reportPrint;
   const benchStr = () => cfg.bench || baseM().benchmark || 'SPY';
   const need = [...new Set([...all.flatMap(m => allTickersDeep(m)), ...parseBlend(benchStr()).map(b => b.t).filter(t => !t.startsWith('@'))])].filter(pending);
   if (need.length) return loadPanel($('#qDoc'), need, () => vCmpReport());
@@ -59,14 +59,16 @@ async function vCmpReport() {
     const LT = cfg.on.top || cfg.on.glance ? await Promise.all(runs.map(async r => { const box = document.createElement('div'); await holdingsMatrix(r.m, box); return box._rows || []; })) : runs.map(() => []);
     const st = cfg.on.stress ? await stressTable([...runs.map(r => ({ targets: scheduleOf(r.m), rebalance: r.m.rebalance, fee: r.m.fee, feeFreq: r.m.feeFreq })), { targets: Object.fromEntries(R.bench.map(b => [b.t, b.w])), rebalance: 'M' }], R.al) : [];
     if (my !== seq || !$('#qDoc')) return;
+    const srcNote = cfg.on.disc ? await dataSourcesNote([...new Set([...runs.flatMap(r => allTickersDeep(r.m)), ...R.bench.map(b => b.t)])]) : '';
+    if (my !== seq || !$('#qDoc')) return;
     const H = cmpHoldings(runs.map(r => r.m.holdings), 0);
     const ltNames = {}; LT.forEach(rows => rows.forEach(x => { const k = x.tk || x.nm; if (k && !ltNames[k]) ltNames[k] = x.nm; }));
     const HL = cmpHoldings(LT.map(rows => rows.map(x => ({ t: x.tk || x.nm, w: x.tot * 100 }))), 0);
     const bName = R.bench.map(b => b.t + (R.bench.length > 1 ? ' ' + b.w : '')).join(', ');
     // ---- table helpers ----
     const dot = c => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:0"></span>`;
-    const short = s => s.length > 22 ? s.slice(0, 21) + '…' : s;
-    const mHead = () => runs.map((r, k) => `<th title="${esc(r.m.name)}">${dot(col[k])}${esc(short(r.m.name))}</th>`).join('');
+    const short = (s, n = 22) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+    const mHead = () => runs.map((r, k) => `<th title="${esc(r.m.name)}">${dot(col[k])}${esc(r.m.name)}</th>`).join('');
     const dHead = () => two ? `<th>Difference</th>` : runs.slice(1).map((r, k) => `<th title="${esc(r.m.name)} minus ${esc(runs[0].m.name)}">Δ ${esc(short(r.m.name))}</th>`).join('');
     const dCells = (v, df, dir) => runs.slice(1).map((r, k) => { const d = isNum(v[k + 1]) && isNum(v[0]) ? v[k + 1] - v[0] : null; return `<td class="${dir ? cls(isNum(d) ? d * dir : null) : ''}"><b>${isNum(d) ? df(d) : '—'}</b></td>`; }).join('');
     // rows: [label, values[], benchValue|undefined, formatter, diffFormatter|null, dir (1 higher is better, -1 lower is better, 0 neutral)]
@@ -80,7 +82,7 @@ async function vCmpReport() {
       return `<div class="tbl-wrap"><table class="t"><tr><th class="l">${label}</th>${mHead()}<th class="muted">Benchmark</th>${dHead()}</tr>${keys.map(k => `<tr><td class="txt l">${esc(k)}</td>${objs.map((o, j) => `<td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><span style="display:inline-block;height:6px;width:${Math.round((o[k] || 0) / mx * 46)}px;background:${col[j]};border-radius:2px"></span>${fmt.w((o[k] || 0) * 100, 1)}</div></td>`).join('')}<td class="muted">${fmt.w((objB[k] || 0) * 100, 1)}</td>${dCells(objs.map(o => o[k] || 0), d => fmt.pp(d * 100, 1), 0)}</tr>`).join('')}</table></div>`;
     };
     const wCell = (w, st) => `<td>${w ? fmt.w(w, 2) : '<span class="muted">—</span>'}</td>`;
-    const holdGrid = (Hx, names, rows) => `<div class="tbl-wrap"><table class="t"><tr><th class="l">Holding</th>${mHead()}${dHead()}</tr>${rows.map(x => `<tr><td class="txt l"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="nm">${esc(short((names[x.t] || nameOf(x.t) || '').replace(/^Model: /, '')))}</span></td>${x.w.map(w => wCell(w)).join('')}${x.d.slice(1).map((d, k) => { const s = x.st[k + 1], b = CMPR_BADGE[s]; return `<td class="${cls(d)}">${s ? `<b>${fmt.pp(d, 2)}</b> <span class="badge ${b[0]}">${b[1]}</span>` : '<span class="muted">—</span>'}</td>`; }).join('')}</tr>`).join('')}
+    const holdGrid = (Hx, names, rows) => `<div class="tbl-wrap"><table class="t"><tr><th class="l">Holding</th>${mHead()}${dHead()}</tr>${rows.map(x => `<tr><td class="txt l"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="nm">${esc(short((names[x.t] || nameOf(x.t) || '').replace(/^Model: /, ''), 40))}</span></td>${x.w.map(w => wCell(w)).join('')}${x.d.slice(1).map((d, k) => { const s = x.st[k + 1], b = CMPR_BADGE[s]; return `<td class="${cls(d)}">${s ? `<b>${fmt.pp(d, 2)}</b> <span class="badge ${b[0]}">${b[1]}</span>` : '<span class="muted">—</span>'}</td>`; }).join('')}</tr>`).join('')}
       <tr class="tot"><td class="txt l">${Hx === H ? 'Positions' : 'Positions shown'}</td>${runs.map((r, k) => `<td>${Hx === H ? Hx.sum[k].n : rows.filter(x => x.w[k]).length}</td>`).join('')}${runs.slice(1).map((r, k) => `<td class="small">${Hx.sum[k + 1].added} added · ${Hx.sum[k + 1].removed} removed</td>`).join('')}</tr></table></div>`;
     const yrs = [...new Set([...Object.keys(R.calB), ...runs.flatMap(r => Object.keys(r.cal))])].sort().reverse().slice(0, 10);
     const thisY = String(new Date().getFullYear());
@@ -117,7 +119,7 @@ async function vCmpReport() {
         ['Advisory fee', runs.map(r => r.m.fee ? (+r.m.fee).toFixed(2) + '%' : 'not deducted'), '', null, null], ['Rebalancing', runs.map(r => ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']), 'Monthly', null, null],
         ['Holdings', H.sum.map(s => s.n), R.bench.length, v => String(v), d => fmt.pp(d, 0), 0], ['Underlying positions', LT.map(x => x.length || null), null, v => isNum(v) ? String(v) : '—', d => fmt.pp(d, 0), 0],
       ], true), `Period ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[R.bb.dates.length - 1])}, the same window for every model${R.al.limiter && R.i0 === 0 ? ` (start limited by ${esc(R.al.limiter)})` : ''}${R.full ? '' : ' — shorter than the period chosen'}. Benchmark: ${esc(bName)}. Beta, alpha, capture and tracking error are vs the benchmark. Risk-free: ${esc(R.rfSrc)}. Hypothetical back-test.`),
-      growth: () => sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:12px;margin-bottom:4px">${runs.map((r, k) => `<span class="small">${dot(col[k])}${esc(r.m.name)} <b>$${Math.round(r.bt.val[r.bt.val.length - 1] * init).toLocaleString('en-US')}</b></span>`).join('')}<span class="small muted">${dot('#8A93A3')}Benchmark $${Math.round(R.bb.val[R.bb.val.length - 1] * init).toLocaleString('en-US')}</span></div><div id="qG" style="height:300px"></div>`),
+      growth: () => sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:12px;margin-bottom:4px">${runs.map((r, k) => `<span class="small">${dot(col[k])}${esc(r.m.name)} <b>$${Math.round(r.bt.val[r.bt.val.length - 1] * init).toLocaleString('en-US')}</b></span>`).join('')}<span class="small muted">${dot('#8A93A3')}Benchmark $${Math.round(R.bb.val[R.bb.val.length - 1] * init).toLocaleString('en-US')}</span></div><div id="qG" class="rchart" style="height:340px"></div>`),
       holdings: () => sec('Holdings side by side', holdGrid(H, {}, H.rows), `Model weights as entered (normalized to 100%). Sorted by the ${esc(runs[0].m.name)} weight; holdings only in the other model${two ? '' : 's'} are listed after. ◧ = model sleeve.`),
       calendar: () => sec('Calendar-year returns', `<div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${y === thisY ? ' YTD' : ''}</th>`).join('')}</tr>${runs.map((r, k) => `<tr><td class="txt l">${dot(col[k])}${esc(short(r.m.name))}</td>${yrs.map(y => `<td>${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr>`).join('')}<tr><td class="txt l muted">Benchmark</td>${yrs.map(y => `<td class="muted">${fmt.pct(R.calB[y], 1)}</td>`).join('')}</tr>
         ${runs.slice(1).map(r => `<tr><td class="txt l"><b>${two ? 'Difference' : 'Δ ' + esc(short(r.m.name))}</b></td>${yrs.map(y => { const d = isNum(r.cal[y]) && isNum(runs[0].cal[y]) ? r.cal[y] - runs[0].cal[y] : null; return `<td class="${cls(d)}"><b>${isNum(d) ? fmt.pp(d * 100, 1) : '—'}</b></td>`; }).join('')}</tr>`).join('')}</table></div>`, `First and last years are partial when the window starts or ends mid-year. Differences in percentage points vs ${esc(runs[0].m.name)}.`),
@@ -126,12 +128,13 @@ async function vCmpReport() {
       top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); return sec('Look-through holdings', holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
       risk: () => sec('Risk statistics', grid([['Volatility', K.map(k => k.vol), KB.vol, Pu, dP, -1], ['Downside deviation', K.map(k => k.dn), KB.dn, Pu, dP, -1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1], ['Worst month', K.map(k => k.worst), KB.worst, P, dP, 1], ['Best month', K.map(k => k.best), KB.best, P, dP, 1], ['Positive months', K.map(k => k.pos), KB.pos, Pu, dP, 1], ['Monthly VaR (95%)', K.map(k => k.var95), KB.var95, P, dP, 1], ['Correlation to benchmark', runs.map(r => r.sp.corr), 1, X, dX, 0]], true)),
       stress: () => sec('Historical stress tests', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th>${mHead()}<th class="muted">Benchmark</th>${dHead()}</tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td>${runs.map((r, k) => `<td class="${cls(s.res[k].R)}">${fmt.pct(s.res[k].R, 1)}</td>`).join('')}<td class="muted">${fmt.pct(s.res[n].R, 1)}</td>${dCells(s.res.slice(0, n).map(x => x.R), d => fmt.pp(d * 100, 1), 1)}</tr>`).join('')}</table></div>`, 'Scenarios start only where every model and the benchmark have history. Back-tested at each model\'s current weights (or its recorded versions).'),
-      disc: () => sec('Important disclosures', `<p id="qDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(cfg.disc)}</p>`),
+      disc: () => sec('Important disclosures', `<p id="qDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
       <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model comparison report</div><h1 style="margin:2px 0">${runs.map(r => esc(r.m.name)).join(' <span class="muted" style="font-weight:400">vs</span> ')}</h1><div class="small qForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="qPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}<br><span class="muted">${esc(cfg.per)} · ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[R.bb.dates.length - 1])}</span></div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
-    if (cfg.on.growth && $('#qG')) new Chart($('#qG')).set({ fixed: true, log: true, bg: '#FFFFFF', x: R.bb.dates, series: [...runs.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * init), type: 'line', color: col[k] })), { name: 'Benchmark', y: R.bb.val.map(v => v * init), type: 'line', color: '#8A93A3', dash: [5, 4], width: 1.2 }], yfmt: usdK });
+    doc._charts = [];
+    if (cfg.on.growth && $('#qG')) (doc._charts[0] = new Chart($('#qG'))).set({ fixed: true, log: true, bg: '#FFFFFF', x: R.bb.dates, series: [...runs.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * init), type: 'line', color: col[k] })), { name: 'Benchmark', y: R.bb.val.map(v => v * init), type: 'line', color: '#8A93A3', dash: [5, 4], width: 1.2 }], yfmt: usdK });
   };
   secs(); build();
 }
