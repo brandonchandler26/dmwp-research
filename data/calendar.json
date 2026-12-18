@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T17:53:10Z",
+ "at": "2026-12-18T18:25:52Z",
  "earnings": [
   {
    "symbol": "PAYX",
@@ -30,8 +30,8 @@
   {
    "symbol": "C",
    "date": "2027-01-14",
-   "epsEstimated": 2.31,
-   "revenueEstimated": 22799610000,
+   "epsEstimated": 2.3,
+   "revenueEstimated": 22767210000,
    "mine": false,
    "via": [
     "XLF 2.4%",
@@ -43,8 +43,8 @@
   {
    "symbol": "JPM",
    "date": "2027-01-14",
-   "epsEstimated": 5.81,
-   "revenueEstimated": 50986320000,
+   "epsEstimated": 5.82,
+   "revenueEstimated": 51021090000,
    "mine": false,
    "via": [
     "XLF 10.5%",
@@ -60,8 +60,8 @@
    "revenueEstimated": 20160180000,
    "mine": false,
    "via": [
+    "JPEF 2.7%",
     "XLF 2.6%",
-    "JPEF 2.6%",
     "TDVG 1.4%",
     "DGRO 1.0%"
    ]
@@ -96,7 +96,7 @@
    "symbol": "BAC",
    "date": "2027-01-15",
    "epsEstimated": 1.1,
-   "revenueEstimated": 30367710000,
+   "revenueEstimated": 30368830000,
    "mine": false,
    "via": [
     "XLF 3.9%",
@@ -269,7 +269,7 @@
    "via": [
     "JGLO 2.2%",
     "JEPI 1.9%",
-    "JGRO 1.1%",
+    "JGRO 1.0%",
     "HELO 0.9%"
    ]
   },
@@ -335,7 +335,7 @@
     "BPAY 4.2%",
     "BLCV 2.8%",
     "XLF 2.0%",
-    "JAVA 1.7%"
+    "JAVA 1.8%"
    ]
   },
   {
@@ -423,7 +423,7 @@
    "revenueEstimated": 1714032000000,
    "mine": false,
    "via": [
-    "JEMA 15.5%",
+    "JEMA 15.7%",
     "FEMR 15.4%",
     "EEM 14.9%",
     "IEMG 13.0%"
@@ -465,7 +465,7 @@
     "IHAK 3.6%",
     "TEQI 0.7%",
     "TMSL 0.4%",
-    "JMEE 0.3%"
+    "SCHD 0.3%"
    ]
   },
   {
@@ -489,8 +489,8 @@
    "mine": true,
    "via": [
     "SCHD 4.9%",
-    "JPEF 2.8%",
     "DGRO 2.7%",
+    "JPEF 2.7%",
     "TVAL 2.1%"
    ]
   },
@@ -605,7 +605,7 @@
    "via": [
     "XLV 9.5%",
     "DGRO 2.7%",
-    "JPEF 2.7%",
+    "JPEF 2.6%",
     "BLCV 2.5%"
    ]
   },
@@ -745,7 +745,7 @@
    "revenueEstimated": 7836140000,
    "mine": false,
    "via": [
-    "JGLO 2.8%",
+    "JGLO 2.7%",
     "JPEF 2.6%",
     "JEPI 1.8%",
     "JAVA 1.6%"
@@ -1015,8 +1015,8 @@
    "via": [
     "FDTX 2.8%",
     "FMAG 2.4%",
-    "CGUS 1.3%",
-    "FAGCX 1.2%"
+    "JEPQ 1.3%",
+    "CGUS 1.3%"
    ]
   },
   {
@@ -1040,8 +1040,8 @@
    "mine": false,
    "via": [
     "CGIE 4.2%",
-    "TOUS 3.1%",
     "JIRE 3.1%",
+    "TOUS 3.1%",
     "FENI 3.0%"
    ]
   },
@@ -1078,7 +1078,7 @@
    "revenueEstimated": 3113764000,
    "mine": false,
    "via": [
-    "JPEF 2.0%",
+    "JPEF 1.9%",
     "JAVA 0.2%",
     "TIER 0.2%"
    ]
@@ -1301,7 +1301,7 @@
     "XLF 6.8%",
     "CGGG 4.6%",
     "BPAY 4.1%",
-    "WINN 3.5%"
+    "WINN 3.4%"
    ]
   },
   {
@@ -1493,8 +1493,8 @@
    "mine": false,
    "via": [
     "BIDD 1.4%",
-    "JIRE 1.0%",
     "CGGO 1.0%",
+    "JIRE 1.0%",
     "CGIC 1.0%"
    ]
   },
@@ -1664,7 +1664,7 @@
     "CGIE 1.6%",
     "CGIC 0.4%",
     "TOUS 0.4%",
-    "JIRE 0.3%"
+    "JIRE 0.4%"
    ]
   },
   {
@@ -1710,7 +1710,7 @@
    "symbol": "CL",
    "date": "2027-01-29",
    "epsEstimated": 0.98,
-   "revenueEstimated": 5354725000,
+   "revenueEstimated": 5351327000,
    "mine": false,
    "via": [
     "TEQI 1.7%",
@@ -1722,8 +1722,8 @@
   {
    "symbol": "CVX",
    "date": "2027-01-29",
-   "epsEstimated": 5.5,
-   "revenueEstimated": 66298250000,
+   "epsEstimated": 5.43,
+   "revenueEstimated": 66298230000,
    "mine": false,
    "via": [
     "BLCV 4.7%",
@@ -1791,7 +1791,7 @@
     "SMH 1.5%",
     "JAVA 0.9%",
     "HELO 0.7%",
-    "ROCY 0.6%"
+    "ROCY 0.7%"
    ]
   },
   {
@@ -1888,8 +1888,8 @@
    "via": [
     "ARKG 8.4%",
     "ARKK 3.5%",
-    "TTEQ 0.7%",
-    "JTEK 0.7%"
+    "JTEK 0.7%",
+    "TTEQ 0.7%"
    ]
   }
  ],
@@ -1921,7 +1921,7 @@
    "paymentDate": "2026-12-23",
    "declarationDate": "",
    "dividend": 0.00815,
-   "yield": 0.035699,
+   "yield": 0,
    "frequency": "Irregular"
   },
   {
@@ -1971,7 +1971,7 @@
    "paymentDate": "2026-12-23",
    "declarationDate": "",
    "dividend": 0.33391,
-   "yield": 4.136311,
+   "yield": 4.135173,
    "frequency": "Irregular"
   },
   {
@@ -2011,7 +2011,7 @@
    "paymentDate": "2026-12-23",
    "declarationDate": "",
    "dividend": 0.44465,
-   "yield": 4.828081,
+   "yield": 4.828776,
    "frequency": "Irregular"
   },
   {
@@ -2041,7 +2041,7 @@
    "paymentDate": "2026-12-22",
    "declarationDate": "",
    "dividend": 0.122,
-   "yield": 0.979212,
+   "yield": 0.982224,
    "frequency": "Quarterly"
   },
   {
@@ -2051,7 +2051,7 @@
    "paymentDate": "2026-12-22",
    "declarationDate": "2026-12-16",
    "dividend": 1.5292,
-   "yield": 2.791513,
+   "yield": 2.791875,
    "frequency": "Quarterly"
   },
   {
@@ -2061,7 +2061,7 @@
    "paymentDate": "2026-12-31",
    "declarationDate": "2026-12-07",
    "dividend": 0.72,
-   "yield": 0.680064,
+   "yield": 0.683109,
    "frequency": "Quarterly"
   },
   {
@@ -2111,11 +2111,19 @@
    "paymentDate": "2027-02-24",
    "declarationDate": "2026-12-03",
    "dividend": 1.32891,
-   "yield": 2.795692,
+   "yield": 2.795614,
    "frequency": "Quarterly"
   }
  ],
  "economic": [
+  {
+   "date": "2026-12-15 13:30:00",
+   "event": "NY Empire State Manufacturing Index (Dec)",
+   "impact": "High",
+   "previous": 7.8,
+   "estimate": 9.5,
+   "actual": 15.9
+  },
   {
    "date": "2026-12-15 13:30:00",
    "event": "Producer Price Index MoM (Nov)",
@@ -2124,14 +2132,6 @@
    "estimate": -0.2,
    "actual": -0.1,
    "unit": "%"
-  },
-  {
-   "date": "2026-12-15 13:30:00",
-   "event": "NY Empire State Manufacturing Index (Dec)",
-   "impact": "High",
-   "previous": 7.8,
-   "estimate": 9.5,
-   "actual": 15.9
   },
   {
    "date": "2026-12-15 13:30:00",
@@ -2180,10 +2180,10 @@
   },
   {
    "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales Ex Gas/Autos MoM (Nov)",
+   "event": "Retail Sales Control Group MoM (Nov)",
    "impact": "High",
    "previous": 0.4,
-   "estimate": 0.2,
+   "estimate": 0.4,
    "actual": 0.7,
    "unit": "%"
   },
@@ -2194,6 +2194,15 @@
    "previous": 0.3,
    "estimate": -0.1,
    "actual": 0,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-16 13:30:00",
+   "event": "Retail Sales Ex Gas/Autos MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "estimate": 0.2,
+   "actual": 0.7,
    "unit": "%"
   },
   {
@@ -2215,15 +2224,6 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales Control Group MoM (Nov)",
-   "impact": "High",
-   "previous": 0.4,
-   "estimate": 0.4,
-   "actual": 0.7,
-   "unit": "%"
-  },
-  {
    "date": "2026-12-16 14:00:00",
    "event": "Fed Bowman Speech",
    "impact": "Medium"
@@ -2239,11 +2239,10 @@
   },
   {
    "date": "2026-12-16 14:45:00",
-   "event": "S&P Global Services PMI (Dec)",
-   "impact": "High",
-   "previous": 53.8,
-   "estimate": 54.5,
-   "actual": 51.7,
+   "event": "S&P Global Composite PMI (Dec)",
+   "impact": "Medium",
+   "previous": 53.7,
+   "actual": 51.3,
    "unit": "Points"
   },
   {
@@ -2257,10 +2256,11 @@
   },
   {
    "date": "2026-12-16 14:45:00",
-   "event": "S&P Global Composite PMI (Dec)",
-   "impact": "Medium",
-   "previous": 53.7,
-   "actual": 51.3,
+   "event": "S&P Global Services PMI (Dec)",
+   "impact": "High",
+   "previous": 53.8,
+   "estimate": 54.5,
+   "actual": 51.7,
    "unit": "Points"
   },
   {
@@ -2300,63 +2300,10 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Building Permits MoM (Nov)",
-   "impact": "Medium",
-   "previous": -7.2,
-   "estimate": 0.9,
-   "actual": -8.2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/05)",
+   "event": "Building Permits (Nov)",
    "impact": "High",
-   "previous": 1653,
-   "estimate": 1673,
-   "actual": 1683,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Export Prices MoM (Nov)",
-   "impact": "Medium",
-   "previous": 1.3,
-   "estimate": -0.8,
-   "actual": -0.7,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts MoM (Nov)",
-   "impact": "Medium",
-   "previous": 7.1,
-   "estimate": -2.2,
-   "actual": -7.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Import Prices MoM (Nov)",
-   "impact": "Medium",
-   "previous": 1.1,
-   "estimate": -0.4,
-   "actual": 0.8,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Philadelphia Fed Manufacturing Index (Dec)",
-   "impact": "Medium",
-   "previous": 6.3,
-   "estimate": 12,
-   "actual": 2.3
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts (Nov)",
-   "impact": "High",
-   "previous": 1.282,
-   "estimate": 1.255,
+   "previous": 1.297,
+   "estimate": 1.315,
    "actual": 1.191,
    "unit": "M"
   },
@@ -2371,12 +2318,56 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Building Permits (Nov)",
+   "event": "Housing Starts MoM (Nov)",
+   "impact": "Medium",
+   "previous": 7.1,
+   "estimate": -2.2,
+   "actual": -7.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Housing Starts (Nov)",
    "impact": "High",
-   "previous": 1.297,
-   "estimate": 1.315,
+   "previous": 1.282,
+   "estimate": 1.255,
    "actual": 1.191,
    "unit": "M"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Philadelphia Fed Manufacturing Index (Dec)",
+   "impact": "Medium",
+   "previous": 6.3,
+   "estimate": 12,
+   "actual": 2.3
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Import Prices MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1.1,
+   "estimate": -0.4,
+   "actual": 0.8,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Export Prices MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1.3,
+   "estimate": -0.8,
+   "actual": -0.7,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Building Permits MoM (Nov)",
+   "impact": "Medium",
+   "previous": -7.2,
+   "estimate": 0.9,
+   "actual": -8.2,
+   "unit": "%"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -2385,6 +2376,15 @@
    "previous": 192.25,
    "estimate": 189,
    "actual": 187,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Continuing Jobless Claims (Dec/05)",
+   "impact": "High",
+   "previous": 1653,
+   "estimate": 1673,
+   "actual": 1683,
    "unit": "K"
   },
   {
@@ -2424,16 +2424,16 @@
   },
   {
    "date": "2026-12-18 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
-   "previous": 41.9,
+   "previous": 160.3,
    "unit": "K"
   },
   {
    "date": "2026-12-18 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": 160.3,
+   "previous": 41.9,
    "unit": "K"
   },
   {
@@ -2486,50 +2486,10 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "Personal Spending MoM (Nov)",
+   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
    "impact": "High",
-   "previous": 0.3,
+   "previous": 0.5,
    "estimate": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders MoM (Nov)",
-   "impact": "High",
-   "previous": 0.2,
-   "estimate": 0.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index YoY (Nov)",
-   "impact": "Medium",
-   "previous": 3.8,
-   "estimate": 3.7,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "estimate": 0.2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
-   "impact": "High",
-   "previous": 0.4,
-   "estimate": 0.2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.3,
-   "estimate": 0,
    "unit": "%"
   },
   {
@@ -2542,26 +2502,58 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index YoY (Nov)",
+   "event": "Personal Spending MoM (Nov)",
    "impact": "High",
-   "previous": 3.3,
-   "estimate": 3.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
-   "impact": "High",
-   "previous": 0.5,
+   "previous": 0.3,
    "estimate": 0.3,
    "unit": "%"
   },
   {
-   "date": "2026-12-23 15:00:00",
-   "event": "New Home Sales MoM (Nov)",
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index YoY (Nov)",
+   "impact": "Medium",
+   "previous": 3.8,
+   "estimate": 3.7,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.3,
+   "estimate": 0,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
    "impact": "High",
-   "previous": 14.2,
-   "estimate": -5.8,
+   "previous": 0.4,
+   "estimate": 0.2,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Core PCE Price Index MoM (Nov)",
+   "impact": "High",
+   "previous": 0.3,
+   "estimate": 0.2,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders MoM (Nov)",
+   "impact": "High",
+   "previous": 0.2,
+   "estimate": 0.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Core PCE Price Index YoY (Nov)",
+   "impact": "High",
+   "previous": 3.3,
+   "estimate": 3.3,
    "unit": "%"
   },
   {
@@ -2573,10 +2565,12 @@
    "unit": "M"
   },
   {
-   "date": "2026-12-23 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/18)",
-   "impact": "Medium",
-   "previous": 3.109
+   "date": "2026-12-23 15:00:00",
+   "event": "New Home Sales MoM (Nov)",
+   "impact": "High",
+   "previous": 14.2,
+   "estimate": -5.8,
+   "unit": "%"
   },
   {
    "date": "2026-12-23 15:30:00",
@@ -2585,12 +2579,10 @@
    "previous": -2.074
   },
   {
-   "date": "2026-12-24 13:30:00",
-   "event": "Initial Jobless Claims (Dec/19)",
-   "impact": "High",
-   "previous": 181,
-   "estimate": 190,
-   "unit": "K"
+   "date": "2026-12-23 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/18)",
+   "impact": "Medium",
+   "previous": 3.109
   },
   {
    "date": "2026-12-24 13:30:00",
@@ -2609,17 +2601,17 @@
    "unit": "K"
   },
   {
+   "date": "2026-12-24 13:30:00",
+   "event": "Initial Jobless Claims (Dec/19)",
+   "impact": "High",
+   "previous": 181,
+   "estimate": 190,
+   "unit": "K"
+  },
+  {
    "date": "2026-12-24 14:30:00",
    "event": "Fed Cook Speech",
    "impact": "Medium"
-  },
-  {
-   "date": "2026-12-28 13:30:00",
-   "event": "Wholesale Inventories MoM (Nov)",
-   "impact": "Medium",
-   "previous": 1,
-   "estimate": 0.7,
-   "unit": "%"
   },
   {
    "date": "2026-12-28 13:30:00",
@@ -2628,6 +2620,14 @@
    "previous": -149.7,
    "estimate": -0.16,
    "unit": "B"
+  },
+  {
+   "date": "2026-12-28 13:30:00",
+   "event": "Wholesale Inventories MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1,
+   "estimate": 0.7,
+   "unit": "%"
   },
   {
    "date": "2026-12-28 13:30:00",
@@ -2671,12 +2671,12 @@
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Dec/25)",
+   "event": "EIA Gasoline Stocks Change (Dec/25)",
    "impact": "Medium"
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/25)",
+   "event": "EIA Crude Oil Stocks Change (Dec/25)",
    "impact": "Medium"
   },
   {
@@ -2686,16 +2686,16 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/19)",
-   "impact": "High",
-   "estimate": 1698
-  },
-  {
-   "date": "2026-12-31 13:30:00",
    "event": "Initial Jobless Claims (Dec/26)",
    "impact": "High",
    "estimate": 190,
    "unit": "K"
+  },
+  {
+   "date": "2026-12-31 13:30:00",
+   "event": "Continuing Jobless Claims (Dec/19)",
+   "impact": "High",
+   "estimate": 1698
   },
   {
    "date": "2026-12-31 13:30:00",
@@ -4175,7 +4175,7 @@
    "epsEstimated": 0.2221,
    "revenueEstimated": 6470777000,
    "epsActual": 0.24,
-   "mcap": 42200588899
+   "mcap": 42233531847
   },
   {
    "symbol": "DRI",
@@ -4183,14 +4183,14 @@
    "epsEstimated": 2.26,
    "revenueEstimated": 3272951000,
    "epsActual": 2.21,
-   "mcap": 27924879115
+   "mcap": 27810468687
   },
   {
    "symbol": "PAYX",
    "date": "2026-12-22",
    "epsEstimated": 1.28,
    "revenueEstimated": 1621654000,
-   "mcap": 39206320074
+   "mcap": 39264594000
   }
  ]
 }
