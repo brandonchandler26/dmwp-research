@@ -1,12 +1,14 @@
 {
- "at": "2026-12-17T23:34:32Z",
+ "at": "2026-12-18T05:07:40Z",
  "ok": false,
  "problems": [
-  "Daily prices are behind (last bar 2026-12-16, expected 2026-12-17)",
-  "Stale prices: CLUSD, NSVAX, PEIYX",
-  "Tickers the last run could not download: @NQ"
+  "Stale prices: CLUSD, NSVAX, PEIYX, TFGXX",
+  "Tickers the last run could not download: @NQ",
+  "Futures board is more than an hour old",
+  "Hyperliquid snapshot is more than an hour old"
  ],
  "healed": {
-  "daily.yml": "2026-12-17T23:34:33Z"
+  "daily.yml": "2026-12-18T05:07:41Z",
+  "intraday.yml": "2026-12-18T05:07:42Z"
  }
 }
