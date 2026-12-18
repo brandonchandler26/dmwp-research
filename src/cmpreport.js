@@ -123,7 +123,7 @@ async function vCmpReport() {
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
       <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model comparison report</div><h1 style="margin:2px 0">${runs.map(r => esc(r.m.name)).join(' <span class="muted" style="font-weight:400">vs</span> ')}</h1><div class="small qForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="qPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}<br><span class="muted">${esc(cfg.per)} · ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[R.bb.dates.length - 1])}</span></div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
-    if (cfg.on.growth && $('#qG')) new Chart($('#qG')).set({ log: true, bg: '#FFFFFF', x: R.bb.dates, series: [...runs.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * init), type: 'line', color: col[k] })), { name: 'Benchmark', y: R.bb.val.map(v => v * init), type: 'line', color: '#8A93A3', dash: [5, 4], width: 1.2 }], yfmt: usdK });
+    if (cfg.on.growth && $('#qG')) new Chart($('#qG')).set({ fixed: true, log: true, bg: '#FFFFFF', x: R.bb.dates, series: [...runs.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * init), type: 'line', color: col[k] })), { name: 'Benchmark', y: R.bb.val.map(v => v * init), type: 'line', color: '#8A93A3', dash: [5, 4], width: 1.2 }], yfmt: usdK });
   };
   secs(); build();
 }

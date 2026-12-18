@@ -77,7 +77,8 @@ class Chart {
       if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } }
     }
   }
-  set(cfg) { this.cfg = Object.assign({ bg: '#FFFFFF' }, cfg); this.M = null; this.draw(); }
+  set(cfg) {
+    if (this.fb) this.fb.style.display = cfg && cfg.fixed ? 'none' : ''; this.tip.style.display = cfg && cfg.fixed ? 'none' : ''; this.cfg = Object.assign({ bg: '#FFFFFF' }, cfg); this.M = null; this.draw(); }
   draw() {
     const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const cfg = this.cfg, el = this.el, dpr = window.devicePixelRatio || 1;
@@ -229,6 +230,7 @@ class Chart {
   cross(px, py) {
     const cssv = n => getComputedStyle(this.el).getPropertyValue(n).trim();
     const L = this.L, cfg = this.cfg; if (!L) return;
+    if (cfg.fixed) { px = null; this.M = null; }   // report charts: readout always shows the ending values, no crosshair
     const g = this.co.getContext('2d'); g.clearRect(0, 0, L.W, L.H);
     // last bar with data (1D charts carry blank slots out to the close; never point the readout at an empty one)
     let lastReal = L.n - 1; { const y0 = L.S && L.S[0] && L.S[0].y; if (y0) while (lastReal > 0 && (y0[lastReal] === null || y0[lastReal] === undefined)) lastReal--; }
@@ -250,7 +252,7 @@ class Chart {
     // tooltip / legend
     const parts = [];
     const lbl = xLabel(cfg.x[i], cfg, L.n, true);
-    parts.push(`<b>${esc(lbl)}</b>`);
+    parts.push(cfg.fixed ? `<b>Ending value · ${esc(lbl)}</b>` : `<b>${esc(lbl)}</b>`);
     cfg.series.forEach((s, si) => {
       const c = s.color || cssv('--c' + (si + 1));
       if (!cfg.pct && s.o && s.c[i] !== null && si === 0) parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} O ${fmt.p(s.o[i])} H ${fmt.p(s.h[i])} L ${fmt.p(s.l[i])} C <b>${fmt.p(s.c[i])}</b>`);
