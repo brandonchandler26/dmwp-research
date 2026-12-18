@@ -5247,14 +5247,17 @@ async function vCmpReport() {
     const yrs = [...new Set([...Object.keys(R.calB), ...runs.flatMap(r => Object.keys(r.cal))])].sort().reverse().slice(0, 10);
     const thisY = String(new Date().getFullYear());
     const erOf = e => wavg(e, 'er', 'erCov');
-    // one row per holding that changed: change type | ticker | name | before | after | change (pp)
+    // compact grid for page 1: one column per change type, each cell ticker + change in pp (full weights are in Holdings side by side)
     const changeTable = j => {
-      const order = ['ADDED', 'REMOVED', 'UP', 'DOWN'], rows = H.rows.filter(x => x.st[j]).sort((a, b) => order.indexOf(a.st[j]) - order.indexOf(b.st[j]) || Math.abs(b.d[j]) - Math.abs(a.d[j]));
-      const same = H.rows.filter(x => !x.st[j] && x.w[0]).length;
-      if (!rows.length) return '<p class="small muted" style="margin-top:8px">No holdings changes — same funds at the same weights.</p>';
-      const tint = { ADDED: '#EAF6EE', REMOVED: '#FBECEA', UP: '#F3FAF5', DOWN: '#FDF4F1' };
-      return `<div class="tbl-wrap" style="margin-top:10px"><table class="t cmpchg"><tr><th class="l">Change</th><th class="l">Holding</th><th class="l">Name</th><th>${esc(short(runs[0].m.name))}</th><th>${esc(short(runs[j].m.name))}</th><th>Change (pp)</th></tr>${rows.map(x => { const b = CMPR_BADGE[x.st[j]]; return `<tr style="background:${tint[x.st[j]]}"><td class="txt l"><span class="badge ${b[0]}">${b[1]}</span></td><td class="txt l"><b>${esc(x.t.replace(/^@/, '◧ '))}</b></td><td class="txt l" style="white-space:normal">${esc((nameOf(x.t) || '').replace(/^Model: /, ''))}</td><td>${x.w[0] ? fmt.w(x.w[0], 2) : '<span class="muted">—</span>'}</td><td>${x.w[j] ? fmt.w(x.w[j], 2) : '<span class="muted">—</span>'}</td><td class="${cls(x.d[j])}"><b>${fmt.pp(x.d[j], 2)}</b></td></tr>`; }).join('')}
-        <tr class="tot"><td class="txt l" colspan="3">${rows.length} changed · ${same} unchanged</td><td>${fmt.w(rows.reduce((a, x) => a + x.w[0], 0), 2)}</td><td>${fmt.w(rows.reduce((a, x) => a + x.w[j], 0), 2)}</td><td>${fmt.w(H.sum[j].turnover, 2)} <span class="tiny muted">turnover</span></td></tr></table></div>`;
+      const kinds = ['ADDED', 'REMOVED', 'UP', 'DOWN'], tint = { ADDED: '#EAF6EE', REMOVED: '#FBECEA', UP: '#F3FAF5', DOWN: '#FDF4F1' };
+      const L = Object.fromEntries(kinds.map(k => [k, H.rows.filter(x => x.st[j] === k).sort((p, q) => Math.abs(q.d[j]) - Math.abs(p.d[j]))]));
+      const nr = Math.max(...kinds.map(k => L[k].length));
+      if (!nr) return '<p class="small muted" style="margin-top:8px">No holdings changes — same funds at the same weights.</p>';
+      const cell = (k, x) => x ? `<td class="txt l" style="background:${tint[k]}"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="${cls(x.d[j])}" style="float:right">${fmt.pp(x.d[j], 2)}</span></td>` : '<td></td>';
+      return `<div class="tbl-wrap" style="margin-top:10px"><table class="t cmpchg"><tr>${kinds.map(k => `<th class="l"><span class="badge ${CMPR_BADGE[k][0]}">${CMPR_BADGE[k][1]}</span> <span class="muted">${L[k].length}</span></th>`).join('')}</tr>
+        ${Array.from({ length: nr }, (_, i) => `<tr>${kinds.map(k => cell(k, L[k][i])).join('')}</tr>`).join('')}
+        <tr class="tot">${kinds.map(k => { const t = L[k].reduce((a, x) => a + x.d[j], 0); return `<td class="txt l">${L[k].length ? `Net <span class="${cls(t)}" style="float:right">${fmt.pp(t, 2)}</span>` : ''}</td>`; }).join('')}</tr></table></div>
+        <p class="tiny muted" style="margin-top:4px">Change in percentage points of model weight. Full before/after weights are in Holdings side by side.</p>`;
     };
     const S = {
       glance: () => sec('Changes at a glance', runs.slice(1).map((r, k) => {
@@ -10932,7 +10935,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "7328775882";
+const BUILD = "c70fa243e3";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
