@@ -673,6 +673,7 @@ const OD = {
     if (!list.length) return Promise.resolve({ ok: true });
     const key = list.join(',');
     if (this.jobs[key]) return this.jobs[key];
+    // the finally below frees the slot however the job ends, so a failed lookup can be retried in the same session
     return (this.jobs[key] = (async () => {
       // loaded earlier and already on the website? (daily list not refreshed yet)
       for (const t of list) { try { const st = await getJSON(`data/ondemand/${safeT(t)}.json`); if (st && st.ok) this.adopt(t, st); } catch (e) { } }
@@ -700,7 +701,7 @@ const OD = {
       delete this.jobs[key];
       if (left.size) return { ok: false, msg: `Still waiting on ${[...left].join(', ')} — check the repo's Actions tab.` };
       return bad.length ? { ok: false, msg: bad.join(' ') } : { ok: true };
-    })());
+    })().finally(() => { delete this.jobs[key]; }));
   }
 };
 

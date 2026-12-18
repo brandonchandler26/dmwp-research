@@ -1365,7 +1365,14 @@ async function vFunds(t) {
     return;
   }
   t = t.toUpperCase();
-  if (pending(t)) { const r = await OD.ensure([t]); if (r.ok) return vFunds(t); await OD.profile(t); main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1>${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`; return loadPanel($('#fLoad'), [t], () => vFunds(t)); }
+  // a fund the data set doesn't have yet: open the page at once with the robot's progress, instead of leaving the
+  // previous page on screen while the on-demand job runs (that looked like the click did nothing)
+  if (pending(t)) {
+    const route = location.hash;
+    main().innerHTML = `<a class="small muted" href="#/funds">← All funds</a><h1 id="fHead">${esc(t)} <span class="small muted">${esc(nameOf(t))}</span></h1><div id="fLoad"></div>`;
+    OD.profile(t).then(() => { const h = $('#fHead'); if (h && location.hash === route) h.innerHTML = `${esc(t)} <span class="small muted">${esc(nameOf(t))}</span>`; }).catch(() => { });
+    return loadPanel($('#fLoad'), [t], () => vFunds(t));
+  }
   const m = metaOf(t), st = await tickerStats(t);
   const isTracked = tracked.includes(t);
   main().innerHTML = `<div class="row between" style="align-items:flex-end"><div><a class="small muted" href="#/funds">← All funds</a><h1 style="margin:4px 0 2px">${esc(t)} <span class="small muted" style="font-family:var(--sans)">${esc(nameOf(t))}</span></h1>
