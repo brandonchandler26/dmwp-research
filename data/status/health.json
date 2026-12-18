@@ -1,11 +1,11 @@
 {
- "at": "2026-12-18T12:31:56Z",
+ "at": "2026-12-18T18:04:07Z",
  "ok": false,
  "problems": [
-  "Stale prices: CLUSD, NSVAX, PEIYX, TFGXX",
+  "Stale prices: CLUSD, NSVAX, PEIYX",
   "Tickers the last run could not download: @NQ"
  ],
  "healed": {
-  "daily.yml": "2026-12-18T12:31:58Z"
+  "daily.yml": "2026-12-18T18:04:08Z"
  }
 }
