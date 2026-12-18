@@ -85,21 +85,26 @@ async function vCmpReport() {
     const yrs = [...new Set([...Object.keys(R.calB), ...runs.flatMap(r => Object.keys(r.cal))])].sort().reverse().slice(0, 10);
     const thisY = String(new Date().getFullYear());
     const erOf = e => wavg(e, 'er', 'erCov');
+    // one row per holding that changed: change type | ticker | name | before | after | change (pp)
+    const changeTable = j => {
+      const order = ['ADDED', 'REMOVED', 'UP', 'DOWN'], rows = H.rows.filter(x => x.st[j]).sort((a, b) => order.indexOf(a.st[j]) - order.indexOf(b.st[j]) || Math.abs(b.d[j]) - Math.abs(a.d[j]));
+      const same = H.rows.filter(x => !x.st[j] && x.w[0]).length;
+      if (!rows.length) return '<p class="small muted" style="margin-top:8px">No holdings changes — same funds at the same weights.</p>';
+      const tint = { ADDED: '#EAF6EE', REMOVED: '#FBECEA', UP: '#F3FAF5', DOWN: '#FDF4F1' };
+      return `<div class="tbl-wrap" style="margin-top:10px"><table class="t cmpchg"><tr><th class="l">Change</th><th class="l">Holding</th><th class="l">Name</th><th>${esc(short(runs[0].m.name))}</th><th>${esc(short(runs[j].m.name))}</th><th>Change (pp)</th></tr>${rows.map(x => { const b = CMPR_BADGE[x.st[j]]; return `<tr style="background:${tint[x.st[j]]}"><td class="txt l"><span class="badge ${b[0]}">${b[1]}</span></td><td class="txt l"><b>${esc(x.t.replace(/^@/, '◧ '))}</b></td><td class="txt l" style="white-space:normal">${esc((nameOf(x.t) || '').replace(/^Model: /, ''))}</td><td>${x.w[0] ? fmt.w(x.w[0], 2) : '<span class="muted">—</span>'}</td><td>${x.w[j] ? fmt.w(x.w[j], 2) : '<span class="muted">—</span>'}</td><td class="${cls(x.d[j])}"><b>${fmt.pp(x.d[j], 2)}</b></td></tr>`; }).join('')}
+        <tr class="tot"><td class="txt l" colspan="3">${rows.length} changed · ${same} unchanged</td><td>${fmt.w(rows.reduce((a, x) => a + x.w[0], 0), 2)}</td><td>${fmt.w(rows.reduce((a, x) => a + x.w[j], 0), 2)}</td><td>${fmt.w(H.sum[j].turnover, 2)} <span class="tiny muted">turnover</span></td></tr></table></div>`;
+    };
     const S = {
       glance: () => sec('Changes at a glance', runs.slice(1).map((r, k) => {
         const j = k + 1, s = H.sum[j], sl = HL.sum[j], b0 = runs[0];
         const list = st => H.rows.filter(x => x.st[j] === st);
-        const tk = (rows, f) => rows.length ? rows.map(f).join(', ') : '<span class="muted">none</span>';
         const kv = [['Holdings', `${s.n} vs ${H.sum[0].n}`], ['Holdings overlap', fmt.w(s.overlap, 1)], ['One-way turnover to switch', fmt.w(s.turnover, 1)], ['Look-through stock overlap', LT[0].length && LT[j].length ? fmt.w(sl.overlap, 1) : '—'],
-          ['Annualized return', isNum(r.sp.ann) && isNum(b0.sp.ann) ? `<span class="${cls(r.sp.ann - b0.sp.ann)}">${dP(r.sp.ann - b0.sp.ann)} pp</span>` : `<span class="${cls(r.sp.R - b0.sp.R)}">${dP(r.sp.R - b0.sp.R)} pp total</span>`], ['Volatility', `<span class="${cls(b0.sp.vol - r.sp.vol)}">${dP(r.sp.vol - b0.sp.vol)} pp</span>`], ['Sharpe ratio', `<span class="${cls(r.sp.sharpe - b0.sp.sharpe)}">${dX(r.sp.sharpe - b0.sp.sharpe)}</span>`], ['Max drawdown', `<span class="${cls(r.sp.mdd - b0.sp.mdd)}">${dP(r.sp.mdd - b0.sp.mdd)} pp</span>`],
+          [isNum(r.sp.ann) && isNum(b0.sp.ann) ? 'Annualized return' : 'Total return', isNum(r.sp.ann) && isNum(b0.sp.ann) ? `<span class="${cls(r.sp.ann - b0.sp.ann)}">${dP(r.sp.ann - b0.sp.ann)} pp</span>` : `<span class="${cls(r.sp.R - b0.sp.R)}">${dP(r.sp.R - b0.sp.R)} pp</span>`], ['Volatility', `<span class="${cls(b0.sp.vol - r.sp.vol)}">${dP(r.sp.vol - b0.sp.vol)} pp</span>`], ['Sharpe ratio', `<span class="${cls(r.sp.sharpe - b0.sp.sharpe)}">${dX(r.sp.sharpe - b0.sp.sharpe)}</span>`], ['Max drawdown', `<span class="${cls(r.sp.mdd - b0.sp.mdd)}">${dP(r.sp.mdd - b0.sp.mdd)} pp</span>`],
           ['Expense ratio', isNum(erOf(E[j])) && isNum(erOf(E[0])) ? `<span class="${cls(erOf(E[0]) - erOf(E[j]))}">${fmt.pp(erOf(E[j]) - erOf(E[0]), 3)} pp</span>` : '—'], ['Stocks / bonds', `${fmt.w((E[j].asset.Stocks || 0) * 100, 0)} / ${fmt.w((E[j].asset.Bonds || 0) * 100, 0)} vs ${fmt.w((E[0].asset.Stocks || 0) * 100, 0)} / ${fmt.w((E[0].asset.Bonds || 0) * 100, 0)}`]];
         const fee = x => +x.m.fee ? (+x.m.fee).toFixed(2) + '%' : 'none';
         const feeNote = fee(r) !== fee(b0) ? `<p class="small" style="margin:6px 0;padding:6px 10px;background:#FFF6DB;border-left:3px solid ${A};border-radius:4px">⚠ Advisory fee differs: ${esc(fee(r))} here vs ${esc(fee(b0))} on ${esc(b0.m.name)}. The return differences below include that fee gap, not just the holdings change.</p>` : '';
         return `<h3 style="margin:10px 0 6px">${dot(col[j])}${esc(r.m.name)} <span class="muted small">vs ${esc(b0.m.name)}</span></h3>${feeNote}<div class="kv">${kv.map(([a, v]) => `<div>${a}<b>${v}</b></div>`).join('')}</div>
-          <table class="t small" style="margin-top:8px"><tr><td class="txt l" style="width:110px"><span class="badge b-NEW">Added</span></td><td class="txt l" style="white-space:normal">${tk(list('ADDED'), x => `<b>${esc(x.t)}</b> ${fmt.w(x.w[j], 2)}`)}</td></tr>
-          <tr><td class="txt l"><span class="badge b-EXIT">Removed</span></td><td class="txt l" style="white-space:normal">${tk(list('REMOVED'), x => `<b>${esc(x.t)}</b> (was ${fmt.w(x.w[0], 2)})`)}</td></tr>
-          <tr><td class="txt l"><span class="badge b-ADD">Increased</span></td><td class="txt l" style="white-space:normal">${tk(list('UP'), x => `<b>${esc(x.t)}</b> ${fmt.w(x.w[0], 2)} → ${fmt.w(x.w[j], 2)}`)}</td></tr>
-          <tr><td class="txt l"><span class="badge b-TRIM">Decreased</span></td><td class="txt l" style="white-space:normal">${tk(list('DOWN'), x => `<b>${esc(x.t)}</b> ${fmt.w(x.w[0], 2)} → ${fmt.w(x.w[j], 2)}`)}</td></tr></table>`;
+          ${changeTable(j)}`;
       }).join(''), 'Return and risk differences are back-tested over the report period. Overlap = sum of the smaller weight of each holding in both models; turnover = half the sum of all weight changes.'),
       stats: () => sec('Key statistics', grid([
         ['Total return', runs.map(r => r.sp.R), R.sb.R, P, dP, 1], ['Annualized return', runs.map(r => r.sp.ann), R.sb.ann, P, dP, 1], ['Volatility', runs.map(r => r.sp.vol), R.sb.vol, Pu, dP, -1],

@@ -373,3 +373,5 @@ table.est input[type=checkbox],.esbar2 input[type=checkbox]{width:16px;height:16
 .esord{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px;border-bottom:1px solid var(--line);font-size:13px}
 .esord .tkb{margin-left:2px}
 table.est td.esn{max-width:260px;overflow:hidden;text-overflow:ellipsis}@media (max-width:640px){table.est td.esn{max-width:130px}}
+
+.report table.cmpchg td,.report table.cmpchg th{border:1px solid #D5DAE1;padding:6px 9px}.report table.cmpchg{border-collapse:collapse;width:100%}.report table.cmpchg th{background:#EEF1F5}
