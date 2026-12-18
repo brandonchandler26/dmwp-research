@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-18T01:40:56.250Z",
+ "savedAt": "2026-12-18T02:21:43.433Z",
  "models": [
   {
    "id": "m1",
@@ -2557,7 +2557,91 @@
     }
    ],
    "notes": "",
-   "u": 1797558051783
+   "u": 1797560499265,
+   "initial": 10000,
+   "fee": 1,
+   "feeFreq": "D",
+   "feeAccrue": false,
+   "log": [
+    {
+     "at": "2026-12-18T02:21:39.264Z",
+     "note": "",
+     "changes": [
+      "Advisory fee: — → 1",
+      "Fee collection: — → D",
+      "Accrue unbilled fee: — → false"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 11.5,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 11.5
+      },
+      {
+       "t": "SCHG",
+       "w": 12
+      },
+      {
+       "t": "QQQ",
+       "w": 12
+      },
+      {
+       "t": "FNDF",
+       "w": 11,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 5,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 6
+      },
+      {
+       "t": "IMCG",
+       "w": 6
+      },
+      {
+       "t": "WINN",
+       "w": 4,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      },
+      {
+       "t": "BAI",
+       "w": 3,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      },
+      {
+       "t": "IHAK",
+       "w": 1.5
+      }
+     ]
+    }
+   ]
   }
  ],
  "watchlists": [
