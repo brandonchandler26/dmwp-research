@@ -63,7 +63,15 @@ async function freshData() {
 function setupSearch() {
   const inp = $('#gsearch'), dd = $('#gdd');
   let rows = [], sel = 0;   // rows: {k:'t', t} ticker · {k:'d', e} data/page · {k:'a', q} ask Jeeves
-  const pick = t => { inp.value = ''; dd.classList.add('hide'); if (looksCusip(t)) return nav('#/bonds/' + t); const tp = typeOf(t); nav((tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t)); };
+  // ETFs and mutual funds open the fund page (Chart is one tap from there); everything else opens the chart.
+  // typeOf() guesses ETF for any ticker it hasn't seen, so a stock typed for the first time would land on the fund
+  // page: look the type up first (on-demand file, screener snapshot, live profile) when the meta file lacks it.
+  const pick = async t => {
+    inp.value = ''; dd.classList.add('hide'); if (looksCusip(t)) return nav('#/bonds/' + t);
+    if (!t.startsWith('^') && !t.startsWith('@') && !(D.meta[t] && D.meta[t].type)) await metaFill([t]).catch(() => 0);
+    const tp = (D.meta[t] && D.meta[t].type) || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : '');
+    nav((tp === 'ETF' || tp === 'MUTUALFUND' ? '#/funds/' : '#/chart/') + encodeURIComponent(t));
+  };
   const open = r => { if (!r) return; inp.value = ''; dd.classList.add('hide'); inp.blur(); if (r.k === 't') pick(r.t); else if (r.k === 'd') findGo(r.e); else findAsk(r.q); };
   const tkRow = (t, nm) => `<div data-i="${rows.push({ k: 't', t }) - 1}"><b>${esc(t)}</b><span class="muted small">${esc(nm || '')}</span></div>`;
   const wire = () => { $$('div[data-i]', dd).forEach(d => { d.onmousedown = e => { e.preventDefault(); open(rows[+d.dataset.i]); }; d.classList.toggle('on', +d.dataset.i === sel); }); };
