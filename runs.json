@@ -309,7 +309,7 @@
  },
  {
   "date": "2026-12-17",
-  "at": "2026-12-17T23:38:37Z",
+  "at": "2026-12-18T01:17:01Z",
   "parts": [
    "intraday",
    "research",
@@ -326,7 +326,7 @@
    "raw"
   ],
   "log": {
-   "intraday": "14097 bars",
+   "intraday": "0 bars",
    "research": "37 stocks",
    "estimates": "283 rows",
    "funds": "103 funds",
@@ -335,9 +335,9 @@
    "putcall": "273 days",
    "etf_flows": "506 rows",
    "market": "746 stocks from 5 bulk files",
-   "surprises": "7580 reports",
+   "surprises": "7526 reports",
    "revisions": "41111 rows",
-   "sector_pe": "16060 rows",
+   "sector_pe": "16038 rows",
    "raw": "8 files"
   }
  }
