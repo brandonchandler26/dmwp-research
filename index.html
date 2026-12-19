@@ -1450,12 +1450,15 @@ function periodStart(dates, p, end) {
 function periodFull(dates, p, end) { const e = end ?? dates.length - 1; if (p === 'max') return true; if (typeof p === 'number') return e - p >= 0; const k = /^([my])(\d+)$/.exec(p || ''); if (k) return dates[0] <= _shiftD(dates[e], k[1] === 'm' ? +k[2] : +k[2] * 12); if (p === 'ytd') return dates[0] <= (+dates[e].slice(0, 4) - 1) + '-12-31'; return true; }
 /* Aligns adjusted-close series on a common calendar, starting where every holding has a price.
    proxies: {TICKER: PROXY} — before a holding's first trading day its returns come from the proxy
-   (the proxy's price path is rescaled so the two series join on the holding's first day). */
-async function alignSeries(tickers, proxies = {}) {
+   (the proxy's price path is rescaled so the two series join on the holding's first day).
+   opts.gross: Set of "@Model" tickers to load WITHOUT that model's advisory fee (benchmarks, see benchGross);
+   opts.grossAll: every "@Model" ticker without its fee (used inside a benchmark model, so its sleeves are gross too). */
+async function alignSeries(tickers, proxies = {}, opts = {}) {
   const ser = {}; const missing = []; const spliced = [];
+  const isGross = t => String(t).startsWith('@') && (opts.grossAll || (opts.gross && opts.gross.has(String(t).toUpperCase())));
   for (const t of tickers) {
     if (t === 'CASH') continue;
-    const s = await prices(t);
+    const s = isGross(t) ? await modelSeries(t, true) : await prices(t);
     if (!s || !s.ac.length) { missing.push(t); continue; }
     const p = proxies[t] && proxies[t] !== t ? await prices(proxies[t]) : null;
     if (p && p.d[0] < s.d[0]) {
@@ -1569,16 +1572,26 @@ function scheduleOf(m) {
   return [{ from: '0000', tg: tgOf(m.holdings) }];
 }
 const tickersOf = m => [...new Set([...(m.holdings || []), ...((m.versions || []).flatMap(v => v.holdings))].map(h => h.t).filter(Boolean))];
-/* A saved model used as a holding or benchmark ("@Model name") becomes a synthetic price series */
+/* A saved model used as a holding or benchmark ("@Model name") becomes a synthetic price series.
+   As a holding (sleeve) it is net of its own advisory fee, as before. gross = true leaves the fee out: a model used
+   as a BENCHMARK is never charged an advisory fee (the reports say "no advisory fee"), whatever fee the model itself
+   carries. Dec 2026 audit: the Equity benchmark model's 1% fee was being taken off the benchmark's return. */
 const MODEL_STACK = new Set();
 function modelByRef(ref) { const n = String(ref).replace(/^@/, '').trim().toLowerCase(); return WS.models.find(m => m.name.toLowerCase() === n || m.id.toLowerCase() === n); }
-async function modelSeries(ref) {
+/* which benchmark tickers are models to run without a fee: every "@Model" in the benchmark, unless the same model is
+   also held as a sleeve by one of the models being measured (one price series can't be both; the sleeve wins) */
+function benchGross(bench, models) {
+  const held = new Set(models.flatMap(tickersOf).map(t => String(t).toUpperCase()));
+  return new Set(bench.map(b => String(b.t).toUpperCase()).filter(t => t.startsWith('@') && !held.has(t)));
+}
+async function modelSeries(ref, gross = false) {
   const m = modelByRef(ref); if (!m || MODEL_STACK.has(m.id)) return null;
   MODEL_STACK.add(m.id);
   try {
-    const al = await alignSeries(tickersOf(m), proxiesOf([m]));
+    const al = await alignSeries(tickersOf(m), proxiesOf([m]), gross ? { grossAll: true } : {});
     if (al.dates.length < 2) return null;
-    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee, m.feeFreq, m.feeAccrue);
+    const raw = backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q');
+    const bt = gross ? raw : applyFee(raw, m.fee, m.feeFreq, m.feeAccrue);
     const ac = bt.val.map(v => v * 100);
     return { t: ref, d: bt.dates, o: ac, h: ac, l: ac, c: ac, ac, v: ac.map(() => 0), src: 'model', _prep: true };
   } finally { MODEL_STACK.delete(m.id); }
@@ -1632,7 +1645,7 @@ async function runModel(model, period, toDate) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf([model]));
+  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   // one continuous run from the earliest common date, then the requested window is cut out of it
@@ -1658,7 +1671,7 @@ async function runModel(model, period, toDate) {
 async function runModels(models, period, benchStr) {
   const bench = parseBlend(benchStr || (models[0] && models[0].benchmark) || 'SPY');
   const all = [...new Set([...models.flatMap(tickersOf), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models));
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
   if (al.dates.length < 3) return { error: 'Not enough common price history yet for these models.', al };
   const i1 = al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
@@ -1975,7 +1988,7 @@ async function factorProfile(bt) {
 async function runSet(models, benchStr, period) {
   const bench = parseBlend(benchStr || 'SPY');
   const all = [...new Set([...models.flatMap(m => tickersOf(m)), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models));
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const { rf, src } = await riskFree(al, i0, i1);
@@ -3706,7 +3719,7 @@ async function reportAboutHTML(tickers, o = {}) {
     + (o.bench ? P('Benchmark', esc(o.bench)) : '')
     + (o.fee ? P('Advisory fee', esc(o.fee)) : '')
     + (o.standins ? P('Stand-in funds', esc(o.standins)) : '')
-    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks remove adjusted-price "distributions" that the fund\'s own price and payment records do not support.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
+    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks correct the adjusted prices: a distribution the vendor put on the wrong day is moved to the day the price fell, one the price and payment records do not support is removed, a payout recorded twice is counted once, and mutual funds sourced from Tiingo are rebuilt from NAV plus their recorded distributions.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
 }
 async function dataSourcesNote(tickers, withHoldings = true) {
   const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
@@ -3895,7 +3908,7 @@ async function vReport(id) {
     const srcNote = cfg.on.disc ? await dataSourcesNote([...allTickersDeep(m), ...r.bench.map(b => b.t)]) : '';
     const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
-      bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
+      bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
       fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
@@ -5447,7 +5460,7 @@ async function verRun(m, holdings, startDay) {
 }
 async function verBench(m) {
   const bl = parseBlend(m.benchmark || 'SPY'); if (!bl.length) return null;
-  const al = await alignSeries(bl.map(b => b.t)); if (al.dates.length < 2) return null;
+  const al = await alignSeries(bl.map(b => b.t), {}, { gross: benchGross(bl, []) }); if (al.dates.length < 2) return null;   // a model benchmark carries no advisory fee
   const bg = {}; bl.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bt = backtest(bg, al, 0, al.dates.length - 1, 'M'); return { dates: bt.dates, val: bt.val };
 }
@@ -5686,7 +5699,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   const bName = R.bench.map(b => b.t + (R.bench.length > 1 ? ' ' + b.w : '')).join(', ');
   // what the benchmark actually is (a model reference like "@Equity benchmark" is spelled out with its holdings)
   const bModel = R.bench.length === 1 && String(R.bench[0].t).startsWith('@') ? modelByRef(R.bench[0].t) : null;
-  const bDesc = bModel ? `${bModel.name} (a model: ${(bModel.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')}; rebalanced ${({ M: 'monthly', Q: 'quarterly', A: 'annually', N: 'never' })[bModel.rebalance || 'Q']}, no advisory fee)` : R.bench.map(b => `${b.t}${R.bench.length > 1 ? ' ' + b.w + '%' : ''}`).join(', ') + (R.bench.length > 1 ? ' (rebalanced monthly, no advisory fee)' : ' (no advisory fee)');
+  const bDesc = bModel ? `${bModel.name} (a model: ${(bModel.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')}; rebalanced ${({ M: 'monthly', Q: 'quarterly', A: 'annually', N: 'never' })[bModel.rebalance || 'Q']}, no advisory fee${+bModel.fee ? `: the ${(+bModel.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''})` : R.bench.map(b => `${b.t}${R.bench.length > 1 ? ' ' + b.w + '%' : ''}`).join(', ') + (R.bench.length > 1 ? ' (rebalanced monthly, no advisory fee)' : ' (no advisory fee)');
   const bHold = bModel ? (bModel.holdings || []).filter(h => +h.w > 0).length : R.bench.length, bReb = bModel ? ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[bModel.rebalance || 'Q'] : R.bench.length > 1 ? 'Monthly' : '—';
   const yrsWin = (Date.parse(R.bb.dates[R.bb.dates.length - 1]) - Date.parse(R.bb.dates[0])) / 864e5 / 365.25;
   const FEE_TXT = { D: 'daily accrual', M: 'monthly in arrears', Q: 'quarterly in arrears', QA: 'quarterly in advance', A: 'annually in arrears' };
@@ -12182,7 +12195,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "f61c7855be";
+const BUILD = "ce52b655df";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

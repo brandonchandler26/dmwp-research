@@ -1105,7 +1105,7 @@ async function reportAboutHTML(tickers, o = {}) {
     + (o.bench ? P('Benchmark', esc(o.bench)) : '')
     + (o.fee ? P('Advisory fee', esc(o.fee)) : '')
     + (o.standins ? P('Stand-in funds', esc(o.standins)) : '')
-    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks remove adjusted-price "distributions" that the fund\'s own price and payment records do not support.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
+    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks correct the adjusted prices: a distribution the vendor put on the wrong day is moved to the day the price fell, one the price and payment records do not support is removed, a payout recorded twice is counted once, and mutual funds sourced from Tiingo are rebuilt from NAV plus their recorded distributions.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
 }
 async function dataSourcesNote(tickers, withHoldings = true) {
   const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
@@ -1294,7 +1294,7 @@ async function vReport(id) {
     const srcNote = cfg.on.disc ? await dataSourcesNote([...allTickersDeep(m), ...r.bench.map(b => b.t)]) : '';
     const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
-      bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
+      bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
       fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);

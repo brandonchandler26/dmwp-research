@@ -109,7 +109,7 @@ async function verRun(m, holdings, startDay) {
 }
 async function verBench(m) {
   const bl = parseBlend(m.benchmark || 'SPY'); if (!bl.length) return null;
-  const al = await alignSeries(bl.map(b => b.t)); if (al.dates.length < 2) return null;
+  const al = await alignSeries(bl.map(b => b.t), {}, { gross: benchGross(bl, []) }); if (al.dates.length < 2) return null;   // a model benchmark carries no advisory fee
   const bg = {}; bl.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
   const bt = backtest(bg, al, 0, al.dates.length - 1, 'M'); return { dates: bt.dates, val: bt.val };
 }

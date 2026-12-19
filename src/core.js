@@ -962,12 +962,15 @@ function periodStart(dates, p, end) {
 function periodFull(dates, p, end) { const e = end ?? dates.length - 1; if (p === 'max') return true; if (typeof p === 'number') return e - p >= 0; const k = /^([my])(\d+)$/.exec(p || ''); if (k) return dates[0] <= _shiftD(dates[e], k[1] === 'm' ? +k[2] : +k[2] * 12); if (p === 'ytd') return dates[0] <= (+dates[e].slice(0, 4) - 1) + '-12-31'; return true; }
 /* Aligns adjusted-close series on a common calendar, starting where every holding has a price.
    proxies: {TICKER: PROXY} — before a holding's first trading day its returns come from the proxy
-   (the proxy's price path is rescaled so the two series join on the holding's first day). */
-async function alignSeries(tickers, proxies = {}) {
+   (the proxy's price path is rescaled so the two series join on the holding's first day).
+   opts.gross: Set of "@Model" tickers to load WITHOUT that model's advisory fee (benchmarks, see benchGross);
+   opts.grossAll: every "@Model" ticker without its fee (used inside a benchmark model, so its sleeves are gross too). */
+async function alignSeries(tickers, proxies = {}, opts = {}) {
   const ser = {}; const missing = []; const spliced = [];
+  const isGross = t => String(t).startsWith('@') && (opts.grossAll || (opts.gross && opts.gross.has(String(t).toUpperCase())));
   for (const t of tickers) {
     if (t === 'CASH') continue;
-    const s = await prices(t);
+    const s = isGross(t) ? await modelSeries(t, true) : await prices(t);
     if (!s || !s.ac.length) { missing.push(t); continue; }
     const p = proxies[t] && proxies[t] !== t ? await prices(proxies[t]) : null;
     if (p && p.d[0] < s.d[0]) {
@@ -1081,16 +1084,26 @@ function scheduleOf(m) {
   return [{ from: '0000', tg: tgOf(m.holdings) }];
 }
 const tickersOf = m => [...new Set([...(m.holdings || []), ...((m.versions || []).flatMap(v => v.holdings))].map(h => h.t).filter(Boolean))];
-/* A saved model used as a holding or benchmark ("@Model name") becomes a synthetic price series */
+/* A saved model used as a holding or benchmark ("@Model name") becomes a synthetic price series.
+   As a holding (sleeve) it is net of its own advisory fee, as before. gross = true leaves the fee out: a model used
+   as a BENCHMARK is never charged an advisory fee (the reports say "no advisory fee"), whatever fee the model itself
+   carries. Dec 2026 audit: the Equity benchmark model's 1% fee was being taken off the benchmark's return. */
 const MODEL_STACK = new Set();
 function modelByRef(ref) { const n = String(ref).replace(/^@/, '').trim().toLowerCase(); return WS.models.find(m => m.name.toLowerCase() === n || m.id.toLowerCase() === n); }
-async function modelSeries(ref) {
+/* which benchmark tickers are models to run without a fee: every "@Model" in the benchmark, unless the same model is
+   also held as a sleeve by one of the models being measured (one price series can't be both; the sleeve wins) */
+function benchGross(bench, models) {
+  const held = new Set(models.flatMap(tickersOf).map(t => String(t).toUpperCase()));
+  return new Set(bench.map(b => String(b.t).toUpperCase()).filter(t => t.startsWith('@') && !held.has(t)));
+}
+async function modelSeries(ref, gross = false) {
   const m = modelByRef(ref); if (!m || MODEL_STACK.has(m.id)) return null;
   MODEL_STACK.add(m.id);
   try {
-    const al = await alignSeries(tickersOf(m), proxiesOf([m]));
+    const al = await alignSeries(tickersOf(m), proxiesOf([m]), gross ? { grossAll: true } : {});
     if (al.dates.length < 2) return null;
-    const bt = applyFee(backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q'), m.fee, m.feeFreq, m.feeAccrue);
+    const raw = backtest(scheduleOf(m), al, 0, al.dates.length - 1, m.rebalance || 'Q');
+    const bt = gross ? raw : applyFee(raw, m.fee, m.feeFreq, m.feeAccrue);
     const ac = bt.val.map(v => v * 100);
     return { t: ref, d: bt.dates, o: ac, h: ac, l: ac, c: ac, ac, v: ac.map(() => 0), src: 'model', _prep: true };
   } finally { MODEL_STACK.delete(m.id); }
@@ -1144,7 +1157,7 @@ async function runModel(model, period, toDate) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf([model]));
+  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   // one continuous run from the earliest common date, then the requested window is cut out of it
@@ -1170,7 +1183,7 @@ async function runModel(model, period, toDate) {
 async function runModels(models, period, benchStr) {
   const bench = parseBlend(benchStr || (models[0] && models[0].benchmark) || 'SPY');
   const all = [...new Set([...models.flatMap(tickersOf), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models));
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
   if (al.dates.length < 3) return { error: 'Not enough common price history yet for these models.', al };
   const i1 = al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
@@ -1487,7 +1500,7 @@ async function factorProfile(bt) {
 async function runSet(models, benchStr, period) {
   const bench = parseBlend(benchStr || 'SPY');
   const all = [...new Set([...models.flatMap(m => tickersOf(m)), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models));
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const { rf, src } = await riskFree(al, i0, i1);

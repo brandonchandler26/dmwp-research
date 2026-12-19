@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})(),document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear,syncComposites,compositeFlatten,compositeBench};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear,syncComposites,compositeFlatten,compositeBench,runModels};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -154,4 +154,18 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     ok(c.versions.length===2&&c.versions[0].holdings.find(h=>h.t==='SCHD').w===30,'dated allocation history carried into the composite');
     ok(ctx.API.syncComposites().length===0,'stable: a second sync changes nothing');
     W.models.splice(W.models.indexOf(eq),4); }
+  // ---- Dec 2026 audit, C1: a model used as a benchmark is run WITHOUT its own advisory fee ----
+  { const W=ctx.API.getWS();
+    const bm={id:'bmfee01',name:'Bench With Fee',holdings:[{t:'SPY',w:100}],benchmark:'SPY',rebalance:'Q',fee:1,feeFreq:'QA'}; W.models.push(bm);
+    const m={holdings:[{t:'VOO',w:100}],rebalance:'Q'};
+    const a=await runModel({...m,benchmark:'@Bench With Fee'},'max'), b=await runModel({...m,benchmark:'SPY'},'max');
+    ok(Math.abs(a.sb.R-b.sb.R)<1e-9,`model benchmark carries no advisory fee (${(a.sb.R*100).toFixed(3)} vs SPY ${(b.sb.R*100).toFixed(3)})`);
+    const sl=await runModel({holdings:[{t:'@Bench With Fee',w:100}],benchmark:'SPY',rebalance:'Q'},'max');
+    ok(sl.sp.R<b.sb.R-1e-6,'the same model held as a sleeve is still net of its fee');
+    const R=await ctx.API.runModels([{id:'x1',name:'X1',...m},{id:'x2',name:'X2',...m}],'max','@Bench With Fee');
+    ok(Math.abs(R.sb.R-b.sb.R)<1e-9,'comparison report: model benchmark carries no fee');
+    const outer={id:'bmfee02',name:'Bench Outer',holdings:[{t:'@Bench With Fee',w:100}],benchmark:'SPY',rebalance:'Q',fee:0.5,feeFreq:'D'}; W.models.push(outer);
+    const n=await runModel({...m,benchmark:'@Bench Outer'},'max');
+    ok(Math.abs(n.sb.R-b.sb.R)<1e-9,'sleeves inside a benchmark model are fee-free too');
+    W.models.splice(W.models.indexOf(bm),1); W.models.splice(W.models.indexOf(outer),1); }
 })();
