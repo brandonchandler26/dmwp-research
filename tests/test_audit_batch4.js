@@ -13,3 +13,8 @@ ok(Math.abs(p.vol-truth)<0.01 && p.freq==='quarterly', `H7: quarterly-valued ass
 // an ordinary daily series keeps daily statistics
 const al2={dates:days.slice(0,300),px:{A:days.slice(0,300).map((_,i)=>100*Math.exp(0.01*Math.sin(i)))}};
 const p2=X.perfStats(X.backtest({A:1},al2,0,299,'N'),null,0); ok(p2.freq==='daily','ordinary funds keep daily risk statistics');
+// NQ 100/0 3Y, Dec 2026: Summary (trailing) annualized over exactly 3 years, Risk over 3.003 calendar years, so the two
+// pages disagreed in the second decimal. A window within 4 days of whole years is annualized over the whole years.
+{const d3=days.filter(x=>x>='2022-12-30'&&x<='2025-12-31'), px=d3.map((_,i)=>100*Math.pow(1.5,i/(d3.length-1)));
+ const p3=X.perfStats(X.backtest({A:1},{dates:d3,px:{A:px}},0,d3.length-1,'N'),null,0), want=Math.pow(1.5,1/3)-1;
+ ok(Math.abs(p3.ann-want)<1e-9, `3-year window annualized over 3 years: ${(p3.ann*100).toFixed(4)}% vs ${(want*100).toFixed(4)}%`);}

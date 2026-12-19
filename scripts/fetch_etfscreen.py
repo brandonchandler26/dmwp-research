@@ -110,12 +110,16 @@ def fix_steps(t, out, rows, start):
 ADJFIX, MKT_RET = {}, {}
 
 
-def stored(t, start):
+def stored(t, start, covers=None):
     """The robot's own price file, already corrected (common.repair_adjusted and friends), as [(date, adjusted close)]
     from `start`. Dec 2026 audit H5: the screener kept its own uncorrected FMP copy, so BAI showed +49% here and +17% on
-    every other page. None when there is no file or it doesn't reach back to `start`."""
+    every other page. None when there is no file or it doesn't reach back to `start` — unless it reaches back as far as
+    the FMP history does (`covers`, FMP's first date): a fund younger than the window (BAI, Oct 2024) still uses the
+    corrected file. Dec 2026 audit: that case fell through to FMP's raw series and BAI showed +49% YTD again."""
     s = load_json(DATA / "prices" / f"{safe_name(t)}.json", None)
-    if not s or not s.get("d") or s["d"][0] > start:
+    if not s or not s.get("d"):
+        return None
+    if s["d"][0] > start and not (covers and s["d"][0] <= (dt.date.fromisoformat(covers) + dt.timedelta(days=7)).isoformat()):
         return None
     return [(d, a) for d, a in zip(s["d"], s["ac"]) if d >= start and a and a > 0]
 
@@ -125,7 +129,7 @@ def history(t, years=11):
     rows = fmp.get("historical-price-eod/dividend-adjusted", symbol=t, **{"from": start}) or []
     out = sorted((r["date"][:10], float(r["adjClose"])) for r in rows if r.get("date") and num(r.get("adjClose")))
     out = [x for x in out if x[1] > 0]
-    mine = stored(t, start)
+    mine = stored(t, start, out[0][0] if out else None)
     if mine and len(mine) > 1:
         # corrected history from the price file; FMP's newer days (if the file is a day behind) are chained onto it
         last, A = mine[-1][0], dict(out)
@@ -714,6 +718,10 @@ def full():
                    "lbp": ctx["style"]["lbp"] if ctx["style"] else None, "mbp": ctx["style"]["mbp"] if ctx["style"] else None},
            "rows": [[rnd(k, o.get(k)) for k in FULL_COLS] for o in sorted(rows, key=lambda o: -(o.get("aum") or 0))]}
     save_json(OUT / "etf_screen.json", out)
+    # the daily file gets the same numbers, so the two never disagree over a weekend (Dec 2026 audit: etf_perf.json
+    # kept Thursday's returns while etf_screen.json had Friday's)
+    save_json(OUT / "etf_perf.json", {"at": now_iso(), "src": "FMP", "cols": PERF_COLS,
+                                      "rows": [[rnd(k, o.get(k)) for k in PERF_COLS] for o in rows if o.get("asOf")]})
     update_status("etfscreen", {"ok": True, "mode": "full", "n": len(rows), "secs": round(time.time() - t0), "adjfix": ADJFIX})
     print(f"etf_screen.json: {len(rows)} funds, {time.time() - t0:.0f}s")
 

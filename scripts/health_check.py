@@ -124,6 +124,11 @@ def main():
         except Exception:  # noqa
             problems.append("config/workspace.json is unreadable — restore from its GitHub history or the app's version list")
 
+    ds = load_json(DATA / "status" / "distributions.json", None)
+    if ds and ds.get("ok") is False:
+        problems.append(f"Capital-gain feeds returned nothing in distribution season (Yahoo {ds.get('yahooRows', 0)} rows, "
+                        f"iShares table {ds.get('isharesRows', 0)}); {ds.get('estimated', 0)} payouts shown as estimates from prices")
+
     ok = not problems
     prev = load_json(DATA / "status" / "health.json", {}) or {}
     same = prev.get("problems") == problems

@@ -148,3 +148,52 @@ def test_h2_inverse_fund_payout_kept_with_beta():
     s = {"d": d, "c": c, "ac": ac}
     out, notes = common.repair_adjusted(s, [], m)
     assert abs(out["ac"][60] / out["ac"][59] - 1.02) < 1e-6, notes
+
+
+def _ewy_like(tmp, last="2026-12-18"):
+    # EWY, Dec 2026 (price file after correction): close 139.47 on Dec 14, ex-date Dec 15; adjustment factor 0.8847
+    # before, 1.0 after = a $16.08 payout. FMP's dividend list has only the $5.981802 income part.
+    import json, datetime as dt
+    (tmp / "prices").mkdir(); (tmp / "actions").mkdir()
+    d = ["2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"]
+    c = [142.39, 139.47, 119.32, 123.53]
+    f = 1 - 16.081677 / 139.47
+    (tmp / "prices" / "ZEWY.json").write_text(json.dumps({"d": d, "c": c, "ac": [c[0] * f, c[1] * f, c[2], c[3]]}))
+    (tmp / "actions" / "ZEWY.json").write_text(json.dumps({"divs": [["2026-12-15", 5.9818, "2026-12-18", "2026-12-15", "", 5.9818]]}))
+
+
+def test_missing_capital_gain_found_from_prices_and_fund_company_page(tmp_path, monkeypatch):
+    # Every data/distributions file was empty, so EWY's $10.10 short-term gain (iShares: $16.081677 = $5.981802 income
+    # + $10.099875 short-term) appeared nowhere and the fund page said "no capital-gain distributions on record".
+    import fetch_distributions as fd, datetime as dt
+    monkeypatch.setattr(fd, "DATA", tmp_path)
+    class D(dt.date):
+        @classmethod
+        def today(cls): return dt.date(2026, 12, 19)
+    monkeypatch.setattr(fd.dt, "date", D)
+    _ewy_like(tmp_path)
+    g = fd.price_gaps("ZEWY")
+    assert len(g) == 1 and g[0][0] == "2026-12-15" and abs(g[0][1] - 10.099875) < 0.001
+    page = ('<tr><td>Dec 15, 2026</td><td>Dec 15, 2026</td><td>Dec 18, 2026</td><td>$16.081677</td><td>$5.981802</td>'
+            '<td>$10.099875</td><td>$0.000000</td><td>$0.000000</td></tr><tr><td>Dec 16, 2025</td><td>Dec 16, 2025</td>'
+            '<td>Dec 19, 2025</td><td>$2.037070</td><td>$9.000000</td><td>$0</td><td>$0</td><td>$0</td></tr>')
+    I = fd.parse_issuer_dists(page)
+    assert I == [("2026-12-15", "2026-12-18", 16.081677, 5.981802, 10.099875, 0.0)]     # the row that doesn't add up is dropped
+    rows = fd.add_gaps("ZEWY", {}, g, I)
+    assert rows["2026-12-15"][1:4] == [10.099875, 10.099875, 0.0] and rows["2026-12-15"][6] == "fund company page"
+    est = fd.add_gaps("ZEWY", {}, g, [])
+    assert est["2026-12-15"][6].startswith("estimated") and est["2026-12-15"][2] is None
+    # a later confirmation replaces the estimate
+    assert fd.add_gaps("ZEWY", est, g, I)["2026-12-15"][6] == "fund company page"
+
+
+def test_screener_uses_corrected_file_for_young_funds(tmp_path, monkeypatch):
+    # BAI (launched Oct 2024) is younger than the 11-year window, so the screener ignored its corrected price file and
+    # showed FMP's raw +49% YTD while every other page showed +17%.
+    import json, fetch_etfscreen as fe
+    monkeypatch.setattr(fe, "DATA", tmp_path); (tmp_path / "prices").mkdir()
+    (tmp_path / "prices" / "ZBAI.json").write_text(json.dumps({"d": ["2024-10-22", "2025-12-31", "2026-12-18"], "ac": [25.0, 30.0, 35.13]}))
+    fmp_rows = [{"date": "2024-10-22", "adjClose": 25.0}, {"date": "2025-12-31", "adjClose": 24.0}, {"date": "2026-12-18", "adjClose": 35.13}]
+    monkeypatch.setattr(fe.fmp, "get", lambda *a, **k: fmp_rows)
+    h = fe.history("ZBAI")
+    assert dict(h)["2025-12-31"] == 30.0
