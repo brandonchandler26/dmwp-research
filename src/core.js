@@ -1174,7 +1174,10 @@ function perfStats(bt, bb, rfAnn) {
   // a window of 365+ calendar days is at least one year (Dec 2026 audit H9: an exact 1Y window is 365 days = 0.9993 of
   // 365.25, and used to print "n/a (under 1 yr)")
   const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days >= 365 ? Math.max(1, days / 365.25) : days / 365.25;
-  const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yrs) - 1 : null;
+  // a standard window (3Y, 5Y...) spans a few days more or less than whole years; annualize it over the whole number,
+  // exactly as the trailing-return tables do, so the same period reads the same on every tab
+  const yN = Math.abs(yrs - Math.round(yrs)) * 365.25 <= 4 && Math.round(yrs) >= 1 ? Math.round(yrs) : yrs;
+  const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yN) - 1 : null;
   // Dec 2026 audit H7: a custom asset valued monthly or quarterly is filled in day by day along a smooth curve, so its
   // daily returns hide nearly all of its swings (13.4% a year became 1.97%). When a run holds one, risk figures come from
   // monthly returns instead of daily ones; s.freq says which.
