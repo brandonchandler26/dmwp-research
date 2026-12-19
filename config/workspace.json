@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-19T02:22:57.086Z",
+ "savedAt": "2026-12-19T02:53:43.583Z",
  "models": [
   {
    "id": "m1",
@@ -2485,7 +2485,7 @@
   {
    "id": "h6hjxr1",
    "name": "NQ 100/0 (12/18/26 change)",
-   "benchmark": "SPY 100",
+   "benchmark": "@Equity benchmark",
    "rebalance": "A",
    "holdings": [
     {
@@ -2557,12 +2557,89 @@
     }
    ],
    "notes": "",
-   "u": 1797560499265,
+   "u": 1797648819151,
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-19T02:53:39.150Z",
+     "note": "",
+     "changes": [
+      "Benchmark: SPY 100 → @Equity benchmark",
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 11.5,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 11.5
+      },
+      {
+       "t": "SCHG",
+       "w": 12
+      },
+      {
+       "t": "QQQ",
+       "w": 12
+      },
+      {
+       "t": "FNDF",
+       "w": 11,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 5,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 6
+      },
+      {
+       "t": "IMCG",
+       "w": 6
+      },
+      {
+       "t": "WINN",
+       "w": 4,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      },
+      {
+       "t": "BAI",
+       "w": 3,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      },
+      {
+       "t": "IHAK",
+       "w": 1.5
+      }
+     ]
+    },
     {
      "at": "2026-12-18T02:21:39.264Z",
      "note": "",
