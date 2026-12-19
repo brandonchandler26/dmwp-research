@@ -379,7 +379,7 @@ async function cmpLive(box, sel) {
       <div id="wiBody" style="${WI.on ? '' : 'display:none'};margin-top:8px"><div class="row" style="align-items:flex-end"><label class="small muted">Start from<br><select class="in" id="wiFrom">${modelsSorted().filter(m => m.holdings.length).map(m => `<option value="${m.id}" ${m.id === WI.from ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
         <button class="btn sm" id="wiReset">Reset to start model</button><button class="btn sm pri" id="wiSave">Save as new model</button></div>
         <div id="wiEd" style="margin-top:8px"></div><p class="tiny muted" style="margin:6px 0 0">Change weights, add or remove tickers: every section below updates about a second after you stop typing. The what-if uses the start model's benchmark, rebalancing and fee. Nothing is saved to your models until you tap Save as new model.</p></div></div>
-    <div class="card"><div class="row between" style="align-items:flex-end"><h2 style="margin:0">Side by side</h2><div class="row"><button class="btn sm" id="clOpen">Expand all</button><button class="btn sm" id="clShut">Collapse all</button><button class="btn sm" id="clAll" title="Every table below in one CSV file">⤓ All tables (CSV)</button><button class="btn sm pri" id="clSnap" title="Keep today's numbers and holdings, synced to your other devices">💾 Save comparison</button></div></div>
+    <div class="card"><div class="row between" style="align-items:flex-end"><h2 style="margin:0">Side by side</h2><div class="row"><button class="btn sm" id="clOpen">Expand all</button><button class="btn sm" id="clShut">Collapse all</button><button class="btn sm" id="clAll" title="Every table below in one CSV file">⤓ All tables (CSV)</button><button class="btn sm" id="clLedger" title="Every day of the period for each model: start-of-day weight, return and contribution of each holding, at full precision, to rebuild the numbers in Excel">⤓ Daily ledger (TSV)</button><button class="btn sm pri" id="clSnap" title="Keep today's numbers and holdings, synced to your other devices">💾 Save comparison</button></div></div>
     <div class="row" style="margin-top:8px;align-items:flex-end">
       <label class="small muted">Compare against<br><select class="in" id="clBase"></select></label>
       <label class="small muted">Benchmark<br><input class="in" id="clBench" value="${esc(cfg.bench || '')}" style="width:120px;text-transform:uppercase"></label>
@@ -418,6 +418,11 @@ async function cmpLive(box, sel) {
     if (!parts.length) return toast('Nothing to download yet');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([parts.join('\n\n\n')], { type: 'text/csv' })); a.download = 'model-comparison-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
+  $('#clLedger').onclick = () => {
+    if (!last || !last.runs) return toast('Wait for the comparison to finish calculating');
+    const txt = cmpLedger(last.runs); if (!txt) return toast('Nothing to download yet');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/tab-separated-values' })); a.download = 'model-comparison-daily-ledger-' + new Date().toISOString().slice(0, 10) + '.tsv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
   $('#clSnap').onclick = async () => {
     if (!last || !last.runs) return toast('Wait for the comparison to finish calculating');
     const ms = last.runs.map(r => r.m), n = await ask('Name this comparison', ms.map(m => m.name).join(' vs ') + ' · ' + new Date().toISOString().slice(0, 10)); if (!n) return;
@@ -452,3 +457,28 @@ async function vCmpSnap(id) {
   if (need.length) return loadPanel($('#snOut'), need, go);
   go();
 }
+
+/* Daily ledger for checking "What drove the difference" in a spreadsheet. One block per model, full precision:
+   Date | Value at start (gross, $1 invested) | Portfolio return (gross) | Value at end (net of fees) | then for each
+   holding: Weight at start of day | Return | Contribution ($ added to $1) = weight × return × value at start.
+   Check in Excel: SUMPRODUCT(weight, return) = portfolio return each day; a holding's contribution column sums to its
+   figure in the report; all holdings' sums = the model's return before fees; last net value − 1 = total return. */
+function cmpLedger(runs) {
+  const blocks = runs.map(r => {
+    const bt = r.bt, n = bt.dates.length - 1, g = bt.gross || bt.r, T = bt.T; if (!n) return '';
+    const num = v => isNum(v) ? String(+v.toPrecision(12)) : '';
+    const tot = Object.fromEntries(T.map(t => [t, 0])); let v = 1; const rows = [];
+    for (let i = 0; i < n; i++) {
+      const cells = [bt.dates[i + 1], num(v), num(g[i]), num(bt.val[i + 1])];
+      for (const t of T) { const w = (bt.wd[t] || [])[i] || 0, x = (bt.hr[t] || [])[i] || 0, c = (bt.c[t][i] || 0) * v; tot[t] += c; cells.push(num(w), num(x), num(c)); }
+      rows.push(cells.join('\t')); v *= 1 + g[i];
+    }
+    const head = ['Date', 'Value at start (gross)', 'Portfolio return (gross)', 'Value at end (net of fees)', ...T.flatMap(t => [`${t} weight`, `${t} return`, `${t} contribution`])].join('\t');
+    const meta = [['Model', r.m.name], ['Period', `${bt.dates[0]} to ${bt.dates[n]}`], ['Rebalancing', ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']],
+      ['Advisory fee', r.m.fee ? `${r.m.fee}%/yr` : 'none'], ['Return before fees', num(v - 1)], ['Total return (net)', num(bt.val[n] - 1)],
+      ...T.map(t => [`Contribution · ${t}`, num(tot[t])])].map(x => x.join('\t'));
+    return [...meta, '', head, ...rows].join('\n');
+  }).filter(Boolean);
+  return blocks.join('\n\n\n');
+}
+
