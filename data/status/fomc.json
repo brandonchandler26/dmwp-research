@@ -1,12 +1,11 @@
 {
- "at": "2026-12-18T21:57:41Z",
+ "at": "2026-12-19T00:56:24Z",
  "ok": 199,
  "fmp_new": 0,
  "fred_new": 0,
  "waiting": [],
  "notes": [
-  "FRED 2015-12-16: matched 2015-12-16 (date offset)",
-  "FRED 2016-12-14: matched 2016-12-14 (date offset)"
+  "FRED fail: Length mismatch: Expected axis has 1 elements, new values have 2 elements"
  ],
  "mode": "full"
 }
