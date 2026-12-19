@@ -165,12 +165,17 @@ def repair_adjusted(s, dists=None, mkt=None, min_y=0.01):
     if len(D) < 3 or len(A) != len(D):
         return s, []
     dd = [(dt.date.fromisoformat(d), float(v)) for d, v in (dists or []) if d and v]
-    fac, notes = [1.0] * len(D), []
-    for i in range(1, len(D)):
-        if not (A[i] and A[i - 1] and C[i] and C[i - 1]):
+    n = len(D)
+    fac, notes = [1.0] * n, []
+    ok = [i > 0 and bool(A[i] and A[i - 1] and C[i] and C[i - 1]) for i in range(n)]
+    for i in range(1, n):
+        if ok[i]:
+            fac[i] = (A[i] / C[i]) / (A[i - 1] / C[i - 1])
+    mk = mkt or {}
+    for i in range(1, n):
+        if not ok[i]:
             continue
-        f = (A[i] / C[i]) / (A[i - 1] / C[i - 1])
-        fac[i] = f
+        f = fac[i]
         y = 1 - 1 / f
         if y < min_y:
             continue
@@ -181,11 +186,31 @@ def repair_adjusted(s, dists=None, mkt=None, min_y=0.01):
             continue
         r = C[i] / C[i - 1] - 1
         radj = (1 + r) * f - 1
-        m = (mkt or {}).get(D[i], 0.0)
+        m = mk.get(D[i], 0.0)
         if abs(r - m) <= abs(radj - m):
-            fac[i] = 1 / (1 - ry) if 0 < ry < 0.9 else 1.0
-            notes.append(f"{D[i]}: removed {y * 100:.2f}% adjustment with no matching payment (close {r * 100:+.2f}% that day"
-                         + (f", recorded {ry * 100:.2f}% kept" if ry > 0 else "") + ")")
+            keep = 1 / (1 - ry) if 0 < ry < 0.9 else 1.0
+            fac[i] = keep
+            # Dec 2026 audit (EWY): the vendor may put a REAL payout on the wrong day (FMP applied EWY's 2026 capital
+            # gain on Nov 18; the price actually fell on the Dec 15 ex-date). Before dropping the step, look up to 25
+            # trading days either side for a day where the fund fell by about that much more than the market and the
+            # series doesn't already account for it. If moving the step there explains the drop, move it instead.
+            g, best, bj = f / keep, None, None
+            for j in range(max(1, i - 25), min(n, i + 26)):
+                if j == i or not ok[j]:
+                    continue
+                rj, mj = C[j] / C[j - 1] - 1, mk.get(D[j], 0.0)
+                now = (1 + rj) * fac[j] - 1 - mj                  # unexplained move today
+                moved = (1 + rj) * fac[j] * g - 1 - mj            # with the step placed here
+                gain = abs(now) - abs(moved)
+                if rj < -0.75 * y and now < -0.5 * y and gain > 0.75 * y and (best is None or gain > best):   # the price itself fell by it
+                    best, bj = gain, j
+            if bj is not None:
+                fac[bj] *= g
+                notes.append(f"{D[i]}: moved {y * 100:.2f}% adjustment to {D[bj]}, the day the price fell by it "
+                             f"(close {(C[bj] / C[bj - 1] - 1) * 100:+.2f}% that day)")
+            else:
+                notes.append(f"{D[i]}: removed {y * 100:.2f}% adjustment with no matching payment (close {r * 100:+.2f}% that day"
+                             + (f", recorded {ry * 100:.2f}% kept" if ry > 0 else "") + ")")
     if not notes:
         return s, []
     ac = list(A)
@@ -197,13 +222,155 @@ def repair_adjusted(s, dists=None, mkt=None, min_y=0.01):
     return out, notes
 
 
-def dists_for(ticker):
-    """Recorded distributions per share for repair_adjusted: FMP dividends (actions file) + capital gains file."""
+def dists_for(ticker, actions=None):
+    """Recorded distributions per share: dividends (actions file) + capital gains file, in the SAME split basis as the
+    price files (split-adjusted, column 1). Dec 2026 audit: the as-paid amount (column 5) was used before, so a stock
+    with a later reverse split (MSI 2008) looked like it paid a quarter of its real dividend. A capital gain that the
+    dividend list already contains (same ex-date ±4 days, at least as large) is not counted twice."""
+    import datetime as dt
     sn = safe_name(ticker)
-    a = load_json(DATA / "actions" / f"{sn}.json", None) or {}
-    out = [(x[0], x[5] if len(x) > 5 and x[5] else x[1]) for x in a.get("divs", []) if x and x[0]]
+    a = actions if actions is not None else (load_json(DATA / "actions" / f"{sn}.json", None) or {})
+    out = [(x[0], float(x[1])) for x in a.get("divs", []) if x and x[0] and x[1]]
     g = load_json(DATA / "distributions" / f"{sn}.json", None) or {}
-    out += [(r[0], r[1]) for r in g.get("cg", []) if r and r[0] and r[1]]
+    day = lambda s: dt.date.fromisoformat(s[:10])
+    for r in g.get("cg", []):
+        if not (r and r[0] and r[1]):
+            continue
+        if any(abs((day(d) - day(r[0])).days) <= 4 and v >= 0.98 * float(r[1]) for d, v in out):
+            continue
+        out.append((r[0], float(r[1])))
+    return sorted(out)
+
+
+def duplicate_payouts(dists, s):
+    """Payouts the feed recorded twice (Dec 2026 audit: FMP lists ESIIX's January 2024 dividend as $0.0794, double its
+    steady $0.0397, and its adjusted closes include the doubled amount). A payout is a duplicate when the fund pays a
+    steady amount (the 6+ nearest payouts all within 15% of their median), this one is 2-4x that median, and the price
+    fell on the ex-date by about the usual amount, not the recorded one. Returns {date: (recorded, corrected)}."""
+    import statistics, bisect
+    rows = sorted((d, float(v)) for d, v in dists if v)
+    D, C = (s or {}).get("d") or [], (s or {}).get("c") or []
+    out = {}
+    for k, (d, v) in enumerate(rows):
+        nb = [x for _, x in rows[max(0, k - 6):k] + rows[k + 1:k + 7]]
+        if len(nb) < 6:
+            continue
+        med = statistics.median(nb)
+        if med <= 0 or any(abs(x / med - 1) > 0.15 for x in nb):
+            continue
+        mult = v / med
+        if not (1.9 <= mult <= 4.1 and abs(mult - round(mult)) < 0.1):
+            continue
+        i = bisect.bisect_left(D, d)
+        if i <= 0 or i >= len(D) or not C[i] or not C[i - 1]:
+            continue
+        r = C[i] / C[i - 1] - 1
+        # only decide when the extra amount clearly stands out from the fund's ordinary daily moves (a bond fund's 0.6%
+        # stands out; an equity ETF's 0.15% does not, so a large ETF payout is never second-guessed from its price)
+        lo, hi = max(1, i - 30), min(len(D), i + 31)
+        noise = statistics.median([abs(C[j] / C[j - 1] - 1) for j in range(lo, hi) if j != i and C[j] and C[j - 1]] or [1])
+        if (v - med) / C[i - 1] < 3 * max(noise, 1e-4):
+            continue
+        if abs(r + med / C[i - 1]) < abs(r + v / C[i - 1]):    # the price fell by the usual payout, not the recorded one
+            out[d] = (v, med)
+    return out
+
+
+def fix_duplicate_payouts(s, dists):
+    """Undo the extra step a duplicated payout put into the adjusted closes. Returns (series, notes, {date: corrected})."""
+    dup = duplicate_payouts(dists, s)
+    if not dup:
+        return s, [], {}
+    D, C, A = s["d"], s["c"], list(s["ac"])
+    fac = [1.0] + [(A[i] / C[i]) / (A[i - 1] / C[i - 1]) if A[i] and A[i - 1] and C[i] and C[i - 1] else 1.0 for i in range(1, len(D))]
+    import bisect
+    notes = []
+    for d, (v, med) in dup.items():
+        i = bisect.bisect_left(D, d)
+        if 0 < i < len(D) and D[i] == d:
+            p = C[i - 1]
+            fac[i] *= (1 - v / p) / (1 - med / p)
+            notes.append(f"{d}: payout recorded as {v:g} is {v / med:.0f}x the fund's steady {med:g} and the price fell by "
+                         f"the usual amount; counted once")
+    for i in range(len(D) - 1, 0, -1):
+        if A[i] is None or not C[i] or not C[i - 1]:
+            continue
+        A[i - 1] = round(C[i - 1] * (A[i] / C[i]) / fac[i], 6)
+    out = dict(s); out["ac"] = A
+    return out, notes, {d: med for d, (v, med) in dup.items()}
+
+
+def rebuild_from_payouts(s, dists, mkt=None, min_y=0.01):
+    """Total-return series built from the closes (NAV) and the recorded distributions, reinvested at the ex-date close:
+    ac[i] / ac[i-1] = (c[i] + payouts going ex on day i) / c[i-1]. A payout dated on a non-trading day counts on the
+    next trading day. Before the first recorded payout the vendor's adjusted series is kept. Scaled so the last adjusted
+    close equals the last close (the vendors' convention).
+    Dec 2026 audit: Tiingo's adjusted NAVs skipped or misplaced mutual fund distributions (FAGCX 2017 +28.45% instead of
+    +35.06%, PSDYX 2023 +4.76% instead of 6.02%); this rebuild matched the published figures to 0.05."""
+    import bisect
+    D, C = s["d"], s["c"]
+    if len(D) < 2 or not dists:
+        return s
+    pay = [0.0] * len(D)
+    for d, v in dists:
+        i = bisect.bisect_left(D, d)
+        if 0 < i < len(D):
+            pay[i] += v
+    # Vendor steps the records don't explain are kept only when the price clearly confirms them: the step is 3x the fund's
+    # ordinary daily gap to beta x market, and the adjusted move is closer to beta x market by most of the step.
+    #  - no record within 5 days (Dec 2026: MLRRX, MVCHX, REREX, RPTTX paid in December before the feeds listed it;
+    #    dropping those steps showed losses of up to 16%)
+    #  - a record smaller than the vendor's step (HABDX 2009-12-18: a bond fund fell 2.86% on a +0.57% day; the feed
+    #    lists only the 1.82% income dividend, not the capital gain)
+    # Steps the price did not confirm are left out (FAGCX's repeated "distributions" every February, on ordinary days).
+    import datetime as dt, statistics
+    A0, mk = s.get("ac") or C, mkt or {}
+    dday = [dt.date.fromisoformat(d) for d, v in dists if v]
+    R = [None] + [C[i] / C[i - 1] - 1 if C[i] and C[i - 1] else None for i in range(1, len(D))]
+    M = [mk.get(d, 0.0) for d in D]
+
+    def expected(i):
+        """the fund's beta to the market over the 60 sessions either side (a bond fund barely follows SPY), and its
+        ordinary daily gap from beta x market"""
+        js = [j for j in range(max(1, i - 60), min(len(D), i + 61)) if j != i and R[j] is not None]
+        if len(js) < 3:
+            return 1.0, 0.0
+        mr, mm = sum(R[j] for j in js) / len(js), sum(M[j] for j in js) / len(js)
+        vm = sum((M[j] - mm) ** 2 for j in js)
+        b = sum((R[j] - mr) * (M[j] - mm) for j in js) / vm if vm else 0.0
+        return b, statistics.median(abs(R[j] - b * M[j]) for j in js)
+
+    for i in range(1, len(D)):
+        if not (A0[i] and A0[i - 1] and C[i] and C[i - 1]):
+            continue
+        f = (A0[i] / C[i]) / (A0[i - 1] / C[i - 1]); yv = 1 - 1 / f
+        yr = pay[i] / C[i - 1]
+        if yv < min_y or yv - yr < 0.5 * min_y:
+            continue
+        day = dt.date.fromisoformat(D[i])
+        if not pay[i] and any(abs((x - day).days) <= 5 for x in dday):
+            continue                                            # a record nearby: the vendor may only have the date wrong
+        b, noise = expected(i)
+        extra = yv - yr
+        if extra < 3 * max(noise, 1e-4):
+            continue
+        r, m = R[i], b * M[i]
+        with_rec = abs((1 + r) / (1 - yr) - 1 - m)
+        with_vendor = abs((1 + r) * f - 1 - m)
+        if with_rec - with_vendor > 0.75 * extra:
+            pay[i] = yv * C[i - 1]
+    # before the first recorded payout the records may simply not reach back (TMBFX's start in Aug 2017 although the
+    # fund paid monthly long before): keep the vendor's own adjusted series there, the records from then on
+    first = min((bisect.bisect_left(D, d) for d, v in dists if v), default=len(D))
+    A = s.get("ac") or C
+    tr = [1.0]
+    for i in range(1, len(D)):
+        if i < first and A[i] and A[i - 1]:
+            tr.append(tr[-1] * A[i] / A[i - 1])
+        else:
+            tr.append(tr[-1] * ((C[i] + pay[i]) / C[i - 1] if C[i] and C[i - 1] else 1.0))
+    k = C[-1] / tr[-1]
+    out = dict(s); out["ac"] = [round(x * k, 6) for x in tr]
     return out
 
 

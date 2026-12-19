@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -92,6 +92,61 @@ def actions_for(t):
         out["divs"] = [[i.strftime("%Y-%m-%d"), round(float(v), 6)] for i, v in a["Dividends"].items() if v and float(v) > 0]
     return out
 
+
+
+def correct_duplicates(a, s):
+    """Dividend rows the feed recorded twice (see common.duplicate_payouts): the amount is set to the fund's steady
+    payout, and the feed's amount is kept in a 7th column so the change is visible. Rows: [ex, adj, pay, rec, decl, paid]."""
+    if not a or not s or not a.get("divs"):
+        return a
+    dup = duplicate_payouts([(x[0], x[1]) for x in a["divs"] if x and x[0] and x[1]], s)
+    if not dup:
+        return a
+    rows = []
+    for x in a["divs"]:
+        if x and x[0] in dup:
+            v, med = dup[x[0]]
+            x = list(x) + [None] * (6 - len(x))
+            k = v / med
+            x = [x[0], round(med, 6), x[2], x[3], x[4], round((x[5] or v) / k, 6), {"feed": v, "note": "recorded twice by the feed"}]
+            print(f"  dividend fix {a.get('t')}: {x[0]} {v} -> {med}")
+        rows.append(x)
+    return {**a, "divs": rows}
+
+
+def correct_series(t, keep, mkt, fetch_actions=None):
+    """All corrections to one ticker's adjusted closes before it is saved. Returns (series, notes).
+    - Tiingo series: distributions are refreshed first, then total return is rebuilt from the NAVs and the recorded
+      payouts (Tiingo's adjusted NAVs skipped or misplaced mutual fund distributions; Dec 2026 audit C3).
+    - every series: a payout the feed recorded twice is counted once (ESIIX Jan 2024; C4), then vendor steps the
+      records and the price don't support are moved to the day the price fell, or removed (C2)."""
+    fetch_actions = fetch_actions or actions_for
+    fx = []
+    try:
+        acts = None
+        if keep.get("src") == "Tiingo":
+            try:
+                acts = fetch_actions(t)
+                if acts is not None and acts.get("divs"):
+                    acts = correct_duplicates(acts, keep)
+                    save_json(DATA / "actions" / f"{safe_name(t)}.json", acts)
+            except Exception as e:  # noqa
+                print(f"  actions fail {t}: {e}")
+        dists = dists_for(t, acts if acts and acts.get("divs") else None)
+        keep, fx, dup = fix_duplicate_payouts(keep, dists)
+        dists = [(d, dup.get(d, v)) for d, v in dists]
+        if keep.get("src") == "Tiingo" and dists:
+            keep = rebuild_from_payouts(keep, dists, mkt)
+            fx = fx + [f"total return rebuilt from NAV + {len(dists)} recorded distributions (Tiingo adjusted NAV not used)"]
+        else:
+            fixed, fx2 = repair_adjusted(keep, dists, mkt)
+            if fx2:
+                keep = fixed; fx = fx + fx2
+        if fx:
+            print(f"  adj fix {t}: {fx}")
+    except Exception as e:  # noqa
+        print(f"  adj check fail {t}: {e}")
+    return keep, fx
 
 def agrees(new, old, tol=0.005, levels=True):
     """New provider's closes must match what's on file (median gap over the last 60 shared days under 0.5%)
@@ -376,21 +431,21 @@ def main():
             guarded.append(f"{t}: {note}")
         if keep is None:
             got.pop(t); missing.append(t); continue
-        try:   # bogus distribution steps in the adjusted closes (see common.repair_adjusted)
-            fixed, fx = repair_adjusted(keep, dists_for(t), MKT)
-            if fx:
-                keep = fixed; adjfix[t] = fx; print(f"  adj fix {t}: {fx}")
-        except Exception as e:  # noqa
-            print(f"  adj check fail {t}: {e}")
+        keep, fx = correct_series(t, keep, MKT)
+        adjfix[t] = fx
         got[t] = keep
         if keep is not old or old is not raw:
             save_json(f, {"t": t, **{k: v for k, v in keep.items() if k not in ("t", "at")}, "at": now_iso()})
 
-    if adjfix:
-        prev = load_json(DATA / "status" / "adjfix.json", {}) or {}
-        for t, fx in adjfix.items():
-            prev[t] = sorted(set(prev.get(t, [])) | set(fx))
-        save_json(DATA / "status" / "adjfix.json", prev)
+    # corrections log, read by the report disclosures: each ticker processed this run gets exactly today's corrections
+    # (a correction that no longer applies, e.g. a step that was removed and is now moved to its real date, drops out)
+    prev = load_json(DATA / "status" / "adjfix.json", {}) or {}
+    for t, fx in adjfix.items():
+        if fx:
+            prev[t] = fx
+        else:
+            prev.pop(t, None)
+    save_json(DATA / "status" / "adjfix.json", prev)
     # Metadata: refresh fully on Mondays or when missing; otherwise keep
     meta = load_json(DATA / "meta.json", {}) or {}
     full = dt.date.today().weekday() == 0 or "--full-meta" in sys.argv
@@ -432,6 +487,7 @@ def main():
         try:
             a = actions_for(t)
             if a is not None:
+                a = correct_duplicates(a, got.get(t))
                 save_json(DATA / "actions" / f"{safe_name(t)}.json", a); n_act += 1
         except Exception as e:  # noqa
             print(f"  actions fail {t}: {e}")
