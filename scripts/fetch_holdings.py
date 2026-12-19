@@ -240,7 +240,9 @@ def fmp_rows_to_holdings(rows):
         w = _pct(r.get("weightPercentage", r.get("weight", r.get("pctVal"))))
         if w is None:
             continue
-        out.append({"tk": str(r.get("asset") or r.get("symbol") or "").upper().strip(),
+        # "symbol" is the FUND's own ticker: a holding with no ticker of its own (bonds, cash, futures, foreign or
+        # private shares) must not inherit it, or every such line merges into one fake row named after the fund
+        out.append({"tk": str(r.get("asset") or "").upper().strip(),
                     "nm": str(r.get("name") or r.get("securityName") or ""),
                     "w": w, "sh": r.get("sharesNumber") or r.get("balance") or r.get("shares"),
                     "id": str(r.get("securityCusip") or r.get("cusip") or r.get("isin") or ""),
@@ -327,6 +329,36 @@ def model_funds(ws, meta):
     return sorted(out)
 
 
+SCHEMA = 2      # 2: no fund-ticker rows; weights re-priced to the latest closes
+
+
+def reprice(holdings, fund, px):
+    """Funds that publish holdings monthly (Vanguard and others) reach FMP with weights priced on an old date while the
+    share counts are current: VOO's Apple weight read 8.15% against 7.70% for IVV and SPY on Dec 18, 2026. Re-weight the
+    rows we can price (shares x latest close) inside the share of the fund they already make up; other rows
+    (bonds, cash, foreign lines) keep the fund's own weight. Returns how many rows were re-priced."""
+    pr = [h for h in holdings if h.get("tk") and h["tk"] != fund and h.get("sh") and (px.get(h["tk"]) or 0) > 0 and h.get("w", 0) > 0]
+    if len(pr) < 2:
+        return 0
+    wp = sum(h["w"] for h in pr)
+    mv = [h["sh"] * px[h["tk"]] for h in pr]
+    tot = sum(mv)
+    if tot <= 0:
+        return 0
+    for h, m in zip(pr, mv):
+        h["w"] = wp * m / tot
+    return len(pr)
+
+
+def screener_px():
+    s = load_json(DATA / "market" / "screener.json", {}) or {}
+    cols = s.get("cols") or []
+    if "t" not in cols or "px" not in cols:
+        return {}, None
+    it, ip = cols.index("t"), cols.index("px")
+    return {r[it]: r[ip] for r in s.get("rows") or [] if len(r) > ip and isinstance(r[ip], (int, float))}, (s.get("at") or "")[:10]
+
+
 def key_of(h):
     return (h.get("tk") or h.get("id") or h.get("nm") or "").upper()[:60]
 
@@ -352,6 +384,7 @@ def main():
     only = [a.upper() for a in sys.argv[1:] if not a.startswith("-")]
     log = []
 
+    PX, PX_AT = screener_px()
     for t, cfg in funds.items():
         if only and t not in only:
             continue
@@ -380,8 +413,11 @@ def main():
                     m["sh"] += h["sh"]
             else:
                 merged[h["k"]] = dict(h)
-        holdings = sorted(merged.values(), key=lambda h: -h["w"])
-        snap = {"etf": t, "asOf": today, "source": used, "complete": complete, "n": len(holdings),
+        holdings = list(merged.values())
+        nre = reprice(holdings, t, PX)
+        holdings = sorted(holdings, key=lambda h: -h["w"])
+        snap = {"etf": t, "asOf": today, "source": used, "complete": complete, "n": len(holdings), "v": SCHEMA,
+                "priced": {"n": nre, "at": PX_AT} if nre else None,
                 "holdings": [{k: v for k, v in h.items() if v not in (None, "")} for h in holdings]}
 
         folder = DATA / "holdings" / safe_name(t)
@@ -402,6 +438,8 @@ def main():
             hist = sorted((folder / "hist").glob("*.json"))
             older = [p for p in hist if p.stem < today]
             prev = load_json(older[-1]) if older else None
+        if prev and prev.get("v") != SCHEMA:
+            prev = None          # first snapshot in the corrected format: a new baseline, not a wave of fake trades
         events, flow = diff(prev, snap, th.get("weight_pct_pts", 0.10), th.get("share_change_pct", 1.0))
         save_json(folder / "latest.json", snap)
         save_json(folder / "hist" / f"{today}.json", snap)

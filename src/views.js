@@ -1547,7 +1547,7 @@ async function vFunds(t) {
     if (!fh) { $('#fH').innerHTML = `<p class="muted small">No holdings file yet${isTracked ? ' — it loads after the next morning data run' : '. Tap "Track holdings daily"'}.</p>`; return; }
     const q = ($('#fFilter').value || '').toLowerCase();
     const rows = fh.holdings.filter(x => !q || (x.tk + ' ' + x.nm + ' ' + (x.sec || '')).toLowerCase().includes(q));
-    $('#fHTitle').innerHTML = `Holdings <span class="muted" style="text-transform:none;letter-spacing:0">${fh.n} positions · as of ${esc(fh.asOf)} · ${esc(fh.source)}${fh.complete ? '' : ' · top holdings only'}</span>`;
+    $('#fHTitle').innerHTML = `Holdings <span class="muted" style="text-transform:none;letter-spacing:0">${fh.n} positions · fetched ${esc(fh.asOf)} · ${esc(fh.source)}${fh.priced ? ` · weights of ${fh.priced.n} priced lines updated to ${esc(fh.priced.at)} closes` : ''}${fh.complete ? '' : ' · top holdings only'}</span>`;
     $('#fH').innerHTML = `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th><th class="hide-sm">Shares</th><th class="l hide-sm">Sector</th></tr>${rows.slice(0, 500).map((x, i) => `<tr class="click hrow" data-tk="${esc(x.tk || '')}" data-nm="${esc(x.nm || '')}" title="Tap for weight history and other funds that hold it"><td class="muted">${i + 1}</td><td class="txt l">${x.tk ? tkLink(x.tk) : ''} <span class="muted small">${esc(x.nm)}</span></td><td>${fmt.w(x.w)}</td><td class="hide-sm">${x.sh ? fmt.big(x.sh) : ''}</td><td class="txt l small muted hide-sm">${esc(x.sec || '')}</td></tr>`).join('')}</table>`;
   };
   const wireH = () => $$('#fH tr.hrow').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; holdingHistory(t, tr.dataset.tk, tr.dataset.nm); });
