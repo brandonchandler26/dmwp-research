@@ -987,8 +987,22 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     }
     ser[t] = s;
   }
+  // Dec 2026 audit H8: a file that stopped updating (a renamed or closed fund: SPLG became SPYM) used to be carried flat,
+  // so the holding silently earned 0% from then on. A holding whose prices end more than 7 calendar days before the
+  // newest holding's is treated like one with no data: left out, with a notice naming its last date. Only tickers in
+  // opts.live (current holdings and benchmark) are checked: a fund held in an older version and since closed keeps its
+  // real history for the time it was held.
+  const stale = [];
+  const ends = Object.keys(ser).map(t => ser[t].d[ser[t].d.length - 1]).sort();
+  if (opts.live && ends.length > 1) {
+    const newest = Date.parse(ends[ends.length - 1]);
+    for (const t of Object.keys(ser).filter(t => opts.live.has(String(t).toUpperCase()))) {
+      const last = ser[t].d[ser[t].d.length - 1];
+      if ((newest - Date.parse(last)) / 864e5 > 7) { stale.push({ t, last }); missing.push(t); delete ser[t]; }
+    }
+  }
   const ts = Object.keys(ser);
-  if (!ts.length) return { dates: [], px: {}, missing, limiter: null, spliced };
+  if (!ts.length) return { dates: [], px: {}, missing, stale, limiter: null, spliced };
   let start = '0000', limiter = null;
   ts.forEach(t => { if (ser[t].d[0] > start) { start = ser[t].d[0]; limiter = t; } });
   const set = new Set(); ts.forEach(t => ser[t].d.forEach(d => { if (d >= start) set.add(d); }));
@@ -1000,7 +1014,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
+  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
@@ -1096,6 +1110,10 @@ function benchGross(bench, models) {
   const held = new Set(models.flatMap(tickersOf).map(t => String(t).toUpperCase()));
   return new Set(bench.map(b => String(b.t).toUpperCase()).filter(t => t.startsWith('@') && !held.has(t)));
 }
+/* tickers that matter today: every model's current holdings plus the benchmark */
+function liveTickers(models, bench) {
+  return new Set([...models.flatMap(m => (m.holdings || []).filter(h => h.t && +h.w > 0).map(h => h.t)), ...(bench || []).map(b => b.t)].map(t => String(t).toUpperCase()));
+}
 async function modelSeries(ref, gross = false) {
   const m = modelByRef(ref); if (!m || MODEL_STACK.has(m.id)) return null;
   MODEL_STACK.add(m.id);
@@ -1123,9 +1141,27 @@ const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
 function cov(a, b) { const ma = mean(a), mb = mean(b); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - ma) * (b[i] - mb); return s / Math.max(1, a.length - 1); }
 function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out.push(acc - 1); acc = 1; } k = m; acc *= 1 + r[i]; } out.push(acc - 1); return out; }
+/* Fee actually taken in a window vs the pro-rata share of the yearly fee (Dec 2026 audit H12): with billing-date fees a
+   short or partial window can carry no fee at all (billed annually, or quarterly in advance with the bill just before the
+   window starts), so net equals gross. Reports print both numbers. */
+function feeWindow(bt, feePct) {
+  if (!+feePct || !bt.gross || bt.val.length < 2) return null;
+  const g = bt.gross.reduce((v, x) => v * (1 + x), 1), n = bt.val[bt.val.length - 1];
+  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5;
+  return { charged: 1 - n / g, prorata: feePct / 100 * days / 365.25, days };
+}
+function feeWindowNote(bt, feePct, short) {
+  const w = feeWindow(bt, feePct); if (!w) return '';
+  const pc = x => (x * 100).toFixed(2) + '%';
+  const off = Math.abs(w.charged - w.prorata) > Math.max(0.0005, 0.25 * w.prorata);
+  return short ? ` (${pc(w.charged)} taken in this period${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
+    : ` In this period the fee took ${pc(w.charged)} off the return${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
+}
 function perfStats(bt, bb, rfAnn) {
   const R = bt.val[bt.val.length - 1] - 1;
-  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days / 365.25;
+  // a window of 365+ calendar days is at least one year (Dec 2026 audit H9: an exact 1Y window is 365 days = 0.9993 of
+  // 365.25, and used to print "n/a (under 1 yr)")
+  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days >= 365 ? Math.max(1, days / 365.25) : days / 365.25;
   const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yrs) - 1 : null;
   const vol = sd(bt.r) * Math.sqrt(252);
   const rfD = Math.pow(1 + (rfAnn || 0), 1 / 252) - 1;
@@ -1157,7 +1193,7 @@ async function runModel(model, period, toDate) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]) });
+  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]), live: liveTickers([model], bench) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   // one continuous run from the earliest common date, then the requested window is cut out of it
@@ -1183,7 +1219,7 @@ async function runModel(model, period, toDate) {
 async function runModels(models, period, benchStr) {
   const bench = parseBlend(benchStr || (models[0] && models[0].benchmark) || 'SPY');
   const all = [...new Set([...models.flatMap(tickersOf), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models), live: liveTickers(models, bench) });
   if (al.dates.length < 3) return { error: 'Not enough common price history yet for these models.', al };
   const i1 = al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
@@ -1500,7 +1536,7 @@ async function factorProfile(bt) {
 async function runSet(models, benchStr, period) {
   const bench = parseBlend(benchStr || 'SPY');
   const all = [...new Set([...models.flatMap(m => tickersOf(m)), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models), live: liveTickers(models, bench) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const { rf, src } = await riskFree(al, i0, i1);

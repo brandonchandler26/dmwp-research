@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm');
 const ctx = { console, setTimeout, clearTimeout, Date, Math, Intl, fetch: () => Promise.reject('no'), localStorage: (() => { const m = {}; return { getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v) }, removeItem: k => { delete m[k] } } })(), document: {}, btoa: s => Buffer.from(s, 'binary').toString('base64'), atob: s => Buffer.from(s, 'base64').toString('binary') };
 vm.createContext(ctx);
 const src = f => fs.readFileSync(__dirname + '/../src/' + f, 'utf8');
-vm.runInContext(src('core.js') + ';\n' + src('extras.js') + ';\n' + src('versions.js') + ';this.API={initData,WS,saveWS,syncComposites,logModelChange,versionsOf,verUnapply,verChain,verRun,verRet,verGrade,verKey,alignSeries,backtest,applyFee};', ctx);
+vm.runInContext(src('core.js') + ';\n' + src('extras.js') + ';\n' + src('versions.js') + ';this.API={initData,WS,saveWS,syncComposites,logModelChange,versionsOf,verUnapply,verChain,verRun,verRet,verGrade,verKey,alignSeries,backtest,applyFee,verNet};', ctx);
 const A = ctx.API;
 const ok = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1 } else console.log('PASS', m) };
 const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
@@ -58,6 +58,15 @@ const clone = x => JSON.parse(JSON.stringify(x));
     ok(r.dates[0] === d && near(r.val[0], 1), 'version run starts at 1 on the close of its creation day');
     const i0 = al.dates.indexOf(d), bt = A.backtest({ SPY: 60, AGG: 40 }, al, i0, al.dates.length - 1, 'Q');
     ok(near(r.val[r.val.length - 1], bt.val[bt.val.length - 1]), 'matches the core back-test'); }
+  // 4b. Dec 2026 audit H6: saving a version mid-quarter does not start a new fee period
+  { const m = { rebalance: 'N', fee: 1, feeFreq: 'QA' }, h = [{ t: 'SPY', w: 100 }];
+    const al = await A.alignSeries(['SPY']), n = al.dates.length;
+    let k = n - 30; while (al.dates[k].slice(5, 7) !== al.dates[k - 1].slice(5, 7) || ['01', '04', '07', '10'].includes(al.dates[k].slice(5, 7))) k--;   // mid-quarter
+    const d0 = al.dates[n - 200], dk = al.dates[k];
+    const runs = A.verNet(m, al.dates.slice(n - 200), [await A.verRun(m, h, d0), await A.verRun(m, h, dk)]);
+    const axis = runs[0].dates, ch = A.verChain(axis, runs, [null, dk]), e = axis.length - 1;
+    const one = A.applyFee(A.backtest({ SPY: 100 }, al, n - 200, n - 1, 'N'), 1, 'QA');
+    ok(near(ch.L[e], one.val[one.val.length - 1], 1e-9), `identical version saved mid-quarter: fee charged once (${((ch.L[e] - 1) * 100).toFixed(3)} vs ${((one.val[one.val.length - 1] - 1) * 100).toFixed(3)})`); }
   // 5. composites follow through: saving a sleeve logs a new version on the composite
   { const WS = A.WS; WS.models.length = 0;
     const eq = { id: 'eqmodel', name: 'Equity', benchmark: 'SPY', rebalance: 'Q', holdings: [{ t: 'SPY', w: 60 }, { t: 'QQQ', w: 40 }] };

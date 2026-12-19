@@ -32,7 +32,7 @@ from bisect import bisect_left, bisect_right
 import requests
 
 import fmp
-from common import DATA, ROOT, load_json, save_json, now_iso, update_status
+from common import DATA, ROOT, load_json, save_json, now_iso, update_status, safe_name, dists_for
 
 OUT = DATA / "market"
 RULES = json.loads((ROOT / "scripts" / "etf_rules.json").read_text())
@@ -98,7 +98,7 @@ def fix_steps(t, out, rows, start):
             return out
         A = dict(out)
         ser = {"d": ds, "c": [raw[d] for d in ds], "ac": [A[d] for d in ds]}
-        fixed, notes = repair_adjusted(ser, [], MKT_RET)
+        fixed, notes = repair_adjusted(ser, dists_for(t), MKT_RET)   # the fund's recorded payouts, not an empty list (audit H2)
         if notes:
             print(f"  adj fix {t}: {notes}"); ADJFIX[t] = notes
             return list(zip(fixed["d"], fixed["ac"]))
@@ -110,11 +110,30 @@ def fix_steps(t, out, rows, start):
 ADJFIX, MKT_RET = {}, {}
 
 
+def stored(t, start):
+    """The robot's own price file, already corrected (common.repair_adjusted and friends), as [(date, adjusted close)]
+    from `start`. Dec 2026 audit H5: the screener kept its own uncorrected FMP copy, so BAI showed +49% here and +17% on
+    every other page. None when there is no file or it doesn't reach back to `start`."""
+    s = load_json(DATA / "prices" / f"{safe_name(t)}.json", None)
+    if not s or not s.get("d") or s["d"][0] > start:
+        return None
+    return [(d, a) for d, a in zip(s["d"], s["ac"]) if d >= start and a and a > 0]
+
+
 def history(t, years=11):
     start = (TODAY - dt.timedelta(days=int(365.25 * years) + 40)).isoformat()
     rows = fmp.get("historical-price-eod/dividend-adjusted", symbol=t, **{"from": start}) or []
     out = sorted((r["date"][:10], float(r["adjClose"])) for r in rows if r.get("date") and num(r.get("adjClose")))
     out = [x for x in out if x[1] > 0]
+    mine = stored(t, start)
+    if mine and len(mine) > 1:
+        # corrected history from the price file; FMP's newer days (if the file is a day behind) are chained onto it
+        last, A = mine[-1][0], dict(out)
+        k = next((i for i, (d, _) in enumerate(out) if d == last), None)
+        if k is not None:
+            base = mine[-1][1] / A[last]
+            mine += [(d, v * base) for d, v in out[k + 1:]]
+        return mine
     out = fix_steps(t, out, rows, start)
     # a one-day jump past 2.5x / 0.4x is an unadjusted split or a bad print: keep only the clean stretch after the last one
     cut = 0

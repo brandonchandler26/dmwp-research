@@ -104,8 +104,23 @@ async function verRun(m, holdings, startDay) {
   const i1 = al.dates.length - 1; let i0 = 0;
   if (startDay) { i0 = _onOrBefore(al.dates, startDay); if (i0 < 0) i0 = 0; }
   if (i0 >= i1) return { dates: [al.dates[i1]], val: [1], al };
-  const bt = applyFee(backtest(scheduleOf(pm), al, i0, i1, pm.rebalance), m.fee, m.feeFreq, m.feeAccrue);
+  const bt = backtest(scheduleOf(pm), al, i0, i1, pm.rebalance);   // before fees: verNet takes the fee off on one shared calendar
   return { dates: bt.dates, val: bt.val, al };
+}
+/* The advisory fee follows the account's billing calendar, not the version: saving a change mid-quarter must not
+   start a new fee period (Dec 2026 audit H6: billed quarterly in advance, each version used to be charged its own
+   pro-rata quarter on the day it was saved). One fee schedule is built on the shared date axis, starting from the
+   first version, and taken off every version's returns on the same dates. */
+function verNet(m, axis, runs) {
+  if (!+m.fee || axis.length < 2) return runs;
+  const flat = { dates: axis, r: new Array(axis.length - 1).fill(0), val: new Array(axis.length).fill(1) };
+  const f = applyFee(flat, m.fee, m.feeFreq, m.feeAccrue), keep = new Map(axis.slice(1).map((d, i) => [d, 1 + f.r[i]]));
+  return runs.map(r => {
+    if (!r || r.dates.length < 2) return r;
+    const val = [r.val[0]];
+    for (let i = 1; i < r.dates.length; i++) val.push(val[i - 1] * (r.val[i] / r.val[i - 1]) * (keep.get(r.dates[i]) ?? 1));
+    return { ...r, val };
+  });
 }
 async function verBench(m) {
   const bl = parseBlend(m.benchmark || 'SPY'); if (!bl.length) return null;
@@ -143,6 +158,7 @@ async function tabVersions(m, out) {
   const runs = []; for (let k = 0; k < V.length; k++) runs.push(await verRun(m, V[k].holdings, k ? V[k].day : null));
   const bench = await verBench(m);
   const axis = [...new Set(runs.filter(Boolean).flatMap(r => r.dates))].sort();
+  runs.splice(0, runs.length, ...verNet(m, axis, runs));
   if (!runs[0] || axis.length < 3) { out.innerHTML = '<p class="muted">Not enough price history for the first version yet.</p>'; return; }
   const P = mPerNow(), i1 = P.to ? Math.max(1, _onOrBefore(axis, P.to)) : axis.length - 1, endDay = axis[i1];
   const st = Object.assign({ show: 'auto', judge: 'live', base: 'prev', mode: 'Percent', bench: true, win: 'first' }, LS.get('dmwp:vh', {}));

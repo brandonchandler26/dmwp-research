@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={console,setTimeout,clearTimeout,Date,Math,Intl,fetch:()=>Promise.reject('no'),localStorage:(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}})(),document:{},btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary')};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear,syncComposites,compositeFlatten,compositeBench,runModels};',ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.API={D,Demo,Ind,runModel,diffHoldings,initData,alignSeries,backtest,tickerStats,WS,prices,scheduleOf,applyFee,WSX,GH,saveWS,getWS:()=>WS,attribution,trailing,periodStart,metaOf,irsValue,avdDate,splitFactorAfter,exDividendsNear,syncComposites,compositeFlatten,compositeBench,runModels,perfStats,feeWindow};',ctx);
 const {D,Ind,runModel,diffHoldings,initData}=ctx.API;
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -168,4 +168,18 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const n=await runModel({...m,benchmark:'@Bench Outer'},'max');
     ok(Math.abs(n.sb.R-b.sb.R)<1e-9,'sleeves inside a benchmark model are fee-free too');
     W.models.splice(W.models.indexOf(bm),1); W.models.splice(W.models.indexOf(outer),1); }
+  // ---- Dec 2026 audit, H8: a holding whose prices stopped updating is left out with a notice, not carried flat ----
+  { const spy=await ctx.API.prices('SPY'), k=spy.d.length-40;
+    ctx.API.D.cache['STALEX']={t:'STALEX',d:spy.d.slice(0,k),c:spy.c.slice(0,k),ac:spy.ac.slice(0,k),o:spy.c.slice(0,k),h:spy.c.slice(0,k),l:spy.c.slice(0,k),v:spy.c.slice(0,k).map(()=>0),_prep:true};
+    const r=await runModel({holdings:[{t:'SPY',w:50},{t:'STALEX',w:50}],benchmark:'SPY',rebalance:'Q'},252);
+    ok(r.al.missing.includes('STALEX') && (r.al.stale||[]).some(x=>x.t==='STALEX' && x.last===spy.d[k-1]),'stale holding is flagged with its last date');
+    ok(Math.abs(r.sp.R-r.sb.R)<1e-9,'stale holding left out: the rest (100% SPY) matches SPY');
+    delete ctx.API.D.cache['STALEX']; }
+  // ---- H9: an exact one-year window (365 days) is annualized ----
+  { const s=ctx.API.perfStats({dates:['2025-12-18','2026-12-18'],val:[1,1.1],r:[0.1]},null,0);
+    ok(s.ann!==null && Math.abs(s.ann-0.1)<1e-9,'365-day window has an annualized return equal to its return'); }
+  // ---- H12: the fee taken in a window is reported next to the pro-rata figure ----
+  { const spy=await ctx.API.prices('SPY'), d=spy.d.slice(-60), flat={dates:d,r:new Array(d.length-1).fill(0),val:new Array(d.length).fill(1),T:[],c:{},hr:{},wd:{}};
+    const w=ctx.API.feeWindow(ctx.API.applyFee(flat,1,'A'),1);
+    ok(w && Math.abs(w.charged)<1e-12 && w.prorata>0.0015,'annual billing: no fee in a 60-day window, pro rata reported'); }
 })();
