@@ -343,7 +343,7 @@
  },
  {
   "date": "2026-12-18",
-  "at": "2026-12-19T01:01:27Z",
+  "at": "2026-12-19T01:17:06Z",
   "parts": [
    "intraday",
    "research",
@@ -360,10 +360,10 @@
    "raw"
   ],
   "log": {
-   "intraday": "14915 bars",
+   "intraday": "0 bars",
    "research": "37 stocks",
    "estimates": "283 rows",
-   "funds": "105 funds",
+   "funds": "114 funds",
    "mechanics": "score -1 (Neutral)",
    "sectors": "11 sectors, 126 industries",
    "putcall": "273 days",
