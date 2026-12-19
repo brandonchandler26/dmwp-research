@@ -89,7 +89,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   const aboutH = on('disc') ? await reportAboutHTML([...new Set([...runs.flatMap(r => allTickersDeep(r.m)), ...R.bench.map(b => b.t)])], {
     bench: bDesc + '.',
     fee: runs.map(r => `${r.m.name}: ${+r.m.fee ? `${(+r.m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[r.m.feeFreq || 'D']}${feeWindowNote(r.bt, r.m.fee, true)}` : 'none deducted'}`).join('; ') + '. Returns are shown after this fee. Fees taken on billing dates mean a period that is not a whole number of billing periods can carry more or less than a pro-rata fee.',
-    standins: SPL.length ? `Before a fund's first trading day, its returns come from a stand-in fund chosen in the model editor, joined at the fund's first price: ${SPL.map(x => `${x.t} → ${x.proxy} (before ${x.until})`).join(', ')}. This only affects dates before each fund existed, such as older stress-test windows.` : '' }) : '';
+    standins: standinText(runs.map(r => ({ name: r.m.name, bt: r.bt })), R.al, [...new Set(runs.flatMap(r => allTickersDeep(r.m)))]) }) : '';
   // ---- table helpers ----
   const dot = c => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:0"></span>`;
   const short = (s, k = 22) => s.length > k ? s.slice(0, k - 1) + '…' : s;

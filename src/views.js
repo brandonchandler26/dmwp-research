@@ -1112,6 +1112,27 @@ const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, T
    not, how hypothetical performance was built, the benchmark, fee billing, and any automatic data corrections that
    touched the funds in the report (from data/status/adjfix.json, written by the data robot). */
 const REPORT_BANNER = 'Internal use only · Not for redistribution';
+/* Stand-in (proxy) disclosure with the actual share of the report window that rests on stand-ins (Dec 2026 audit H10:
+   the old wording said stand-ins only touch old stress windows, while 13% of a 5-year window and half of a Max window
+   could be stand-in history). Also names ticker histories that are really an earlier, different security. */
+const LINEAGE = { SMH: ['2011-12-20', 'SMH before Dec 20, 2011 is the earlier Semiconductor HOLDRS trust, a different fixed basket of about 20 stocks'] };
+function standinShare(bt, spliced) {
+  const S = (spliced || []).filter(x => bt.wd && bt.wd[x.t]); const n = bt.dates.length - 1; if (!S.length || n < 1) return 0;
+  let tot = 0; for (let i = 0; i < n; i++) for (const x of S) if (bt.dates[i] < x.until) tot += bt.wd[x.t][i] || 0;
+  return tot / n;
+}
+function standinText(runs, al, tickers) {
+  const used = (al.spliced || []).filter(x => runs.some(r => r.bt.wd && r.bt.wd[x.t] && r.bt.dates[0] < x.until));
+  const d0 = runs[0].bt.dates[0], d1 = runs[0].bt.dates[runs[0].bt.dates.length - 1];
+  const lin = Object.entries(LINEAGE).filter(([t, [until]]) => tickers.includes(t) && d0 < until).map(([, [, txt]]) => txt);
+  let out = '';
+  if (used.length) {
+    const sh = runs.map(r => [r.name, standinShare(r.bt, al.spliced)]).filter(([, v]) => v > 0.0005);
+    out = `Before a fund's first trading day, its returns come from a stand-in fund chosen in the model editor, joined at the fund's first price: ${used.map(x => `${x.t} → ${x.proxy} (before ${x.until})`).join(', ')}. Over this report's period (${d0} to ${d1}), stand-ins carried ${sh.map(([n, v]) => `${(v * 100).toFixed(1)}% of ${n}'s value on average`).join('; ')}: that part of the history shown is the stand-in fund's, not the holding's.`;
+  }
+  if (lin.length) out += (out ? ' ' : '') + lin.join('. ') + '.';
+  return out;
+}
 async function reportAboutHTML(tickers, o = {}) {
   let fx = {}; try { fx = await getJSON('data/status/adjfix.json') || {}; } catch (e) { fx = {}; }
   const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].slice(-3).join('; ')}`);
@@ -1340,6 +1361,7 @@ async function vReport(id) {
     const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
       bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
+      standins: standinText([{ name: m.name, bt: r.bt }], r.al, allTickersDeep(m)),
       fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.${feeWindowNote(r.bt, m.fee)}` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
