@@ -344,6 +344,9 @@ def main():
     act_set = {t.upper() for k, v in active.items() if not k.startswith("_") for t in v}
     for t in act_set:
         funds.setdefault(t, {"adapter": "fmp" if FMP_KEY else "auto", "keep": 5})
+    # low-cost building blocks for the cheapest-mix optimizer (short history is enough)
+    for t in cfg_all.get("lowcost", []):
+        funds.setdefault(t.upper(), {"adapter": "fmp" if FMP_KEY else "auto", "keep": 5})
     today = dt.date.today().isoformat()
     index = load_json(DATA / "holdings" / "index.json", {}) or {}
     only = [a.upper() for a in sys.argv[1:] if not a.startswith("-")]

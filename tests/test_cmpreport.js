@@ -80,3 +80,22 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   const w = weeklyOf(['2026-01-05', '2026-01-09', '2026-01-12', '2026-01-16'], [1, 1.1, 1.1, 1.21]);
   ok(Object.keys(w).join() === '2026-01-09,2026-01-16' && near(w['2026-01-09'], 0.1) && near(w['2026-01-16'], 0.1), 'weekly returns keyed by Friday');
 })();
+// ---- cheapest mix optimizer ----
+(async () => {
+  await new Promise(r => setTimeout(r, 9000));
+  const { cheapMix, projSimplex } = vm.runInContext('({cheapMix,projSimplex})', ctx);
+  const p = projSimplex([0.5, 0.8, -0.2]); ok(near(p.reduce((a, b) => a + b, 0), 1) && p.every(x => x >= 0) && near(p[1] - p[0], 0.3), 'simplex projection');
+  // two pricey funds A, B; target = 50/50 of them; C is a cheap exact clone of the blend; D is unrelated and cheap
+  let seed = 3; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  const T = 300, ra = Array.from({ length: T }, () => rnd() * 0.02), rb = Array.from({ length: T }, () => rnd() * 0.02), rd = Array.from({ length: T }, () => rnd() * 0.02);
+  const rc = ra.map((x, i) => (x + rb[i]) / 2), tgt = rc.slice();
+  const H = [[0.5, 0.5, 0, 0], [0, 0, 0.5, 0.5], [0.25, 0.25, 0.25, 0.25], [0, 0, 0, 0]], h = [0.25, 0.25, 0.25, 0.25];
+  H[3] = [0, 0, 0, 0];
+  const base = { H, h, R: [ra, rb, rc, rd], r: tgt, er: [0.006, 0.006, 0.0005, 0.0003], OV: [[0, 0, .5, 0], [0, 0, .5, 0], [.5, .5, 0, 0], [0, 0, 0, 0]] };
+  const cheap = cheapMix({ ...base, lam: 0.05, K: 3 });
+  ok(cheap.w[2] > 0.97, `picks the cheap clone (weights ${cheap.w.map(x => x.toFixed(3))})`);
+  const close = cheapMix({ ...base, lam: 0, K: 4, er: [0.006, 0.006, 0.0005, 0.0003] });
+  const mix = close.w[0] * 0.5 + close.w[2] * 0.25; ok(near(mix, 0.25, 1e-3) && close.w[3] < 1e-3, 'with no cost penalty it still hits the exposure and ignores the unrelated fund');
+  const k1 = cheapMix({ ...base, lam: 0, K: 1 }); ok(k1.w.filter(x => x > 0).length === 1 && near(k1.w.reduce((a, b) => a + b, 0), 1), 'max funds = 1 leaves exactly one fund at 100%');
+  const mw = cheapMix({ ...base, lam: 0.001, K: 4, minW: 0.3 }); ok(mw.w.every(x => x === 0 || x >= 0.3 - 1e-9), 'minimum position respected');
+})();

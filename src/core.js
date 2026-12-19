@@ -1270,6 +1270,54 @@ function taxSwitch(from, to, value, basis, rate) {
   const gains = rows.reduce((s, x) => s + Math.max(0, x.gain), 0), losses = rows.reduce((s, x) => s + Math.min(0, x.gain), 0), net = Math.max(0, gains + losses);
   return { rows, sold: rows.reduce((s, x) => s + x.sell, 0), gains, losses, net, tax: net * rate };
 }
+/* ---- cheapest mix with less overlap ----
+   Find fund weights w (≥ 0, sum 1) that keep a model's exposures while costing less and overlapping less. Minimizes
+     A·Σ_k Wk·(H_k·w − h_k)²        holdings exposure gap (look-through stocks, asset classes, sectors, regions, style)
+   + B·252·Var(R·w − r)             returns tracking: squared annual tracking error vs the model (daily returns)
+   + λ·er·w                          weighted expense ratio (fraction)
+   + μ·Σ_{i≠j} w_i·w_j·OV_ij          overlap between the funds chosen (OV = share of holdings in common)
+   by projected gradient onto the simplex, then drops the smallest fund and re-solves until at most K funds are
+   left, each at least minW. Inputs are plain arrays so the engine can be tested on its own. */
+function projSimplex(v) { const u = v.slice().sort((a, b) => b - a); let css = 0, th = 0; for (let i = 0; i < u.length; i++) { css += u[i]; const t = (css - 1) / (i + 1); if (u[i] - t > 0) th = t; } return v.map(x => Math.max(0, x - th)); }
+function cheapMix(o) {
+  const n = o.er.length, K = o.K || n, minW = o.minW ?? 0.02, A = o.A ?? 1, B = o.B ?? 1, lam = o.lam ?? 0.05, mu = o.mu ?? 0;
+  const nk = o.h.length, T = o.r ? o.r.length : 0;
+  // quadratic form: f(w) = wᵀQw − 2cᵀw + gᵀw (+ constant)
+  const Q = Array.from({ length: n }, () => new Array(n).fill(0)), c = new Array(n).fill(0), g = o.er.map(e => lam * e);
+  for (let k = 0; k < nk; k++) { const wk = A * (o.Wk ? o.Wk[k] : 1); if (!wk) continue; for (let i = 0; i < n; i++) { const hi = o.H[i][k]; if (!hi) continue; c[i] += wk * hi * o.h[k]; for (let j = 0; j < n; j++) if (o.H[j][k]) Q[i][j] += wk * hi * o.H[j][k]; } }
+  if (T > 2 && B) {
+    const mr = o.R.map(x => x.reduce((a, b) => a + b, 0) / T), mt = o.r.reduce((a, b) => a + b, 0) / T, f = B * 252 / (T - 1);
+    for (let i = 0; i < n; i++) { let sc = 0; for (let t = 0; t < T; t++) sc += (o.R[i][t] - mr[i]) * (o.r[t] - mt); c[i] += f * sc;
+      for (let j = i; j < n; j++) { let s2 = 0; for (let t = 0; t < T; t++) s2 += (o.R[i][t] - mr[i]) * (o.R[j][t] - mr[j]); Q[i][j] += f * s2; if (j !== i) Q[j][i] += f * s2; } }
+  }
+  if (mu && o.OV) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) Q[i][j] += mu * o.OV[i][j];
+  const solve = act => {
+    const idx = act.map((a, i) => a ? i : -1).filter(i => i >= 0), m = idx.length; if (!m) return new Array(n).fill(0);
+    // Lipschitz constant of the gradient (2·largest eigenvalue of Q on the active set), by power iteration
+    let v = new Array(m).fill(1 / Math.sqrt(m)), L = 1e-12;
+    for (let it = 0; it < 60; it++) { const u = idx.map(i => idx.reduce((a, j, q) => a + Q[i][j] * v[q], 0)); const nu = Math.hypot(...u) || 1e-12; L = nu; v = u.map(x => x / nu); }
+    const step = 1 / (2 * L + 1e-12);
+    let w = new Array(m).fill(1 / m), y = w.slice(), tk = 1;
+    for (let it = 0; it < 4000; it++) {   // FISTA (accelerated projected gradient)
+      const grad = idx.map((i, p) => 2 * idx.reduce((a, j, q) => a + Q[i][j] * y[q], 0) - 2 * c[i] + g[i]);
+      const wn = projSimplex(y.map((x, p) => x - step * grad[p])), tn = (1 + Math.sqrt(1 + 4 * tk * tk)) / 2;
+      let diff = 0; y = wn.map((x, p) => { diff += Math.abs(x - w[p]); return x + (tk - 1) / tn * (x - w[p]); }); w = wn; tk = tn;
+      if (diff < 1e-10) break;
+    }
+    const full = new Array(n).fill(0); idx.forEach((i, p) => full[i] = w[p]); return full;
+  };
+  const act = new Array(n).fill(true); (o.exclude || []).forEach(i => act[i] = false);
+  let w = solve(act);
+  for (let guard = 0; guard < n; guard++) {
+    const on = w.map((x, i) => act[i] && x > 1e-6 ? i : -1).filter(i => i >= 0);
+    act.forEach((a, i) => { if (a && !on.includes(i)) act[i] = false; });
+    const small = on.filter(i => w[i] < minW);
+    if (on.length <= K && !small.length) break;
+    const drop = on.reduce((a, i) => w[i] < w[a] ? i : a, on[0]); act[drop] = false; w = solve(act);
+  }
+  const obj = wv => { let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) q += wv[i] * Q[i][j] * wv[j]; return q - 2 * c.reduce((a, x, i) => a + x * wv[i], 0) + g.reduce((a, x, i) => a + x * wv[i], 0); };
+  return { w: w.map(x => x < 1e-6 ? 0 : x), obj: obj(w) };
+}
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
 function trailing(bt, key) {
