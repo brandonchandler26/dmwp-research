@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-19T16:07:50.389Z",
+ "savedAt": "2026-12-19T16:08:11.990Z",
  "models": [
   {
    "id": "m1",
@@ -3178,7 +3178,7 @@
     "SHOP",
     "DDOG"
    ],
-   "view": "v_over",
+   "view": "v_tech",
    "notes": {
     "AAPL": "4.20% of NQ 100/0 (look-through, 2026-12-19)",
     "NVDA": "3.39% of NQ 100/0 (look-through, 2026-12-19)",
@@ -3279,7 +3279,7 @@
    },
    "topOf": "zzobzbd",
    "topKey": "cum:50",
-   "u": 1797696465922
+   "u": 1797696487682
   }
  ],
  "holdingsTrack": [
