@@ -112,7 +112,8 @@ const JV_METRICS = [
 /* market-wide questions (no ticker needed) */
 const JV_MARKET = [
   [/treasury|yield curve|\b(2|5|10|30)[- ]?(year|yr|y)\b.*(yield|rate|treasury)|bond yields?|interest rates? on treasur/, { ep: 'treasury-rates', p: {}, fields: ['date', 'month3', 'year2', 'year5', 'year10', 'year30'], list: 10, label: 'Treasury yields (%)' }],
-  [/\bcpi\b|inflation/, { ep: 'economic-indicators', p: { name: 'inflationRate' }, fields: ['date', 'value'], list: 12, label: 'Inflation rate (%)' }],
+  [/breakeven|inflation expectation|expected inflation/, { ep: 'economic-indicators', p: { name: 'inflationRate' }, fields: ['date', 'value'], list: 12, label: '10-year breakeven inflation, market-implied (%)' }],
+  [/\bcpi\b|inflation/, { ep: 'economic-indicators', p: { name: 'CPI' }, fields: ['date', 'value'], list: 13, label: 'CPI index level (BLS; compare a month with the same month a year earlier for the inflation rate)' }],
   [/unemployment|jobless rate/, { ep: 'economic-indicators', p: { name: 'unemploymentRate' }, fields: ['date', 'value'], list: 12, label: 'Unemployment rate (%)' }],
   [/fed funds|federal funds|fed rate/, { ep: 'economic-indicators', p: { name: 'federalFunds' }, fields: ['date', 'value'], list: 12, label: 'Fed funds rate (%)' }],
   [/jobless claims|initial claims/, { ep: 'economic-indicators', p: { name: 'initialClaims' }, fields: ['date', 'value'], list: 12, label: 'Initial jobless claims' }],

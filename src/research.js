@@ -8,6 +8,8 @@ const usdB = v => isNum(v) ? (Math.abs(v) >= 1e5 ? '$' + fmt.big(v) : '$' + fmt.
 const segHTML = (id, items, cur) => `<div class="seg" id="${id}">${items.map(([k, l]) => `<button data-k="${esc(k)}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function wireSeg(id, fn) { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.k); }); }
 const tbl = (head, rows, empty = 'Nothing to show.') => rows.length ? `<div class="tbl-wrap"><table class="t"><tr>${head.map((h, i) => `<th class="${i === 0 || /^\*/.test(h) ? 'l' : ''}">${h.replace(/^\*/, '')}</th>`).join('')}</tr>${rows.join('')}</table></div>` : `<p class="muted small">${empty}</p>`;
+/* CPI 12-month change: only months whose year-earlier index exists (no interpolation across a missing release) */
+function cpiYoY(d, v) { const m = new Map(d.map((x, i) => [x, v[i]])); const pts = d.map((x, i) => { const b = m.get(String(+x.slice(0, 4) - 1) + x.slice(4)); return isNum(b) && b > 0 ? [x, +((v[i] / b - 1) * 100).toFixed(3)] : null; }).filter(Boolean); return pts.length ? { d: pts.map(p => p[0]), v: pts.map(p => p[1]) } : null; }
 const tr = cells => `<tr>${cells.map((c, i) => `<td class="${i === 0 ? 'txt l' : typeof c === 'object' && c && c.l ? 'txt l' : ''}">${typeof c === 'object' && c ? c.h : c}</td>`).join('')}</tr>`;
 const L = h => ({ l: 1, h });                                                                  // left-aligned text cell
 function hbars(rows, fmtv = pctS) {
@@ -491,11 +493,10 @@ async function vEconomy() {
   if (!E) { $('#ecBody').innerHTML = '<div class="notice">Economic data appears after the next daily robot run with your FMP key.</div>'; return; }
   const S = { ...(E.series || {}) };
   // derived: CPI year over year
-  if (S.CPI && S.CPI.d.length > 13) {   // year-over-year; a missing month a year back (e.g. Oct 2025, no release during the shutdown) is interpolated from its neighbours
-    const d = S.CPI.d, v = S.CPI.v, t = d.map(x => Date.parse(x));
-    const at = ms => { let j = t.findIndex(x => x >= ms); if (j < 0) return null; if (t[j] === ms) return v[j]; if (j === 0 || ms - t[j - 1] > 75 * 864e5 || t[j] - ms > 75 * 864e5) return null; const f = (ms - t[j - 1]) / (t[j] - t[j - 1]); return v[j - 1] * Math.pow(v[j] / v[j - 1], f); };
-    const pts = d.map((x, i) => { const b = at(Date.parse(String(+x.slice(0, 4) - 1) + x.slice(4))); return isNum(b) ? [x, +((v[i] / b - 1) * 100).toFixed(3)] : null; }).filter(Boolean);
-    if (pts.length) S.CPIyoy = { d: pts.map(p => p[0]), v: pts.map(p => p[1]), label: 'CPI, year over year', unit: '%', grp: 'Inflation' }; }
+  if (S.CPI && S.CPI.d.length > 13) {   // year-over-year; a month whose year-earlier index was never published (Oct 2025, no collection during the shutdown) has no 12-month rate, as at BLS
+    S.CPIyoy = cpiYoY(S.CPI.d, S.CPI.v);
+    if (S.CPIyoy) Object.assign(S.CPIyoy, { label: 'CPI, year over year', unit: '%', grp: 'Inflation' }); }
+  if (S.inflationRate) S.inflationRate = { ...S.inflationRate, label: '10-year breakeven inflation (market-implied)' };
   const order = ['Growth', 'Jobs', 'Inflation', 'Rates', 'Consumer', 'Housing', 'Risk'];
   const fv = (v, u) => !isNum(v) ? '—' : u === '%' ? v.toFixed(2) + '%' : u === '$bn' ? '$' + fmt.big(v * 1e9) : u === '$m' ? '$' + fmt.big(v * 1e6) : u === 'thousands' ? fmt.big(v * 1e3) : u === '$' ? '$' + Math.round(v).toLocaleString() : Math.abs(v) >= 1e4 ? fmt.big(v) : v.toFixed(1);
   const card = (k, s) => { const n = s.v.length, last = s.v[n - 1], prev = s.v[n - 2]; const ch = s.unit === '%' ? last - prev : prev ? last / prev - 1 : null;

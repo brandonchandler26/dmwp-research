@@ -608,7 +608,7 @@ async function exposures(holdings, depth = 0) {
     if (t.startsWith('@')) { const sub = modelByRef(t); if (sub && depth < 4) { merge(await exposures(sub.holdings, depth + 1), w); E.cov.push([t, 'model sleeve', w]); } continue; }
     if (t.startsWith('#')) { const ca = assetByRef(t), k = assetKind(ca && ca.kind); add(E.asset, k[2], w); add(E.region, (ca && ca.region) || 'United States', w); if (ca && isNum(+ca.er) && ca.er !== '' && ca.er !== undefined) { E.er += +ca.er * w; } E.erCov += w; if (ca && isNum(+ca.yld)) { E.yld += (+ca.yld || 0) * w; E.yldCov += w; } E.cov.push([t, 'custom asset', w]); continue; }
     const m = metaOf(t), tp = typeOf(t);
-    if (tp === 'EQUITY') { add(E.asset, 'Stocks', w); add(E.sector, normSector(m.sector), w); const st = styleOf(t); if (st) add(E.style, st.join(' '), w); add(E.region, 'United States', w); E.erCov += w; if (isNum(m.pe)) { E.pe += m.pe * w; E.peW += w; } E.cov.push([t, 'stock', w]); continue; }
+    if (tp === 'EQUITY') { add(E.asset, 'Stocks', w); add(E.sector, normSector(m.sector), w); const st = styleOf(t); if (st) add(E.style, st.join(' '), w); add(E.region, 'United States', w); E.erCov += w; if (isNum(m.pe) && m.pe > 0) { E.pe += w / m.pe; E.peW += w; }   /* earnings yield, like the funds below, so P/E = peW / pe is harmonic */ E.cov.push([t, 'stock', w]); continue; }
     if (isNum(m.erPct)) { E.er += m.erPct * w; E.erCov += w; }
     const y = m.yield ?? m.divYield; if (isNum(y)) { E.yld += (y > 1 ? y : y * 100) * w; E.yldCov += w; }
     const A = m.assets || {};

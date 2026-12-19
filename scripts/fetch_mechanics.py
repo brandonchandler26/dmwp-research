@@ -456,33 +456,85 @@ def build_cot(today):
     return out
 
 
+def trading_day(d):
+    """the market day a run's figures belong to: a Saturday or Sunday run carries Friday's numbers"""
+    d = dt.date.fromisoformat(d) if isinstance(d, str) else d
+    return d - dt.timedelta(days=max(0, d.weekday() - 4))
+
+
+def weekdays_back(d, k):
+    d = dt.date.fromisoformat(d) if isinstance(d, str) else d
+    while k > 0:
+        d -= dt.timedelta(days=1)
+        if d.weekday() < 5:
+            k -= 1
+    return d
+
+
+FROZEN_DAYS = 21      # a share count that hasn't moved in 3 weeks while the fund trades is stale, not "no flow"
+
+
+def flow_rows(H, today):
+    """Creations/redemptions from FMP's share counts.
+    - rows dated on a weekend run are folded into Friday (the market day their figures belong to);
+    - the 1/5/20-day flows count share-count moves dated after the k-th weekday before the latest record, and
+      'from' is the record they are measured against (FMP updates irregularly, so a 1-day move can span days);
+    - a share count unchanged for FROZEN_DAYS (or for the whole history) is reported as frozen, never as a $0 flow;
+    - a round-number asset figure (a multiple of $100bn) is FMP's placeholder and is dropped."""
+    rows, since = [], None
+    for t, raw in H.items():
+        h = []
+        for r in raw:
+            d = trading_day(r[0]).isoformat()
+            if h and h[-1][0] == d:
+                h[-1] = [d] + list(r[1:])
+            else:
+                h.append([d] + list(r[1:]))
+        if not h:
+            continue
+        since = min(since or h[0][0], h[0][0])
+        aum = h[-1][3] if len(h[-1]) > 3 else None
+        if isinstance(aum, (int, float)) and aum >= 1e11 and aum % 1e11 == 0:
+            aum = None
+        row = {"t": t, "aum": aum, "n": len(h), "since": h[0][0], "asOf": h[-1][0]}
+        moves = [i for i in range(1, len(h)) if h[i][1] != h[i - 1][1]]
+        last_move = h[moves[-1]][0] if moves else None
+        span = (dt.date.fromisoformat(h[-1][0]) - dt.date.fromisoformat(h[0][0])).days
+        if (not moves and span >= FROZEN_DAYS) or (last_move and (dt.date.fromisoformat(h[-1][0]) - dt.date.fromisoformat(last_move)).days >= FROZEN_DAYS):
+            row["frozen"] = last_move or h[0][0]
+            rows.append(row); continue
+        if len(h) < 2:
+            rows.append(row); continue
+        for k in (1, 5, 20):
+            cut = weekdays_back(h[-1][0], k).isoformat()
+            idx = [i for i in range(1, len(h)) if h[i][0] > cut]
+            if not idx:
+                row[f"f{k}"] = 0.0; row[f"f{k}From"] = cut; continue
+            row[f"f{k}"] = sum((h[i][1] - h[i - 1][1]) * h[i][2] for i in idx)
+            row[f"f{k}From"] = h[idx[0] - 1][0]
+        rows.append(row)
+    return {"rows": rows, "since": since}
+
+
 def build_flows(today):
     st = load_json(FLOW_FILE, {}) or {}
     H = st.get("h") or {}
     sh = fmp.pmap(lambda t: fmp.one("shares-float", symbol=t), FLOW_ETFS, workers=8)
     inf = fmp.pmap(lambda t: fmp.one("etf/info", symbol=t), FLOW_ETFS, workers=8)
-    day = today.isoformat()
+    day = trading_day(today).isoformat()
     for t in FLOW_ETFS:
         s, i = sh.get(t) or {}, inf.get(t) or {}
         so, nav = s.get("outstandingShares"), i.get("nav")
         if not so or not nav:
             continue
         h = H.setdefault(t, [])
-        if h and h[-1][0] == day:
+        if h and trading_day(h[-1][0]).isoformat() == day:
             h[-1] = [day, so, nav, i.get("assetsUnderManagement")]
         elif not h or h[-1][1] != so or h[-1][2] != nav:      # record only when FMP's figures moved (skips stale days)
             h.append([day, so, nav, i.get("assetsUnderManagement")])
         H[t] = h[-260:]
     save_json(FLOW_FILE, {"at": now_iso(), "h": H})
-    rows = []
-    for t, h in H.items():
-        if len(h) < 2:
-            rows.append({"t": t, "aum": h[-1][3] if h else None, "n": len(h), "since": h[0][0] if h else None}); continue
-        def flow(k):
-            j = max(0, len(h) - 1 - k)
-            return sum((h[i][1] - h[i - 1][1]) * h[i][2] for i in range(j + 1, len(h)))
-        rows.append({"t": t, "aum": h[-1][3], "n": len(h), "f1": flow(1), "f5": flow(5), "f20": flow(20), "since": h[0][0], "asOf": h[-1][0]})
-    return {"rows": rows, "since": min((h[0][0] for h in H.values() if h), default=None)}
+    return flow_rows(H, today)
 
 
 MEMBER_COLS = ["t", "nm", "sec", "px", "chg", "vol", "dv", "d20", "d50", "d200", "offHi", "nh", "nl"]
