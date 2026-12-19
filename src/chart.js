@@ -291,7 +291,7 @@ class Chart {
       const yrs = days ? days / 365.25 : 0;
       const ann = yrs > 1.05 ? ` <span class="muted">(${pctS(Math.pow(1 + (tr ?? pr), 1 / yrs) - 1)}/yr)</span>` : '';
       const dollars = si === 0 && s.mp ? `<b class="${pr >= 0 ? 'up' : 'down'}">${pr >= 0 ? '+' : ''}${fmt.p(p[b] - p[a])}</b> ` : '';
-      return `<span style="color:${c}">●</span> ${esc(s.name)} ${dollars}<b class="${pr >= 0 ? 'up' : 'down'}">${pctS(pr)}</b> <span class="muted">${s.mpLabel || 'price'}</span>${tr !== null && Math.abs(tr - pr) > 5e-5 ? ` · <b class="${tr >= 0 ? 'up' : 'down'}">${pctS(tr)}</b> <span class="muted">total return</span>` : ''}${ann}`;
+      return `<span style="color:${c}">●</span> ${esc(s.name)} ${dollars}<b class="${pr >= 0 ? 'up' : 'down'}">${pctS(pr)}</b> <span class="muted">${s.mpLabel || (s.mp ? 'price' : 'change')}</span>${tr !== null && Math.abs(tr - pr) > 5e-5 ? ` · <b class="${tr >= 0 ? 'up' : 'down'}">${pctS(tr)}</b> <span class="muted">total return</span>` : ''}${ann}`;
     }).filter(Boolean);
     this.tip.innerHTML = `<b>${esc(d0)} → ${esc(d1)}</b>${days ? ` <span class="muted">(${days} days)</span>` : ''} &nbsp; ${rows.join(' &nbsp;&nbsp; ')} <span class="muted tiny">· tap chart to clear</span>`;
     this.tip.classList.add('meas');

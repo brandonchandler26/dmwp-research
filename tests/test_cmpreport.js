@@ -117,4 +117,6 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   let sd = 11; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 - 0.5; }; const pts = [['2000-01-01', 100]]; let v = 100, r = 0; for (let i = 1; i <= 60; i++) { r = 0.7 * r + 0.3 * (0.02 + rn() * 0.2); v *= 1 + r; pts.push([String(2000 + Math.floor(i / 4)) + '-' + String(1 + (i % 4) * 3).padStart(2, '0') + '-01', v]); }
   const rho = assetRho(pts); ok(rho > 0.4 && rho < 0.9, `estimates positive autocorrelation from smoothed data (ρ ${rho.toFixed(2)})`);
   ok(customSeriesFrom({ pts: [] }, td) === null, 'no valuations → no series');
+  const MOx = vm.runInContext('monthlyOf', ctx)(['2025-12-31', '2026-01-02', '2026-01-30', '2026-02-02', '2026-02-27'], [1, 1.01, 1.02, 1.03, 1.05]);
+  ok(MOx.length === 2 && MOx[0].m === '2026-01' && near(MOx[0].r, 0.02), 'a window starting on Dec 31 has no December month (12 months, not 13)');
 })();

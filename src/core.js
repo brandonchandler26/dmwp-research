@@ -1233,7 +1233,9 @@ function topDrawdowns(dates, val, k = 3) {
 }
 function corrOf(a, b) { const n = Math.min(a.length, b.length); if (n < 3) return null; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; } return saa && sbb ? sab / Math.sqrt(saa * sbb) : null; }
 /* month-end returns from a value series: [{m:'YYYY-MM', r}] (first month partial) */
-function monthlyOf(dates, val) { const o = []; let prev = val[0], cur = null, last = null; dates.forEach((d, i) => { const m = d.slice(0, 7); if (cur && m !== cur) { o.push({ m: cur, r: last / prev - 1 }); prev = last; } cur = m; last = val[i]; }); if (cur) o.push({ m: cur, r: last / prev - 1 }); return o; }
+/* Calendar-month returns. A month that holds only the window's starting close (e.g. a period starting Dec 31) has no
+   returns in it and is not counted (it used to show up as a 13th month at 0%). */
+function monthlyOf(dates, val) { const o = []; let prev = val[0], cur = null, last = null, nObs = 0; dates.forEach((d, i) => { const m = d.slice(0, 7); if (cur && m !== cur) { if (nObs) o.push({ m: cur, r: last / prev - 1 }); prev = last; nObs = 0; } cur = m; last = val[i]; if (i > 0) nObs++; }); if (cur && nObs) o.push({ m: cur, r: last / prev - 1 }); return o; }
 /* ---- risk score (BC Research's own scale; not Nitrogen's Risk Number) ----
    Score 1–99 = annualized volatility scaled linearly so 0% → 1 and 30% → 99 (a long-run S&P 500 at ~16% ≈ 53).
    95% six-month range from the period's mean and volatility of daily returns, assuming normal returns:

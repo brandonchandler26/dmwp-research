@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -364,6 +364,8 @@ def main():
     bulk = bulk_fill([t for t in tickers if t not in got], got) if fmp.on() and any(t not in got for t in tickers) else []
     missing = [t for t in tickers if t not in got]
     guarded = []
+    adjfix = {}
+    MKT = market_returns(got.get("SPY") or load_json(DATA / "prices" / "SPY.json", None))
     for t in list(got):
         f = DATA / "prices" / f"{safe_name(t)}.json"
         raw = load_json(f, None)
@@ -374,10 +376,21 @@ def main():
             guarded.append(f"{t}: {note}")
         if keep is None:
             got.pop(t); missing.append(t); continue
+        try:   # bogus distribution steps in the adjusted closes (see common.repair_adjusted)
+            fixed, fx = repair_adjusted(keep, dists_for(t), MKT)
+            if fx:
+                keep = fixed; adjfix[t] = fx; print(f"  adj fix {t}: {fx}")
+        except Exception as e:  # noqa
+            print(f"  adj check fail {t}: {e}")
         got[t] = keep
         if keep is not old or old is not raw:
             save_json(f, {"t": t, **{k: v for k, v in keep.items() if k not in ("t", "at")}, "at": now_iso()})
 
+    if adjfix:
+        prev = load_json(DATA / "status" / "adjfix.json", {}) or {}
+        for t, fx in adjfix.items():
+            prev[t] = sorted(set(prev.get(t, [])) | set(fx))
+        save_json(DATA / "status" / "adjfix.json", prev)
     # Metadata: refresh fully on Mondays or when missing; otherwise keep
     meta = load_json(DATA / "meta.json", {}) or {}
     full = dt.date.today().weekday() == 0 or "--full-meta" in sys.argv

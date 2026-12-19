@@ -1092,6 +1092,21 @@ const REPORT_SECTIONS = [['stats', 'Key statistics'], ['growth', 'Growth chart']
    text (the real sources are listed from the data under the disclosures, see dataSourcesNote). */
 const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED\./, '');
 /* "Data sources" line built from the files this report actually used: price file src, holdings file source, meta src. */
+/* Fixed disclosure block on every printed report (not editable in the report settings): what the tool is and is
+   not, how hypothetical performance was built, the benchmark, fee billing, and any automatic data corrections that
+   touched the funds in the report (from data/status/adjfix.json, written by the data robot). */
+const REPORT_BANNER = 'Internal research · for financial professional use only · not for client distribution';
+async function reportAboutHTML(tickers, o = {}) {
+  let fx = {}; try { fx = await getJSON('data/status/adjfix.json') || {}; } catch (e) { fx = {}; }
+  const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].slice(-3).join('; ')}`);
+  const P = (h, b) => `<p class="small" style="line-height:1.5;margin:6px 0"><b>${h}.</b> ${b}</p>`;
+  return P('What this is', 'BC Research is an internal research tool built and maintained by Brandon Chandler. It is not an RBC Wealth Management system, publication or recommendation, it has not been reviewed or approved by RBC compliance, and it is not investment, tax or legal advice. It is meant for internal analysis by financial professionals; figures used with clients should come from approved firm sources.')
+    + P('Hypothetical performance', 'All returns, risk figures, stress tests and charts are hypothetical back-tests: each model is run at its stated weights using the funds\' historical total returns. The results are computed with hindsight, do not reflect actual trading, cash flows, taxes or transaction costs, and the models did not exist in their current form for most or all of the period shown. Under the SEC Marketing Rule (206(4)-1), hypothetical performance may only be shown to audiences with the resources to understand its risks and limitations, with these disclosures. Past performance, actual or hypothetical, does not guarantee future results.')
+    + (o.bench ? P('Benchmark', esc(o.bench)) : '')
+    + (o.fee ? P('Advisory fee', esc(o.fee)) : '')
+    + (o.standins ? P('Stand-in funds', esc(o.standins)) : '')
+    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks remove adjusted-price "distributions" that the fund\'s own price and payment records do not support.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
+}
 async function dataSourcesNote(tickers, withHoldings = true) {
   const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
   const P = {}, Hs = {}, M = {}, add = (o, k, t) => (o[k] = o[k] || []).push(t);
@@ -1277,6 +1292,10 @@ async function vReport(id) {
     const E = await exposures(m.holdings), EB = await exposures(r.bench.map(b => ({ t: b.t, w: b.w })));
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;
     const srcNote = cfg.on.disc ? await dataSourcesNote([...allTickersDeep(m), ...r.bench.map(b => b.t)]) : '';
+    const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
+    const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
+      bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
+      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
@@ -1291,10 +1310,10 @@ async function vReport(id) {
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
       risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
-      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
+      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
-      <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
+      <div class="rbanner">${REPORT_BANNER}</div><div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
     const rdoc = document.querySelector('.report'); if (rdoc) rdoc._charts = [];
     if (cfg.on.growth && $('#rG')) (rdoc._charts[0] = new Chart($('#rG'))).set({ fixed: true, log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
@@ -1512,7 +1531,7 @@ async function vFunds(t) {
   fundCalYears(t, m);
   if ($('#fTrack')) $('#fTrack').onclick = () => { WS.holdingsTrack.push(t); saveWS(); toast(GH.ok() ? 'Tracking — holdings arrive after the next morning run' : 'Added. Turn on GitHub sync in Settings so the data robot picks it up.'); vFunds(t); };
   const s = await prices(t);
-  if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(periodStart(s.d, 'y5')), series: [{ name: t, y: s.ac.slice(periodStart(s.d, 'y5')), type: 'area' }], yfmt: v => v.toFixed(0) });
+  if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(periodStart(s.d, 'y5')), series: [{ name: t, y: s.c.slice(periodStart(s.d, 'y5')), mp: s.c.slice(periodStart(s.d, 'y5')), mt: s.ac.slice(periodStart(s.d, 'y5')), type: 'area' }], yfmt: v => v.toFixed(0) });   // plots the market price; a selected range shows price change and total return
   const fh = await holdingsOf(t);
   fundDeep(t, fh);
   $('#fAlert').onclick = () => { if ((WS.alerts || []).some(a => a.type === 'holdings' && a.t === t)) return toast('Already alerting on ' + t); addAlert({ type: 'holdings', t, v: 0.25 }); if (!isTracked) { WS.holdingsTrack.push(t); saveWS(); } };

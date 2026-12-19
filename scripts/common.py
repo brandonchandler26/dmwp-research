@@ -149,3 +149,67 @@ def now_iso():
 def update_status(key, info):
     """One small file per job (data/status/<key>.json) so parallel robot runs never collide on one file."""
     save_json(DATA / "status" / f"{key}.json", {"at": now_iso(), **info}, compact=False)
+
+
+def repair_adjusted(s, dists=None, mkt=None, min_y=0.01):
+    """Remove bogus steps from the adjusted-close column (Dec 2026: FMP's dividend-adjusted BAI and EWY series both
+    carried a ~22% / ~8% 'distribution' on 2026-11-18 that never happened; Tiingo's FAGCX repeats each December
+    capital gain in February). A day where ac/c jumps implies a payment y = 1 - 1/f of the prior close. It is kept
+    when it is real: a recorded dividend/capital gain within 5 days covers at least half of it, or the raw close fell
+    with it (the raw return is further from the market's move that day than the adjusted return is). Otherwise the
+    step is replaced by whatever was actually recorded near that date (often nothing) and earlier ac values are
+    rebuilt from the closes. dists: [(date, amount per share)], mkt: {date: market daily return}.
+    Returns (series, notes)."""
+    import datetime as dt
+    D, C, A = s.get("d") or [], s.get("c") or [], s.get("ac") or []
+    if len(D) < 3 or len(A) != len(D):
+        return s, []
+    dd = [(dt.date.fromisoformat(d), float(v)) for d, v in (dists or []) if d and v]
+    fac, notes = [1.0] * len(D), []
+    for i in range(1, len(D)):
+        if not (A[i] and A[i - 1] and C[i] and C[i - 1]):
+            continue
+        f = (A[i] / C[i]) / (A[i - 1] / C[i - 1])
+        fac[i] = f
+        y = 1 - 1 / f
+        if y < min_y:
+            continue
+        day = dt.date.fromisoformat(D[i])
+        rec = sum(v for d, v in dd if abs((d - day).days) <= 5)
+        ry = rec / C[i - 1]
+        if ry >= 0.5 * y:
+            continue
+        r = C[i] / C[i - 1] - 1
+        radj = (1 + r) * f - 1
+        m = (mkt or {}).get(D[i], 0.0)
+        if abs(r - m) <= abs(radj - m):
+            fac[i] = 1 / (1 - ry) if 0 < ry < 0.9 else 1.0
+            notes.append(f"{D[i]}: removed {y * 100:.2f}% adjustment with no matching payment (close {r * 100:+.2f}% that day"
+                         + (f", recorded {ry * 100:.2f}% kept" if ry > 0 else "") + ")")
+    if not notes:
+        return s, []
+    ac = list(A)
+    for i in range(len(D) - 1, 0, -1):
+        if ac[i] is None or not C[i] or not C[i - 1]:
+            continue
+        ac[i - 1] = round(C[i - 1] * (ac[i] / C[i]) / fac[i], 6)
+    out = dict(s); out["ac"] = ac
+    return out, notes
+
+
+def dists_for(ticker):
+    """Recorded distributions per share for repair_adjusted: FMP dividends (actions file) + capital gains file."""
+    sn = safe_name(ticker)
+    a = load_json(DATA / "actions" / f"{sn}.json", None) or {}
+    out = [(x[0], x[5] if len(x) > 5 and x[5] else x[1]) for x in a.get("divs", []) if x and x[0]]
+    g = load_json(DATA / "distributions" / f"{sn}.json", None) or {}
+    out += [(r[0], r[1]) for r in g.get("cg", []) if r and r[0] and r[1]]
+    return out
+
+
+def market_returns(s):
+    """{date: daily return} from a price series (SPY) for repair_adjusted."""
+    if not s or not s.get("d"):
+        return {}
+    c = s.get("ac") or s.get("c")
+    return {s["d"][i]: c[i] / c[i - 1] - 1 for i in range(1, len(c)) if c[i] and c[i - 1]}

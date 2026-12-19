@@ -83,11 +83,39 @@ def bulk_csv(path, **params):
 
 
 # ---------------------------------------------------------------- prices
+def fix_steps(t, out, rows, start):
+    """FMP's dividend-adjusted series sometimes carries a 'distribution' that never happened (Dec 2026: BAI -22%,
+    EWY -8% on 2026-11-18): every earlier price is scaled down, which shows up as an overnight jump between the
+    previous adjusted close and the next adjusted open. Where that jump is over 5%, fetch the plain closes and let
+    common.repair_adjusted keep the step only if the real close actually fell by it."""
+    op = {r["date"][:10]: num(r.get("adjOpen")) for r in rows if r.get("date")}
+    if not any(op.get(out[i][0]) and op[out[i][0]] / out[i - 1][1] > 1.05 for i in range(1, len(out))):
+        return out
+    try:
+        raw = {r["date"][:10]: float(r["price"]) for r in (fmp.get("historical-price-eod/light", symbol=t, **{"from": start}) or []) if num(r.get("price"))}
+        ds = [d for d, _ in out if d in raw]
+        if len(ds) < len(out) * 0.95:
+            return out
+        A = dict(out)
+        ser = {"d": ds, "c": [raw[d] for d in ds], "ac": [A[d] for d in ds]}
+        fixed, notes = repair_adjusted(ser, [], MKT_RET)
+        if notes:
+            print(f"  adj fix {t}: {notes}"); ADJFIX[t] = notes
+            return list(zip(fixed["d"], fixed["ac"]))
+    except Exception as e:  # noqa
+        print(f"  adj check fail {t}: {e}")
+    return out
+
+
+ADJFIX, MKT_RET = {}, {}
+
+
 def history(t, years=11):
     start = (TODAY - dt.timedelta(days=int(365.25 * years) + 40)).isoformat()
     rows = fmp.get("historical-price-eod/dividend-adjusted", symbol=t, **{"from": start}) or []
     out = sorted((r["date"][:10], float(r["adjClose"])) for r in rows if r.get("date") and num(r.get("adjClose")))
     out = [x for x in out if x[1] > 0]
+    out = fix_steps(t, out, rows, start)
     # a one-day jump past 2.5x / 0.4x is an unadjusted split or a bad print: keep only the clean stretch after the last one
     cut = 0
     for i in range(1, len(out)):
@@ -667,7 +695,7 @@ def full():
                    "lbp": ctx["style"]["lbp"] if ctx["style"] else None, "mbp": ctx["style"]["mbp"] if ctx["style"] else None},
            "rows": [[rnd(k, o.get(k)) for k in FULL_COLS] for o in sorted(rows, key=lambda o: -(o.get("aum") or 0))]}
     save_json(OUT / "etf_screen.json", out)
-    update_status("etfscreen", {"ok": True, "mode": "full", "n": len(rows), "secs": round(time.time() - t0)})
+    update_status("etfscreen", {"ok": True, "mode": "full", "n": len(rows), "secs": round(time.time() - t0), "adjfix": ADJFIX})
     print(f"etf_screen.json: {len(rows)} funds, {time.time() - t0:.0f}s")
 
 
@@ -724,11 +752,12 @@ def daily():
         flows(S)
     except Exception as e:  # noqa
         print("flows fail", e)
-    update_status("etfperf", {"ok": True, "mode": "daily", "n": len(rows), "secs": round(time.time() - t0)})
+    update_status("etfperf", {"ok": True, "mode": "daily", "n": len(rows), "secs": round(time.time() - t0), "adjfix": ADJFIX})
     print(f"etf_perf.json: {len(rows)} funds, {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
+    MKT_RET.update(market_returns(load_json(DATA / "prices" / "SPY.json", None)))
     if not fmp.on():
         raise SystemExit("FMP_API_KEY missing")
     mode = (sys.argv[1] if len(sys.argv) > 1 else "daily").strip().lower()

@@ -421,8 +421,8 @@ body.rprint .report .rchart{height:380px!important}
 .rpclone table.t th{position:static;font-size:9.5px}
 .rpclone table.t td,.rpclone table.t th{padding:4px 6px}
 .rpclone .badge{font-size:8.5px;padding:1px 5px}
-.rpclone>div:last-child,.rpclone>.rpage>div:not(.rhead){padding:12px 0!important}
-.rpclone>.rpage{display:flow-root}.rpclone>.rpage>div:not(.rhead){padding-bottom:0!important}.rpclone>.rpage>div:not(.rhead)>:last-child{margin-bottom:0!important}
+.rpclone>div:last-child,.rpclone>.rpage>div:not(.rhead):not(.rbanner){padding:12px 0!important}
+.rpclone>.rpage{display:flow-root}.rpclone>.rpage>div:not(.rhead):not(.rbanner){padding-bottom:0!important}.rpclone>.rpage>div:not(.rhead):not(.rbanner)>:last-child{margin-bottom:0!important}
 @media print{
   html,body{background:#fff!important}
   body.rpready .report:not(.rpclone){display:none!important}
@@ -433,6 +433,8 @@ body.rprint .report .rchart{height:380px!important}
   .rpclone tr{break-inside:avoid;page-break-inside:avoid}
 }
 body.rprint .report .tkbar{display:none!important}
+
+.report .rbanner{background:#FFF6DB;color:#5B4A00;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:5px 22px;border-bottom:1px solid #EAD9A0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 </style>
 </head>
@@ -1719,7 +1721,9 @@ function topDrawdowns(dates, val, k = 3) {
 }
 function corrOf(a, b) { const n = Math.min(a.length, b.length); if (n < 3) return null; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; } return saa && sbb ? sab / Math.sqrt(saa * sbb) : null; }
 /* month-end returns from a value series: [{m:'YYYY-MM', r}] (first month partial) */
-function monthlyOf(dates, val) { const o = []; let prev = val[0], cur = null, last = null; dates.forEach((d, i) => { const m = d.slice(0, 7); if (cur && m !== cur) { o.push({ m: cur, r: last / prev - 1 }); prev = last; } cur = m; last = val[i]; }); if (cur) o.push({ m: cur, r: last / prev - 1 }); return o; }
+/* Calendar-month returns. A month that holds only the window's starting close (e.g. a period starting Dec 31) has no
+   returns in it and is not counted (it used to show up as a 13th month at 0%). */
+function monthlyOf(dates, val) { const o = []; let prev = val[0], cur = null, last = null, nObs = 0; dates.forEach((d, i) => { const m = d.slice(0, 7); if (cur && m !== cur) { if (nObs) o.push({ m: cur, r: last / prev - 1 }); prev = last; nObs = 0; } cur = m; last = val[i]; if (i > 0) nObs++; }); if (cur && nObs) o.push({ m: cur, r: last / prev - 1 }); return o; }
 /* ---- risk score (BC Research's own scale; not Nitrogen's Risk Number) ----
    Score 1–99 = annualized volatility scaled linearly so 0% → 1 and 30% → 99 (a long-run S&P 500 at ~16% ≈ 53).
    95% six-month range from the period's mean and volatility of daily returns, assuming normal returns:
@@ -2550,7 +2554,7 @@ class Chart {
       const yrs = days ? days / 365.25 : 0;
       const ann = yrs > 1.05 ? ` <span class="muted">(${pctS(Math.pow(1 + (tr ?? pr), 1 / yrs) - 1)}/yr)</span>` : '';
       const dollars = si === 0 && s.mp ? `<b class="${pr >= 0 ? 'up' : 'down'}">${pr >= 0 ? '+' : ''}${fmt.p(p[b] - p[a])}</b> ` : '';
-      return `<span style="color:${c}">●</span> ${esc(s.name)} ${dollars}<b class="${pr >= 0 ? 'up' : 'down'}">${pctS(pr)}</b> <span class="muted">${s.mpLabel || 'price'}</span>${tr !== null && Math.abs(tr - pr) > 5e-5 ? ` · <b class="${tr >= 0 ? 'up' : 'down'}">${pctS(tr)}</b> <span class="muted">total return</span>` : ''}${ann}`;
+      return `<span style="color:${c}">●</span> ${esc(s.name)} ${dollars}<b class="${pr >= 0 ? 'up' : 'down'}">${pctS(pr)}</b> <span class="muted">${s.mpLabel || (s.mp ? 'price' : 'change')}</span>${tr !== null && Math.abs(tr - pr) > 5e-5 ? ` · <b class="${tr >= 0 ? 'up' : 'down'}">${pctS(tr)}</b> <span class="muted">total return</span>` : ''}${ann}`;
     }).filter(Boolean);
     this.tip.innerHTML = `<b>${esc(d0)} → ${esc(d1)}</b>${days ? ` <span class="muted">(${days} days)</span>` : ''} &nbsp; ${rows.join(' &nbsp;&nbsp; ')} <span class="muted tiny">· tap chart to clear</span>`;
     this.tip.classList.add('meas');
@@ -3689,6 +3693,21 @@ const REPORT_SECTIONS = [['stats', 'Key statistics'], ['growth', 'Growth chart']
    text (the real sources are listed from the data under the disclosures, see dataSourcesNote). */
 const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, Tiingo, Yahoo Finance, FRED\./, '');
 /* "Data sources" line built from the files this report actually used: price file src, holdings file source, meta src. */
+/* Fixed disclosure block on every printed report (not editable in the report settings): what the tool is and is
+   not, how hypothetical performance was built, the benchmark, fee billing, and any automatic data corrections that
+   touched the funds in the report (from data/status/adjfix.json, written by the data robot). */
+const REPORT_BANNER = 'Internal research · for financial professional use only · not for client distribution';
+async function reportAboutHTML(tickers, o = {}) {
+  let fx = {}; try { fx = await getJSON('data/status/adjfix.json') || {}; } catch (e) { fx = {}; }
+  const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].slice(-3).join('; ')}`);
+  const P = (h, b) => `<p class="small" style="line-height:1.5;margin:6px 0"><b>${h}.</b> ${b}</p>`;
+  return P('What this is', 'BC Research is an internal research tool built and maintained by Brandon Chandler. It is not an RBC Wealth Management system, publication or recommendation, it has not been reviewed or approved by RBC compliance, and it is not investment, tax or legal advice. It is meant for internal analysis by financial professionals; figures used with clients should come from approved firm sources.')
+    + P('Hypothetical performance', 'All returns, risk figures, stress tests and charts are hypothetical back-tests: each model is run at its stated weights using the funds\' historical total returns. The results are computed with hindsight, do not reflect actual trading, cash flows, taxes or transaction costs, and the models did not exist in their current form for most or all of the period shown. Under the SEC Marketing Rule (206(4)-1), hypothetical performance may only be shown to audiences with the resources to understand its risks and limitations, with these disclosures. Past performance, actual or hypothetical, does not guarantee future results.')
+    + (o.bench ? P('Benchmark', esc(o.bench)) : '')
+    + (o.fee ? P('Advisory fee', esc(o.fee)) : '')
+    + (o.standins ? P('Stand-in funds', esc(o.standins)) : '')
+    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks remove adjusted-price "distributions" that the fund\'s own price and payment records do not support.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
+}
 async function dataSourcesNote(tickers, withHoldings = true) {
   const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
   const P = {}, Hs = {}, M = {}, add = (o, k, t) => (o[k] = o[k] || []).push(t);
@@ -3874,6 +3893,10 @@ async function vReport(id) {
     const E = await exposures(m.holdings), EB = await exposures(r.bench.map(b => ({ t: b.t, w: b.w })));
     const k = riskStats(r.bt, r.bb, r.rf), init = +m.initial || 10000, A = cfg.accent;
     const srcNote = cfg.on.disc ? await dataSourcesNote([...allTickersDeep(m), ...r.bench.map(b => b.t)]) : '';
+    const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
+    const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
+      bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
+      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
@@ -3888,10 +3911,10 @@ async function vReport(id) {
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
       risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
-      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
+      disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
-      <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
+      <div class="rbanner">${REPORT_BANNER}</div><div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model portfolio report</div><h1 style="margin:2px 0">${esc(m.name)}</h1><div class="small rForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="rPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>
       ${cfg.order.filter(x => cfg.on[x]).map(x => S[x]()).join('')}</div>`;
     const rdoc = document.querySelector('.report'); if (rdoc) rdoc._charts = [];
     if (cfg.on.growth && $('#rG')) (rdoc._charts[0] = new Chart($('#rG'))).set({ fixed: true, log: true, bg: '#FFFFFF', x: r.bt.dates, series: [{ name: m.name, y: r.bt.val.map(v => v * init), type: 'line', color: '#00205B' }, { name: 'Benchmark', y: r.bb.val.map(v => v * init), type: 'line', color: A }], yfmt: usdK });
@@ -4109,7 +4132,7 @@ async function vFunds(t) {
   fundCalYears(t, m);
   if ($('#fTrack')) $('#fTrack').onclick = () => { WS.holdingsTrack.push(t); saveWS(); toast(GH.ok() ? 'Tracking — holdings arrive after the next morning run' : 'Added. Turn on GitHub sync in Settings so the data robot picks it up.'); vFunds(t); };
   const s = await prices(t);
-  if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(periodStart(s.d, 'y5')), series: [{ name: t, y: s.ac.slice(periodStart(s.d, 'y5')), type: 'area' }], yfmt: v => v.toFixed(0) });
+  if (s) new Chart($('#fChart')).set({ log: true, x: s.d.slice(periodStart(s.d, 'y5')), series: [{ name: t, y: s.c.slice(periodStart(s.d, 'y5')), mp: s.c.slice(periodStart(s.d, 'y5')), mt: s.ac.slice(periodStart(s.d, 'y5')), type: 'area' }], yfmt: v => v.toFixed(0) });   // plots the market price; a selected range shows price change and total return
   const fh = await holdingsOf(t);
   fundDeep(t, fh);
   $('#fAlert').onclick = () => { if ((WS.alerts || []).some(a => a.type === 'holdings' && a.t === t)) return toast('Already alerting on ' + t); addAlert({ type: 'holdings', t, v: 0.25 }); if (!isTracked) { WS.holdingsTrack.push(t); saveWS(); } };
@@ -5661,6 +5684,17 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   const ltNames = {}; LT.forEach(rows => rows.forEach(x => { const k = x.tk || x.nm; if (k && !ltNames[k]) ltNames[k] = x.nm; }));
   const HL = cmpHoldings(LT.map(rows => rows.map(x => ({ t: x.tk || x.nm, w: x.tot * 100 }))), 0);
   const bName = R.bench.map(b => b.t + (R.bench.length > 1 ? ' ' + b.w : '')).join(', ');
+  // what the benchmark actually is (a model reference like "@Equity benchmark" is spelled out with its holdings)
+  const bModel = R.bench.length === 1 && String(R.bench[0].t).startsWith('@') ? modelByRef(R.bench[0].t) : null;
+  const bDesc = bModel ? `${bModel.name} (a model: ${(bModel.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')}; rebalanced ${({ M: 'monthly', Q: 'quarterly', A: 'annually', N: 'never' })[bModel.rebalance || 'Q']}, no advisory fee)` : R.bench.map(b => `${b.t}${R.bench.length > 1 ? ' ' + b.w + '%' : ''}`).join(', ') + (R.bench.length > 1 ? ' (rebalanced monthly, no advisory fee)' : ' (no advisory fee)');
+  const bHold = bModel ? (bModel.holdings || []).filter(h => +h.w > 0).length : R.bench.length, bReb = bModel ? ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[bModel.rebalance || 'Q'] : R.bench.length > 1 ? 'Monthly' : '—';
+  const yrsWin = (Date.parse(R.bb.dates[R.bb.dates.length - 1]) - Date.parse(R.bb.dates[0])) / 864e5 / 365.25;
+  const FEE_TXT = { D: 'daily accrual', M: 'monthly in arrears', Q: 'quarterly in arrears', QA: 'quarterly in advance', A: 'annually in arrears' };
+  const SPL = (R.al.spliced || []).filter(x => runs.some(r => (r.m.holdings || []).some(h => h.t === x.t)));
+  const aboutH = on('disc') ? await reportAboutHTML([...new Set([...runs.flatMap(r => allTickersDeep(r.m)), ...R.bench.map(b => b.t)])], {
+    bench: bDesc + '.',
+    fee: runs.map(r => `${r.m.name}: ${+r.m.fee ? `${(+r.m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[r.m.feeFreq || 'D']}` : 'none deducted'}`).join('; ') + '. Returns are shown after this fee. Fees taken on billing dates mean a period that is not a whole number of billing periods can carry more or less than a pro-rata fee.',
+    standins: SPL.length ? `Before a fund's first trading day, its returns come from a stand-in fund chosen in the model editor, joined at the fund's first price: ${SPL.map(x => `${x.t} → ${x.proxy} (before ${x.until})`).join(', ')}. This only affects dates before each fund existed, such as older stress-test windows.` : '' }) : '';
   // ---- table helpers ----
   const dot = c => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:0"></span>`;
   const short = (s, k = 22) => s.length > k ? s.slice(0, k - 1) + '…' : s;
@@ -5699,7 +5733,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
     const cell = (k, x) => x ? `<td class="txt l" style="background:${tint[k]}"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="${cls(x.d[j])}" style="float:right">${fmt.pp(x.d[j], 2)}</span></td>` : '<td></td>';
     return `<div class="tbl-wrap" style="margin-top:10px"><table class="t cmpchg"><tr>${kinds.map(k => `<th class="l"><span class="badge ${CMPR_BADGE[k][0]}">${CMPR_BADGE[k][1]}</span> <span class="muted">${L[k].length}</span></th>`).join('')}</tr>
       ${Array.from({ length: nr }, (_, i) => `<tr>${kinds.map(k => cell(k, L[k][i])).join('')}</tr>`).join('')}
-      <tr class="tot">${kinds.map(k => { const t = L[k].reduce((a, x) => a + x.d[j], 0); return `<td class="txt l">${L[k].length ? `Net <span class="${cls(t)}" style="float:right">${fmt.pp(t, 2)}</span>` : ''}</td>`; }).join('')}</tr></table></div>
+      <tr class="tot">${kinds.map(k => { const t = L[k].reduce((a, x) => a + Math.round(x.d[j] * 100) / 100, 0); return `<td class="txt l">${L[k].length ? `Net <span class="${cls(t)}" style="float:right">${fmt.pp(t, 2)}</span>` : ''}</td>`; }).join('')}</tr></table></div>
       <p class="tiny muted" style="margin-top:4px">Change in percentage points of model weight. Full before/after weights are in Holdings side by side.</p>`;
   };
   // ---- analytics for the newer sections ----
@@ -5747,15 +5781,15 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
       const fee = x => +x.m.fee ? (+x.m.fee).toFixed(2) + '%' : 'none';
       const feeNote = fee(r) !== fee(b0) ? `<p class="small" style="margin:6px 0;padding:6px 10px;background:#FFF6DB;border-left:3px solid ${A};border-radius:4px">⚠ Advisory fee differs: ${esc(fee(r))} here vs ${esc(fee(b0))} on ${esc(b0.m.name)}. The return differences below include that fee gap, not just the holdings change.</p>` : '';
       return `<h3 style="margin:10px 0 6px">${dot(col[j])}${esc(r.m.name)} <span class="muted small">vs ${esc(b0.m.name)}</span></h3>${feeNote}<div class="kv">${kv.map(([a, v]) => `<div>${a}<b>${v}</b></div>`).join('')}</div>${changeTable(j)}`;
-    }).join(''), 'Return and risk differences are back-tested over the report period. Overlap = sum of the smaller weight of each holding in both models; turnover = half the sum of all weight changes.'),
+    }).join(''), `Return and risk differences are hypothetical back-tests over the report period.${yrsWin < 1 ? ` The period is under one year (${yrsWin.toFixed(2)} years): differences this short are mostly noise and can reflect one or two holdings' recent runs, so weigh them against longer periods, the stress tests and the holdings changes themselves.` : ''} Overlap = sum of the smaller weight of each holding in both models; turnover = half the sum of all weight changes.`),
     stats: () => sec('stats', 'Key statistics', grid([
-      ['Total return', runs.map(r => r.sp.R), R.sb.R, P, dP, 1], ['Annualized return', runs.map(r => r.sp.ann), R.sb.ann, P, dP, 1], ['Volatility', runs.map(r => r.sp.vol), R.sb.vol, Pu, dP, -1],
+      ['Total return', runs.map(r => r.sp.R), R.sb.R, P, dP, 1], ['Annualized return', runs.map(r => r.sp.ann), R.sb.ann, v => isNum(v) ? P(v) : 'n/a (under 1 yr)', dP, 1], ['Volatility', runs.map(r => r.sp.vol), R.sb.vol, Pu, dP, -1],
       ['Sharpe ratio', runs.map(r => r.sp.sharpe), R.sb.sharpe, X, dX, 1], ['Sortino ratio', K.map(k => k.sortino), KB.sortino, X, dX, 1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1],
-      ['Beta', runs.map(r => r.sp.beta), 1, X, dX, 0], ['Alpha (ann.)', K.map(k => k.alpha), null, P, dP, 1], ['Upside capture', runs.map(r => r.sp.upCap), null, X, dX, 1], ['Downside capture', runs.map(r => r.sp.dnCap), null, X, dX, -1],
+      ['Beta', runs.map(r => r.sp.beta), 1, X, dX, 0], [yrsWin < 1 ? 'Alpha (annualized from < 1 yr)' : 'Alpha (ann.)', K.map(k => k.alpha), null, P, dP, 1], ['Upside capture', runs.map(r => r.sp.upCap), null, X, dX, 1], ['Downside capture', runs.map(r => r.sp.dnCap), null, X, dX, -1],
       ['Tracking error', runs.map(r => r.sp.te), null, Pu, dP, 0], ['Weighted expense ratio', E.map(erOf), erOf(EB), v => isNum(v) ? v.toFixed(3) + '%' : '—', d => fmt.pp(d, 3), -1],
-      ['Advisory fee', runs.map(r => r.m.fee ? (+r.m.fee).toFixed(2) + '%' : 'not deducted'), '', null, null], ['Rebalancing', runs.map(r => ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']), 'Monthly', null, null],
-      ['Holdings', H.sum.map(s => s.n), R.bench.length, v => String(v), d => fmt.pp(d, 0), 0], ['Underlying positions', LT.map(x => x.length || null), null, v => isNum(v) ? String(v) : '—', d => fmt.pp(d, 0), 0],
-    ], true), `Period ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}, the same window for every model${R.al.limiter && R.i0 === 0 ? ` (start limited by ${esc(R.al.limiter)})` : ''}${R.full ? '' : ' — shorter than the period chosen'}. Benchmark: ${esc(bName)}. Beta, alpha, capture and tracking error are vs the benchmark. Risk-free: ${esc(R.rfSrc)}. Hypothetical back-test.`),
+      ['Advisory fee', runs.map(r => r.m.fee ? `${(+r.m.fee).toFixed(2)}%/yr, ${FEE_TXT[r.m.feeFreq || 'D'] || 'daily accrual'}` : 'not deducted'), 'none', null, null], ['Rebalancing', runs.map(r => ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']), bReb, null, null],
+      ['Holdings', H.sum.map(s => s.n), bHold, v => String(v), d => fmt.pp(d, 0), 0], ['Underlying positions', LT.map(x => x.length || null), null, v => isNum(v) ? String(v) : '—', d => fmt.pp(d, 0), 0],
+    ], true), `Period ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}, the same window for every model${R.al.limiter && R.i0 === 0 ? ` (start limited by ${esc(R.al.limiter)})` : ''}${R.full ? '' : ' — shorter than the period chosen'}. Benchmark: ${esc(bDesc)}. Beta, alpha, capture and tracking error are vs the benchmark. Risk-free: ${esc(R.rfSrc)}.${yrsWin < 1 ? ' The period is under one year, so annualized return is not shown and alpha is annualized from a short sample; read short-period differences with caution.' : ''}${runs.some(r => +r.m.fee && (r.m.feeFreq === 'QA' || r.m.feeFreq === 'A' || r.m.feeFreq === 'Q' || r.m.feeFreq === 'M')) ? ' Advisory fees are taken on billing dates (as on account statements), so a period that is not a whole number of billing periods can carry more or less than a pro-rata fee: billed quarterly in advance, every quarter that starts inside the period is charged in full.' : ''} Hypothetical back-test.`),
     growth: () => sec('growth', `Growth of $${fmt.big(init)}`, `<div class="row" style="gap:12px;margin-bottom:4px">${runs.map((r, k) => `<span class="small">${dot(col[k])}${esc(r.m.name)} <b>$${Math.round(r.bt.val[r.bt.val.length - 1] * init).toLocaleString('en-US')}</b></span>`).join('')}<span class="small muted">${dot('#8A93A3')}Benchmark $${Math.round(R.bb.val[ND] * init).toLocaleString('en-US')}</span></div><div id="${idp}G" class="rchart" style="height:340px"></div>`),
     attrib: () => sec('attrib', 'What drove the difference', runs.slice(1).map((r, k) => {
       const j = k + 1, a = DC[0], b = DC[j], ts = [...new Set([...Object.keys(a.by), ...Object.keys(b.by)])];
@@ -5792,7 +5826,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
       const yl = e => wavg(e, 'yld', 'yldCov'), pe = e => e.peW && e.pe ? e.peW / e.pe : null, du = e => e.durW ? e.dur / e.durW : null;
       const top10 = rows => rows.length ? rows.slice().sort((a, b) => b.tot - a.tot).slice(0, 10).reduce((a, x) => a + x.tot, 0) : null;
       const effN = rows => rows.length ? 1 / rows.reduce((a, x) => a + x.tot * x.tot, 0) : null;
-      const fees = runs.map(r => +r.m.fee || 0), cost = E.map((e, i) => (erOf(e) || 0) / 100 * 1e6 + fees[i] / 100 * 1e6);
+      const fees = runs.map(r => +r.m.fee || 0), cost = E.map((e, i) => Math.round((erOf(e) || 0) / 100 * 1e6) + Math.round(fees[i] / 100 * 1e6));   // total of the rounded lines, so it adds up
       return sec('chars', 'Characteristics & cost', grid([
         ['Dividend yield (12-month)', E.map(yl), yl(EB), v => isNum(v) ? v.toFixed(2) + '%' : '—', d => fmt.pp(d, 2), 1],
         ['Estimated income per $1M', E.map(e => isNum(yl(e)) ? yl(e) / 100 * 1e6 : null), isNum(yl(EB)) ? yl(EB) / 100 * 1e6 : null, usd, dUsd, 1],
@@ -5806,7 +5840,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
       ], true), 'Weighted from each fund\'s latest FMP data. Price/earnings is the weighted harmonic average (how index providers combine it). Effective number of stocks = 1 ÷ sum of squared look-through weights: how many equal-weighted names would give the same concentration.');
     },
     top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); const btns = live ? `<div class="row" style="margin-bottom:8px;gap:6px">${runs.filter(r => WS.models.some(x => x.id === r.m.id)).map(r => `<button class="btn sm" data-topwl="${r.m.id}">⭐ Watchlist: ${esc(short(r.m.name, 26))} top stocks (50%)</button><a class="btn sm" href="#/models/topstocks/${r.m.id}">📈 Over time</a><a class="btn sm" href="#/models/cheaper/${r.m.id}">💲 Cheapest mix</a>`).join('')}</div>` : ''; return sec('top', 'Look-through holdings', btns + holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
-    risk: () => sec('risk', 'Risk statistics', grid([['Volatility', K.map(k => k.vol), KB.vol, Pu, dP, -1], ['Downside deviation', K.map(k => k.dn), KB.dn, Pu, dP, -1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1], ['Worst month', K.map(k => k.worst), KB.worst, P, dP, 1], ['Best month', K.map(k => k.best), KB.best, P, dP, 1], ['Positive months', K.map(k => k.pos), KB.pos, Pu, dP, 1], ['Monthly VaR (95%)', K.map(k => k.var95), KB.var95, P, dP, 1], ['Correlation to benchmark', runs.map(r => r.sp.corr), 1, X, dX, 0]], true)),
+    risk: () => sec('risk', 'Risk statistics', grid([['Volatility', K.map(k => k.vol), KB.vol, Pu, dP, -1], ['Downside deviation', K.map(k => k.dn), KB.dn, Pu, dP, -1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1], ['Worst month', K.map(k => k.worst), KB.worst, P, dP, 1], ['Best month', K.map(k => k.best), KB.best, P, dP, 1], ['Positive months', K.map(k => k.pos), KB.pos, Pu, dP, 1], ['Monthly VaR (95%)', K.map(k => k.var95), KB.var95, v => isNum(v) ? P(v) : 'n/a (needs 20+ months)', dP, 1], ['Correlation to benchmark', runs.map(r => r.sp.corr), 1, X, dX, 0]], true)),
     riskc: () => {
       const ok = RC.every(Boolean); if (!ok) return sec('riskc', 'Risk contribution', '<p class="small muted">Not enough daily history to estimate.</p>');
       const ts = [...new Set(RC.flatMap(x => Object.keys(x.share)))].sort((a, b) => (RC[0].share[b] || 0) - (RC[0].share[a] || 0) || Math.max(...RC.map(x => x.share[b] || 0)) - Math.max(...RC.map(x => x.share[a] || 0)));
@@ -5814,7 +5848,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
       return sec('riskc', 'Risk contribution', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Holding</th>${runs.map((r, k) => `<th>${dot(col[k])}Weight</th><th>Share of risk</th>`).join('')}${two ? '<th>Δ share of risk</th>' : ''}</tr>
         ${ts.map(t => `<tr><td class="txt l"><b>${esc(t.replace(/^@/, '◧ '))}</b> <span class="nm">${esc(short((nameOf(t) || '').replace(/^Model: /, ''), 28))}</span></td>${RC.map(x => `<td class="muted">${x.w[t] ? fmt.w(x.w[t] * 100, 1) : '—'}</td><td><b>${x.share[t] ? fmt.w(x.share[t] * 100, 1) : '—'}</b></td>`).join('')}${two ? `<td class="${cls(-((RC[1].share[t] || 0) - (RC[0].share[t] || 0)))}">${fmt.pp(((RC[1].share[t] || 0) - (RC[0].share[t] || 0)) * 100, 1)}</td>` : ''}</tr>`).join('')}
         <tr class="tot"><td class="txt l">Portfolio volatility</td>${RC.map(x => `<td></td><td>${fmt.pct(x.vol, 2, false)}</td>`).join('')}${two ? `<td>${fmt.pp((RC[1].vol - RC[0].vol) * 100, 2)}</td>` : ''}</tr>
-        <tr><td class="txt l">Diversification ratio</td>${dr.map(d => `<td></td><td>${d.toFixed(2)}</td>`).join('')}${two ? `<td>${fmt.pp(dr[1] - dr[0], 2)}</td>` : ''}</tr></table></div>`, `Share of each model's volatility that comes from each holding at target weights, using daily returns over the period (${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}). A holding with a bigger share of risk than of weight is a risk concentrator. Diversification ratio = weighted average of holdings' volatility ÷ portfolio volatility (higher = more diversification benefit).`);
+        <tr><td class="txt l">Diversification ratio</td>${dr.map(d => `<td></td><td>${d.toFixed(2)}</td>`).join('')}${two ? `<td>${fmt.pp(dr[1] - dr[0], 2)}</td>` : ''}</tr></table></div>`, `Share of each model's volatility that comes from each holding at target weights, using daily returns over the period (${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}). A holding with a bigger share of risk than of weight is a risk concentrator. Diversification ratio = weighted average of holdings' volatility ÷ portfolio volatility (higher = more diversification benefit). This volatility holds the target weights constant and is before the advisory fee, so it differs slightly from Key statistics, which follows the actual drifting weights after fees.`);
     },
     corr: () => {
       const names = [...runs.map(r => r.m.name), 'Benchmark'], rs = [...dRet, dRetB], cc = [...col, '#8A93A3'];
@@ -5879,22 +5913,35 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
     factors: () => {
       if (FX && FX.missing) return sec('factors', 'Factor exposures', `<p class="small muted">Waiting for price history for the factor funds (${esc(FX.missing.join(', '))}). They were added to the daily data robot on Dec 18, 2026 and appear after its next run.</p>`);
       if (!FX || !FX.fits || !FX.fits.some(Boolean)) return sec('factors', 'Factor exposures', '<p class="small muted">Needs at least 40 weeks of history for the models and the factor funds (IWD, IWF, MTUM, QUAL, USMV). Pick a longer period, or wait for the next data update if those funds were just added.</p>');
+      const tTxt = t => Math.abs(t) >= 1.95 && Math.abs(t) < 2.05 ? t.toFixed(2) : t.toFixed(1);   // two decimals near the |t| = 2 cut-off so '2.0 (n.s.)' never shows
       const fits = FX.fits, sig = t => isNum(t) ? (Math.abs(t) >= 2 ? '' : ' <span class="tiny muted">(n.s.)</span>') : '';
-      const rows = FN.map(([l], i) => `<tr><td class="txt l">${esc(l)}</td>${fits.map(f => `<td>${f ? `<b>${f.beta[i].toFixed(2)}</b>${sig(f.t[i])}` : '—'}</td><td class="muted small">${f && isNum(f.t[i]) ? f.t[i].toFixed(1) : ''}</td>`).join('')}${two ? `<td class="${''}"><b>${fits[0] && fits[1] ? fmt.pp(fits[1].beta[i] - fits[0].beta[i], 2) : '—'}</b></td>` : ''}</tr>`).join('');
+      const rows = FN.map(([l], i) => `<tr><td class="txt l">${esc(l)}</td>${fits.map(f => `<td>${f ? `<b>${f.beta[i].toFixed(2)}</b>${sig(f.t[i])}` : '—'}</td><td class="muted small">${f && isNum(f.t[i]) ? tTxt(f.t[i]) : ''}</td>`).join('')}${two ? `<td class="${''}"><b>${fits[0] && fits[1] ? fmt.pp(fits[1].beta[i] - fits[0].beta[i], 2) : '—'}</b></td>` : ''}</tr>`).join('');
       const shocks = [['Stocks fall 20%', 0, -0.2], ['Small caps lag large caps by 10%', 1, -0.1], ['Value beats growth by 10%', 2, 0.1], ['Momentum stocks lag by 10%', 3, -0.1], ['Quality beats the market by 5%', 4, 0.05], ['Low-volatility stocks beat the market by 5%', 5, 0.05], ['Bonds fall 5% (rates up about 1%)', 6, -0.05]];
       return sec('factors', 'Factor exposures', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Factor</th>${runs.map((r, k) => `<th>${dot(col[k])}${esc(short(r.m.name, 24))}</th><th class="muted">t</th>`).join('')}${two ? '<th>Difference</th>' : ''}</tr>${rows}
-        <tr class="tot"><td class="txt l">Alpha (annualized)</td>${fits.map(f => `<td>${f ? fmt.pct(f.alpha * 52, 2) + sig(f.tA) : '—'}</td><td class="muted small">${f && isNum(f.tA) ? f.tA.toFixed(1) : ''}</td>`).join('')}${two ? `<td>${fits[0] && fits[1] ? fmt.pp((fits[1].alpha - fits[0].alpha) * 52 * 100, 2) : ''}</td>` : ''}</tr>
+        <tr class="tot"><td class="txt l">Alpha (annualized)</td>${fits.map(f => `<td>${f ? fmt.pct(f.alpha * 52, 2) + sig(f.tA) : '—'}</td><td class="muted small">${f && isNum(f.tA) ? tTxt(f.tA) : ''}</td>`).join('')}${two ? `<td>${fits[0] && fits[1] ? fmt.pp((fits[1].alpha - fits[0].alpha) * 52 * 100, 2) : ''}</td>` : ''}</tr>
         <tr><td class="txt l">R² (share of weekly moves explained)</td>${fits.map(f => `<td>${f ? fmt.w(f.r2 * 100, 1) : '—'}</td><td></td>`).join('')}${two ? '<td></td>' : ''}</tr></table></div>
         <h3 style="margin:12px 0 6px">What a factor move would do (hypothetical)</h3><div class="tbl-wrap"><table class="t"><tr><th class="l">Scenario</th>${runs.map((r, k) => `<th>${dot(col[k])}${esc(short(r.m.name, 24))}</th>`).join('')}${two ? '<th>Difference</th>' : ''}</tr>${shocks.map(([l, i, sh]) => { const v = fits.map(f => f ? f.beta[i] * sh : null); return `<tr><td class="txt l">${esc(l)}</td>${v.map(x => `<td class="${cls(x)}">${fmt.pct(x, 1)}</td>`).join('')}${two ? `<td class="${cls(isNum(v[0]) && isNum(v[1]) ? v[1] - v[0] : null)}"><b>${isNum(v[0]) && isNum(v[1]) ? fmt.pp((v[1] - v[0]) * 100, 1) : '—'}</b></td>` : ''}</tr>`; }).join('')}</table></div>`,
-        `Regression of each model's weekly return (minus cash) on factor ETF spreads, ${esc(FX.from)} – ${esc(FX.to)} (${FX.n} weeks): market = SPY − T-bills, size = IWM − SPY, value = IWD − IWF, momentum = MTUM − SPY, quality = QUAL − SPY, low volatility = USMV − SPY, bonds = AGG − T-bills. Read a loading as "per 1% of that factor's return, the model moves this much". t = t-statistic; (n.s.) = not statistically significant (|t| < 2). Scenarios multiply each loading by the move shown, one at a time, and ignore everything else, so they are rough guides, not forecasts.`);
+        `Regression of each model's weekly return (minus cash) on factor ETF spreads, ${esc(FX.from)} – ${esc(FX.to)} (${FX.n} weeks): market = SPY − T-bills, size = IWM − SPY, value = IWD − IWF, momentum = MTUM − SPY, quality = QUAL − SPY, low volatility = USMV − SPY, bonds = AGG − T-bills. Read a loading as "per 1% of that factor's return, the model moves this much". t = t-statistic; (n.s.) = not statistically significant (|t| < 2). Scenarios multiply each loading by the move shown, one at a time, and ignore everything else, so they are rough guides, not forecasts. The bond loading measures sensitivity to interest-rate moves over this sample (stocks also react to rates), not bond holdings: a portfolio with no bonds can still show one. Alpha here is from a short weekly sample and is not a forecast.`);
     },
-    stress: () => sec('stress', 'Historical stress tests', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th>${mHead()}<th class="muted">Benchmark</th>${dHead()}</tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td>${runs.map((r, k) => `<td class="${cls(s.res[k].R)}">${fmt.pct(s.res[k].R, 1)}</td>`).join('')}<td class="muted">${fmt.pct(s.res[n].R, 1)}</td>${dCells(s.res.slice(0, n).map(x => x.R), d => fmt.pp(d * 100, 1), 1)}</tr>`).join('')}</table></div>`, 'Scenarios start only where every model and the benchmark have history. Back-tested at each model\'s current weights (or its recorded versions).'),
-    disc: () => sec('disc', 'Important disclosures', `<p id="qDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p><p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
+    stress: () => {
+      // stand-ins: a holding younger than a scenario is back-tested there with its proxy's returns (set in the model editor)
+      const SP = (R.al.spliced || []);
+      const wOf = m => { const hs = (m.holdings || []).filter(h => +h.w > 0), tot = hs.reduce((a, h) => a + +h.w, 0) || 1; return Object.fromEntries(hs.map(h => [h.t, +h.w / tot])); };
+      const W = runs.map(r => wOf(r.m));
+      const used = sc => runs.map((r, k) => SP.filter(x => x.until > sc.a && W[k][x.t]).map(x => ({ ...x, w: W[k][x.t] })));
+      const rows = st.filter(s => s.res[0]);
+      const allUsed = [...new Map(rows.flatMap(sc => used(sc).flat()).map(x => [x.t, x])).values()];
+      const body = `<div class="tbl-wrap"><table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th>${mHead()}<th class="muted">Benchmark</th>${dHead()}<th>Weight on stand-ins</th></tr>${rows.map(sc => { const u = used(sc), sw = u.map(a => a.reduce((x, y) => x + y.w, 0)); return `<tr><td class="txt l">${esc(sc.name)}</td><td class="txt l small">${sc.a} – ${sc.b}</td>${runs.map((r, k) => `<td class="${cls(sc.res[k].R)}">${fmt.pct(sc.res[k].R, 1)}${sw[k] > 0.25 ? '†' : ''}</td>`).join('')}<td class="muted">${fmt.pct(sc.res[n].R, 1)}</td>${dCells(sc.res.slice(0, n).map(x => x.R), d => fmt.pp(d * 100, 1), 1)}<td class="small">${sw.map(x => x > 0 ? fmt.w(x * 100, 0) : '0%').join(' / ')}</td></tr>`; }).join('')}</table></div>`;
+      const note = 'Back-tested at each model\'s current target weights over each historical window; the models did not exist then and these are not actual results. Scenarios start only where every holding (or its stand-in) and the benchmark have history.'
+        + (allUsed.length ? ` Holdings that did not exist yet are represented by a stand-in fund's returns until their own first trading day: ${allUsed.map(x => `${esc(x.t)} → ${esc(x.proxy)} (until ${esc(x.until)})`).join(', ')}. "Weight on stand-ins" is the share of each model (in column order) that is a stand-in during that scenario; † = more than 25%, so the result says more about the stand-ins than the actual funds.` : ' No stand-ins were needed: every holding traded through every scenario shown.');
+      return sec('stress', 'Historical stress tests', body, note);
+    },
+    disc: () => sec('disc', 'Important disclosures', `<p id="qDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
   };
   const body = cfg.order.filter(on).map(k => S[k]()).join('');
   doc.innerHTML = live ? body || '<p class="muted small">Turn on a section above.</p>'
     : `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
-    <div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model comparison report</div><h1 style="margin:2px 0">${runs.map(r => esc(r.m.name)).join(' <span class="muted" style="font-weight:400">vs</span> ')}</h1><div class="small qForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="qPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}<br><span class="muted">${esc(cfg.per)} · ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}</span></div></div>
+    <div class="rbanner">${REPORT_BANNER}</div><div style="padding:16px 22px"><div class="row between"><div><div class="small muted">Model comparison report</div><h1 style="margin:2px 0">${runs.map(r => esc(r.m.name)).join(' <span class="muted" style="font-weight:400">vs</span> ')}</h1><div class="small qForOut">${cfg.for ? 'Prepared for ' + esc(cfg.for) : ''}</div></div><div class="small" style="text-align:right">Prepared by <b class="qPrepOut">${esc(cfg.prepared)}</b><br>${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}<br><span class="muted">${esc(cfg.per)} · ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}</span></div></div>
     ${body}</div>`;
   // charts
   doc._charts = [];
@@ -12135,7 +12182,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "52bf1cd5fb";
+const BUILD = "a53c59ed03";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
