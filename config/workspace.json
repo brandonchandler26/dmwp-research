@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-19T01:52:40.713Z",
+ "savedAt": "2026-12-19T02:22:57.086Z",
  "models": [
   {
    "id": "m1",
@@ -2642,6 +2642,50 @@
      ]
     }
    ]
+  },
+  {
+   "id": "su2d878",
+   "name": "NQ 100/0 (lowest cost)",
+   "benchmark": "SPY 100",
+   "rebalance": "A",
+   "fee": 1,
+   "feeFreq": "D",
+   "holdings": [
+    {
+     "t": "SCHG",
+     "w": 28
+    },
+    {
+     "t": "SCHV",
+     "w": 22.5
+    },
+    {
+     "t": "FVAL",
+     "w": 13
+    },
+    {
+     "t": "VEA",
+     "w": 11
+    },
+    {
+     "t": "IEMG",
+     "w": 7.5
+    },
+    {
+     "t": "IWM",
+     "w": 7
+    },
+    {
+     "t": "SMH",
+     "w": 6
+    },
+    {
+     "t": "IMCG",
+     "w": 5
+    }
+   ],
+   "notes": "Saved from Compare models › What-if on 2026-12-19",
+   "u": 1797646972679
   }
  ],
  "watchlists": [
@@ -2955,5 +2999,6 @@
  ],
  "jeeves": [],
  "cmpSnaps": [],
+ "assets": [],
  "tomb": {}
 }
