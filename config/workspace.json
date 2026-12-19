@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-19T16:08:11.990Z",
+ "savedAt": "2026-12-19T16:08:22.603Z",
  "models": [
   {
    "id": "m1",
@@ -3178,7 +3178,7 @@
     "SHOP",
     "DDOG"
    ],
-   "view": "v_tech",
+   "view": "v_perf",
    "notes": {
     "AAPL": "4.20% of NQ 100/0 (look-through, 2026-12-19)",
     "NVDA": "3.39% of NQ 100/0 (look-through, 2026-12-19)",
@@ -3279,7 +3279,7 @@
    },
    "topOf": "zzobzbd",
    "topKey": "cum:50",
-   "u": 1797696487682
+   "u": 1797696498419
   }
  ],
  "holdingsTrack": [
@@ -3331,6 +3331,27 @@
    "u": 1796128291045,
    "sum": true,
    "ret": "pr"
+  },
+  {
+   "id": "v_tech",
+   "name": "Technicals",
+   "cols": [
+    "last",
+    "d1",
+    "vs50",
+    "vs200",
+    "cross",
+    "rsi",
+    "macd",
+    "pctb",
+    "atr",
+    "offhi",
+    "range52",
+    "relvol",
+    "spark1y"
+   ],
+   "heat": true,
+   "u": 1797696495391
   }
  ],
  "alerts": [
