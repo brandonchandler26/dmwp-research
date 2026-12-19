@@ -1454,7 +1454,7 @@ function periodFull(dates, p, end) { const e = end ?? dates.length - 1; if (p ==
    opts.gross: Set of "@Model" tickers to load WITHOUT that model's advisory fee (benchmarks, see benchGross);
    opts.grossAll: every "@Model" ticker without its fee (used inside a benchmark model, so its sleeves are gross too). */
 async function alignSeries(tickers, proxies = {}, opts = {}) {
-  const ser = {}; const missing = []; const spliced = [];
+  const ser = {}; const missing = []; const spliced = [], lowFreq = []; let lowDays = 0;
   const isGross = t => String(t).startsWith('@') && (opts.grossAll || (opts.gross && opts.gross.has(String(t).toUpperCase())));
   for (const t of tickers) {
     if (t === 'CASH') continue;
@@ -1474,6 +1474,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
       }
     }
     ser[t] = s;
+    if (s.src === 'custom' || s.lowFreq) { lowFreq.push(t); lowDays = Math.max(lowDays, s.obsDays || 31); }
   }
   // Dec 2026 audit H8: a file that stopped updating (a renamed or closed fund: SPLG became SPYM) used to be carried flat,
   // so the holding silently earned 0% from then on. A holding whose prices end more than 7 calendar days before the
@@ -1502,7 +1503,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
+  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, lowFreq, lowDays, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
@@ -1530,7 +1531,7 @@ function backtest(targets, al, i0, i1, reb) {
     else if (reb !== 'N' && i < i1 && periodKey(al.dates[i], reb) !== periodKey(al.dates[i + 1], reb)) w = { ...tw };
   }
   const n = r.length || 1;
-  return { r, c, val, dates, hr, wd, tw, ew: { ...w }, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches };
+  return { r, c, val, dates, hr, wd, tw, ew: { ...w }, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches, lowFreq: T.filter(t => (al.lowFreq || []).includes(t)), lowDays: al.lowDays || 0 };
 }
 /* Advisory fee: deducted daily ((1 − fee)^(1/252) per trading day) */
 /* Advisory fee, net of which the model is shown.
@@ -1645,21 +1646,38 @@ function feeWindowNote(bt, feePct, short) {
   return short ? ` (${pc(w.charged)} taken in this period${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
     : ` In this period the fee took ${pc(w.charged)} off the return${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
 }
+/* returns per calendar period: P = 12 (months), 4 (quarters) or 1 (years). A custom asset valued quarterly is measured
+   on quarterly returns: monthly returns of a quarterly series filled in between valuations still hide two-thirds of its swings. */
+const PER_NAME = { 12: 'monthly', 4: 'quarterly', 1: 'annual' };
+const lowPer = days => days > 200 ? 1 : days > 45 ? 4 : 12;
+function periodRets(r, dates, P) {
+  if (P === 12) return monthly(r, dates);
+  const key = d => P === 4 ? d.slice(0, 4) + 'Q' + Math.floor((+d.slice(5, 7) - 1) / 3) : d.slice(0, 4);
+  const out = []; let k = null, acc = 1;
+  for (let i = 0; i < r.length; i++) { const kk = key(dates[i + 1]); if (k !== null && kk !== k) { out.push(acc - 1); acc = 1; } k = kk; acc *= 1 + r[i]; }
+  if (k !== null) out.push(acc - 1); return out;
+}
 function perfStats(bt, bb, rfAnn) {
   const R = bt.val[bt.val.length - 1] - 1;
   // a window of 365+ calendar days is at least one year (Dec 2026 audit H9: an exact 1Y window is 365 days = 0.9993 of
   // 365.25, and used to print "n/a (under 1 yr)")
   const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days >= 365 ? Math.max(1, days / 365.25) : days / 365.25;
   const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yrs) - 1 : null;
-  const vol = sd(bt.r) * Math.sqrt(252);
-  const rfD = Math.pow(1 + (rfAnn || 0), 1 / 252) - 1;
-  const sharpe = vol ? mean(bt.r.map(x => x - rfD)) * 252 / vol : null;
+  // Dec 2026 audit H7: a custom asset valued monthly or quarterly is filled in day by day along a smooth curve, so its
+  // daily returns hide nearly all of its swings (13.4% a year became 1.97%). When a run holds one, risk figures come from
+  // monthly returns instead of daily ones; s.freq says which.
+  const low = !!((bt.lowFreq && bt.lowFreq.length) || (bb && bb.lowFreq && bb.lowFreq.length));
+  const P = low ? lowPer(Math.max(bt.lowDays || 0, (bb && bb.lowDays) || 0)) : 252, rp = low ? periodRets(bt.r, bt.dates, P) : bt.r;
+  const vol = sd(rp) * Math.sqrt(P);
+  const rfD = Math.pow(1 + (rfAnn || 0), 1 / P) - 1;
+  const sharpe = vol ? mean(rp.map(x => x - rfD)) * P / vol : null;
   let pk = 1, mdd = 0, ddArr = [];
   bt.val.forEach(v => { pk = Math.max(pk, v); const dd = v / pk - 1; ddArr.push(dd); mdd = Math.min(mdd, dd); });
-  const s = { R, ann, vol, sharpe, mdd, dd: ddArr, yrs };
+  const s = { R, ann, vol, sharpe, mdd, dd: ddArr, yrs, freq: low ? PER_NAME[P] : 'daily' };
   if (bb) {
-    s.beta = cov(bt.r, bb.r) / (sd(bb.r) ** 2 || 1); s.corr = cov(bt.r, bb.r) / (sd(bt.r) * sd(bb.r) || 1);
-    const act = bt.r.map((x, i) => x - bb.r[i]); s.te = sd(act) * Math.sqrt(252); s.ir = s.te ? mean(act) * 252 / s.te : null;
+    const rb = low ? periodRets(bb.r, bb.dates, P) : bb.r;
+    s.beta = cov(rp, rb) / (sd(rb) ** 2 || 1); s.corr = cov(rp, rb) / (sd(rp) * sd(rb) || 1);
+    const act = rp.map((x, i) => x - rb[i]); s.te = sd(act) * Math.sqrt(P); s.ir = s.te ? mean(act) * P / s.te : null;
     const mp = monthly(bt.r, bt.dates), mb = monthly(bb.r, bb.dates);
     const up = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x > 0), dn = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x < 0);
     s.upCap = up.length ? mean(up.map(a => a[0])) / mean(up.map(a => a[1])) : null;
@@ -1901,14 +1919,15 @@ function customSeriesFrom(a, tdates) {
   // income: reinvested daily on calendar time
   const ac = c.slice(); let acc = 1;
   for (let i = 1; i < dates.length; i++) { acc *= Math.pow(1 + yd, (t(dates[i]) - t(dates[i - 1])) / dayMs / 365.25); ac[i] = c[i] * acc; }
-  return { d: dates, c, ac, rho };
+  const gaps = pts.slice(1).map((p, i) => (t(p[0]) - t(pts[i][0])) / dayMs).sort((x, y) => x - y);
+  return { d: dates, c, ac, rho, obsDays: gaps.length ? gaps[gaps.length >> 1] : null };
 }
 async function customSeries(ref) {
   const a = assetByRef(ref); if (!a) return null;
   const spy = await prices('SPY'); const td = spy && spy.d ? spy.d : [];
   const r = customSeriesFrom(a, td); if (!r) return null;
   const k = 100 / r.ac[0], ac = r.ac.map(v => v * k);
-  return { t: ref.toUpperCase(), d: r.d, o: ac, h: ac, l: ac, c: r.c.map(v => v * k), ac, v: ac.map(() => 0), src: 'custom', rho: r.rho, _prep: true };
+  return { t: ref.toUpperCase(), d: r.d, o: ac, h: ac, l: ac, c: r.c.map(v => v * k), ac, v: ac.map(() => 0), src: 'custom', rho: r.rho, obsDays: r.obsDays, _prep: true };
 }
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
@@ -3323,6 +3342,8 @@ function drawdownTable(bt, top = 5) {
   return out.sort((a, b) => a.depth - b.depth).slice(0, top);
 }
 function riskStats(bt, bb, rf) {
+  // a run holding a custom asset valued monthly/quarterly measures risk on monthly returns (Dec 2026 audit H7; see perfStats)
+  if ((bt.lowFreq && bt.lowFreq.length) || (bb.lowFreq && bb.lowFreq.length)) return riskStatsMonthly(bt, bb, rf);
   const rfD = Math.pow(1 + (rf || 0), 1 / 252) - 1, n = bt.r.length;
   const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
   const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
@@ -3332,6 +3353,18 @@ function riskStats(bt, bb, rf) {
   const mo = monthly(bt.r, bt.dates), moB = monthly(bb.r, bb.dates);
   const srt = mo.slice().sort((a, b) => a - b);
   return { ann: aP, annB: aB, excess: aP - aB, vol, volB: sd(bb.r) * Math.sqrt(252), dn, sharpe: vol ? (mean(bt.r) - rfD) * 252 / vol : null, sortino: dn ? (mean(bt.r) - rfD) * 252 / dn : null, beta, corr, r2: corr * corr, alpha: aP - (rf + beta * (aB - rf)), te: sd(bt.r.map((x, i) => x - bb.r[i])) * Math.sqrt(252), var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null, best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length };
+}
+function riskStatsMonthly(bt, bb, rf) {
+  const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
+  const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
+  const P = lowPer(Math.max(bt.lowDays || 0, bb.lowDays || 0)), aP = ann(bt), aB = ann(bb), rfM = Math.pow(1 + (rf || 0), 1 / P) - 1;
+  const mo = periodRets(bt.r, bt.dates, P), moB = periodRets(bb.r, bb.dates, P), n = mo.length, k = Math.sqrt(P);
+  const dn = Math.sqrt(mo.reduce((s, x) => s + Math.min(0, x - rfM) ** 2, 0) / Math.max(1, n)) * k;
+  const vol = sd(mo) * k, volB = sd(moB) * k, beta = cov(mo, moB) / (sd(moB) ** 2 || 1), corr = cov(mo, moB) / (sd(mo) * sd(moB) || 1);
+  const srt = mo.slice().sort((a, b) => a - b);
+  return { ann: aP, annB: aB, excess: aP - aB, vol, volB, dn, sharpe: vol ? (mean(mo) - rfM) * P / vol : null, sortino: dn ? (mean(mo) - rfM) * P / dn : null, beta, corr, r2: corr * corr,
+    alpha: aP - (rf + beta * (aB - rf)), te: sd(mo.map((x, i) => x - moB[i])) * k, var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null,
+    best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length, freq: PER_NAME[P] };
 }
 function monthMatrix(bt) {
   const M = {}; let k = null, acc = 1;
@@ -3970,7 +4003,7 @@ async function vReport(id) {
       asset: () => sec('Asset allocation vs benchmark', vsBars(E.asset, EB.asset, { label: 'Asset class' })),
       sector: () => { const eA = E.asset.Stocks || 1, eB = EB.asset.Stocks || 1; const sc = (o, s) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, b / s])); return sec('Equity sector exposure vs benchmark', vsBars(sc(E.sector, eA), sc(EB.sector, eB), { label: 'Sector' })); },
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
-      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
+      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>${k.freq && k.freq !== 'daily' ? `<p class="tiny muted">Risk figures use ${k.freq} returns: a holding is a custom asset valued ${k.freq === 'monthly' ? 'monthly' : k.freq === 'quarterly' ? 'quarterly' : 'yearly'}, and daily figures would hide most of its swings.</p>` : ''}`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
       disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
@@ -12270,7 +12303,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "698e115824";
+const BUILD = "c6063f590b";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

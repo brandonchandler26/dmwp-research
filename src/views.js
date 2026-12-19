@@ -673,6 +673,8 @@ function drawdownTable(bt, top = 5) {
   return out.sort((a, b) => a.depth - b.depth).slice(0, top);
 }
 function riskStats(bt, bb, rf) {
+  // a run holding a custom asset valued monthly/quarterly measures risk on monthly returns (Dec 2026 audit H7; see perfStats)
+  if ((bt.lowFreq && bt.lowFreq.length) || (bb.lowFreq && bb.lowFreq.length)) return riskStatsMonthly(bt, bb, rf);
   const rfD = Math.pow(1 + (rf || 0), 1 / 252) - 1, n = bt.r.length;
   const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
   const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
@@ -682,6 +684,18 @@ function riskStats(bt, bb, rf) {
   const mo = monthly(bt.r, bt.dates), moB = monthly(bb.r, bb.dates);
   const srt = mo.slice().sort((a, b) => a - b);
   return { ann: aP, annB: aB, excess: aP - aB, vol, volB: sd(bb.r) * Math.sqrt(252), dn, sharpe: vol ? (mean(bt.r) - rfD) * 252 / vol : null, sortino: dn ? (mean(bt.r) - rfD) * 252 / dn : null, beta, corr, r2: corr * corr, alpha: aP - (rf + beta * (aB - rf)), te: sd(bt.r.map((x, i) => x - bb.r[i])) * Math.sqrt(252), var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null, best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length };
+}
+function riskStatsMonthly(bt, bb, rf) {
+  const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
+  const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
+  const P = lowPer(Math.max(bt.lowDays || 0, bb.lowDays || 0)), aP = ann(bt), aB = ann(bb), rfM = Math.pow(1 + (rf || 0), 1 / P) - 1;
+  const mo = periodRets(bt.r, bt.dates, P), moB = periodRets(bb.r, bb.dates, P), n = mo.length, k = Math.sqrt(P);
+  const dn = Math.sqrt(mo.reduce((s, x) => s + Math.min(0, x - rfM) ** 2, 0) / Math.max(1, n)) * k;
+  const vol = sd(mo) * k, volB = sd(moB) * k, beta = cov(mo, moB) / (sd(moB) ** 2 || 1), corr = cov(mo, moB) / (sd(mo) * sd(moB) || 1);
+  const srt = mo.slice().sort((a, b) => a - b);
+  return { ann: aP, annB: aB, excess: aP - aB, vol, volB, dn, sharpe: vol ? (mean(mo) - rfM) * P / vol : null, sortino: dn ? (mean(mo) - rfM) * P / dn : null, beta, corr, r2: corr * corr,
+    alpha: aP - (rf + beta * (aB - rf)), te: sd(mo.map((x, i) => x - moB[i])) * k, var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null,
+    best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length, freq: PER_NAME[P] };
 }
 function monthMatrix(bt) {
   const M = {}; let k = null, acc = 1;
@@ -1320,7 +1334,7 @@ async function vReport(id) {
       asset: () => sec('Asset allocation vs benchmark', vsBars(E.asset, EB.asset, { label: 'Asset class' })),
       sector: () => { const eA = E.asset.Stocks || 1, eB = EB.asset.Stocks || 1; const sc = (o, s) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, b / s])); return sec('Equity sector exposure vs benchmark', vsBars(sc(E.sector, eA), sc(EB.sector, eB), { label: 'Sector' })); },
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
-      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
+      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>${k.freq && k.freq !== 'daily' ? `<p class="tiny muted">Risk figures use ${k.freq} returns: a holding is a custom asset valued ${k.freq === 'monthly' ? 'monthly' : k.freq === 'quarterly' ? 'quarterly' : 'yearly'}, and daily figures would hide most of its swings.</p>` : ''}`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
       disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
