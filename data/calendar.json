@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T00:59:10Z",
+ "at": "2026-12-19T01:15:14Z",
  "earnings": [
   {
    "symbol": "BMNR",
@@ -781,7 +781,7 @@
    "symbol": "UNP",
    "date": "2027-01-26",
    "epsEstimated": 3.31,
-   "revenueEstimated": 7149912000,
+   "revenueEstimated": 7174356000,
    "mine": false,
    "via": [
     "CGDV 2.4%",
@@ -1998,7 +1998,7 @@
   {
    "symbol": "MPC",
    "date": "2027-02-02",
-   "epsEstimated": 19.24,
+   "epsEstimated": 19.25,
    "revenueEstimated": 47364390000,
    "mine": false,
    "via": [
@@ -2564,6 +2564,15 @@
   },
   {
    "date": "2026-12-16 13:30:00",
+   "event": "Retail Sales Ex Autos MoM (Nov)",
+   "impact": "High",
+   "previous": 0.6,
+   "estimate": -0.1,
+   "actual": 0,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-16 13:30:00",
    "event": "Retail Sales YoY (Nov)",
    "impact": "High",
    "previous": 6.9,
@@ -2573,11 +2582,11 @@
   },
   {
    "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales Ex Gas/Autos MoM (Nov)",
+   "event": "Retail Sales MoM (Nov)",
    "impact": "High",
-   "previous": 0.4,
-   "estimate": 0.2,
-   "actual": 0.7,
+   "previous": 0.3,
+   "estimate": -0.1,
+   "actual": 0,
    "unit": "%"
   },
   {
@@ -2591,20 +2600,11 @@
   },
   {
    "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales Ex Autos MoM (Nov)",
+   "event": "Retail Sales Ex Gas/Autos MoM (Nov)",
    "impact": "High",
-   "previous": 0.6,
-   "estimate": -0.1,
-   "actual": 0,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-16 13:30:00",
-   "event": "Retail Sales MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "estimate": 0,
-   "actual": 0,
+   "previous": 0.4,
+   "estimate": 0.2,
+   "actual": 0.7,
    "unit": "%"
   },
   {
@@ -2632,14 +2632,6 @@
   },
   {
    "date": "2026-12-16 14:45:00",
-   "event": "S&P Global Composite PMI (Dec)",
-   "impact": "Medium",
-   "previous": 53.7,
-   "actual": 51.3,
-   "unit": "Points"
-  },
-  {
-   "date": "2026-12-16 14:45:00",
    "event": "S&P Global Services PMI (Dec)",
    "impact": "High",
    "previous": 53.8,
@@ -2648,12 +2640,12 @@
    "unit": "Points"
   },
   {
-   "date": "2026-12-16 15:00:00",
-   "event": "NAHB Housing Market Index (Dec)",
+   "date": "2026-12-16 14:45:00",
+   "event": "S&P Global Composite PMI (Dec)",
    "impact": "Medium",
-   "previous": 25,
-   "estimate": 26,
-   "actual": 24
+   "previous": 53.7,
+   "actual": 51.3,
+   "unit": "Points"
   },
   {
    "date": "2026-12-16 15:00:00",
@@ -2665,13 +2657,12 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-16 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Dec/11)",
+   "date": "2026-12-16 15:00:00",
+   "event": "NAHB Housing Market Index (Dec)",
    "impact": "Medium",
-   "previous": 2.36,
-   "estimate": 0.9,
-   "actual": -2.074,
-   "unit": "M"
+   "previous": 25,
+   "estimate": 26,
+   "actual": 24
   },
   {
    "date": "2026-12-16 15:30:00",
@@ -2681,6 +2672,33 @@
    "estimate": 2.1,
    "actual": 3.109,
    "unit": "M"
+  },
+  {
+   "date": "2026-12-16 15:30:00",
+   "event": "EIA Crude Oil Stocks Change (Dec/11)",
+   "impact": "Medium",
+   "previous": 2.36,
+   "estimate": 0.9,
+   "actual": -2.074,
+   "unit": "M"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Building Permits (Nov)",
+   "impact": "High",
+   "previous": 1.297,
+   "estimate": 1.315,
+   "actual": 1.191,
+   "unit": "M"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Housing Starts MoM (Nov)",
+   "impact": "Medium",
+   "previous": 7.1,
+   "estimate": -2.2,
+   "actual": -7.1,
+   "unit": "%"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -2693,18 +2711,10 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Philadelphia Fed Manufacturing Index (Dec)",
-   "impact": "Medium",
-   "previous": 6.3,
-   "estimate": 12,
-   "actual": 2.3
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Building Permits (Nov)",
+   "event": "Housing Starts (Nov)",
    "impact": "High",
-   "previous": 1.297,
-   "estimate": 1.315,
+   "previous": 1.282,
+   "estimate": 1.255,
    "actual": 1.191,
    "unit": "M"
   },
@@ -2728,12 +2738,29 @@
   },
   {
    "date": "2026-12-17 13:30:00",
+   "event": "Initial Jobless Claims (Dec/12)",
+   "impact": "High",
+   "previous": 195,
+   "estimate": 194,
+   "actual": 181,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
    "event": "Jobless Claims 4-Week Average (Dec/12)",
    "impact": "High",
    "previous": 192.25,
    "estimate": 189,
    "actual": 187,
    "unit": "K"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Philadelphia Fed Manufacturing Index (Dec)",
+   "impact": "Medium",
+   "previous": 6.3,
+   "estimate": 12,
+   "actual": 2.3
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -2745,31 +2772,13 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts (Nov)",
-   "impact": "High",
-   "previous": 1.282,
-   "estimate": 1.255,
-   "actual": 1.191,
-   "unit": "M"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts MoM (Nov)",
+   "date": "2026-12-17 15:00:00",
+   "event": "Pending Home Sales YoY (Nov)",
    "impact": "Medium",
-   "previous": 7.1,
-   "estimate": -2.2,
-   "actual": -7.1,
+   "previous": -16.7,
+   "estimate": -18,
+   "actual": -18.8,
    "unit": "%"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Initial Jobless Claims (Dec/12)",
-   "impact": "High",
-   "previous": 195,
-   "estimate": 194,
-   "actual": 181,
-   "unit": "K"
   },
   {
    "date": "2026-12-17 15:00:00",
@@ -2778,15 +2787,6 @@
    "previous": -4.5,
    "estimate": 0.3,
    "actual": -0.6,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-17 15:00:00",
-   "event": "Pending Home Sales YoY (Nov)",
-   "impact": "Medium",
-   "previous": -16.7,
-   "estimate": -18,
-   "actual": -18.8,
    "unit": "%"
   },
   {
@@ -2808,18 +2808,10 @@
   },
   {
    "date": "2026-12-18 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 41.9,
-   "actual": 28.8,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-18 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
-   "impact": "Medium",
-   "previous": 160.3,
-   "actual": 168.6,
+   "previous": -68.5,
+   "actual": -46.2,
    "unit": "K"
   },
   {
@@ -2832,10 +2824,18 @@
   },
   {
    "date": "2026-12-18 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": -68.5,
-   "actual": -46.2,
+   "previous": 41.9,
+   "actual": 28.8,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-18 20:30:00",
+   "event": "CFTC Gold Speculative net positions",
+   "impact": "Medium",
+   "previous": 160.3,
+   "actual": 168.6,
    "unit": "K"
   },
   {
@@ -2874,54 +2874,6 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
-   "impact": "High",
-   "previous": 0.5,
-   "estimate": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders MoM (Nov)",
-   "impact": "High",
-   "previous": 0.2,
-   "estimate": 0.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.3,
-   "estimate": 0,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index YoY (Nov)",
-   "impact": "High",
-   "previous": 3.3,
-   "estimate": 3.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
-   "impact": "High",
-   "previous": 0.4,
-   "estimate": 0.2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Personal Income MoM (Nov)",
-   "impact": "High",
-   "previous": 0.7,
-   "estimate": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
    "event": "Personal Spending MoM (Nov)",
    "impact": "High",
    "previous": 0.3,
@@ -2938,6 +2890,46 @@
   },
   {
    "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders MoM (Nov)",
+   "impact": "High",
+   "previous": 0.2,
+   "estimate": 0.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Core PCE Price Index YoY (Nov)",
+   "impact": "High",
+   "previous": 3.3,
+   "estimate": 3.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
+   "impact": "High",
+   "previous": 0.5,
+   "estimate": 0.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.3,
+   "estimate": 0,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "estimate": 0.2,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
    "event": "Core PCE Price Index MoM (Nov)",
    "impact": "High",
    "previous": 0.3,
@@ -2945,11 +2937,11 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-23 15:00:00",
-   "event": "New Home Sales MoM (Nov)",
+   "date": "2026-12-23 13:30:00",
+   "event": "Personal Income MoM (Nov)",
    "impact": "High",
-   "previous": 14.2,
-   "estimate": -5.8,
+   "previous": 0.7,
+   "estimate": 0.3,
    "unit": "%"
   },
   {
@@ -2961,16 +2953,24 @@
    "unit": "M"
   },
   {
-   "date": "2026-12-23 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/18)",
-   "impact": "Medium",
-   "previous": 3.109
+   "date": "2026-12-23 15:00:00",
+   "event": "New Home Sales MoM (Nov)",
+   "impact": "High",
+   "previous": 14.2,
+   "estimate": -5.8,
+   "unit": "%"
   },
   {
    "date": "2026-12-23 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Dec/18)",
    "impact": "Medium",
    "previous": -2.074
+  },
+  {
+   "date": "2026-12-23 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/18)",
+   "impact": "Medium",
+   "previous": 3.109
   },
   {
    "date": "2026-12-24 13:30:00",
@@ -3003,23 +3003,9 @@
   },
   {
    "date": "2026-12-25 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
-   "impact": "Medium",
-   "previous": 22.3,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-25 20:30:00",
    "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
    "previous": 168.6,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-25 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 28.8,
    "unit": "K"
   },
   {
@@ -3030,12 +3016,26 @@
    "unit": "K"
   },
   {
+   "date": "2026-12-25 20:30:00",
+   "event": "CFTC Nasdaq 100 speculative net positions",
+   "impact": "Medium",
+   "previous": 22.3,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-25 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 28.8,
+   "unit": "K"
+  },
+  {
    "date": "2026-12-28 13:30:00",
-   "event": "Goods Trade Balance (Nov)",
-   "impact": "High",
-   "previous": -149.7,
-   "estimate": -0.16,
-   "unit": "B"
+   "event": "Wholesale Inventories MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1,
+   "estimate": 0.7,
+   "unit": "%"
   },
   {
    "date": "2026-12-28 13:30:00",
@@ -3046,11 +3046,11 @@
   },
   {
    "date": "2026-12-28 13:30:00",
-   "event": "Wholesale Inventories MoM (Nov)",
-   "impact": "Medium",
-   "previous": 1,
-   "estimate": 0.7,
-   "unit": "%"
+   "event": "Goods Trade Balance (Nov)",
+   "impact": "High",
+   "previous": -149.7,
+   "estimate": -0.16,
+   "unit": "B"
   },
   {
    "date": "2026-12-28 15:30:00",
@@ -3087,18 +3087,25 @@
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/25)",
+   "event": "EIA Crude Oil Stocks Change (Dec/25)",
    "impact": "Medium"
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Dec/25)",
+   "event": "EIA Gasoline Stocks Change (Dec/25)",
    "impact": "Medium"
   },
   {
    "date": "2026-12-30 19:00:00",
    "event": "FOMC Minutes",
    "impact": "High"
+  },
+  {
+   "date": "2026-12-31 13:30:00",
+   "event": "Initial Jobless Claims (Dec/26)",
+   "impact": "High",
+   "estimate": 190,
+   "unit": "K"
   },
   {
    "date": "2026-12-31 13:30:00",
@@ -3112,13 +3119,6 @@
    "event": "Continuing Jobless Claims (Dec/19)",
    "impact": "High",
    "estimate": 1698
-  },
-  {
-   "date": "2026-12-31 13:30:00",
-   "event": "Initial Jobless Claims (Dec/26)",
-   "impact": "High",
-   "estimate": 190,
-   "unit": "K"
   }
  ],
  "ipos": [
