@@ -3,6 +3,9 @@ on:
   push:
     paths: ["scripts/price_check.py"]
   workflow_dispatch:
+env:
+  DATA_KEY: ${{ secrets.DATA_KEY }}   # seals licensed data files (scripts/vault.py); unset = plain files
+
 jobs:
   run:
     runs-on: ubuntu-latest

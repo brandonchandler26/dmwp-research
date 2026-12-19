@@ -18,6 +18,7 @@ import datetime as dt
 import requests
 
 from common import DATA, update_status
+import vault
 import fmp
 
 OUT = DATA / "macro" / "yields_hist.json"
@@ -75,7 +76,7 @@ def from_fmp(start="1990-01-01"):
 def from_recent():
     """data/macro/yields.json (written by fetch_macro.py just before this) -> {date: {tenor: value}}."""
     try:
-        y = json.loads((DATA / "macro" / "yields.json").read_text())
+        y = json.loads(vault.read_bytes(DATA / "macro" / "yields.json"))
     except Exception:  # noqa
         return {}, None
     out = {}
@@ -88,7 +89,7 @@ def from_recent():
 
 def load_existing():
     try:
-        h = json.loads(OUT.read_text())
+        h = json.loads(vault.read_bytes(OUT))
         return {r[0]: {t: v for t, v in zip(h["tenors"], r[1:]) if v is not None} for r in h["rows"]}
     except Exception:  # noqa
         return {}
@@ -112,8 +113,8 @@ def write(table, src):
     text = head + ',"rows":[\n' + ",\n".join(lines) + "\n]}\n"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=OUT.parent, suffix=".tmp")
-    with os.fdopen(fd, "w") as f:
-        f.write(text)
+    with os.fdopen(fd, "wb") as f:
+        f.write(vault.seal_bytes(text.encode()))
     os.chmod(tmp, 0o644)
     os.replace(tmp, OUT)
 

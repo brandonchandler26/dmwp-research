@@ -1720,6 +1720,12 @@ function vSettings() {
     <div class="grid g2"><input class="in" id="gOwner" placeholder="GitHub username" value="${esc(g.owner)}" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="in" id="gRepo" placeholder="repo name" value="${esc(g.repo)}" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <div class="row" style="margin-top:8px"><input class="in" id="gTok" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" value="${esc(g.token)}" style="flex:1"><label class="small"><input type="checkbox" id="gAuto" ${g.auto ? 'checked' : ''}> auto-save</label></div>
     <div class="row" style="margin-top:8px"><button class="btn pri" id="gSave">Save</button><button class="btn" id="gPull">Sync now</button></div></div>
+  <div class="card"><h2>Data protection</h2>
+    <p class="small">Market data from FMP and other licensed sources, your models and Jeeves' memory are <b>sealed</b> (encrypted) in your GitHub repo, so the public repo and website show only scrambled files. This device opens them with your <b>data key</b>; the data robot has the same key as the <code>DATA_KEY</code> secret. Keep a copy of the key in your password manager — without it nobody, including you, can read the sealed files.</p>
+    <p class="small" id="dkStat">Checking…</p>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><input class="in" id="dkIn" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your data key (44 characters)" style="flex:1;min-width:220px"><button class="btn" id="dkSave">Use this key</button></div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn pri" id="dkNew">Create a key and turn on sealing</button><button class="btn" id="dkShow">Show this device's key</button><button class="btn" id="dkDel">Remove key from this device</button></div>
+    <p class="tiny muted" id="dkMsg"></p></div>
   <div class="card"><h2>Data safety</h2>
     <p class="small" id="sSafe"></p>
     <p class="tiny muted">Your models and watchlists live in three places: this device, your GitHub repo (every save is a permanent, dated version in its history), and the rolling version list below. Syncing merges the two devices item by item, so an edit on one never wipes out an edit on the other.</p>
@@ -1764,6 +1770,26 @@ function vSettings() {
   jvSettingsWire();
   $('#sFmpSave').onclick = () => { WS.settings.fmp = $('#sFmp').value.trim(); saveWS(false); D.quotes = {}; FMPX._c.clear(); toast('Saved'); };
   $('#sFmpTest').onclick = async () => { WS.settings.fmp = $('#sFmp').value.trim(); FMPX._c.clear(); const q = await FMPX.one('quote', { symbol: 'SPY' }, 0); $('#sFmpMsg').innerHTML = q && q.price ? `<span class="up">✓ Working</span> — SPY ${fmt.p(q.price)} real-time. Click Save to keep it.` : `<span class="down">✕ ${esc((FMPX.health && FMPX.health.why) || 'No answer from FMP with that key.')}</span>`; };
+  const dkStat = async () => {
+    const el = $('#dkStat'); if (!el) return;
+    let sealed = null; try { const r = await fetch('data/status.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) sealed = VAULT.isSealed(await r.text()); } catch (e) { }
+    const k = VAULT.key(); let ok = null;
+    if (k && sealed) { try { await getJSON('data/status.json'); ok = true; } catch (e) { ok = false; } }
+    el.innerHTML = `Repo data: <b>${sealed === null ? 'unknown' : sealed ? 'sealed' : 'not sealed yet (public)'}</b> · This device: <b>${!k ? 'no key' : ok === false ? 'key does not match' : 'key saved'}</b>${sealed === false && k ? ' — sealing starts on the robot\'s next run once the DATA_KEY secret is set' : ''}`;
+  };
+  dkStat();
+  const dkMsg = t => { const m = $('#dkMsg'); if (m) m.textContent = t; };
+  $('#dkSave').onclick = async () => { const k = $('#dkIn').value.trim(); try { if (VAULT.b64.dec(k).length !== 32) throw 0; } catch (e) { return dkMsg('That is not a data key (it should be 44 characters ending in =).'); } VAULT.setKey(k); $('#dkIn').value = ''; dkMsg('Key saved on this device.'); dkStat(); };
+  $('#dkShow').onclick = () => { const k = VAULT.key(); if (!k) return dkMsg('No key on this device.'); $('#dkIn').type = 'text'; $('#dkIn').value = k; dkMsg('Copy it into your password manager, or paste it on your other devices. Clear the box when done.'); };
+  $('#dkDel').onclick = async () => { if (!(await sure('Remove the data key from this device? Sealed data will stop loading here until you paste the key again.'))) return; VAULT.setKey(''); dkMsg('Removed from this device.'); dkStat(); };
+  $('#dkNew').onclick = async () => {
+    if (VAULT.key() && !(await sure('This device already has a key. A new key replaces the robot\'s key too, and files sealed with the old key will need the old key. Continue?'))) return;
+    if (!GH.ok()) return dkMsg('Connect GitHub above first (the token also needs "Secrets: Read and write") so the robot gets the key.');
+    const k = VAULT.newKey();
+    try { await ghSecret('DATA_KEY', k); } catch (e) { return dkMsg('Could not save the key to GitHub: ' + e.message + '. Nothing was changed.'); }
+    VAULT.setKey(k); $('#dkIn').type = 'text'; $('#dkIn').value = k;
+    dkMsg('Done. The robot seals everything on its next daily run. Save this key in your password manager now, then paste it on your other devices.'); dkStat();
+  };
   $('#gSave').onclick = async () => { Object.assign(g, { owner: $('#gOwner').value.trim().toLowerCase(), repo: $('#gRepo').value.trim().toLowerCase(), token: $('#gTok').value.trim(), auto: $('#gAuto').checked }); saveWS(false);
     try { const t = await GH.test(); GH.lastErr = t.ok ? null : t.msg; syncDot(); toast(t.msg, t.ok ? 2600 : 9000); if (t.ok) GH.pull(true); } catch (e) { toast('Could not reach GitHub'); } };
   $('#gPull').onclick = async () => { await GH.pull(); };

@@ -21,6 +21,9 @@ permissions:
   contents: write
   issues: write
 
+env:
+  DATA_KEY: ${{ secrets.DATA_KEY }}   # seals licensed data files (scripts/vault.py); unset = plain files
+
 jobs:
   archive:
     runs-on: ubuntu-latest
@@ -36,11 +39,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests cryptography
+      - name: Open the sealed archive
+        run: python scripts/vault.py open archive-branch
       - name: Archive today's data
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
         run: python scripts/archive.py archive-branch ${{ inputs.force && '--force' || '' }}
+      - name: Seal the archive (licensed data stays private; tools/unseal.py opens a checkout)
+        run: python scripts/vault.py seal archive-branch
       - name: Commit to the archive branch
         working-directory: archive-branch
         run: |
