@@ -4005,7 +4005,7 @@ async function vOvernight() {
       const syms = o.fut.filter(f => f.fmp).map(f => f.fmp);
       const rows = syms.length ? await FMPX.get('batch-quote', { symbols: syms.join(',') }, 15e3) : null;
       const by = Object.fromEntries((rows || []).filter(r => r && r.symbol && isNum(r.price)).map(r => [r.symbol, r]));
-      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r) return f; live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
+      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r || (!r.volume && r.dayHigh === r.dayLow && r.price === r.previousClose)) return f;   /* an expired continuous contract (no trades, flat) is not a live price */ live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
     }
     FUTL = o.fut;
     put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');
@@ -7529,7 +7529,8 @@ async function vSmart() {
       const list = ((MG && MG.managers) || []).filter(m => qok(m.label, m.name, m.cik, ...(m.holdings || []).slice(0, 20).map(h => h.t)));
       out.innerHTML = `${list.length ? `<p class="tiny muted">Tap a manager for its full 13F portfolio and what changed last quarter. Search also matches the tickers they hold. Updated ${MG ? esc(new Date(MG.at).toLocaleDateString()) : ''}.</p>` : '<p class="muted small">Manager profiles appear after the next daily robot run.</p>'}
         ${tbl(['*Manager', 'Quarter', 'Value', 'Positions', 'New', 'Added', 'Trimmed', 'Sold', 'Qtr perf.', '*Top holdings'], list.map((m, i) => { const p0 = (m.perf || [])[0] || {};
-          return `<tr class="click" data-mg="${i}">` + tr([`<b>${esc(m.label)}</b>`, dshort(m.q), usdB(m.total), m.n, `<span class="up">${m.counts.NEW}</span>`, m.counts.ADD, m.counts.TRIM, `<span class="down">${m.counts.SOLD}</span>`, `<span class="${cls(p0.perf)}">${pctS(p0.perf, 1)}</span>`, L(`<span class="small">${(m.holdings || []).slice(0, 5).map(h => esc(h.t || h.nm.slice(0, 10))).join(', ')}</span>`)]).slice(4); }))}
+          const qNew = list.reduce((a, x) => x.q > a ? x.q : a, '');
+          return `<tr class="click" data-mg="${i}">` + tr([`<b>${esc(m.label)}</b>`, m.q < qNew ? `${dshort(m.q)} <span class="tiny down" title="FMP has no newer 13F for this filer (CIK ${esc(m.cik)}); it may file under another CIK or have stopped filing">no newer filing on file</span>` : dshort(m.q), usdB(m.total), m.n, `<span class="up">${m.counts.NEW}</span>`, m.counts.ADD, m.counts.TRIM, `<span class="down">${m.counts.SOLD}</span>`, `<span class="${cls(p0.perf)}">${pctS(p0.perf, 1)}</span>`, L(`<span class="small">${(m.holdings || []).slice(0, 5).map(h => esc(h.t || h.nm.slice(0, 10))).join(', ')}</span>`)]).slice(4); }))}
         <div class="card" id="mgrBox" style="margin-top:12px;display:none"></div>`;
       $$('#smOut tr[data-mg]').forEach(r => r.onclick = () => { const b = $('#mgrBox'); b.style.display = ''; mgrDetail(list[+r.dataset.mg], b); b.scrollIntoView({ behavior: 'smooth' }); });
     } else {
@@ -9135,7 +9136,9 @@ function bsGamma(S, K, T, iv, r = 0.04) {
   const sT = iv * Math.sqrt(T), d1 = (Math.log(S / K) + (r + iv * iv / 2) * T) / sT;
   return nPdf(d1) / (S * sT);
 }
-const gexYears = (exp, now = Date.now()) => Math.max(1 / (365 * 24), (Date.parse(exp + 'T16:00:00-05:00') - now) / (365 * 864e5));
+/* 4:00 pm New York on the expiry date, in daylight time too (EDT is UTC-4, EST UTC-5) */
+const nyClose = exp => { const m = /GMT([+-]\d+)/.exec(new Date(exp + 'T16:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', timeZoneName: 'shortOffset' })); const h = m ? -(+m[1]) : 5; return Date.parse(exp + 'T16:00:00Z') + h * 36e5; };
+const gexYears = (exp, now = Date.now()) => Math.max(1 / (365 * 24), (nyClose(exp) - now) / (365 * 864e5));
 
 /* Pure: contracts [{k, type:'call'|'put', exp, oi, g, iv, vol}] + spot -> exposures */
 function gexCompute(C, S, now = Date.now()) {
@@ -12251,7 +12254,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "ee38506f80";
+const BUILD = "ed804b6e7f";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

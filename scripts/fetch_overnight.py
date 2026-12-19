@@ -17,6 +17,16 @@ FUTURES = [
 ]
 
 
+def quote_usable(q):
+    """FMP's continuous future can sit on an expired contract after the quarterly roll (ES and RTY after the
+    Dec 18, 2026 expiry: no volume, no range, price = previous close = final settlement). Such a quote is not a
+    live price, so the row falls back to Yahoo's front month."""
+    if not q or q.get("price") is None:
+        return False
+    flat = q.get("dayHigh") == q.get("dayLow") == q.get("price") == q.get("previousClose")
+    return not (flat and not (q.get("volume") or 0))
+
+
 def from_fmp():
     """{ticker: row} for every future FMP carries, plus the time of the last stock-market close (SPY's last regular bar)."""
     rows, close_ts = {}, None
@@ -29,7 +39,7 @@ def from_fmp():
     bars = fmp.pmap(lambda t: fmp.intraday_bars(syms[t], "15min", days=7), list(syms))
     for t, name, grp in FUTURES:
         s = syms.get(t); q = quotes.get(s or "")
-        if not q or q.get("price") is None:
+        if not quote_usable(q):
             continue
         row = {"t": t, "name": name + (f" ({fmp.FUT_SPOT[t]})" if t in fmp.FUT_SPOT else ""), "grp": grp, "p": q["price"], "pc": q.get("previousClose"),
                "ts": q.get("timestamp"), "src": "FMP", "fmp": s}

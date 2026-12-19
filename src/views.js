@@ -1355,7 +1355,7 @@ async function vOvernight() {
       const syms = o.fut.filter(f => f.fmp).map(f => f.fmp);
       const rows = syms.length ? await FMPX.get('batch-quote', { symbols: syms.join(',') }, 15e3) : null;
       const by = Object.fromEntries((rows || []).filter(r => r && r.symbol && isNum(r.price)).map(r => [r.symbol, r]));
-      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r) return f; live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
+      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r || (!r.volume && r.dayHigh === r.dayLow && r.price === r.previousClose)) return f;   /* an expired continuous contract (no trades, flat) is not a live price */ live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
     }
     FUTL = o.fut;
     put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');

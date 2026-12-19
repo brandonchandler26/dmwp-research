@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm');
 const el=()=>new Proxy(function(){},{get:(t,k)=>k==='style'||k==='dataset'||k==='classList'?{add(){},remove(){},toggle(){}}:k===Symbol.toPrimitive?()=>'':el(),apply:()=>el(),set:()=>true});
 const ctx={console,setTimeout,clearTimeout,setInterval,Date,Math,Intl,URL,Blob,fetch:()=>Promise.reject('no'),localStorage:{getItem:()=>null,setItem(){},removeItem(){}},document:el(),location:{hash:'',search:''},navigator:{},addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})};
 ctx.window=ctx; vm.createContext(ctx);
-for(const f of ['core','extras','research','views','fmpx','jeeves']) vm.runInContext(fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),ctx,{filename:f});
+for(const f of ['core','extras','research','views','fmpx','jeeves','gamma']) vm.runInContext(fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
@@ -20,4 +20,7 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
   run(`D.meta.ZZST={type:'EQUITY',pe:30,sector:'Technology'}; D.meta.ZZFD={type:'ETF',pe:25,assets:{stockPosition:100},sectors:{Technology:1}}`);
   const E=await run(`exposures([{t:'ZZST',w:50},{t:'ZZFD',w:50}])`);
   const pe=E.peW/E.pe; ok(Math.abs(pe-27.2727)<0.01, 'M12: mixed stock + fund look-through P/E = 27.27 (got '+pe.toFixed(2)+')');
+  // L9: options expire at 4:00 pm New York in summer too (20:00 UTC), not 21:00 UTC
+  const t=run('typeof nyClose==="function"?nyClose("2026-07-17"):Date.parse("2026-07-17T16:00:00-05:00")');
+  ok(new Date(t).toISOString()==='2026-07-17T20:00:00.000Z','L9: July expiry at 20:00 UTC (got '+new Date(t).toISOString()+')');
 })();
