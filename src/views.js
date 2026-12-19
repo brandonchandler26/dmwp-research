@@ -468,6 +468,7 @@ async function vModels(arg) {
   if (arg === 'composite') return vCompositeBuilder();
   if (arg && arg.startsWith('test/')) return vTest(arg.slice(5));
   if (arg && arg.startsWith('snap/')) return vCmpSnap(arg.slice(5));
+  if (arg && arg.startsWith('topstocks/')) return vTopStocks(arg.slice(10));
   let m = WS.models.find(x => x.id === arg) || WS.models.find(x => x.id === LS.get('dmwp:lastM')) || WS.models[0];
   if (m) LS.set('dmwp:lastM', m.id);
   main().innerHTML = `<div class="row between"><h1>Model portfolios</h1><div class="row noprint"><button class="btn sm" id="mNew">+ New model</button><a class="btn sm" href="#/models/composite">◧ Composite builder</a><a class="btn sm" href="#/models/compare">Compare models</a></div></div>
@@ -846,10 +847,12 @@ async function holdingsMatrix(m, out) {
   out._rows = rows;
   const funds = Object.keys(fundH).filter(t => fundH[t]);
   const ov = (A, B) => { const a = Object.fromEntries(fundH[A].holdings.map(x => [x.tk || x.k, x.w])); return fundH[B].holdings.reduce((s, x) => s + Math.min(a[x.tk || x.k] || 0, x.w), 0); };
-  out.innerHTML = `<p class="small muted">${rows.length} underlying positions found · top 10 = <b class="num">${fmt.w(top10 * 100, 1)}</b> of the model.</p>
+  const real = WS.models.some(x => x.id === m.id);
+  out.innerHTML = `${real ? `<div class="row" style="margin-bottom:8px"><button class="btn sm pri" data-topwl>⭐ Watchlist: stocks over 1%</button><a class="btn sm" href="#/models/topstocks/${m.id}">📈 Top stocks over time</a></div>` : ''}<p class="small muted">${rows.length} underlying positions found · top 10 = <b class="num">${fmt.w(top10 * 100, 1)}</b> of the model.</p>
     <div class="tbl-wrap"><table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Direct</th><th>Indirect</th><th>Total</th><th class="l">Held via</th></tr>${top.map((x, i) => `<tr><td class="muted">${i + 1}</td><td class="l">${x.tk ? tkLink(x.tk) : ''}<span class="nm">${esc(x.nm)}</span></td><td>${x.d ? fmt.w(x.d * 100) : ''}</td><td>${x.i ? fmt.w(x.i * 100) : ''}</td><td><b>${fmt.w(x.tot * 100)}</b></td><td class="txt small muted l" style="white-space:normal;min-width:160px">${Object.entries(x.by).sort((a, b) => b[1] - a[1]).map(([f, v]) => `${esc(f)} ${(v * 100).toFixed(2)}`).join(', ')}</td></tr>`).join('')}</table></div>
     <div class="grid g2" style="margin-top:14px"><div><h3>Data coverage</h3><table class="t small">${cover.map(([t, c, w]) => `<tr><td>${esc(t)}</td><td class="txt l">${esc(c)}</td><td>${fmt.w(w * 100, 1)}</td></tr>`).join('')}</table></div>
     ${funds.length > 1 ? `<div><h3>Fund overlap</h3><div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${funds.map(f => `<th>${esc(f)}</th>`).join('')}</tr>${funds.map(a => `<tr><td>${tkLink(a)}</td>${funds.map(b => { if (a === b) return '<td class="muted">—</td>'; const v = ov(a, b); return `<td><span class="heat" style="background:rgba(212,175,55,${Math.min(1, v / 80) * .7})">${v.toFixed(0)}%</span></td>`; }).join('')}</tr>`).join('')}</table></div><p class="tiny muted">Overlap = sum of the smaller weight of each stock held by both funds; a minimum where a fund reports top holdings only.</p></div>` : ''}</div>`;
+  const tb = out.querySelector('[data-topwl]'); if (tb) tb.onclick = async () => { const wl = await topStockButton(m, 1); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); };
 }
 
 async function vCompare() {

@@ -103,6 +103,7 @@ const FIND = [
   ['Risk score & 95% six-month range', 'Models › Compare › Side by side', '#/models/compare', 'risk number score range expected loss six month', {}],
   ['Factor exposures & factor scenarios (compare models)', 'Models › Compare › Side by side', '#/models/compare', 'factor regression beta size value momentum quality low volatility scenario shock', {}],
   ['Saved comparisons (snapshots)', 'Models › Compare › Saved comparisons', '#/models/compare', 'saved snapshot archive history since saved decision', {}],
+  ['Watchlist of a model\'s stocks over 1% · top stocks over time', 'Models › model › Holdings', '#/models', 'watchlist stocks over 1% look through biggest positions market cap over time concentration share of portfolio', {}],
   ['Model comparison report (holdings differences)', 'Models › Compare', '#/report/compare', 'click report compare models side by side holdings differences added removed overlap turnover print pdf', {}],
   ['Model version history (rate my past decisions)', 'Models › Version History', '#/models', 'version history versions past changes decisions what if never changed old allocation scorecard batting average rate', { ls: { 'dmwp:mtab': 'Version History' } }],
   ['Efficient frontier optimizer', 'Models › Efficient Frontier', '#/models', 'efficient frontier optimizer max sharpe min volatility mean variance', { ls: { 'dmwp:mtab': 'Efficient Frontier' } }],

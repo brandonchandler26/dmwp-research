@@ -256,7 +256,7 @@ class Chart {
     cfg.series.forEach((s, si) => {
       const c = s.color || cssv('--c' + (si + 1));
       if (!cfg.pct && s.o && s.c[i] !== null && si === 0) parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} O ${fmt.p(s.o[i])} H ${fmt.p(s.h[i])} L ${fmt.p(s.l[i])} C <b>${fmt.p(s.c[i])}</b>`);
-      else { let v = L.S[si].y[i]; if (cfg.pct && v !== null && v !== undefined) v = L.asPct(v); parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} <b>${v === null || v === undefined ? '—' : cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : fmt.p(v)}</b>`); }
+      else { let v = L.S[si].y[i]; if (cfg.pct && v !== null && v !== undefined) v = L.asPct(v); parts.push(`<span style="color:${c}">●</span> ${esc(s.name)} <b>${v === null || v === undefined ? '—' : cfg.pct ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : cfg.tipfmt ? cfg.tipfmt(v) : fmt.p(v)}</b>`); }
     });
     (cfg.overlays || []).forEach((o, k) => { const v = L.O[k].y[i]; if (v !== null && v !== undefined) parts.push(`<span style="color:${o.color}">—</span> ${esc(o.name)} ${cfg.pct ? L.asPct(v).toFixed(2) + '%' : fmt.p(v)}`); });
     if (cfg.vol && cfg.vol.v[i]) parts.push(`Vol ${fmt.big(cfg.vol.v[i])}`);

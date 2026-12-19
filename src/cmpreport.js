@@ -149,7 +149,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   // stock intersection: every fund held directly or through sleeves, with its reported holdings
   let IX = null;
   if (on('intersect')) {
-    const funds = [...new Set(LT.flatMap(rows => rows.flatMap(x => Object.keys(x.by || {}))))].slice(0, 24), FH = {};
+    const funds = [...new Set(LT.flatMap(rows => rows.flatMap(x => Object.keys(x.by || {}).map(TOPS_FUNDKEY))))].slice(0, 24), FH = {};
     for (const f of funds) { const h = await holdingsOf(f); if (h && h.holdings && h.holdings.length) { const tot = h.holdings.reduce((a, x) => a + (+x.w || 0), 0) || 1, m = {}; h.holdings.forEach(x => { const k = x.tk || x.k || x.nm; if (k) m[k] = (m[k] || 0) + (+x.w || 0) / tot; }); FH[f] = { m, complete: h.complete, n: h.holdings.length }; } }
     IX = { funds: Object.keys(FH), FH };
   }
@@ -222,7 +222,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
         ['Effective number of stocks', LT.map(effN), null, v => isNum(v) ? Math.round(v).toLocaleString('en-US') : '—', d => fmt.pp(d, 0), 0],
       ], true), 'Weighted from each fund\'s latest FMP data. Price/earnings is the weighted harmonic average (how index providers combine it). Effective number of stocks = 1 ÷ sum of squared look-through weights: how many equal-weighted names would give the same concentration.');
     },
-    top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); return sec('top', 'Look-through holdings', holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
+    top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); const btns = live ? `<div class="row" style="margin-bottom:8px;gap:6px">${runs.filter(r => WS.models.some(x => x.id === r.m.id)).map(r => `<button class="btn sm" data-topwl="${r.m.id}">⭐ Watchlist: ${esc(short(r.m.name, 26))} stocks over 1%</button><a class="btn sm" href="#/models/topstocks/${r.m.id}">📈 Over time</a>`).join('')}</div>` : ''; return sec('top', 'Look-through holdings', btns + holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
     risk: () => sec('risk', 'Risk statistics', grid([['Volatility', K.map(k => k.vol), KB.vol, Pu, dP, -1], ['Downside deviation', K.map(k => k.dn), KB.dn, Pu, dP, -1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1], ['Worst month', K.map(k => k.worst), KB.worst, P, dP, 1], ['Best month', K.map(k => k.best), KB.best, P, dP, 1], ['Positive months', K.map(k => k.pos), KB.pos, Pu, dP, 1], ['Monthly VaR (95%)', K.map(k => k.var95), KB.var95, P, dP, 1], ['Correlation to benchmark', runs.map(r => r.sp.corr), 1, X, dX, 0]], true)),
     riskc: () => {
       const ok = RC.every(Boolean); if (!ok) return sec('riskc', 'Risk contribution', '<p class="small muted">Not enough daily history to estimate.</p>');
@@ -284,9 +284,9 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
       if (!IX || !IX.funds.length) return sec('intersect', 'Stock intersection', '<p class="small muted">No fund holdings files for these models.</p>');
       const F = IX.funds, ov = (a, b) => { const A = IX.FH[a].m, B = IX.FH[b].m; let s = 0; for (const k in A) if (B[k]) s += Math.min(A[k], B[k]); return s; };
       const heat = v => `background:rgba(192,57,43,${Math.min(1, v / 0.6) * 0.35})`;
-      const inM = f => runs.map((r, k) => LT[k].some(x => x.by && x.by[f]));
+      const inM = f => runs.map((r, k) => LT[k].some(x => x.by && Object.keys(x.by).some(l => TOPS_FUNDKEY(l) === f)));
       const mat = `<div class="tbl-wrap"><table class="t"><tr><th class="l">Fund overlap</th>${F.map(f => `<th>${esc(f)}</th>`).join('')}</tr>${F.map(a => `<tr><td class="txt l"><b>${esc(a)}</b> <span class="nm">${inM(a).map((x, k) => x ? dot(col[k]) : '').join('')}${IX.FH[a].complete ? '' : 'top ' + IX.FH[a].n}</span></td>${F.map(b => { if (a === b) return '<td class="muted">—</td>'; const v = ov(a, b); return `<td style="${heat(v)}">${fmt.w(v * 100, 0)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
-      const multi = HL.rows.map(x => { const lt = LT.map(rows => rows.find(y => (y.tk || y.nm) === x.t)); const fs = [...new Set(lt.flatMap(y => y ? Object.keys(y.by || {}) : []))]; return { t: x.t, fs, w: x.w, nfs: lt.map(y => y ? Object.keys(y.by || {}).length : 0) }; }).filter(x => x.fs.length >= 2).sort((a, b) => b.fs.length - a.fs.length || Math.max(...b.w) - Math.max(...a.w)).slice(0, cfg.topN);
+      const multi = HL.rows.map(x => { const lt = LT.map(rows => rows.find(y => (y.tk || y.nm) === x.t)); const fs = [...new Set(lt.flatMap(y => y ? Object.keys(y.by || {}).map(TOPS_FUNDKEY) : []))]; return { t: x.t, fs, w: x.w, nfs: lt.map(y => y ? new Set(Object.keys(y.by || {}).map(TOPS_FUNDKEY)).size : 0) }; }).filter(x => x.fs.length >= 2).sort((a, b) => b.fs.length - a.fs.length || Math.max(...b.w) - Math.max(...a.w)).slice(0, cfg.topN);
       const dup = LT.map(rows => rows.filter(x => Object.keys(x.by || {}).length >= 2).reduce((a, x) => a + x.tot, 0));
       return sec('intersect', 'Stock intersection', mat + `<div class="kv" style="margin:10px 0">${runs.map((r, k) => `<div>${dot(col[k])}In stocks held by 2+ of its funds<b>${fmt.w(dup[k] * 100, 1)}</b></div>`).join('')}</div>
         <div class="tbl-wrap"><table class="t"><tr><th class="l">Stock held by several funds</th>${runs.map((r, k) => `<th>${dot(col[k])}Funds holding it</th><th>Weight</th>`).join('')}<th class="l">Funds</th></tr>${multi.map(x => `<tr><td class="txt l"><b>${esc(x.t)}</b> <span class="nm">${esc(short(ltNames[x.t] || '', 28))}</span></td>${runs.map((r, k) => `<td>${x.nfs[k] || '—'}</td><td>${x.w[k] ? fmt.w(x.w[k], 2) : '—'}</td>`).join('')}<td class="txt l small">${esc(x.fs.join(', '))}</td></tr>`).join('')}</table></div>`,
@@ -319,6 +319,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   mk(idp + 'G', { log: true, x: R.bb.dates, series: lines(runs.map(r => r.bt.val.map(v => v * init)), R.bb.val.map(v => v * init)), yfmt: usdK });
   mk(idp + 'DD', { x: R.bb.dates, series: lines(runs.map(r => drawdownSeries(r.bt.val).map(v => v * 100)), drawdownSeries(R.bb.val).map(v => v * 100)), yfmt: v => v.toFixed(0) + '%' });
   if (win) mk(idp + 'RR', { x: R.bb.dates.slice(win), series: lines(RR.map(a => a.map(v => v * 100)), RRB.map(v => v * 100)), yfmt: v => v.toFixed(0) + '%' });
+  if (live) doc.querySelectorAll('[data-topwl]').forEach(b => b.onclick = async () => { const m = WS.models.find(x => x.id === b.dataset.topwl); if (!m) return; const wl = await topStockButton(m, 1); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); });
   if (live) {
     const saveTax = () => { LS.set('dmwp:cmptax', TX); opts.rebuild && opts.rebuild(); };
     doc.querySelectorAll('.cmptax').forEach(el => el.onchange = () => { const k = el.dataset.k; TX[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' && k === 'acct' ? el.value : +el.value; saveTax(); });
