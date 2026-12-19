@@ -1207,11 +1207,12 @@ async function riskFree(al, i0, i1) {
   const from = al.dates[i0], to = al.dates[i1]; const v = s.c.filter((_, i) => s.d[i] >= from && s.d[i] <= to);
   return v.length ? { rf: mean(v) / 100, src: '13-wk T-bill avg' } : { rf: 0, src: 'none (0%)' };
 }
-async function runModel(model, period, toDate) {
+async function runModel(model, period, toDate, opts = {}) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]), live: liveTickers([model], bench) });
+  // opts.asBenchmark: this run IS a benchmark (a model used as one is shown without its own advisory fee, as everywhere else)
+  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]), grossAll: !!opts.asBenchmark, live: liveTickers([model], bench) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   // one continuous run from the earliest common date, then the requested window is cut out of it

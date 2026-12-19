@@ -653,6 +653,7 @@ function styleBox(S) {
 /* ---------- CSV export for any table ---------- */
 function tableCsv(tbl) { return [...tbl.rows].map(r => [...r.cells].map(c => '"' + c.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(',')).join('\n'); }
 function addCsvButtons(root, base) {
+  if (typeof TK !== 'undefined') return;   // tablekit already gives every table CSV / TSV / Copy (no second CSV button)
   $$('table.t', root).forEach((tbl, i) => {
     if (tbl.dataset.csv) return; tbl.dataset.csv = 1;
     const d = document.createElement('div'); d.className = 'noprint'; d.style.cssText = 'text-align:right;margin:0 0 4px';
@@ -675,15 +676,16 @@ function drawdownTable(bt, top = 5) {
 function riskStats(bt, bb, rf) {
   // a run holding a custom asset valued monthly/quarterly measures risk on monthly returns (Dec 2026 audit H7; see perfStats)
   if ((bt.lowFreq && bt.lowFreq.length) || (bb.lowFreq && bb.lowFreq.length)) return riskStatsMonthly(bt, bb, rf);
+  // one source of truth: return, volatility, Sharpe, beta, tracking error and drawdown come from perfStats, the same
+  // numbers the Summary, chart table and reports show; this adds only what perfStats doesn't compute. Under a year,
+  // returns are NOT annualized anywhere (Dec 2026: the Risk tab showed YTD 9.95% as "+10.35% annualized").
+  const sp = perfStats(bt, bb, rf), sb = perfStats(bb, null, rf), short = !isNum(sp.ann);
   const rfD = Math.pow(1 + (rf || 0), 1 / 252) - 1, n = bt.r.length;
-  const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
-  const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
-  const aP = ann(bt), aB = ann(bb);
+  const aP = short ? sp.R : sp.ann, aB = short ? sb.R : sb.ann, rfP = short ? Math.pow(1 + (rf || 0), sp.yrs) - 1 : rf;
   const dn = Math.sqrt(bt.r.reduce((s, x) => s + Math.min(0, x - rfD) ** 2, 0) / Math.max(1, n)) * Math.sqrt(252);
-  const vol = sd(bt.r) * Math.sqrt(252), beta = cov(bt.r, bb.r) / (sd(bb.r) ** 2 || 1), corr = cov(bt.r, bb.r) / (sd(bt.r) * sd(bb.r) || 1);
   const mo = monthly(bt.r, bt.dates), moB = monthly(bb.r, bb.dates);
   const srt = mo.slice().sort((a, b) => a - b);
-  return { ann: aP, annB: aB, excess: aP - aB, vol, volB: sd(bb.r) * Math.sqrt(252), dn, sharpe: vol ? (mean(bt.r) - rfD) * 252 / vol : null, sortino: dn ? (mean(bt.r) - rfD) * 252 / dn : null, beta, corr, r2: corr * corr, alpha: aP - (rf + beta * (aB - rf)), te: sd(bt.r.map((x, i) => x - bb.r[i])) * Math.sqrt(252), var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null, best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length };
+  return { ann: sp.ann, annB: sb.ann, R: sp.R, RB: sb.R, short, excess: aP - aB, vol: sp.vol, volB: sb.vol, dn, sharpe: sp.sharpe, sortino: dn ? (mean(bt.r) - rfD) * 252 / dn : null, beta: sp.beta, corr: sp.corr, r2: sp.corr * sp.corr, alpha: aP - (rfP + sp.beta * (aB - rfP)), te: sp.te, ir: sp.ir, mdd: sp.mdd, var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null, best: mo.length ? Math.max(...mo) : null, worst: mo.length ? Math.min(...mo) : null, pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: moB.length ? Math.max(...moB) : null, worstB: moB.length ? Math.min(...moB) : null, posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length };
 }
 function riskStatsMonthly(bt, bb, rf) {
   const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
@@ -786,7 +788,7 @@ async function analyzeLegacy(m, tabOverride) {
     } else $('#mRoll').innerHTML = '<p class="muted small" style="padding:20px">Pick a period longer than 1 year to see rolling returns.</p>';
   } else if (tab === 'Risk') {
     const k = riskStats(r.bt, r.bb, r.rf), kb = riskStats(r.bb, r.bb, r.rf);
-    const R = [['Annualized return', k.ann, kb.ann, 'pct'], ['Excess return vs benchmark (ann.)', k.excess, null, 'pct'], ['Volatility', k.vol, kb.vol, 'pctu'], ['Downside deviation', k.dn, kb.dn, 'pctu'], ['Sharpe ratio', k.sharpe, kb.sharpe, 'x'], ['Sortino ratio', k.sortino, kb.sortino, 'x'], ['Beta', k.beta, 1, 'x'], ['Alpha (Jensen, ann.)', k.alpha, 0, 'pct'], ['R²', k.r2, 1, 'x'], ['Tracking error', k.te, null, 'pctu'], ['Information ratio', r.sp.ir, null, 'x'], ['Max drawdown', r.sp.mdd, r.sb.mdd, 'pct'], ['Monthly VaR (95%, historical)', k.var95, kb.var95, 'pct'], ['Best month', k.best, k.bestB, 'pct'], ['Worst month', k.worst, k.worstB, 'pct'], ['Positive months', k.pos, k.posB, 'pct0']];
+    const R = [...(k.short ? [['Total return (under 1 yr, not annualized)', k.R, kb.R, 'pct'], ['Excess return vs benchmark (period)', k.excess, null, 'pct']] : [['Annualized return', k.ann, kb.ann, 'pct'], ['Excess return vs benchmark (ann.)', k.excess, null, 'pct']]), ['Volatility', k.vol, kb.vol, 'pctu'], ['Downside deviation', k.dn, kb.dn, 'pctu'], ['Sharpe ratio', k.sharpe, kb.sharpe, 'x'], ['Sortino ratio', k.sortino, kb.sortino, 'x'], ['Beta', k.beta, 1, 'x'], [k.short ? 'Alpha (Jensen, over the period)' : 'Alpha (Jensen, ann.)', k.alpha, 0, 'pct'], ['R²', k.r2, 1, 'x'], ['Tracking error', k.te, null, 'pctu'], ['Information ratio', r.sp.ir, null, 'x'], ['Max drawdown', r.sp.mdd, r.sb.mdd, 'pct'], ['Monthly VaR (95%, historical)', k.var95, kb.var95, 'pct'], ['Best month', k.best, k.bestB, 'pct'], ['Worst month', k.worst, k.worstB, 'pct'], ['Positive months', k.pos, k.posB, 'pct0']];
     const f = (v, t) => !isNum(v) ? '—' : t === 'pct' ? fmt.pct(v) : t === 'pctu' ? fmt.pct(v, 2, false) : t === 'pct0' ? (v * 100).toFixed(0) + '%' : v.toFixed(2);
     const dd = drawdownTable(r.bt), ddB = drawdownTable(r.bb, 3);
     out.innerHTML = `${miss}${limitNote}<div class="grid g2"><div class="tbl-wrap"><table class="t"><tr><th class="l">Risk statistic</th><th>Model</th><th>Benchmark</th></tr>${R.map(([l, a, b, t]) => `<tr><td class="txt l">${esc(l)}</td><td><b>${f(a, t)}</b></td><td class="muted">${b === null ? '' : f(b, t)}</td></tr>`).join('')}</table><p class="tiny muted">Risk-free rate: ${esc(r.rfSrc)}. ${k.months} months · ${span}.</p></div>
@@ -888,10 +890,13 @@ async function vCompare() {
   $('#cRep').onclick = e => { if (models.length < 2) { e.preventDefault(); toast('Select at least two models to build a comparison report'); } };
   if (!models.length) { cmpLive($('#cLive'), []); return; }
   // common window: run all tickers together so every model starts on the same day
-  const all = [...new Set(models.flatMap(m => m.holdings.map(h => h.t)))];
-  const al = await alignSeries(all, proxiesOf(models)); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, perVal(per));
-  const { rf } = await riskFree(al, i0, i1);
-  const res = models.map(m => { const tg = {}; m.holdings.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, bt, s: perfStats(bt, null, rf) }; });
+  // the same engine as the model page, the what-if table and the comparison report: one continuous run per model with
+  // its own schedule, rebalancing and advisory fee, cut to the period (Dec 2026: this chart ran gross of fees from the
+  // window start, so NQ 100/0 YTD read 11.06% here and 9.95% everywhere else)
+  const RM = await runModels(models, perVal(per));
+  if (RM.error) { $('#cTbl').innerHTML = `<p class="muted">${esc(RM.error)}</p>`; return; }
+  const al = RM.al, i0 = RM.i0;
+  const res = RM.runs.map(x => ({ m: x.m, bt: x.bt, s: x.sp }));
   const colors = ['#00205B', '#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6', '#5C8A2E'];
   const cch = new Chart($('#cChart'));
   const drawC = () => {
@@ -900,8 +905,8 @@ async function vCompare() {
     cch.set({ log: true, bg: '#FFFFFF', x: res[0].bt.dates, series: res.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * 10000), type: 'line', color: items[k].color })), yfmt: usdK });
   };
   drawC();
-  $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${fmt.pct(r.s.ann)}</td><td>${fmt.pct(r.s.vol)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
-  <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test.</p>`;
+  $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${isNum(r.s.ann) ? fmt.pct(r.s.ann) : '<span class="muted">n/a (under 1 yr)</span>'}</td><td>${fmt.pct(r.s.vol, 2, false)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
+  <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test, after each model's advisory fee.</p>`;
   cmpLive($('#cLive'), sel.map(id => models.find(m => m.id === id)).filter(Boolean));
 }
 
