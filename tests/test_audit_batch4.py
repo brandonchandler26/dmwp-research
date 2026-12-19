@@ -28,3 +28,38 @@ def test_h15_stale_weights_are_repriced_from_shares():
     assert abs(w["AAPL"] / w["NVDA"] - (397729887 * 337.76) / (659516281 * 141.22)) < 1e-9   # value ratio, not stale weights
     assert abs(w["AAPL"] + w["NVDA"] - (8.148202 + 5.82248)) < 1e-9                         # same share of the fund
     assert w["VOO"] == 0.200966 and w["S&P500 EMINI FUT Dec26"] == 0.3                      # cash / futures untouched
+
+
+def test_fund_pe_uses_each_ratios_own_coverage():
+    # two stocks, 50% each; the second has no P/S. Old code: P/S = 1 / (0.5/2) = 4.0 (missing counted as zero sales).
+    import fetch_fundstats as fs
+    ratios = {"A": {"priceToEarningsRatioTTM": 20, "priceToBookRatioTTM": 4, "priceToSalesRatioTTM": 2},
+              "B": {"priceToEarningsRatioTTM": 30, "priceToBookRatioTTM": 6}}
+    v = fs.valuation([{"tk": "A", "w": 50}, {"tk": "B", "w": 50}], ratios, {})
+    assert v["ps"] == 2.0
+    assert v["pe"] == round(1 / (0.5 / 20 + 0.5 / 30), 2)
+
+
+def test_forward_eps_is_next_twelve_months():
+    # Dec 19, 2026, calendar fiscal year: FY2026 EPS 7.00 (12 days left), FY2027 EPS 8.00 -> NTM ~ 7.97, not 7.00
+    import datetime as dt, fetch_fundstats as fs
+    rows = [{"date": "2026-12-31", "epsAvg": 7.0}, {"date": "2027-12-31", "epsAvg": 8.0}, {"date": "2025-12-31", "epsAvg": 6.0}]
+    e = fs.ntm_eps(rows, dt.date(2026, 12, 19))
+    assert abs(e - (12 / 365.25 * 7 + (1 - 12 / 365.25) * 8)) < 1e-9
+
+
+def test_on_demand_tickers_get_the_daily_corrections(tmp_path, monkeypatch):
+    # a ticker loaded on demand was saved without the corrections the daily run applies (Tiingo rebuild, double
+    # payouts, unsupported steps) until the next daily run
+    import common, fetch_one
+    monkeypatch.setattr(fetch_one, "DATA", tmp_path); monkeypatch.setattr(common, "DATA", tmp_path)
+    s = {"d": ["2026-12-16", "2026-12-17", "2026-12-18"], "c": [10, 10, 10], "ac": [10, 10, 10], "o": [10] * 3, "h": [10] * 3, "l": [10] * 3, "v": [1] * 3, "src": "Tiingo"}
+    monkeypatch.setattr(fetch_one, "FMP", True); monkeypatch.setattr(fetch_one, "from_fmp", lambda t: dict(s))
+    monkeypatch.setattr(fetch_one, "guard_series", lambda new, old, t: (new, None))
+    monkeypatch.setattr(fetch_one, "actions_for", lambda t: None)
+    monkeypatch.setattr(fetch_one, "meta_for", lambda t: {}); monkeypatch.setattr(fetch_one, "intraday", lambda t: None)
+    monkeypatch.setattr(fetch_one.fmp, "on", lambda: False)
+    called = []
+    monkeypatch.setattr(fetch_one, "correct_series", lambda t, keep, mkt, fetch_actions=None: (called.append(t) or (keep, [])), raising=False)
+    fetch_one.main("ZZFUND")
+    assert called == ["ZZFUND"]
