@@ -1121,8 +1121,8 @@ const RPRINT_W = 730;
    - charts and other blocks are never split.
    RPAGE_H (CSS px of content per page at RPRINT_W) leaves room for Safari, which scales the page slightly and prints
    its own header/footer; Chrome fits ~970. The on-screen report is untouched; the copy is removed after printing. */
-const RPAGE_H = 910;
-function reportPaginate(doc) {
+const RPAGE_H = 860, RPAGE_MAX = 870;
+function reportPaginate(doc, PH = RPAGE_H) {
   const src = doc.cloneNode(true);
   src.classList.add('rpclone'); src.removeAttribute('id'); src.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   src.querySelectorAll('.tkbar,.fsbtn,.noprint').forEach(e => e.remove());
@@ -1166,7 +1166,7 @@ function reportPaginate(doc) {
       else if (a.type === 'block') push([{ a }], a.h);
       else {
         const n = a.body.length, sum = (f, t) => a.rh.slice(f, t).reduce((s, x) => s + x, 0);
-        const whole = n <= 6 || a.hh + a.extra + sum(0, n) <= RPAGE_H * 0.3, k1 = whole ? n : Math.min(3, n);   // short tables never split
+        const whole = n <= 6 || a.hh + a.extra + sum(0, n) <= PH * 0.3, k1 = whole ? n : Math.min(3, n);   // short tables never split
         push([{ a, from: 0, to: k1 }], a.hh + a.extra + sum(0, k1));
         const lastFrom = Math.max(k1, n - 3);
         for (let r = k1; r < lastFrom; r++) U.push({ parts: [{ a, from: r, to: r + 1 }], h: a.rh[r] });
@@ -1195,10 +1195,12 @@ function reportPaginate(doc) {
   };
   newPage();
   for (const it of items) {
-    const U = it.sec ? unitsOf(it) : [{ parts: [{ a: it.atoms[0] }], h: it.atoms[0].h }];
+    let U = it.sec ? unitsOf(it) : [{ parts: [{ a: it.atoms[0] }], h: it.atoms[0].h }];
+    const tot = U.reduce((x, u) => x + u.h, 0);
+    if (U.length > 1 && tot <= PH * (it.sec && it.sec.querySelector('.rchart') ? 0.8 : 0.4)) U = [{ parts: U.flatMap(u => u.parts), h: tot }];   // small sections, and a chart with its table, stay on one page
     U.forEach((u, j) => {
       let h = u.h + (j === 0 && y > 0 ? it.mt : 0);
-      if (y + h > RPAGE_H && y > 0) {
+      if (y + h > PH && y > 0) {
         newPage(); h = u.h;
         if (j > 0 && it.h2) { const c = it.h2.cloneNode(true); c.insertAdjacentHTML('beforeend', ' <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#5B6474">(continued)</span>'); c.style.marginTop = '0'; ensure([...it.anc, it.sec]).appendChild(c); y += hOf(it.h2); }
         const f = u.parts[0]; if (f.a.type === 'table' && f.from > 0) y += f.a.hh + f.a.extra;
@@ -1215,7 +1217,17 @@ function reportPrintPrep() {
   document.body.classList.add('rprint'); doc.style.width = RPRINT_W + 'px';
   (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
   document.querySelectorAll('.rpclone').forEach(e => e.remove());
-  try { reportPaginate(doc); document.body.classList.add('rpready'); } catch (e) { console.warn('paginate', e); document.querySelectorAll('.rpclone').forEach(x => x.remove()); }
+  try {
+    // build, then check the real page heights: if a page came out taller than RPAGE_MAX (estimates are a little low
+    // for continued headers), rebuild with a smaller budget. Overfull pages make Safari spill whitespace onto a blank page.
+    let ph = RPAGE_H;
+    for (let k = 0; k < 5; k++) {
+      const out = reportPaginate(doc, ph), mx = Math.max(0, ...[...out.querySelectorAll(':scope > .rpage')].map(p => p.getBoundingClientRect().height));
+      if (mx <= RPAGE_MAX || k === 4) break;
+      out.remove(); ph -= Math.ceil(mx - RPAGE_MAX) + 6;
+    }
+    document.body.classList.add('rpready');
+  } catch (e) { console.warn('paginate', e); document.querySelectorAll('.rpclone').forEach(x => x.remove()); }
 }
 function reportPrintDone() {
   if (!document.body.classList.contains('rprint')) return;

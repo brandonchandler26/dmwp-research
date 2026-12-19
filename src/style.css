@@ -406,6 +406,7 @@ body.rprint .report .rchart{height:380px!important}
 .rpclone table.t td,.rpclone table.t th{padding:4px 6px}
 .rpclone .badge{font-size:8.5px;padding:1px 5px}
 .rpclone>div:last-child,.rpclone>.rpage>div:not(.rhead){padding:12px 0!important}
+.rpclone>.rpage{display:flow-root}.rpclone>.rpage>div:not(.rhead){padding-bottom:0!important}.rpclone>.rpage>div:not(.rhead)>:last-child{margin-bottom:0!important}
 @media print{
   html,body{background:#fff!important}
   body.rpready .report:not(.rpclone){display:none!important}

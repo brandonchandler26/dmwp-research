@@ -422,6 +422,7 @@ body.rprint .report .rchart{height:380px!important}
 .rpclone table.t td,.rpclone table.t th{padding:4px 6px}
 .rpclone .badge{font-size:8.5px;padding:1px 5px}
 .rpclone>div:last-child,.rpclone>.rpage>div:not(.rhead){padding:12px 0!important}
+.rpclone>.rpage{display:flow-root}.rpclone>.rpage>div:not(.rhead){padding-bottom:0!important}.rpclone>.rpage>div:not(.rhead)>:last-child{margin-bottom:0!important}
 @media print{
   html,body{background:#fff!important}
   body.rpready .report:not(.rpclone){display:none!important}
@@ -3717,8 +3718,8 @@ const RPRINT_W = 730;
    - charts and other blocks are never split.
    RPAGE_H (CSS px of content per page at RPRINT_W) leaves room for Safari, which scales the page slightly and prints
    its own header/footer; Chrome fits ~970. The on-screen report is untouched; the copy is removed after printing. */
-const RPAGE_H = 910;
-function reportPaginate(doc) {
+const RPAGE_H = 860, RPAGE_MAX = 870;
+function reportPaginate(doc, PH = RPAGE_H) {
   const src = doc.cloneNode(true);
   src.classList.add('rpclone'); src.removeAttribute('id'); src.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   src.querySelectorAll('.tkbar,.fsbtn,.noprint').forEach(e => e.remove());
@@ -3762,7 +3763,7 @@ function reportPaginate(doc) {
       else if (a.type === 'block') push([{ a }], a.h);
       else {
         const n = a.body.length, sum = (f, t) => a.rh.slice(f, t).reduce((s, x) => s + x, 0);
-        const whole = n <= 6 || a.hh + a.extra + sum(0, n) <= RPAGE_H * 0.3, k1 = whole ? n : Math.min(3, n);   // short tables never split
+        const whole = n <= 6 || a.hh + a.extra + sum(0, n) <= PH * 0.3, k1 = whole ? n : Math.min(3, n);   // short tables never split
         push([{ a, from: 0, to: k1 }], a.hh + a.extra + sum(0, k1));
         const lastFrom = Math.max(k1, n - 3);
         for (let r = k1; r < lastFrom; r++) U.push({ parts: [{ a, from: r, to: r + 1 }], h: a.rh[r] });
@@ -3791,10 +3792,12 @@ function reportPaginate(doc) {
   };
   newPage();
   for (const it of items) {
-    const U = it.sec ? unitsOf(it) : [{ parts: [{ a: it.atoms[0] }], h: it.atoms[0].h }];
+    let U = it.sec ? unitsOf(it) : [{ parts: [{ a: it.atoms[0] }], h: it.atoms[0].h }];
+    const tot = U.reduce((x, u) => x + u.h, 0);
+    if (U.length > 1 && tot <= PH * (it.sec && it.sec.querySelector('.rchart') ? 0.8 : 0.4)) U = [{ parts: U.flatMap(u => u.parts), h: tot }];   // small sections, and a chart with its table, stay on one page
     U.forEach((u, j) => {
       let h = u.h + (j === 0 && y > 0 ? it.mt : 0);
-      if (y + h > RPAGE_H && y > 0) {
+      if (y + h > PH && y > 0) {
         newPage(); h = u.h;
         if (j > 0 && it.h2) { const c = it.h2.cloneNode(true); c.insertAdjacentHTML('beforeend', ' <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#5B6474">(continued)</span>'); c.style.marginTop = '0'; ensure([...it.anc, it.sec]).appendChild(c); y += hOf(it.h2); }
         const f = u.parts[0]; if (f.a.type === 'table' && f.from > 0) y += f.a.hh + f.a.extra;
@@ -3811,7 +3814,17 @@ function reportPrintPrep() {
   document.body.classList.add('rprint'); doc.style.width = RPRINT_W + 'px';
   (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
   document.querySelectorAll('.rpclone').forEach(e => e.remove());
-  try { reportPaginate(doc); document.body.classList.add('rpready'); } catch (e) { console.warn('paginate', e); document.querySelectorAll('.rpclone').forEach(x => x.remove()); }
+  try {
+    // build, then check the real page heights: if a page came out taller than RPAGE_MAX (estimates are a little low
+    // for continued headers), rebuild with a smaller budget. Overfull pages make Safari spill whitespace onto a blank page.
+    let ph = RPAGE_H;
+    for (let k = 0; k < 5; k++) {
+      const out = reportPaginate(doc, ph), mx = Math.max(0, ...[...out.querySelectorAll(':scope > .rpage')].map(p => p.getBoundingClientRect().height));
+      if (mx <= RPAGE_MAX || k === 4) break;
+      out.remove(); ph -= Math.ceil(mx - RPAGE_MAX) + 6;
+    }
+    document.body.classList.add('rpready');
+  } catch (e) { console.warn('paginate', e); document.querySelectorAll('.rpclone').forEach(x => x.remove()); }
 }
 function reportPrintDone() {
   if (!document.body.classList.contains('rprint')) return;
@@ -12121,7 +12134,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "929833d405";
+const BUILD = "120517a6c1";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
