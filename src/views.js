@@ -1276,7 +1276,26 @@ function reportPrintDone() {
   document.querySelectorAll('.rpclone').forEach(e => e.remove()); document.body.classList.remove('rpready');
   doc.style.width = ''; (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
 }
+/* Any other page printed from the browser: lay main out at the printed width, let cards taller than a page break across
+   pages (otherwise the browser pushes them whole onto the next page and leaves a near-empty page), and shrink tables
+   wider than the page to fit instead of cutting off their right-hand columns (watchlists, holdings, company tables). */
+function pagePrintPrep() {
+  if (document.querySelector('.report') || document.body.classList.contains('pprint')) return;
+  const m = document.querySelector('main'); if (!m) return;
+  document.body.classList.add('pprint'); m.style.width = RPRINT_W + 'px';
+  m.querySelectorAll('.card,section').forEach(c => { if (c.getBoundingClientRect().height > RPAGE_H) { c.dataset.ppb = c.style.breakInside || '-'; c.style.breakInside = 'auto'; } });
+  m.querySelectorAll('.tbl-wrap,table.t').forEach(t => { if (t.matches('table.t') && t.closest('.tbl-wrap')) return;
+    const w = t.scrollWidth, avail = Math.min(RPRINT_W, t.parentElement ? t.parentElement.clientWidth : RPRINT_W);
+    if (w > avail + 1) { t.dataset.ppz = '1'; t.style.overflow = 'visible'; t.style.zoom = String(Math.max(0.45, avail / w)); } });
+}
+function pagePrintDone() {
+  if (!document.body.classList.contains('pprint')) return;
+  document.body.classList.remove('pprint'); const m = document.querySelector('main'); if (m) m.style.width = '';
+  document.querySelectorAll('[data-ppb]').forEach(c => { c.style.breakInside = c.dataset.ppb === '-' ? '' : c.dataset.ppb; delete c.dataset.ppb; });
+  document.querySelectorAll('[data-ppz]').forEach(t => { t.style.zoom = ''; t.style.overflow = ''; delete t.dataset.ppz; });
+}
 addEventListener('beforeprint', reportPrintPrep); addEventListener('afterprint', reportPrintDone);
+addEventListener('beforeprint', pagePrintPrep); addEventListener('afterprint', pagePrintDone);
 function reportPrint() {
   reportPrintPrep();
   const imgs = [...document.querySelectorAll('.rpclone img')].map(i => i.decode ? i.decode().catch(() => {}) : null);
