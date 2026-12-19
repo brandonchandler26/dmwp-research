@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-18T02:21:43.433Z",
+ "savedAt": "2026-12-19T01:52:33.033Z",
  "models": [
   {
    "id": "m1",
@@ -2820,6 +2820,36 @@
      "addD": "2026-11-30"
     }
    }
+  },
+  {
+   "id": "a4lzj9u",
+   "name": "NQ 100/0 (12/18/26 change) · stocks over 1%",
+   "tickers": [
+    "AAPL",
+    "NVDA",
+    "MSFT",
+    "AMZN",
+    "AVGO",
+    "META",
+    "AMD",
+    "MU",
+    "GOOGL"
+   ],
+   "view": "v_over",
+   "notes": {
+    "AAPL": "3.85% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "NVDA": "2.68% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "MSFT": "2.65% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "AMZN": "2.58% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "AVGO": "1.82% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "META": "1.36% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "AMD": "1.34% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "MU": "1.33% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)",
+    "GOOGL": "1.19% of NQ 100/0 (12/18/26 change) (look-through, 2026-12-19)"
+   },
+   "topOf": "h6hjxr1",
+   "topThr": 1,
+   "u": 1797645148593
   }
  ],
  "holdingsTrack": [
@@ -2892,5 +2922,6 @@
   }
  ],
  "jeeves": [],
+ "cmpSnaps": [],
  "tomb": {}
 }
