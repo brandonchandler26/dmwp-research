@@ -1,7 +1,8 @@
 {
- "at": "2026-12-19T01:57:29Z",
- "ok": 231,
+ "at": "2026-12-19T07:58:43Z",
+ "ok": 233,
  "missing": [
+  "@EQUITY",
   "@NQ"
  ],
  "guarded": [
@@ -9,11 +10,11 @@
   "CLUSD: rejected new download: 1 invalid closes"
  ],
  "fmpRejected": [
-  "BTC=F: median close gap 0.377%, return gap 0.650%"
+  "BTC=F: median close gap 0.377%, return gap 0.581%"
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 214,
+  "FMP": 216,
   "Tiingo": 15,
   "Yahoo": 2
  }
