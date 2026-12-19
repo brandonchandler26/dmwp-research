@@ -1,6 +1,14 @@
 {
  "items": [
   {
+   "at": "2026-12-19T18:48:14Z",
+   "id": "a6dt54oe",
+   "msg": "BAI holdings changed 2026-12-18: TRIM ONTO (-0.52 pts)",
+   "via": [
+    "github"
+   ]
+  },
+  {
    "at": "2026-12-14T05:16:26Z",
    "id": "a6dt54oe",
    "msg": "BAI holdings changed 2026-12-14: NEW CSCO (+0.56 pts), NEW LSCC (+0.35 pts), NEW 277810.KQ (+0.03 pts), ADD BAI (+0.83 pts), TRIM SMCI (-0.88 pts), TRIM SNDK (-0.54 pts)",
