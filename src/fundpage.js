@@ -5,6 +5,7 @@
 const FSECS = [
   // id, group, title, built-in (existing card)?, default on
   ['facts', 'Overview', 'Key facts (type, family, expense ratio, assets…)', 1, 1],
+  ['last', 'Overview', 'Latest distributions: dividend or interest, capital gain (short / long term)', 0, 1],
   ['trail', 'Performance', 'Trailing returns & 5-year chart', 1, 1],
   ['cal', 'Performance', 'Calendar-year returns since inception', 1, 1],
   ['growth', 'Performance', 'Growth of $10,000 vs benchmark', 0, 1],
@@ -22,12 +23,12 @@ const FSECS = [
   ['divs', 'Income & trading', 'Distribution history & yield', 0, 1],
   ['trade', 'Income & trading', 'Trading: price vs NAV, volume, liquidity', 0, 1],
 ];
-const FSEC_NEW = ['growth', 'roll', 'monthly', 'season', 'risk', 'dd', 'corr', 'val', 'divs', 'trade'];
+const FSEC_NEW = ['last', 'growth', 'roll', 'monthly', 'season', 'risk', 'dd', 'corr', 'val', 'divs', 'trade'];
 function fsecOn() { const s = LS.get('dmwp:fsecs', {}); return Object.fromEntries(FSECS.map(([id, , , , def]) => [id, s[id] ?? !!def])); }
 function fundSecHTML() {   // placeholders for the analytics sections, in menu order
-  return FSEC_NEW.map(id => { const f = FSECS.find(x => x[0] === id); return `<div class="card" data-fsec="${id}"><h2>${esc(fsecTitle(id))}</h2><div id="fs_${id}"><p class="muted small">Loading…</p></div></div>`; }).join('');
+  return FSEC_NEW.filter(id => id !== 'last').map(id => { const f = FSECS.find(x => x[0] === id); return `<div class="card" data-fsec="${id}"><h2>${esc(fsecTitle(id))}</h2><div id="fs_${id}"><p class="muted small">Loading…</p></div></div>`; }).join('');
 }
-const fsecTitle = id => ({ growth: 'Growth of $10,000', roll: 'Rolling returns', monthly: 'Monthly returns', season: 'Seasonality', risk: 'Risk & return', dd: 'Drawdowns', corr: 'Correlations', val: 'Valuation & fundamentals', divs: 'Distributions', trade: 'Trading & liquidity' }[id] || id);
+const fsecTitle = id => ({ last: 'Latest distributions', growth: 'Growth of $10,000', roll: 'Rolling returns', monthly: 'Monthly returns', season: 'Seasonality', risk: 'Risk & return', dd: 'Drawdowns', corr: 'Correlations', val: 'Valuation & fundamentals', divs: 'Distributions', trade: 'Trading & liquidity' }[id] || id);
 function fundCustomize(t, m) {
   const on = fsecOn(), groups = [...new Set(FSECS.map(x => x[1]))];
   const o = document.createElement('div'); o.className = 'modal';
@@ -125,6 +126,34 @@ function fundDefaultBench(t, m) {
   const bondy = /bond|income|treasur|municipal|fixed|credit|aggregate|mortgage|ultrashort|duration/i.test([m.category, m.assetClass, nameOf(t)].join(' '));
   const b = bondy ? 'AGG' : 'SPY'; return b === t ? (bondy ? 'BND' : 'VOO') : b;
 }
+/* Distributions for the fund page: income from the robot's FMP dividend file (live FMP if missing), capital gains
+   from data/distributions/<T>.json (Yahoo, with the iShares short/long split) plus splits typed in (WS.distSplits).
+   A capital gain that FMP folded into its dividend list on the same ex-date (±4 days) is taken out of the income
+   rows. % of NAV = amount ÷ close on the trading day before the ex-date. */
+async function distOf(t, m, C) {
+  const A = await actionsOf(t).catch(() => null);
+  let inc = A && A.divs ? A.divs.map(x => ({ ex: x[0], adj: +x[1], pay: x[2] || '', amt: +(x[5] || x[1]) })) : [];
+  if (!inc.length && FMPX.on()) { const r = await FMPX.get('dividends', { symbol: t }, 3600e3); inc = (r || []).map(x => ({ ex: String(x.date).slice(0, 10), amt: +x.dividend, adj: +(x.adjDividend ?? x.dividend), pay: x.paymentDate || '' })).sort((a, b) => a.ex < b.ex ? -1 : 1); }
+  let F = null; try { F = await getJSON(`data/distributions/${safeT(t)}.json`); } catch (e) { F = null; }
+  const cg = ((F && F.cg) || []).map(r => ({ ex: r[0], amt: +r[1], st: r[2], lt: r[3], pay: r[4] || '', pct: isNum(r[5]) ? r[5] / 100 : null, src: r[6] || 'Yahoo' }));
+  (WS.distSplits || []).filter(x => x.t === t).forEach(x => { const r = cg.find(c => c.ex === x.ex); if (r) { r.st = +x.st; r.lt = +x.lt; r.src = 'entered'; } });
+  const dd = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+  for (const c of cg) {
+    const i = inc.findIndex(d => dd(d.ex, c.ex) <= 4 && d.amt >= c.amt * 0.98); if (i < 0) continue;
+    const d = inc[i], rest = d.amt - c.amt; if (!c.pay) c.pay = d.pay;
+    if (rest < Math.max(0.0005, d.amt * 0.02)) inc.splice(i, 1); else { d.adj = d.adj * rest / d.amt; d.amt = rest; d.split = true; }
+  }
+  const S = C && C.s, before = ex => { if (!S) return null; let k = fsAt(S, ex); if (k >= 0 && S.d[k] === ex) k--; return k >= 0 ? S.c[k] : null; };
+  inc.forEach(x => { const p = before(x.ex); x.pct = p ? x.adj / p : null; });
+  cg.forEach(x => { if (!isNum(x.pct)) { const p = before(x.ex); x.pct = p ? x.amt / p : null; } });
+  cg.sort((a, b) => a.ex < b.ex ? -1 : 1);
+  return { inc, cg, cgOn: !!F };
+}
+function distIncomeLabel(t, m) {
+  const txt = [m.category, m.assetClass, nameOf(t)].join(' '), bond = (m.assets && +m.assets.bondPosition > 50) || /bond|treasur|municipal|muni|fixed income|mortgage|ultrashort|money market|government|credit|aggregate|tips|floating rate|loan/i.test(txt);
+  if (!bond) return 'Dividend';
+  return /municipal|muni|tax[- ]?exempt|tax[- ]?free/i.test(txt) ? 'Tax-exempt interest' : 'Interest';
+}
 const fsPct = (v, d = 1) => isNum(v) ? `<span class="${cls(v)}">${fmt.pct(v, d)}</span>` : '<span class="muted">—</span>';
 const FS_RENDER = {
   async risk(el, t, m, C) {
@@ -197,19 +226,52 @@ const FS_RENDER = {
     const rows = F.filter(([, g]) => isNum(g(m)) || isNum(g(bmm))).map(([l, g, k]) => tr([l, `<b>${f(g(m), k)}</b>`, f(g(bmm), k)]));
     el.innerHTML = rows.length ? tbl(['*Measure', esc(t), esc(C.bm)], rows) + '<p class="tiny muted">Fund valuation is the harmonic average of the holdings (FMP holdings × TTM ratios, Morningstar method), updated nightly by the robot. Blank = not available for this fund.</p>' : '<p class="muted small">No valuation data for this fund yet (it fills in once the robot tracks it).</p>';
   },
+  async last(el, t, m, C) {
+    const D = await distOf(t, m, C), lab = distIncomeLabel(t, m);
+    const today = ymd(new Date()), past = D.inc.filter(x => x.ex <= today), next = D.inc.find(x => x.ex > today), pastCg = D.cg.filter(x => x.ex <= today), nextCg = D.cg.find(x => x.ex > today);
+    const li = past[past.length - 1], lc = pastCg[pastCg.length - 1];
+    const yago = ymd(new Date(Date.now() - 365 * 864e5)), last = C.s.c[C.s.c.length - 1];
+    const ttm = past.filter(x => x.ex > yago).reduce((a, x) => a + (x.adj || 0), 0), ttmCg = pastCg.filter(x => x.ex > yago).reduce((a, x) => a + (x.amt || 0), 0);
+    const usd4 = v => isNum(+v) ? '$' + (+v).toFixed(4) : '—', pc = v => isNum(v) ? (v * 100).toFixed(2) + '%' : '—';
+    const incBox = li ? `<div class="kv"><div>Ex-date<b>${dshort(li.ex)}</b></div><div>Paid<b>${li.pay ? dshort(li.pay) : '—'}</b></div><div>Amount per share<b>${usd4(li.amt)}</b></div><div>% of NAV<b>${pc(li.pct)}</b></div><div>Last 12 months<b>${usd4(ttm)} · ${last ? pc(ttm / last) : '—'}</b></div>${next ? `<div>Next (declared)<b>${usd4(next.amt)} · ex ${dshort(next.ex)}${next.pay ? ', paid ' + dshort(next.pay) : ''}</b></div>` : ''}</div>${li.split ? '<p class="tiny muted" style="margin:4px 0 0">This payment was reported together with a capital gain; the gain is shown on the right and left out here.</p>' : ''}`
+      : '<p class="muted small" style="margin:0">No income distributions on record.</p>';
+    let cgBox;
+    if (!lc) cgBox = `<p class="muted small" style="margin:0">${D.cgOn ? 'No capital-gain distributions on record.' : 'Capital-gain history appears after the next daily data run.'}${nextCg ? ` Next (declared): $${(+nextCg.amt).toFixed(4)}, ex ${dshort(nextCg.ex)}.` : ''}</p>`;
+    else {
+      const has = isNum(+lc.st) && isNum(+lc.lt) && lc.st !== null && lc.lt !== null, tot = +lc.amt || ((+lc.st || 0) + (+lc.lt || 0));
+      const part = (v, name) => `<div>${name}<b>${usd4(v)}</b><span class="tiny muted">${tot ? ((+v / tot) * 100).toFixed(1) + '% of the gain' : ''}${isNum(lc.pct) && tot ? ' · ' + (lc.pct * (+v / tot) * 100).toFixed(2) + '% of NAV' : ''}</span></div>`;
+      cgBox = `<div class="kv"><div>Ex-date<b>${dshort(lc.ex)}</b></div><div>Paid<b>${lc.pay ? dshort(lc.pay) : '—'}</b></div><div>Amount per share<b>${usd4(tot)}</b></div><div>% of NAV<b>${pc(lc.pct)}</b></div>
+        ${has ? part(lc.st, 'Short-term') + part(lc.lt, 'Long-term') : ''}<div>Last 12 months<b>${usd4(ttmCg)} · ${last ? pc(ttmCg / last) : '—'}</b></div>${nextCg ? `<div>Next (declared)<b>${usd4(nextCg.amt)} · ex ${dshort(nextCg.ex)}</b></div>` : ''}</div>
+        ${has ? `<p class="tiny muted" style="margin:4px 0 0">Split from ${esc(lc.src === 'entered' ? 'your entry' : lc.src)}. Short-term gains are taxed like ordinary income; long-term at capital-gain rates.</p>` : `<p class="small" style="margin:6px 0 0">Short/long-term split: not published by our data sources for this fund family. <button class="btn sm" data-cgsplit="${esc(lc.ex)}">Enter it from the fund's notice</button></p>`}`;
+    }
+    const byY = {}; D.cg.forEach(x => { const y = x.ex.slice(0, 4), o = byY[y] = byY[y] || { amt: 0, st: 0, lt: 0, pct: 0, known: true }; o.amt += +x.amt || 0; o.pct += x.pct || 0; if (x.st === null || x.lt === null || x.st === undefined) o.known = false; else { o.st += +x.st; o.lt += +x.lt; } });
+    const ys = Object.keys(byY).sort().reverse().slice(0, 10);
+    el.innerHTML = `<div class="grid g2"><div><h3 style="margin:0 0 6px">Last ${esc(lab.toLowerCase())}</h3>${incBox}</div><div><h3 style="margin:0 0 6px">Last capital gain</h3>${cgBox}</div></div>
+      ${ys.length ? `<h3 style="margin:12px 0 6px">Capital gains by year</h3>${tbl(['*Year', 'Per share', '% of NAV', 'Short-term', 'Long-term'], ys.map(y => { const o = byY[y]; return tr([y, '$' + o.amt.toFixed(4), (o.pct * 100).toFixed(2) + '%', o.known ? '$' + o.st.toFixed(4) + ` <span class="tiny muted">${o.amt ? (o.st / o.amt * 100).toFixed(0) + '%' : ''}</span>` : '—', o.known ? '$' + o.lt.toFixed(4) + ` <span class="tiny muted">${o.amt ? (o.lt / o.amt * 100).toFixed(0) + '%' : ''}</span>` : '—']); }))}` : ''}
+      <p class="tiny muted" style="margin-top:6px">% of NAV = amount ÷ the closing price the trading day before the ex-date. Income from FMP's dividend history${D.cgOn ? '; capital gains from Yahoo Finance, with the short/long-term split from the fund company where it publishes one (iShares) or from your entry' : ''}. ${esc(lab)} = ${lab === 'Dividend' ? 'income from stock holdings' : 'income from bond / cash holdings'}.</p>`;
+    el.querySelectorAll('[data-cgsplit]').forEach(b => b.onclick = async () => {
+      const ex = b.dataset.cgsplit, row = D.cg.find(x => x.ex === ex), tot = +row.amt;
+      const st = await ask(`Short-term capital gain per share for the ${ex} distribution (total $${tot.toFixed(4)})`, '0'); if (st === null || st === undefined || st === '') return;
+      const s1 = +String(st).replace(/[$,]/g, ''); if (!(s1 >= 0)) return toast('Enter a number');
+      const lt = await ask('Long-term capital gain per share', Math.max(0, tot - s1).toFixed(6)); if (lt === null || lt === undefined || lt === '') return;
+      const l1 = +String(lt).replace(/[$,]/g, ''); if (!(l1 >= 0)) return toast('Enter a number');
+      WS.distSplits = (WS.distSplits || []).filter(x => !(x.t === t && x.ex === ex)); WS.distSplits.push({ id: uid(), t, ex, st: s1, lt: l1 }); saveWS();
+      if (Math.abs(s1 + l1 - tot) > 0.0005 * Math.max(1, tot)) toast(`Saved. Note: $${(s1 + l1).toFixed(4)} doesn't match the $${tot.toFixed(4)} on file.`); else toast('Split saved (synced to your other devices)');
+      C.done.last = null; FS_RENDER.last(el, t, m, C);
+    });
+  },
   async divs(el, t, m, C) {
-    let A = await actionsOf(t).catch(() => null);
-    let dv = A && A.divs ? A.divs.map(x => ({ ex: x[0], amt: x[5] || x[1], adj: x[1], pay: x[2] })) : [];
-    if (!dv.length && FMPX.on()) { const r = await FMPX.get('dividends', { symbol: t }, 3600e3); dv = (r || []).map(x => ({ ex: String(x.date).slice(0, 10), amt: x.dividend, adj: x.adjDividend ?? x.dividend, pay: x.paymentDate })).sort((a, b) => a.ex < b.ex ? -1 : 1); }
-    if (!dv.length) { el.innerHTML = '<p class="muted small">No distributions on record (or the fund doesn\'t pay them).</p>'; return; }
-    const last = C.s.c[C.s.c.length - 1], yago = ymd(new Date(Date.now() - 365 * 864e5)), ttm = dv.filter(x => x.ex > yago), ttmAmt = ttm.reduce((a, x) => a + (x.adj || 0), 0);
-    const byY = {}; dv.forEach(x => byY[x.ex.slice(0, 4)] = (byY[x.ex.slice(0, 4)] || 0) + (x.adj || 0));
+    const D = await distOf(t, m, C), lab = distIncomeLabel(t, m);
+    const all = [...D.inc.map(x => ({ ...x, kind: lab, amtA: x.adj })), ...D.cg.map(x => ({ ...x, kind: 'Capital gain', amtA: +x.amt }))].sort((a, b) => a.ex < b.ex ? -1 : 1);
+    if (!all.length) { el.innerHTML = '<p class="muted small">No distributions on record (or the fund doesn\'t pay them).</p>'; return; }
+    const last = C.s.c[C.s.c.length - 1], yago = ymd(new Date(Date.now() - 365 * 864e5)), today = ymd(new Date()), ttmI = D.inc.filter(x => x.ex > yago && x.ex <= today), ttmAmt = ttmI.reduce((a, x) => a + (x.adj || 0), 0), ttmCg = D.cg.filter(x => x.ex > yago && x.ex <= today).reduce((a, x) => a + (+x.amt || 0), 0);
+    const byY = {}; all.forEach(x => { const y = x.ex.slice(0, 4), o = byY[y] = byY[y] || { inc: 0, cg: 0 }; x.kind === 'Capital gain' ? o.cg += x.amtA || 0 : o.inc += x.amtA || 0; });
     const ys = Object.keys(byY).sort().reverse();
-    const freq = ttm.length >= 11 ? 'Monthly' : ttm.length >= 4 ? 'Quarterly' : ttm.length >= 2 ? 'Semi-annual' : ttm.length ? 'Annual' : '—';
-    el.innerHTML = `<div class="kv"><div>Trailing 12-month distributions<b>$${ttmAmt.toFixed(4)}</b></div><div>TTM distribution yield<b>${last ? (ttmAmt / last * 100).toFixed(2) + '%' : '—'}</b></div><div>Frequency<b>${freq}</b></div><div>Last ex-date<b>${dshort(dv[dv.length - 1].ex)} · $${(+dv[dv.length - 1].amt).toFixed(4)}</b></div></div>
-      <div class="grid g2" style="margin-top:8px"><div>${tbl(['*Year', 'Total per share', 'Change'], ys.slice(0, 20).map((y, i) => { const p = byY[ys[i + 1]]; return tr([y + (y === String(new Date().getFullYear()) ? ' <span class="tiny muted">so far</span>' : ''), '$' + byY[y].toFixed(4), isNum(p) && p ? fsPct(byY[y] / p - 1) : '—']); }))}</div>
-      <div>${tbl(['*Ex-date', '*Paid', 'Amount'], dv.slice(-16).reverse().map(x => tr([dshort(x.ex), { l: 1, h: dshort(x.pay) }, '$' + (+x.amt).toFixed(4)])))}</div></div>
-      <p class="tiny muted">Per share, adjusted for later splits in the yearly totals. Yield = last 12 months of distributions ÷ today's price (includes any special or capital-gain distributions).</p>`;
+    const freq = ttmI.length >= 11 ? 'Monthly' : ttmI.length >= 4 ? 'Quarterly' : ttmI.length >= 2 ? 'Semi-annual' : ttmI.length ? 'Annual' : '—';
+    el.innerHTML = `<div class="kv"><div>Trailing 12-month ${esc(lab.toLowerCase())}<b>$${ttmAmt.toFixed(4)}</b></div><div>TTM ${esc(lab.toLowerCase())} yield<b>${last ? (ttmAmt / last * 100).toFixed(2) + '%' : '—'}</b></div><div>TTM capital gains<b>$${ttmCg.toFixed(4)}${last && ttmCg ? ' · ' + (ttmCg / last * 100).toFixed(2) + '%' : ''}</b></div><div>Frequency<b>${freq}</b></div></div>
+      <div class="grid g2" style="margin-top:8px"><div>${tbl(['*Year', esc(lab), 'Capital gains', 'Total', 'Change'], ys.slice(0, 20).map((y, i) => { const o = byY[y], p = byY[ys[i + 1]], tot = o.inc + o.cg, pt = p ? p.inc + p.cg : null; return tr([y + (y === String(new Date().getFullYear()) ? ' <span class="tiny muted">so far</span>' : ''), '$' + o.inc.toFixed(4), o.cg ? '$' + o.cg.toFixed(4) : '—', '$' + tot.toFixed(4), isNum(pt) && pt ? fsPct(tot / pt - 1) : '—']); }))}</div>
+      <div>${tbl(['*Ex-date', '*Paid', '*Type', 'Amount', '% of NAV'], all.slice(-20).reverse().map(x => tr([dshort(x.ex), { l: 1, h: x.pay ? dshort(x.pay) : '—' }, { l: 1, h: x.kind === 'Capital gain' ? `Capital gain${isNum(+x.st) && x.st !== null && x.st !== undefined ? ` <span class="tiny muted">ST ${(+x.st / (+x.amt || 1) * 100).toFixed(0)}% · LT ${(+x.lt / (+x.amt || 1) * 100).toFixed(0)}%</span>` : ''}` : esc(x.kind) }, '$' + (+x.amt).toFixed(4), isNum(x.pct) ? (x.pct * 100).toFixed(2) + '%' : '—'])))}</div></div>
+      <p class="tiny muted">Per share, adjusted for later splits in the yearly totals. Yield = last 12 months of ${esc(lab.toLowerCase())} ÷ today's price; capital gains shown separately.</p>`;
   },
   async trade(el, t, m, C) {
     const q = await Q.get(t).catch(() => null), info = FMPX.on() ? await FMPX.one('etf/info', { symbol: t }, 3600e3).catch(() => null) : null;

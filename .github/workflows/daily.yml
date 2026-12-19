@@ -47,6 +47,9 @@ jobs:
       - name: Active-manager flows (Blue Horseshoe-style tracker)
         run: python scripts/active_flows.py
         continue-on-error: true
+      - name: Capital-gain distributions (Yahoo) + short/long-term split (iShares)
+        run: python scripts/fetch_distributions.py
+        continue-on-error: true
       - name: Fund statistics from FMP (valuation of holdings, N-PORT asset mix, 3Y beta, forward P/E)
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
