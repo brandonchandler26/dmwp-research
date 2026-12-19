@@ -86,10 +86,20 @@ def test_smart_heat_counts_each_form4_line_once():
     assert "10% owner" in r["roles"]
 
 
-def test_overnight_skips_an_expired_continuous_future():
-    # FMP ESUSD on Dec 19, 2026: volume 0, flat range, price = previous close = 7372 (Dec contract's settlement) while
-    # the S&P 500 rose 1.46% on Dec 18 and NQ futures +1.66%; the board showed ES unchanged
+def test_overnight_flat_weekend_quote_keeps_price_and_rebuilds_prior_settle():
+    # FMP ESUSD on Dec 19, 2026: price 7,372 = the March contract's last trade (its hourly bars close Dec 18 at 7,373),
+    # but previousClose was overwritten with the price, so the board showed 0.00% on a +1.46% S&P day. (The first fix,
+    # Dec 19, treated it as an expired contract and fell back to Yahoo, whose ES=F quote was a day old: 7,215.06.)
+    # The price is kept and the prior settle comes from FMP's own bars: Dec 17 at 16:00 New York = 7,267.75 -> +1.43%.
+    import datetime as dt
+    from zoneinfo import ZoneInfo
     import fetch_overnight as fo
+    ny = ZoneInfo("America/New_York")
     es = {"symbol": "ESUSD", "price": 7372, "previousClose": 7372, "dayHigh": 7372, "dayLow": 7372, "volume": 0}
     nq = {"symbol": "NQUSD", "price": 28127.25, "previousClose": 27668, "dayHigh": 28150.25, "dayLow": 27371, "volume": 652957}
-    assert hasattr(fo, "quote_usable") and not fo.quote_usable(es) and fo.quote_usable(nq)
+    assert fo.quote_flat(es) and not fo.quote_flat(nq) and fo.quote_usable(es)
+    H = [("2026-12-17 14:45", 7258), ("2026-12-17 15:45", 7267.75), ("2026-12-17 16:45", 7247.5),
+         ("2026-12-18 14:45", 7374), ("2026-12-18 15:45", 7375), ("2026-12-18 16:45", 7373)]
+    ts = [int(dt.datetime.strptime(d, "%Y-%m-%d %H:%M").replace(tzinfo=ny).timestamp()) for d, _ in H]
+    pc, day = fo.prior_settle(ts, [v for _, v in H], "ES=F")
+    assert (pc, day) == (7267.75, "2026-12-17")

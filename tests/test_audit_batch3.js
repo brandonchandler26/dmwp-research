@@ -24,3 +24,12 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
   const t=run('typeof nyClose==="function"?nyClose("2026-07-17"):Date.parse("2026-07-17T16:00:00-05:00")');
   ok(new Date(t).toISOString()==='2026-07-17T20:00:00.000Z','L9: July expiry at 20:00 UTC (got '+new Date(t).toISOString()+')');
 })();
+// H10 (fourth pass): the stand-in disclosure gives the share of the report period on stand-ins
+setTimeout(() => {
+  const bt = { dates: ['2021-01-04','2021-01-05','2021-01-06','2021-01-07','2021-01-08'], wd: { WINN: [0.3,0.3,0.3,0.3], SPY: [0.7,0.7,0.7,0.7] } };
+  ctx.__bt = bt;
+  const sh = run("typeof standinShare==='function'?standinShare(__bt,[{t:'WINN',proxy:'QQQ',until:'2021-01-06'}]):null");
+  ok(sh !== null && Math.abs(sh - 0.15) < 1e-9, 'H10: stand-in share of the period = 30% weight x half the days = 15% (got ' + sh + ')');
+  const txt = run("typeof standinText==='function'?standinText([{name:'M',bt:__bt}],{spliced:[{t:'WINN',proxy:'QQQ',until:'2021-01-06'}]},['WINN','SMH']):''");
+  ok(/15\.0% of M's value/.test(txt) && !/only affects/.test(txt), 'H10: disclosure states the 15.0% and no longer says stand-ins only affect old windows');
+}, 50);

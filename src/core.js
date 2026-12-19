@@ -966,7 +966,7 @@ function periodFull(dates, p, end) { const e = end ?? dates.length - 1; if (p ==
    opts.gross: Set of "@Model" tickers to load WITHOUT that model's advisory fee (benchmarks, see benchGross);
    opts.grossAll: every "@Model" ticker without its fee (used inside a benchmark model, so its sleeves are gross too). */
 async function alignSeries(tickers, proxies = {}, opts = {}) {
-  const ser = {}; const missing = []; const spliced = [];
+  const ser = {}; const missing = []; const spliced = [], lowFreq = []; let lowDays = 0;
   const isGross = t => String(t).startsWith('@') && (opts.grossAll || (opts.gross && opts.gross.has(String(t).toUpperCase())));
   for (const t of tickers) {
     if (t === 'CASH') continue;
@@ -986,6 +986,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
       }
     }
     ser[t] = s;
+    if (s.src === 'custom' || s.lowFreq) { lowFreq.push(t); lowDays = Math.max(lowDays, s.obsDays || 31); }
   }
   // Dec 2026 audit H8: a file that stopped updating (a renamed or closed fund: SPLG became SPYM) used to be carried flat,
   // so the holding silently earned 0% from then on. A holding whose prices end more than 7 calendar days before the
@@ -1014,7 +1015,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
+  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, lowFreq, lowDays, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
@@ -1042,7 +1043,7 @@ function backtest(targets, al, i0, i1, reb) {
     else if (reb !== 'N' && i < i1 && periodKey(al.dates[i], reb) !== periodKey(al.dates[i + 1], reb)) w = { ...tw };
   }
   const n = r.length || 1;
-  return { r, c, val, dates, hr, wd, tw, ew: { ...w }, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches };
+  return { r, c, val, dates, hr, wd, tw, ew: { ...w }, avgw: Object.fromEntries(T.map(t => [t, wsum[t] / n])), T, switches, lowFreq: T.filter(t => (al.lowFreq || []).includes(t)), lowDays: al.lowDays || 0 };
 }
 /* Advisory fee: deducted daily ((1 − fee)^(1/252) per trading day) */
 /* Advisory fee, net of which the model is shown.
@@ -1157,21 +1158,41 @@ function feeWindowNote(bt, feePct, short) {
   return short ? ` (${pc(w.charged)} taken in this period${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
     : ` In this period the fee took ${pc(w.charged)} off the return${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
 }
+/* returns per calendar period: P = 12 (months), 4 (quarters) or 1 (years). A custom asset valued quarterly is measured
+   on quarterly returns: monthly returns of a quarterly series filled in between valuations still hide two-thirds of its swings. */
+const PER_NAME = { 12: 'monthly', 4: 'quarterly', 1: 'annual' };
+const lowPer = days => days > 200 ? 1 : days > 45 ? 4 : 12;
+function periodRets(r, dates, P) {
+  if (P === 12) return monthly(r, dates);
+  const key = d => P === 4 ? d.slice(0, 4) + 'Q' + Math.floor((+d.slice(5, 7) - 1) / 3) : d.slice(0, 4);
+  const out = []; let k = null, acc = 1;
+  for (let i = 0; i < r.length; i++) { const kk = key(dates[i + 1]); if (k !== null && kk !== k) { out.push(acc - 1); acc = 1; } k = kk; acc *= 1 + r[i]; }
+  if (k !== null) out.push(acc - 1); return out;
+}
 function perfStats(bt, bb, rfAnn) {
   const R = bt.val[bt.val.length - 1] - 1;
   // a window of 365+ calendar days is at least one year (Dec 2026 audit H9: an exact 1Y window is 365 days = 0.9993 of
   // 365.25, and used to print "n/a (under 1 yr)")
   const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days >= 365 ? Math.max(1, days / 365.25) : days / 365.25;
-  const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yrs) - 1 : null;
-  const vol = sd(bt.r) * Math.sqrt(252);
-  const rfD = Math.pow(1 + (rfAnn || 0), 1 / 252) - 1;
-  const sharpe = vol ? mean(bt.r.map(x => x - rfD)) * 252 / vol : null;
+  // a standard window (3Y, 5Y...) spans a few days more or less than whole years; annualize it over the whole number,
+  // exactly as the trailing-return tables do, so the same period reads the same on every tab
+  const yN = Math.abs(yrs - Math.round(yrs)) * 365.25 <= 4 && Math.round(yrs) >= 1 ? Math.round(yrs) : yrs;
+  const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yN) - 1 : null;
+  // Dec 2026 audit H7: a custom asset valued monthly or quarterly is filled in day by day along a smooth curve, so its
+  // daily returns hide nearly all of its swings (13.4% a year became 1.97%). When a run holds one, risk figures come from
+  // monthly returns instead of daily ones; s.freq says which.
+  const low = !!((bt.lowFreq && bt.lowFreq.length) || (bb && bb.lowFreq && bb.lowFreq.length));
+  const P = low ? lowPer(Math.max(bt.lowDays || 0, (bb && bb.lowDays) || 0)) : 252, rp = low ? periodRets(bt.r, bt.dates, P) : bt.r;
+  const vol = sd(rp) * Math.sqrt(P);
+  const rfD = Math.pow(1 + (rfAnn || 0), 1 / P) - 1;
+  const sharpe = vol ? mean(rp.map(x => x - rfD)) * P / vol : null;
   let pk = 1, mdd = 0, ddArr = [];
   bt.val.forEach(v => { pk = Math.max(pk, v); const dd = v / pk - 1; ddArr.push(dd); mdd = Math.min(mdd, dd); });
-  const s = { R, ann, vol, sharpe, mdd, dd: ddArr, yrs };
+  const s = { R, ann, vol, sharpe, mdd, dd: ddArr, yrs, freq: low ? PER_NAME[P] : 'daily' };
   if (bb) {
-    s.beta = cov(bt.r, bb.r) / (sd(bb.r) ** 2 || 1); s.corr = cov(bt.r, bb.r) / (sd(bt.r) * sd(bb.r) || 1);
-    const act = bt.r.map((x, i) => x - bb.r[i]); s.te = sd(act) * Math.sqrt(252); s.ir = s.te ? mean(act) * 252 / s.te : null;
+    const rb = low ? periodRets(bb.r, bb.dates, P) : bb.r;
+    s.beta = cov(rp, rb) / (sd(rb) ** 2 || 1); s.corr = cov(rp, rb) / (sd(rp) * sd(rb) || 1);
+    const act = rp.map((x, i) => x - rb[i]); s.te = sd(act) * Math.sqrt(P); s.ir = s.te ? mean(act) * P / s.te : null;
     const mp = monthly(bt.r, bt.dates), mb = monthly(bb.r, bb.dates);
     const up = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x > 0), dn = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x < 0);
     s.upCap = up.length ? mean(up.map(a => a[0])) / mean(up.map(a => a[1])) : null;
@@ -1189,11 +1210,12 @@ async function riskFree(al, i0, i1) {
   const from = al.dates[i0], to = al.dates[i1]; const v = s.c.filter((_, i) => s.d[i] >= from && s.d[i] <= to);
   return v.length ? { rf: mean(v) / 100, src: '13-wk T-bill avg' } : { rf: 0, src: 'none (0%)' };
 }
-async function runModel(model, period, toDate) {
+async function runModel(model, period, toDate, opts = {}) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]), live: liveTickers([model], bench) });
+  // opts.asBenchmark: this run IS a benchmark (a model used as one is shown without its own advisory fee, as everywhere else)
+  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]), grossAll: !!opts.asBenchmark, live: liveTickers([model], bench) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   // one continuous run from the earliest common date, then the requested window is cut out of it
@@ -1413,14 +1435,15 @@ function customSeriesFrom(a, tdates) {
   // income: reinvested daily on calendar time
   const ac = c.slice(); let acc = 1;
   for (let i = 1; i < dates.length; i++) { acc *= Math.pow(1 + yd, (t(dates[i]) - t(dates[i - 1])) / dayMs / 365.25); ac[i] = c[i] * acc; }
-  return { d: dates, c, ac, rho };
+  const gaps = pts.slice(1).map((p, i) => (t(p[0]) - t(pts[i][0])) / dayMs).sort((x, y) => x - y);
+  return { d: dates, c, ac, rho, obsDays: gaps.length ? gaps[gaps.length >> 1] : null };
 }
 async function customSeries(ref) {
   const a = assetByRef(ref); if (!a) return null;
   const spy = await prices('SPY'); const td = spy && spy.d ? spy.d : [];
   const r = customSeriesFrom(a, td); if (!r) return null;
   const k = 100 / r.ac[0], ac = r.ac.map(v => v * k);
-  return { t: ref.toUpperCase(), d: r.d, o: ac, h: ac, l: ac, c: r.c.map(v => v * k), ac, v: ac.map(() => 0), src: 'custom', rho: r.rho, _prep: true };
+  return { t: ref.toUpperCase(), d: r.d, o: ac, h: ac, l: ac, c: r.c.map(v => v * k), ac, v: ac.map(() => 0), src: 'custom', rho: r.rho, obsDays: r.obsDays, _prep: true };
 }
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */

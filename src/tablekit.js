@@ -87,7 +87,11 @@ const TK = {
       const bar = document.createElement('div'); bar.className = 'tkbar noprint';
       bar.innerHTML = `<button class="tkb" data-x="csv" title="Download as CSV">⤓ CSV</button><button class="tkb" data-x="tsv" title="Download as TSV (tab-separated)">⤓ TSV</button><button class="tkb" data-x="copy" title="Copy — paste straight into Excel">⧉ Copy</button>`;
       const host = tbl.closest('.tbl-wrap') || tbl;
-      host.parentNode.insertBefore(bar, host);
+      // in a grid or flex row the bar would become a column of its own (a tall empty strip beside the table):
+      // keep bar and table together in one cell
+      const pd = getComputedStyle(host.parentNode).display;
+      if (/grid|flex/.test(pd)) { const cell = document.createElement('div'); cell.className = 'tkcell'; cell.style.minWidth = '0'; host.parentNode.insertBefore(cell, host); cell.appendChild(bar); cell.appendChild(host); }
+      else host.parentNode.insertBefore(bar, host);
       bar.onclick = async e => {
         const b = e.target.closest('[data-x]'); if (!b) return;
         const rows = TK.rowsForExport(tbl);

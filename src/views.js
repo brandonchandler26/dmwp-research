@@ -74,7 +74,10 @@ async function dayLine(t, q) {
 }
 function daySparkSVG(L, w, h, dir) {
   if (!L || L.x.length < 2) return '';
-  const vals = isNum(L.pc) ? [...L.y, L.pc] : L.y, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+  // a minimum height: a series quoted to 2 decimals that only ticks 4.98 <-> 4.99 (the 10-yr yield) must not fill the
+  // box with square waves; moves smaller than 0.25% of the level stay small on the chart
+  const vals = isNum(L.pc) ? [...L.y, L.pc] : L.y, mn0 = Math.min(...vals), mx0 = Math.max(...vals), pad = Math.max(0, Math.abs((mn0 + mx0) / 2) * 0.0025 - (mx0 - mn0)) / 2;
+  const mn = mn0 - pad, mx = mx0 + pad, rg = mx - mn || 1;
   const X = m => ((m - L.open) / (L.close - L.open) * w).toFixed(1), Y = v => (h - 2 - (v - mn) / rg * (h - 4)).toFixed(1);
   const up = isNum(dir) ? dir >= 0 : !isNum(L.pc) || L.y[L.y.length - 1] >= L.pc;
   const base = isNum(L.pc) ? `<line x1="0" x2="${w}" y1="${Y(L.pc)}" y2="${Y(L.pc)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1.5 2.5" opacity=".7"/>` : '';
@@ -94,6 +97,8 @@ async function daySpark(el, t, w, h, q) {
 const tileSpark = (el, t, q) => daySpark(el, t, 130, 28, q);
 
 /* ---------- live quote updater ---------- */
+/* yields quoted in percent: their daily change reads in basis points, not as a % of the yield */
+const YIELD_IDX = new Set(['^TNX', '^IRX', '^FVX', '^TYX']);
 const QW = {
   set: new Set(), timer: null,
   watch(ts) { ts.forEach(t => this.set.add(t)); this.tick(); if (!this.timer) this.timer = setInterval(() => this.tick(), 20000); },
@@ -107,7 +112,7 @@ const QW = {
         if (f === 'p') el.textContent = fmt.p(q.p);
         else if (f === 'spark') tileSpark(el, t, q);
         else if (f === 'chg') { el.textContent = (q.chg > 0 ? '+' : '') + fmt.p(q.chg); el.className = cls(q.chg); }
-        else if (f === 'pct') { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); }
+        else if (f === 'pct') { if (YIELD_IDX.has(t)) { const bp = (q.p - q.pc) * 100; el.textContent = isNum(bp) ? `${bp > 0 ? '+' : ''}${bp.toFixed(1)} bp` : '—'; el.className = cls(bp); } else { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); } }
         else if (f === 'both') { el.innerHTML = `<span class="${cls(q.chg)}">${q.chg > 0 ? '+' : ''}${fmt.p(q.chg)} (${fmt.pct(q.pct)})</span>`; }
         else if (f === 'ext') { const e = q.ext; el.innerHTML = e ? `${extLabel(e.kind)} <b class="num">${fmt.p(e.p)}</b> <span class="${cls(e.chg)}">${e.chg > 0 ? '+' : ''}${fmt.p(e.chg)} (${fmt.pct(e.pct)})</span>` : ''; }
         else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = (/close/.test(q.src) ? 'At close' : q.src) + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : fmtTZ(d.getTime(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ' + tzAbbr(d)) : ''); }
@@ -653,6 +658,7 @@ function styleBox(S) {
 /* ---------- CSV export for any table ---------- */
 function tableCsv(tbl) { return [...tbl.rows].map(r => [...r.cells].map(c => '"' + c.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(',')).join('\n'); }
 function addCsvButtons(root, base) {
+  if (typeof TK !== 'undefined') return;   // tablekit already gives every table CSV / TSV / Copy (no second CSV button)
   $$('table.t', root).forEach((tbl, i) => {
     if (tbl.dataset.csv) return; tbl.dataset.csv = 1;
     const d = document.createElement('div'); d.className = 'noprint'; d.style.cssText = 'text-align:right;margin:0 0 4px';
@@ -673,15 +679,30 @@ function drawdownTable(bt, top = 5) {
   return out.sort((a, b) => a.depth - b.depth).slice(0, top);
 }
 function riskStats(bt, bb, rf) {
+  // a run holding a custom asset valued monthly/quarterly measures risk on monthly returns (Dec 2026 audit H7; see perfStats)
+  if ((bt.lowFreq && bt.lowFreq.length) || (bb.lowFreq && bb.lowFreq.length)) return riskStatsMonthly(bt, bb, rf);
+  // one source of truth: return, volatility, Sharpe, beta, tracking error and drawdown come from perfStats, the same
+  // numbers the Summary, chart table and reports show; this adds only what perfStats doesn't compute. Under a year,
+  // returns are NOT annualized anywhere (Dec 2026: the Risk tab showed YTD 9.95% as "+10.35% annualized").
+  const sp = perfStats(bt, bb, rf), sb = perfStats(bb, null, rf), short = !isNum(sp.ann);
   const rfD = Math.pow(1 + (rf || 0), 1 / 252) - 1, n = bt.r.length;
-  const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
-  const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
-  const aP = ann(bt), aB = ann(bb);
+  const aP = short ? sp.R : sp.ann, aB = short ? sb.R : sb.ann, rfP = short ? Math.pow(1 + (rf || 0), sp.yrs) - 1 : rf;
   const dn = Math.sqrt(bt.r.reduce((s, x) => s + Math.min(0, x - rfD) ** 2, 0) / Math.max(1, n)) * Math.sqrt(252);
-  const vol = sd(bt.r) * Math.sqrt(252), beta = cov(bt.r, bb.r) / (sd(bb.r) ** 2 || 1), corr = cov(bt.r, bb.r) / (sd(bt.r) * sd(bb.r) || 1);
   const mo = monthly(bt.r, bt.dates), moB = monthly(bb.r, bb.dates);
   const srt = mo.slice().sort((a, b) => a - b);
-  return { ann: aP, annB: aB, excess: aP - aB, vol, volB: sd(bb.r) * Math.sqrt(252), dn, sharpe: vol ? (mean(bt.r) - rfD) * 252 / vol : null, sortino: dn ? (mean(bt.r) - rfD) * 252 / dn : null, beta, corr, r2: corr * corr, alpha: aP - (rf + beta * (aB - rf)), te: sd(bt.r.map((x, i) => x - bb.r[i])) * Math.sqrt(252), var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null, best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length };
+  return { ann: sp.ann, annB: sb.ann, R: sp.R, RB: sb.R, short, excess: aP - aB, vol: sp.vol, volB: sb.vol, dn, sharpe: sp.sharpe, sortino: dn ? (mean(bt.r) - rfD) * 252 / dn : null, beta: sp.beta, corr: sp.corr, r2: sp.corr * sp.corr, alpha: aP - (rfP + sp.beta * (aB - rfP)), te: sp.te, ir: sp.ir, mdd: sp.mdd, var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null, best: mo.length ? Math.max(...mo) : null, worst: mo.length ? Math.min(...mo) : null, pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: moB.length ? Math.max(...moB) : null, worstB: moB.length ? Math.min(...moB) : null, posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length };
+}
+function riskStatsMonthly(bt, bb, rf) {
+  const yrs = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5 / 365.25;
+  const ann = x => Math.pow(x.val[x.val.length - 1], 1 / Math.max(yrs, 1 / 252)) - 1;
+  const P = lowPer(Math.max(bt.lowDays || 0, bb.lowDays || 0)), aP = ann(bt), aB = ann(bb), rfM = Math.pow(1 + (rf || 0), 1 / P) - 1;
+  const mo = periodRets(bt.r, bt.dates, P), moB = periodRets(bb.r, bb.dates, P), n = mo.length, k = Math.sqrt(P);
+  const dn = Math.sqrt(mo.reduce((s, x) => s + Math.min(0, x - rfM) ** 2, 0) / Math.max(1, n)) * k;
+  const vol = sd(mo) * k, volB = sd(moB) * k, beta = cov(mo, moB) / (sd(moB) ** 2 || 1), corr = cov(mo, moB) / (sd(mo) * sd(moB) || 1);
+  const srt = mo.slice().sort((a, b) => a - b);
+  return { ann: aP, annB: aB, excess: aP - aB, vol, volB, dn, sharpe: vol ? (mean(mo) - rfM) * P / vol : null, sortino: dn ? (mean(mo) - rfM) * P / dn : null, beta, corr, r2: corr * corr,
+    alpha: aP - (rf + beta * (aB - rf)), te: sd(mo.map((x, i) => x - moB[i])) * k, var95: srt.length >= 20 ? srt[Math.floor(srt.length * .05)] : null,
+    best: Math.max(...mo), worst: Math.min(...mo), pos: mo.filter(x => x > 0).length / (mo.length || 1), bestB: Math.max(...moB), worstB: Math.min(...moB), posB: moB.filter(x => x > 0).length / (moB.length || 1), months: mo.length, freq: PER_NAME[P] };
 }
 function monthMatrix(bt) {
   const M = {}; let k = null, acc = 1;
@@ -772,7 +793,7 @@ async function analyzeLegacy(m, tabOverride) {
     } else $('#mRoll').innerHTML = '<p class="muted small" style="padding:20px">Pick a period longer than 1 year to see rolling returns.</p>';
   } else if (tab === 'Risk') {
     const k = riskStats(r.bt, r.bb, r.rf), kb = riskStats(r.bb, r.bb, r.rf);
-    const R = [['Annualized return', k.ann, kb.ann, 'pct'], ['Excess return vs benchmark (ann.)', k.excess, null, 'pct'], ['Volatility', k.vol, kb.vol, 'pctu'], ['Downside deviation', k.dn, kb.dn, 'pctu'], ['Sharpe ratio', k.sharpe, kb.sharpe, 'x'], ['Sortino ratio', k.sortino, kb.sortino, 'x'], ['Beta', k.beta, 1, 'x'], ['Alpha (Jensen, ann.)', k.alpha, 0, 'pct'], ['R²', k.r2, 1, 'x'], ['Tracking error', k.te, null, 'pctu'], ['Information ratio', r.sp.ir, null, 'x'], ['Max drawdown', r.sp.mdd, r.sb.mdd, 'pct'], ['Monthly VaR (95%, historical)', k.var95, kb.var95, 'pct'], ['Best month', k.best, k.bestB, 'pct'], ['Worst month', k.worst, k.worstB, 'pct'], ['Positive months', k.pos, k.posB, 'pct0']];
+    const R = [...(k.short ? [['Total return (under 1 yr, not annualized)', k.R, kb.R, 'pct'], ['Excess return vs benchmark (period)', k.excess, null, 'pct']] : [['Annualized return', k.ann, kb.ann, 'pct'], ['Excess return vs benchmark (ann.)', k.excess, null, 'pct']]), ['Volatility', k.vol, kb.vol, 'pctu'], ['Downside deviation', k.dn, kb.dn, 'pctu'], ['Sharpe ratio', k.sharpe, kb.sharpe, 'x'], ['Sortino ratio', k.sortino, kb.sortino, 'x'], ['Beta', k.beta, 1, 'x'], [k.short ? 'Alpha (Jensen, over the period)' : 'Alpha (Jensen, ann.)', k.alpha, 0, 'pct'], ['R²', k.r2, 1, 'x'], ['Tracking error', k.te, null, 'pctu'], ['Information ratio', r.sp.ir, null, 'x'], ['Max drawdown', r.sp.mdd, r.sb.mdd, 'pct'], ['Monthly VaR (95%, historical)', k.var95, kb.var95, 'pct'], ['Best month', k.best, k.bestB, 'pct'], ['Worst month', k.worst, k.worstB, 'pct'], ['Positive months', k.pos, k.posB, 'pct0']];
     const f = (v, t) => !isNum(v) ? '—' : t === 'pct' ? fmt.pct(v) : t === 'pctu' ? fmt.pct(v, 2, false) : t === 'pct0' ? (v * 100).toFixed(0) + '%' : v.toFixed(2);
     const dd = drawdownTable(r.bt), ddB = drawdownTable(r.bb, 3);
     out.innerHTML = `${miss}${limitNote}<div class="grid g2"><div class="tbl-wrap"><table class="t"><tr><th class="l">Risk statistic</th><th>Model</th><th>Benchmark</th></tr>${R.map(([l, a, b, t]) => `<tr><td class="txt l">${esc(l)}</td><td><b>${f(a, t)}</b></td><td class="muted">${b === null ? '' : f(b, t)}</td></tr>`).join('')}</table><p class="tiny muted">Risk-free rate: ${esc(r.rfSrc)}. ${k.months} months · ${span}.</p></div>
@@ -874,10 +895,13 @@ async function vCompare() {
   $('#cRep').onclick = e => { if (models.length < 2) { e.preventDefault(); toast('Select at least two models to build a comparison report'); } };
   if (!models.length) { cmpLive($('#cLive'), []); return; }
   // common window: run all tickers together so every model starts on the same day
-  const all = [...new Set(models.flatMap(m => m.holdings.map(h => h.t)))];
-  const al = await alignSeries(all, proxiesOf(models)); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, perVal(per));
-  const { rf } = await riskFree(al, i0, i1);
-  const res = models.map(m => { const tg = {}; m.holdings.forEach(h => tg[h.t] = (tg[h.t] || 0) + h.w); const bt = backtest(tg, al, i0, i1, m.rebalance || 'Q'); return { m, bt, s: perfStats(bt, null, rf) }; });
+  // the same engine as the model page, the what-if table and the comparison report: one continuous run per model with
+  // its own schedule, rebalancing and advisory fee, cut to the period (Dec 2026: this chart ran gross of fees from the
+  // window start, so NQ 100/0 YTD read 11.06% here and 9.95% everywhere else)
+  const RM = await runModels(models, perVal(per));
+  if (RM.error) { $('#cTbl').innerHTML = `<p class="muted">${esc(RM.error)}</p>`; return; }
+  const al = RM.al, i0 = RM.i0;
+  const res = RM.runs.map(x => ({ m: x.m, bt: x.bt, s: x.sp }));
   const colors = ['#00205B', '#D4AF37', '#2E8B8B', '#B5562B', '#7A5AA6', '#5C8A2E'];
   const cch = new Chart($('#cChart'));
   const drawC = () => {
@@ -886,8 +910,8 @@ async function vCompare() {
     cch.set({ log: true, bg: '#FFFFFF', x: res[0].bt.dates, series: res.map((r, k) => ({ name: r.m.name, y: r.bt.val.map(v => v * 10000), type: 'line', color: items[k].color })), yfmt: usdK });
   };
   drawC();
-  $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${fmt.pct(r.s.ann)}</td><td>${fmt.pct(r.s.vol)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
-  <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test.</p>`;
+  $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${isNum(r.s.ann) ? fmt.pct(r.s.ann) : '<span class="muted">n/a (under 1 yr)</span>'}</td><td>${fmt.pct(r.s.vol, 2, false)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
+  <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test, after each model's advisory fee.</p>`;
   cmpLive($('#cLive'), sel.map(id => models.find(m => m.id === id)).filter(Boolean));
 }
 
@@ -1098,6 +1122,27 @@ const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, T
    not, how hypothetical performance was built, the benchmark, fee billing, and any automatic data corrections that
    touched the funds in the report (from data/status/adjfix.json, written by the data robot). */
 const REPORT_BANNER = 'Internal use only · Not for redistribution';
+/* Stand-in (proxy) disclosure with the actual share of the report window that rests on stand-ins (Dec 2026 audit H10:
+   the old wording said stand-ins only touch old stress windows, while 13% of a 5-year window and half of a Max window
+   could be stand-in history). Also names ticker histories that are really an earlier, different security. */
+const LINEAGE = { SMH: ['2011-12-20', 'SMH before Dec 20, 2011 is the earlier Semiconductor HOLDRS trust, a different fixed basket of about 20 stocks'] };
+function standinShare(bt, spliced) {
+  const S = (spliced || []).filter(x => bt.wd && bt.wd[x.t]); const n = bt.dates.length - 1; if (!S.length || n < 1) return 0;
+  let tot = 0; for (let i = 0; i < n; i++) for (const x of S) if (bt.dates[i] < x.until) tot += bt.wd[x.t][i] || 0;
+  return tot / n;
+}
+function standinText(runs, al, tickers) {
+  const used = (al.spliced || []).filter(x => runs.some(r => r.bt.wd && r.bt.wd[x.t] && r.bt.dates[0] < x.until));
+  const d0 = runs[0].bt.dates[0], d1 = runs[0].bt.dates[runs[0].bt.dates.length - 1];
+  const lin = Object.entries(LINEAGE).filter(([t, [until]]) => tickers.includes(t) && d0 < until).map(([, [, txt]]) => txt);
+  let out = '';
+  if (used.length) {
+    const sh = runs.map(r => [r.name, standinShare(r.bt, al.spliced)]).filter(([, v]) => v > 0.0005);
+    out = `Before a fund's first trading day, its returns come from a stand-in fund chosen in the model editor, joined at the fund's first price: ${used.map(x => `${x.t} → ${x.proxy} (before ${x.until})`).join(', ')}. Over this report's period (${d0} to ${d1}), stand-ins carried ${sh.map(([n, v]) => `${(v * 100).toFixed(1)}% of ${n}'s value on average`).join('; ')}: that part of the history shown is the stand-in fund's, not the holding's.`;
+  }
+  if (lin.length) out += (out ? ' ' : '') + lin.join('. ') + '.';
+  return out;
+}
 async function reportAboutHTML(tickers, o = {}) {
   let fx = {}; try { fx = await getJSON('data/status/adjfix.json') || {}; } catch (e) { fx = {}; }
   const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].slice(-3).join('; ')}`);
@@ -1149,6 +1194,16 @@ function reportPaginate(doc, PH = RPAGE_H) {
     img.style.cssText = `width:${o.offsetWidth}px;height:${o.offsetHeight}px;display:block;` + (cs.position === 'absolute' ? `position:absolute;left:${cs.left};top:${cs.top}` : '');
     c.replaceWith(img); });
   src.style.width = RPRINT_W + 'px'; doc.after(src);
+  // a table wider than the page (a comparison of many models, with a change column for each) prints with smaller type
+  // and tighter cells, and as a last resort scaled down, instead of losing its right-hand columns
+  src.querySelectorAll('table.t').forEach(t => {
+    const box = () => Math.min(RPRINT_W, (t.closest('.tbl-wrap') || t.parentElement || src).clientWidth || RPRINT_W);
+    if (t.scrollWidth <= box() + 1) return;
+    const cells = [...t.querySelectorAll('th,td')]; let fs = parseFloat(getComputedStyle(cells[0] || t).fontSize) || 10, n = 0;
+    cells.forEach(c => { c.style.paddingLeft = c.style.paddingRight = '3px'; });
+    while (t.scrollWidth > box() + 1 && fs > 6.5 && n++ < 16) { fs -= 0.5; cells.forEach(c => { c.style.fontSize = fs + 'px'; }); }
+    if (t.scrollWidth > box() + 1) t.style.zoom = String(Math.max(0.5, box() / t.scrollWidth));
+  });
   const mv = el => { const cs = getComputedStyle(el); return (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0); };
   const hOf = el => el.getBoundingClientRect().height + mv(el);
   const isHeadRow = r => r.cells.length && [...r.cells].every(c => c.tagName === 'TH');
@@ -1252,7 +1307,26 @@ function reportPrintDone() {
   document.querySelectorAll('.rpclone').forEach(e => e.remove()); document.body.classList.remove('rpready');
   doc.style.width = ''; (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
 }
+/* Any other page printed from the browser: lay main out at the printed width, let cards taller than a page break across
+   pages (otherwise the browser pushes them whole onto the next page and leaves a near-empty page), and shrink tables
+   wider than the page to fit instead of cutting off their right-hand columns (watchlists, holdings, company tables). */
+function pagePrintPrep() {
+  if (document.querySelector('.report') || document.body.classList.contains('pprint')) return;
+  const m = document.querySelector('main'); if (!m) return;
+  document.body.classList.add('pprint'); m.style.width = RPRINT_W + 'px';
+  m.querySelectorAll('.card,section').forEach(c => { if (c.getBoundingClientRect().height > RPAGE_H) { c.dataset.ppb = c.style.breakInside || '-'; c.style.breakInside = 'auto'; } });
+  m.querySelectorAll('.tbl-wrap,table.t').forEach(t => { if (t.matches('table.t') && t.closest('.tbl-wrap')) return;
+    const w = t.scrollWidth, avail = Math.min(RPRINT_W, t.parentElement ? t.parentElement.clientWidth : RPRINT_W);
+    if (w > avail + 1) { t.dataset.ppz = '1'; t.style.overflow = 'visible'; t.style.zoom = String(Math.max(0.45, avail / w)); } });
+}
+function pagePrintDone() {
+  if (!document.body.classList.contains('pprint')) return;
+  document.body.classList.remove('pprint'); const m = document.querySelector('main'); if (m) m.style.width = '';
+  document.querySelectorAll('[data-ppb]').forEach(c => { c.style.breakInside = c.dataset.ppb === '-' ? '' : c.dataset.ppb; delete c.dataset.ppb; });
+  document.querySelectorAll('[data-ppz]').forEach(t => { t.style.zoom = ''; t.style.overflow = ''; delete t.dataset.ppz; });
+}
 addEventListener('beforeprint', reportPrintPrep); addEventListener('afterprint', reportPrintDone);
+addEventListener('beforeprint', pagePrintPrep); addEventListener('afterprint', pagePrintDone);
 function reportPrint() {
   reportPrintPrep();
   const imgs = [...document.querySelectorAll('.rpclone img')].map(i => i.decode ? i.decode().catch(() => {}) : null);
@@ -1297,6 +1371,7 @@ async function vReport(id) {
     const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
       bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
+      standins: standinText([{ name: m.name, bt: r.bt }], r.al, allTickersDeep(m)),
       fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.${feeWindowNote(r.bt, m.fee)}` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
@@ -1310,7 +1385,7 @@ async function vReport(id) {
       asset: () => sec('Asset allocation vs benchmark', vsBars(E.asset, EB.asset, { label: 'Asset class' })),
       sector: () => { const eA = E.asset.Stocks || 1, eB = EB.asset.Stocks || 1; const sc = (o, s) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, b / s])); return sec('Equity sector exposure vs benchmark', vsBars(sc(E.sector, eA), sc(EB.sector, eB), { label: 'Sector' })); },
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
-      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>`),
+      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>${k.freq && k.freq !== 'daily' ? `<p class="tiny muted">Risk figures use ${k.freq} returns: a holding is a custom asset valued ${k.freq === 'monthly' ? 'monthly' : k.freq === 'quarterly' ? 'quarterly' : 'yearly'}, and daily figures would hide most of its swings.</p>` : ''}`),
       stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
       disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
@@ -1547,7 +1622,7 @@ async function vFunds(t) {
     if (!fh) { $('#fH').innerHTML = `<p class="muted small">No holdings file yet${isTracked ? ' — it loads after the next morning data run' : '. Tap "Track holdings daily"'}.</p>`; return; }
     const q = ($('#fFilter').value || '').toLowerCase();
     const rows = fh.holdings.filter(x => !q || (x.tk + ' ' + x.nm + ' ' + (x.sec || '')).toLowerCase().includes(q));
-    $('#fHTitle').innerHTML = `Holdings <span class="muted" style="text-transform:none;letter-spacing:0">${fh.n} positions · as of ${esc(fh.asOf)} · ${esc(fh.source)}${fh.complete ? '' : ' · top holdings only'}</span>`;
+    $('#fHTitle').innerHTML = `Holdings <span class="muted" style="text-transform:none;letter-spacing:0">${fh.n} positions · fetched ${esc(fh.asOf)} · ${esc(fh.source)}${fh.priced ? ` · weights of ${fh.priced.n} priced lines updated to ${esc(fh.priced.at)} closes` : ''}${fh.complete ? '' : ' · top holdings only'}</span>`;
     $('#fH').innerHTML = `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th><th class="hide-sm">Shares</th><th class="l hide-sm">Sector</th></tr>${rows.slice(0, 500).map((x, i) => `<tr class="click hrow" data-tk="${esc(x.tk || '')}" data-nm="${esc(x.nm || '')}" title="Tap for weight history and other funds that hold it"><td class="muted">${i + 1}</td><td class="txt l">${x.tk ? tkLink(x.tk) : ''} <span class="muted small">${esc(x.nm)}</span></td><td>${fmt.w(x.w)}</td><td class="hide-sm">${x.sh ? fmt.big(x.sh) : ''}</td><td class="txt l small muted hide-sm">${esc(x.sec || '')}</td></tr>`).join('')}</table>`;
   };
   const wireH = () => $$('#fH tr.hrow').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; holdingHistory(t, tr.dataset.tk, tr.dataset.nm); });

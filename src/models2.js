@@ -93,7 +93,7 @@ const STY_R = ['Large', 'Mid', 'Small'], STY_C = ['Value', 'Blend', 'Growth'], F
 async function tabSummary(m, out) {
   const r = await runModel(m, 'max'); if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
   const bm = { holdings: r.bench.map(b => ({ t: b.t, w: b.w })), benchmark: m.benchmark, rebalance: 'M' };
-  const rB = await runModel(bm, 'max');
+  const rB = await runModel(bm, 'max', undefined, { asBenchmark: true });
   const E = await exposures(m.holdings), EB = await exposures(bm.holdings);
   const er = wavg(E, 'er', 'erCov'), yl = wavg(E, 'yld', 'yldCov'), erB = wavg(EB, 'er', 'erCov'), ylB = wavg(EB, 'yld', 'yldCov');
   const K = ['QTD', 'YTD', '1Y', '3Y', '5Y', '10Y'];
@@ -247,7 +247,7 @@ async function tabReturns(m, out) {
 async function tabHistory(m, out) {
   const r = await runModel(m, 'max'); if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
   const bm = { holdings: r.bench.map(b => ({ t: b.t, w: b.w })), benchmark: m.benchmark, rebalance: 'M' };
-  const rB = await runModel(bm, 'max');
+  const rB = await runModel(bm, 'max', undefined, { asBenchmark: true });
   const K = [['1D', '1 Day'], ['1W', '1 Week'], ['1M', '1 Month'], ['3M', '3 Month'], ['6M', '6 Month'], ['MTD', 'MTD'], ['QTD', 'QTD'], ['YTD', 'YTD'], ['1Y', '1 Year'], ['3Y', '3 Year CAGR'], ['5Y', '5 Year CAGR'], ['10Y', '10 Year CAGR']];
   const vM = K.map(([k]) => trailing(r.bt, k)), vB = K.map(([k]) => rB.error ? null : trailing(rB.bt, k));
   const s = subSeg('dmwp:msub:mr', ['Portfolio', 'Benchmark', 'Vs. Benchmark'], 'Portfolio');
