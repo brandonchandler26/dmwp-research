@@ -1284,11 +1284,17 @@ function reportPaginate(doc, PH = RPAGE_H) {
   src.innerHTML = ''; pages.forEach(pg => src.appendChild(pg));
   return src;
 }
+/* The print copy is built, then the on-screen report is put straight back; the copy (off screen, shown only in print)
+   stays until the next print or until you leave the page. Dec 19, 2026: on iPhone, window.print() returns at once and
+   afterprint can fire while the print sheet is still drawing; the old clean-up (afterprint / a 1.5 s timer) removed the
+   copy mid-render, so the sheet held 17 empty pages. */
+let _rpAt = 0;
 function reportPrintPrep() {
-  const doc = document.querySelector('.report'); if (!doc || document.body.classList.contains('rprint')) return;
+  const doc = document.querySelector('.report:not(.rpclone)'); if (!doc) return;
+  if (Date.now() - _rpAt < 3000 && document.querySelector('.rpclone')) return;   // the Print button just built it
   document.body.classList.add('rprint'); doc.style.width = RPRINT_W + 'px';
   (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
-  document.querySelectorAll('.rpclone').forEach(e => e.remove());
+  document.querySelectorAll('.rpclone').forEach(e => e.remove()); document.body.classList.remove('rpready');
   try {
     // build, then check the real page heights: if a page came out taller than RPAGE_MAX (estimates are a little low
     // for continued headers), rebuild with a smaller budget. Overfull pages make Safari spill whitespace onto a blank page.
@@ -1298,14 +1304,13 @@ function reportPrintPrep() {
       if (mx <= RPAGE_MAX || k === 4) break;
       out.remove(); ph -= Math.ceil(mx - RPAGE_MAX) + 6;
     }
-    document.body.classList.add('rpready');
+    document.body.classList.add('rpready'); _rpAt = Date.now();
   } catch (e) { console.warn('paginate', e); document.querySelectorAll('.rpclone').forEach(x => x.remove()); }
+  document.body.classList.remove('rprint'); doc.style.width = '';
+  (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
 }
 function reportPrintDone() {
-  if (!document.body.classList.contains('rprint')) return;
-  document.body.classList.remove('rprint'); const doc = document.querySelector('.report'); if (!doc) return;
-  document.querySelectorAll('.rpclone').forEach(e => e.remove()); document.body.classList.remove('rpready');
-  doc.style.width = ''; (doc._charts || []).forEach(c => { try { c.draw(); } catch (e) {} });
+  document.querySelectorAll('.rpclone').forEach(e => e.remove()); document.body.classList.remove('rpready', 'rprint'); _rpAt = 0;
 }
 /* Any other page printed from the browser: lay main out at the printed width, let cards taller than a page break across
    pages (otherwise the browser pushes them whole onto the next page and leaves a near-empty page), and shrink tables
@@ -1325,12 +1330,12 @@ function pagePrintDone() {
   document.querySelectorAll('[data-ppb]').forEach(c => { c.style.breakInside = c.dataset.ppb === '-' ? '' : c.dataset.ppb; delete c.dataset.ppb; });
   document.querySelectorAll('[data-ppz]').forEach(t => { t.style.zoom = ''; t.style.overflow = ''; delete t.dataset.ppz; });
 }
-addEventListener('beforeprint', reportPrintPrep); addEventListener('afterprint', reportPrintDone);
+addEventListener('beforeprint', reportPrintPrep); addEventListener('hashchange', reportPrintDone);
 addEventListener('beforeprint', pagePrintPrep); addEventListener('afterprint', pagePrintDone);
 function reportPrint() {
   reportPrintPrep();
   const imgs = [...document.querySelectorAll('.rpclone img')].map(i => i.decode ? i.decode().catch(() => {}) : null);
-  Promise.race([Promise.all(imgs), new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(() => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } setTimeout(reportPrintDone, 1500); }, 60));
+  Promise.race([Promise.all(imgs), new Promise(r => setTimeout(r, 1500))]).then(() => setTimeout(() => { try { window.print(); } catch (e) { toast('Printing is blocked here — open the GitHub Pages version'); } }, 60));
 }
 const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Please consult your financial advisor regarding your individual situation.';
 async function vReport(id) {
