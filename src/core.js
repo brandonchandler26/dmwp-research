@@ -239,7 +239,7 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${path}?ref=${g.branch || 'main'}`, { cache: 'no-store', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github.raw+json' } });
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? GH.why(r.status) : `GitHub ${r.status}`);
-    return r.json();
+    return VAULT.openJSON(await r.text());
   },
   /* plain-English reason for a GitHub error code */
   why(status) {
@@ -271,14 +271,15 @@ const GH = {
     if (!r.ok) throw new Error(GH.why(r.status));
   },
   payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], cmpSnaps: WS.cmpSnaps || [], assets: WS.assets || [], distSplits: WS.distSplits || [], tomb: WS.tomb }; },
-  decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
+  decode(f) { return VAULT.openJSON(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },   // async: the file may be sealed
+  async encode(obj) { return btoa(unescape(encodeURIComponent(await VAULT.seal(JSON.stringify(obj, null, 1))))); },
   // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
     if (!GH.ok()) return false;
     try {
       const f = await GH.req('config/workspace.json');
       if (!f) { if (!silent) toast('No workspace on GitHub yet — push first'); return false; }
-      const js = GH.decode(f); GH.sha = f.sha;
+      const js = await GH.decode(f); GH.sha = f.sha;
       WSX.snap('Before sync from GitHub', true);
       const changed = WSX.merge(js);
       LS.set('dmwp:ws', WS);
@@ -296,8 +297,8 @@ const GH = {
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         const cur = await GH.req('config/workspace.json');
-        if (cur && cur.sha !== GH.sha) { WSX.merge(GH.decode(cur)); LS.set('dmwp:ws', WS); }
-        const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(GH.payload(), null, 1)))) };
+        if (cur && cur.sha !== GH.sha) { WSX.merge(await GH.decode(cur)); LS.set('dmwp:ws', WS); }
+        const body = { message: 'workspace: update from app', branch: WS.settings.gh.branch || 'main', content: await GH.encode(GH.payload()) };
         if (cur) body.sha = cur.sha;
         const r = await GH.req('config/workspace.json', { method: 'PUT', body: JSON.stringify(body) });
         GH.sha = r && r.content && r.content.sha; WS.dirty = 0; WS.settings.gh.lastSync = Date.now(); LS.set('dmwp:ws', WS); GH.lastErr = null; syncDot();
@@ -322,14 +323,50 @@ GH.autoPush = debounce(() => { syncDot(); if (GH.ok() && WS.settings.gh.auto) GH
 const D = { mode: null, meta: {}, universe: new Set(), cache: {}, intra: {}, quotes: {}, qboard: null, hold: {}, chg: {}, feed: null, status: {}, yields: null, hindex: {} };
 /* Free edition: each person's robot writes data into their OWN (private) GitHub repo with their own API keys, and the app
    reads it from there with their GitHub token. The shared app page carries no data at all. */
+/* ---------- Sealed data files (scripts/vault.py): licensed data and the workspace are kept private in the public repo.
+   {"sealed":"dmwp1","n":nonce,"c":AES-256-GCM(zlib(bytes), aad "dmwp1")}; the key lives only on the user's devices
+   (Settings > Data protection) and in the robot's DATA_KEY secret — never in the synced workspace. ---------- */
+const VAULT = {
+  LKEY: 'dmwp:datakey',
+  key() { try { return localStorage.getItem(LSK(VAULT.LKEY)) || ''; } catch (e) { return ''; } },
+  setKey(k) { try { if (k) localStorage.setItem(LSK(VAULT.LKEY), k); else localStorage.removeItem(LSK(VAULT.LKEY)); } catch (e) { } VAULT._ck = null; },
+  isSealed: t => typeof t === 'string' && t.startsWith('{"sealed":"dmwp1"'),
+  b64: { enc: u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); }, dec: b => Uint8Array.from(atob(b), c => c.charCodeAt(0)) },
+  async _keys() {
+    const k = VAULT.key(); if (!k) return null;
+    if (VAULT._ck && VAULT._ck.k === k) return VAULT._ck;
+    const raw = VAULT.b64.dec(k); if (raw.length !== 32) throw new Error('The data key should be 44 characters (32 bytes, base64)');
+    VAULT._ck = { k, aes: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']), mac: await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) };
+    return VAULT._ck;
+  },
+  async _pipe(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); },
+  async open(text) {
+    if (!VAULT.isSealed(text)) return text;
+    const K = await VAULT._keys(); if (!K) { const e = new Error('This data is sealed — add your data key in Settings › Data protection'); e.sealed = true; throw e; }
+    const env = JSON.parse(text);
+    let p; try { p = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: VAULT.b64.dec(env.n), additionalData: new TextEncoder().encode('dmwp1') }, K.aes, VAULT.b64.dec(env.c))); }
+    catch (e) { const x = new Error('The data key on this device does not open this data — check Settings › Data protection'); x.sealed = true; throw x; }
+    return new TextDecoder().decode(await VAULT._pipe(p, new DecompressionStream('deflate')));
+  },
+  async openJSON(text) { return JSON.parse(await VAULT.open(text)); },
+  async seal(text) {
+    const K = await VAULT._keys(); if (!K) return text;
+    const plain = new TextEncoder().encode(text);
+    const n = new Uint8Array(await crypto.subtle.sign('HMAC', K.mac, new Uint8Array([...new TextEncoder().encode('nonce'), ...plain]))).slice(0, 12);
+    const z = await VAULT._pipe(plain, new CompressionStream('deflate'));
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: n, additionalData: new TextEncoder().encode('dmwp1') }, K.aes, z));
+    return JSON.stringify({ sealed: 'dmwp1', n: VAULT.b64.enc(n), c: VAULT.b64.enc(c) });
+  },
+  newKey() { return VAULT.b64.enc(crypto.getRandomValues(new Uint8Array(32))); },
+};
 const dataRepo = () => { const g = (WS.settings || {}).gh || {}; return EDITION === 'free' && g.owner && g.repo && g.token ? g : null; };
 async function getJSON(url) {
   const g = dataRepo();
   if (g && /^data\//.test(url)) {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${url}?ref=${encodeURIComponent(g.branch || 'main')}`, { cache: 'no-cache', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github.raw+json' } });
-    if (!r.ok) throw new Error(r.status + ' ' + url); return r.json();
+    if (!r.ok) throw new Error(r.status + ' ' + url); return VAULT.openJSON(await r.text());
   }
-  const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + url); return r.json();
+  const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status + ' ' + url); return VAULT.openJSON(await r.text());
 }
 
 async function initData() {

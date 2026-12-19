@@ -32,7 +32,7 @@ function flushData() {
   if (typeof AIC_CACHE !== 'undefined') for (const k of Object.keys(AIC_CACHE)) delete AIC_CACHE[k];
 }
 async function robotAt() {
-  try { const q = dataRepo() ? await GH.raw('data/quotes.json') : await (await fetch('data/quotes.json?r=' + Date.now(), { cache: 'no-store' })).json(); return q && q.at; } catch (e) { return null; }
+  try { const q = dataRepo() ? await GH.raw('data/quotes.json') : await VAULT.openJSON(await (await fetch('data/quotes.json?r=' + Date.now(), { cache: 'no-store' })).text()); return q && q.at; } catch (e) { return null; }
 }
 function needDaily() {
   const e = etParts(Date.now() / 1000), wd = new Date(e.date + 'T12:00:00Z').getUTCDay();

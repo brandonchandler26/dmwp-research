@@ -11,9 +11,11 @@ CONFIG = ROOT / "config"
 
 
 def load_json(path, default=None):
+    """Reads plain or sealed files (scripts/vault.py); a sealed file needs DATA_KEY."""
+    import vault
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        with open(path, "rb") as f:
+            return json.loads(vault.open_bytes(f.read()).decode("utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         return default
 
@@ -38,9 +40,10 @@ def save_json(path, obj, compact=True):
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(_clean(obj), separators=(",", ":")) if compact else json.dumps(_clean(obj), indent=1)
     json.loads(text)  # must round-trip
+    import vault
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-", suffix=".json")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(text)
+    with os.fdopen(fd, "wb") as f:
+        f.write(vault.seal_bytes(text.encode("utf-8")))     # sealed when DATA_KEY is set (licensed data stays private)
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)

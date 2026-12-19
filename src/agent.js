@@ -351,8 +351,8 @@ const JM = {
     if (JM.file && !force && Date.now() - (JM.loadedAt || 0) < 120e3) return JM.file;
     let f = LS.get('dmwp:jvmem', null), remote = null;
     try {
-      if (GH.ok()) { const r = await GH.req(JM.path); if (r) remote = GH.decode(r); }
-      else { const r = await fetch(JM.path + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) remote = await r.json(); }
+      if (GH.ok()) { const r = await GH.req(JM.path); if (r) remote = await GH.decode(r); }
+      else { const r = await fetch(JM.path + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) remote = await VAULT.openJSON(await r.text()); }
     } catch (e) { }
     JM.file = JM.merge(f, remote); JM.loadedAt = Date.now(); LS.set('dmwp:jvmem', JM.file); return JM.file;
   },
@@ -399,8 +399,8 @@ const JM = {
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         const cur = await GH.req(JM.path);
-        if (cur) JM.file = JM.merge(JM.file, GH.decode(cur));
-        const body = { message: message || 'jeeves memory: update', branch: WS.settings.gh.branch || 'main', content: btoa(unescape(encodeURIComponent(JSON.stringify(JM.file, null, 1)))) };
+        if (cur) JM.file = JM.merge(JM.file, await GH.decode(cur));
+        const body = { message: message || 'jeeves memory: update', branch: WS.settings.gh.branch || 'main', content: await GH.encode(JM.file) };
         if (cur) body.sha = cur.sha;
         await GH.req(JM.path, { method: 'PUT', body: JSON.stringify(body) });
         JM.dirty = false; LS.set('dmwp:jvmem', JM.file); return 'github';

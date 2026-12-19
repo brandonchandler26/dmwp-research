@@ -9,6 +9,9 @@ permissions:
   contents: write
   issues: write
 
+env:
+  DATA_KEY: ${{ secrets.DATA_KEY }}   # seals licensed data files (scripts/vault.py); unset = plain files
+
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -18,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests cryptography
       - name: Probe FMP endpoints
         env:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}

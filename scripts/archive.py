@@ -358,6 +358,10 @@ ever grow: a day is never rewritten except to re-run that same day.
 Everything is CSV (opens in Excel). Long format: one row per date × ticker (or signal / sector), so a pivot table
 or a filter on `ticker` gives a time series.
 
+The files on this branch are sealed (encrypted) because the data is licensed (FMP and others). To open a
+checkout on your computer: set DATA_KEY to your data key (Settings > Data protection in the app), then run
+`python scripts/vault.py open <folder>` from the main branch; everything below then opens in Excel.
+
 | Path | What | Granularity |
 |---|---|---|
 | `intraday/5min/<TICKER>/<YEAR>.csv` | every 5-minute bar (ET time), incl. pre/after-market when FMP has it | archived the night after each session |

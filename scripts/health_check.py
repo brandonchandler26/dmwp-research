@@ -10,6 +10,7 @@ import os
 import urllib.request
 from zoneinfo import ZoneInfo
 
+import vault
 from common import DATA, load_json, save_json, safe_name, check_series, now_iso
 
 ET = ZoneInfo("America/New_York")
@@ -119,7 +120,7 @@ def main():
     wsf = DATA.parent / "config" / "workspace.json"
     if wsf.exists():
         try:
-            w = json.loads(wsf.read_text())
+            w = json.loads(vault.read_bytes(wsf))
             assert isinstance(w.get("models"), list) and isinstance(w.get("watchlists"), list)
         except Exception:  # noqa
             problems.append("config/workspace.json is unreadable — restore from its GitHub history or the app's version list")
