@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -99,6 +99,18 @@ def correct_duplicates(a, s):
     payout, and the feed's amount is kept in a 7th column so the change is visible. Rows: [ex, adj, pay, rec, decl, paid]."""
     if not a or not s or not a.get("divs"):
         return a
+    unadj = unadjusted_split_divs(a, s)
+    if unadj:      # restate pre-split payouts the feed left unadjusted (Dec 2026 audit H11)
+        rows = []
+        for x in a["divs"]:
+            if x and x[0] in unadj:
+                v, F = unadj[x[0]]
+                x = list(x) + [None] * (6 - len(x))
+                paid = v if x[5] and abs(x[5] / (v * F) - 1) < 0.05 else x[5]   # the feed's as-paid figure was scaled up by the split too
+                x = [x[0], round(v / F, 6), x[2], x[3], x[4], paid, {"feed": v, "feedPaid": x[5], "note": f"restated for the later {F:g}-for-1 split"}] + list(x[7:])
+            rows.append(x)
+        print(f"  split-adjusted {len(unadj)} dividends for {a.get('t')}")
+        a = {**a, "divs": rows}
     dup = duplicate_payouts([(x[0], x[1]) for x in a["divs"] if x and x[0] and x[1]], s)
     if not dup:
         return a

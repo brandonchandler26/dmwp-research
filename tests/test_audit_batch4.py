@@ -86,3 +86,17 @@ def test_flows_fmp_reading_dated_by_its_nav(tmp_path, monkeypatch):
     common.save_json(tmp_path / "prices" / "SPY.json", {"d": ["2026-12-16", "2026-12-17", "2026-12-18"], "c": [700.1, 719.14, 727.39]})
     assert m.nav_date("SPY", 718.75, "2026-12-18") == "2026-12-17"
     assert m.nav_date("SPY", 650.0, "2026-12-18") == "2026-12-18"          # no close near the NAV: keep the run's day
+
+
+def test_h11_presplit_dividends_restated():
+    # XLU: split 2-for-1 on Dec 5, 2025. FMP's split-adjusted amount for Sep 23, 2024 is 0.53949 (and "paid" 1.079), but
+    # the adjusted close stepped only 0.685% that day (40.04 -> 40.17 close, 37.57 -> 37.95 adjusted): 0.2697 per
+    # split-adjusted share. Jun 23, 2025 (0.2787, already restated) must not change.
+    import fetch_prices as fp
+    a = {"t": "XLU", "splits": [["2025-12-05", 2.0]],
+         "divs": [["2024-09-23", 0.53949, "2024-09-25", "2024-09-23", "2024-01-05", 1.079],
+                  ["2025-06-23", 0.2787, "2025-06-25", "2025-06-23", "", 0.5574]]}
+    s = {"d": ["2024-09-20", "2024-09-23", "2025-06-20", "2025-06-23"], "c": [40.04, 40.17, 40.3, 40.13], "ac": [37.57, 37.95, 38.4, 38.505]}
+    out = {r[0]: r for r in fp.correct_duplicates(a, s)["divs"]}
+    assert abs(out["2024-09-23"][1] - 0.269745) < 1e-6 and out["2024-09-23"][5] == 0.53949
+    assert out["2025-06-23"][1] == 0.2787

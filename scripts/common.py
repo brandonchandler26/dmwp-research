@@ -380,3 +380,36 @@ def market_returns(s):
         return {}
     c = s.get("ac") or s.get("c")
     return {s["d"][i]: c[i] / c[i - 1] - 1 for i in range(1, len(c)) if c[i] and c[i - 1]}
+
+
+def unadjusted_split_divs(a, s):
+    """{ex_date: (amount, factor)} for dividends a later split never restated. FMP's split-adjusted amount for the
+    Select Sector SPDRs (split Dec 5, 2025) and a few others is still the pre-split payout: XLU Sep 23, 2024 shows
+    0.53949 while the adjusted close only stepped 0.685% (= 0.27 a split-adjusted share). A row is flagged only when its
+    yield against the split-adjusted close is the split factor (within 20%) times the step the adjusted close took that
+    day, for splits of 3-for-2 or more."""
+    import bisect
+    sp = [(x[0], float(x[1])) for x in (a or {}).get("splits") or [] if x and x[0] and x[1]]
+    if not sp or not s or not s.get("d"):
+        return {}
+    d, c, ac = s["d"], s["c"], s["ac"]
+    out = {}
+    for x in a.get("divs") or []:
+        if not x or not x[0] or not x[1]:
+            continue
+        F = 1.0
+        for sd, f in sp:
+            if sd > x[0]:
+                F *= f
+        if F < 1.5:
+            continue
+        i = bisect.bisect_left(d, x[0])
+        if i <= 0 or i >= len(d) or d[i] != x[0] or not c[i - 1] or not c[i] or not ac[i - 1]:
+            continue
+        step = (ac[i] / ac[i - 1]) / (c[i] / c[i - 1]) - 1
+        if step <= 0:
+            continue
+        k = (x[1] / c[i - 1]) / step
+        if abs(k / F - 1) < 0.2:
+            out[x[0]] = (x[1], F)
+    return out
