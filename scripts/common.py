@@ -182,11 +182,17 @@ def repair_adjusted(s, dists=None, mkt=None, min_y=0.01):
         day = dt.date.fromisoformat(D[i])
         rec = sum(v for d, v in dd if abs((d - day).days) <= 5)
         ry = rec / C[i - 1]
+        r = C[i] / C[i - 1] - 1
+        b, _noise = beta_noise(C, D, mk, i)
+        m = b * mk.get(D[i], 0.0)         # Dec 2026 audit H2: beta-scaled, so bond, inverse and 3x funds are judged fairly
+        # Dec 2026 audit H3: a recorded payout of more than 15% of the price that the price never paid out is a wrong
+        # record (SOXX 2003-09-15: $4.01 on a $6.19 share, close -1.6%); it does not count as support for the step.
+        if ry > 0.15 and r - m > -0.5 * ry:
+            notes.append(f"{D[i]}: recorded payout {ry * 100:.1f}% of the price is not borne out by the price (close {r * 100:+.2f}%); ignored")
+            ry = 0.0
         if ry >= 0.5 * y:
             continue
-        r = C[i] / C[i - 1] - 1
         radj = (1 + r) * f - 1
-        m = mk.get(D[i], 0.0)
         if abs(r - m) <= abs(radj - m):
             keep = 1 / (1 - ry) if 0 < ry < 0.9 else 1.0
             fac[i] = keep
@@ -413,3 +419,82 @@ def unadjusted_split_divs(a, s):
         if abs(k / F - 1) < 0.2:
             out[x[0]] = (x[1], F)
     return out
+
+
+def beta_noise(C, D, mk, i, span=60):
+    """The fund's beta to the market over `span` sessions either side of i (a bond fund barely follows SPY, an inverse
+    fund moves against it, a 3x fund triples it) and its ordinary daily gap from beta x market (median absolute)."""
+    import statistics
+    js = [j for j in range(max(1, i - span), min(len(D), i + span + 1)) if j != i and C[j] and C[j - 1]]
+    if len(js) < 3:
+        return 1.0, 0.0
+    R = {j: C[j] / C[j - 1] - 1 for j in js}
+    M = {j: (mk or {}).get(D[j], 0.0) for j in js}
+    mr, mm = sum(R.values()) / len(js), sum(M.values()) / len(js)
+    vm = sum((M[j] - mm) ** 2 for j in js)
+    b = sum((R[j] - mr) * (M[j] - mm) for j in js) / vm if vm else 0.0
+    return b, statistics.median(abs(R[j] - b * M[j]) for j in js)
+
+
+SPLIT_RATIOS = (2, 3, 4, 5, 10, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10, 3 / 2, 2 / 3)
+
+
+def fix_bad_bars(s, mkt=None, run=6):
+    """Bad bars in old vendor history (Dec 2026 audit H4):
+    - an excursion: the close jumps more than 15% beyond the market (beta-scaled) and comes back to within 4% of where
+      it started within `run` sessions (ESIIX 2009-07-20 +37% then -27%; IWR Jul-Aug 2001, zero-volume bars at
+      10.70 between real 14.78 trades). Those bars are replaced by the line between the good bars either side.
+    - an unadjusted split: a one-day move of more than 40% that holds, is a simple ratio (2, 3, 1/2, 3/2...) within 3%,
+      while the market moved less than 5% (IJS 2003-12-12 +101.5%). Earlier history is restated by the ratio.
+    The adjusted close is treated the same way, separately: an adjusted-only jump that reverts is an excursion too.
+    Returns (series, notes)."""
+    D = s.get("d") or []
+    n = len(D)
+    if n < 4:
+        return s, []
+    mk = mkt or {}
+    out = dict(s)
+    notes = []
+    for col in ("c", "ac"):
+        X = list(out.get(col) or [])
+        if len(X) != n:
+            continue
+        i = 1
+        while i < n - 1:
+            if not (X[i] and X[i - 1]):
+                i += 1; continue
+            m = mk.get(D[i], 0.0)
+            r = X[i] / X[i - 1] - 1
+            if abs(r - m) > 0.15:
+                fixed = False
+                for j in range(i, min(n - 1, i + run)):
+                    if X[j + 1] and abs(X[j + 1] / X[i - 1] - 1) < 0.04 + abs(sum(mk.get(D[k], 0.0) for k in range(i, j + 2))):
+                        a, b = X[i - 1], X[j + 1]
+                        for k in range(i, j + 1):
+                            X[k] = round(a * (b / a) ** ((k - i + 1) / (j - i + 2)), 6)
+                        notes.append(f"{D[i]}{'' if j == i else ' to ' + D[j]}: {col} {r * 100:+.1f}% excursion that reverted; replaced by the line between {D[i - 1]} and {D[j + 1]}")
+                        i = j + 1; fixed = True; break
+                if not fixed and col == "c" and abs(m) < 0.05 and abs(r) > 0.4:
+                    q = X[i] / X[i - 1]
+                    hit = next((k for k in SPLIT_RATIOS if abs(q / k - 1) < 0.03), None)
+                    holds = all(X[k] and abs(X[k] / X[i] - 1) < 0.25 for k in range(i, min(n, i + 10)))
+                    if hit and holds:
+                        A = list(out.get("ac") or [])
+                        for k in range(i):
+                            if X[k]:
+                                X[k] = round(X[k] * hit, 6)
+                            if len(A) == n and A[k]:
+                                A[k] = round(A[k] * hit, 6)
+                        for oc in ("o", "h", "l"):
+                            Y = list(out.get(oc) or [])
+                            if len(Y) == n:
+                                for k in range(i):
+                                    if Y[k]:
+                                        Y[k] = round(Y[k] * hit, 6)
+                                out[oc] = Y
+                        if len(A) == n:
+                            out["ac"] = A
+                        notes.append(f"{D[i]}: close {r * 100:+.1f}% while the market moved {m * 100:+.1f}%, a {hit:g}x ratio that held: unadjusted split, earlier history restated")
+            i += 1
+        out[col] = X
+    return (out, notes) if notes else (s, [])

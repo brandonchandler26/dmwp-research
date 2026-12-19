@@ -100,3 +100,51 @@ def test_h11_presplit_dividends_restated():
     out = {r[0]: r for r in fp.correct_duplicates(a, s)["divs"]}
     assert abs(out["2024-09-23"][1] - 0.269745) < 1e-6 and out["2024-09-23"][5] == 0.53949
     assert out["2025-06-23"][1] == 0.2787
+
+
+def _h4():
+    import json, os, common
+    F = json.load(open(os.path.join(os.path.dirname(__file__), "fixtures", "audit_h4.json")))
+    mk = common.market_returns(F["SPY"]); mk.update(common.market_returns(F["SPY09"]))
+    return F, mk
+
+
+def test_h4_reverting_excursions_and_unadjusted_split():
+    # ESIIX 2009-07-20 +37% then -27%; IWR Jul-Aug 2001 zero-volume bars at 10.70 between 14.78 trades;
+    # IJS 2003-12-12 close +101.5% and holding (a 2-for-1 never applied to older history)
+    import common
+    F, mk = _h4()
+    for t, worst in (("ESIIX", 0.02), ("IWR", 0.08), ("IJS", 0.03)):
+        out, notes = common.fix_bad_bars(F[t], mk)
+        R = [out["ac"][i] / out["ac"][i - 1] - 1 for i in range(1, len(out["d"]))]
+        assert notes and max(abs(x) for x in R) < worst, (t, max(abs(x) for x in R))
+    assert common.fix_bad_bars(F["SPY09"], mk)[1] == []                       # ordinary history untouched
+
+
+def test_h3_wrong_vendor_dividend_is_not_support():
+    # SOXX 2003-09-15: adjusted close +178.65% on a -1.62% day, "supported" by a $4.01 record on a $6.19 share
+    import common
+    F, mk = _h4()
+    out, notes = common.repair_adjusted(F["SOXX"], [("2003-09-15", 4.01)], mk)
+    i = out["d"].index("2003-09-15")
+    assert abs(out["ac"][i] / out["ac"][i - 1] - 1) < 0.02
+
+
+def test_h2_inverse_fund_payout_kept_with_beta():
+    # an inverse fund (beta -1) pays 2% on a day SPY falls 2%: it earns +2%, so its price is flat after the payout.
+    # Judged against plain SPY (-2%) the flat raw close looked "closer", so the real payout was removed; with beta -1
+    # the expected move is +2%, which only the adjusted close matches, and the payout is kept.
+    import common
+    d = [f"2026-0{1 + k // 28}-{1 + k % 28:02d}" for k in range(120)]
+    m = {x: (0.01 if k % 2 else -0.01) for k, x in enumerate(d)}
+    m[d[60]] = -0.02
+    c, ac = [100.0], [100.0]
+    for k in range(1, 120):
+        rr = -m[d[k]]
+        if k == 60:
+            c.append(c[-1] * (1 + rr - 0.02)); ac.append(ac[-1] * (1 + rr))
+        else:
+            c.append(c[-1] * (1 + rr)); ac.append(ac[-1] * (1 + rr))
+    s = {"d": d, "c": c, "ac": ac}
+    out, notes = common.repair_adjusted(s, [], m)
+    assert abs(out["ac"][60] / out["ac"][59] - 1.02) < 1e-6, notes

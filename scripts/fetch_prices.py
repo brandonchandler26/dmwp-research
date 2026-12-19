@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -144,8 +144,10 @@ def correct_series(t, keep, mkt, fetch_actions=None):
                     save_json(DATA / "actions" / f"{safe_name(t)}.json", acts)
             except Exception as e:  # noqa
                 print(f"  actions fail {t}: {e}")
+        keep, fxb = fix_bad_bars(keep, mkt)            # Dec 2026 audit H4: reverting excursions, unadjusted splits
         dists = dists_for(t, acts if acts and acts.get("divs") else None)
         keep, fx, dup = fix_duplicate_payouts(keep, dists)
+        fx = fxb + fx
         dists = [(d, dup.get(d, v)) for d, v in dists]
         if keep.get("src") == "Tiingo" and dists:
             keep = rebuild_from_payouts(keep, dists, mkt)
@@ -432,6 +434,21 @@ def main():
     missing = [t for t in tickers if t not in got]
     guarded = []
     adjfix = {}
+    # Dec 2026 audit H2: dividends are refreshed BEFORE the price corrections, so a payout announced today supports
+    # today's adjusted-close step instead of the repair seeing yesterday's records and removing a real payout.
+    # splits + dividends (for as-traded historical prices and date-of-death valuations)
+    t0, n_act = time.time(), 0
+    for t in sorted(got):
+        if time.time() - t0 > 240:
+            print("  actions: time budget reached; the rest refresh next run"); break
+        try:
+            a = actions_for(t)
+            if a is not None:
+                a = correct_duplicates(a, got.get(t))
+                save_json(DATA / "actions" / f"{safe_name(t)}.json", a); n_act += 1
+        except Exception as e:  # noqa
+            print(f"  actions fail {t}: {e}")
+    print(f"actions saved for {n_act} tickers")
     MKT = market_returns(got.get("SPY") or load_json(DATA / "prices" / "SPY.json", None))
     for t in list(got):
         f = DATA / "prices" / f"{safe_name(t)}.json"
@@ -491,19 +508,6 @@ def main():
     prev = set((load_json(DATA / "universe.json", {}) or {}).get("tickers", []))
     kept = {t for t in prev if (DATA / "prices" / f"{safe_name(t)}.json").exists()}
     save_json(DATA / "universe.json", {"tickers": sorted(set(got) | kept), "missing": missing})
-    # splits + dividends (for as-traded historical prices and date-of-death valuations)
-    t0, n_act = time.time(), 0
-    for t in sorted(got):
-        if time.time() - t0 > 240:
-            print("  actions: time budget reached; the rest refresh next run"); break
-        try:
-            a = actions_for(t)
-            if a is not None:
-                a = correct_duplicates(a, got.get(t))
-                save_json(DATA / "actions" / f"{safe_name(t)}.json", a); n_act += 1
-        except Exception as e:  # noqa
-            print(f"  actions fail {t}: {e}")
-    print(f"actions saved for {n_act} tickers")
     # trailing-12-month distribution yield from FMP's dividend history (replaces Yahoo's 'yield' where we have it)
     cut = (dt.date.today() - dt.timedelta(days=365)).isoformat()
     ny = 0
