@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-19T16:58:04.627Z",
+ "savedAt": "2026-12-19T18:47:41.974Z",
  "models": [
   {
    "id": "m1",
@@ -98,8 +98,8 @@
   },
   {
    "id": "s5kxwzq",
-   "name": "100 equity nonual",
-   "benchmark": "SPY",
+   "name": "100 equity nonqual",
+   "benchmark": "@Equity benchmark",
    "rebalance": "A",
    "holdings": [
     {
@@ -163,12 +163,82 @@
     }
    ],
    "notes": "",
-   "u": 1797699480151,
+   "u": 1797706057521,
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.519Z",
+     "note": "",
+     "changes": [
+      "Benchmark: SPY → @Equity benchmark",
+      "Fee collection: D → QA",
+      "Name: 100 equity nonual → 100 equity nonqual"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 12,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 12
+      },
+      {
+       "t": "SCHG",
+       "w": 12
+      },
+      {
+       "t": "QQQ",
+       "w": 12
+      },
+      {
+       "t": "WINN",
+       "w": 4.5,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "DYNF",
+       "w": 6,
+       "proxy": "SPY"
+      },
+      {
+       "t": "VOE",
+       "w": 5
+      },
+      {
+       "t": "IMCG",
+       "w": 5
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      },
+      {
+       "t": "BAI",
+       "w": 3,
+       "proxy": "XLK"
+      },
+      {
+       "t": "FNDF",
+       "w": 12,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 7.5,
+       "proxy": "EEM"
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.148Z",
      "note": "",
@@ -843,7 +913,7 @@
   {
    "id": "lnbeehv",
    "name": "NQ 90/10",
-   "benchmark": "SPY 90, AGG 10",
+   "benchmark": "@EQUITY BENCHMARK 90, AGG 10",
    "rebalance": "A",
    "holdings": [
     {
@@ -952,6 +1022,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.520Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: SPY 90, AGG 10 → @EQUITY BENCHMARK 90, AGG 10"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 10.8,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 10.8
+      },
+      {
+       "t": "SCHG",
+       "w": 10.8
+      },
+      {
+       "t": "QQQ",
+       "w": 10.8
+      },
+      {
+       "t": "FNDF",
+       "w": 10.8,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 6.75,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 5.4,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 5.4,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 4.5
+      },
+      {
+       "t": "IMCG",
+       "w": 4.5
+      },
+      {
+       "t": "WINN",
+       "w": 4.05,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.85
+      },
+      {
+       "t": "SMH",
+       "w": 2.7
+      },
+      {
+       "t": "BAI",
+       "w": 2.7,
+       "proxy": "XLK"
+      },
+      {
+       "t": "ICSH",
+       "w": 1.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 1.9
+      },
+      {
+       "t": "FBND",
+       "w": 1.425
+      },
+      {
+       "t": "HABDX",
+       "w": 1.425
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.149Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -1169,12 +1331,12 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "2sdx8ow",
    "name": "NQ 80/20",
-   "benchmark": "SPY 80, AGG 20",
+   "benchmark": "@EQUITY BENCHMARK 80, AGG 20",
    "rebalance": "A",
    "holdings": [
     {
@@ -1283,6 +1445,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.520Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: SPY 80, AGG 20 → @EQUITY BENCHMARK 80, AGG 20"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 9.6,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 9.6
+      },
+      {
+       "t": "SCHG",
+       "w": 9.6
+      },
+      {
+       "t": "QQQ",
+       "w": 9.6
+      },
+      {
+       "t": "FNDF",
+       "w": 9.6,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 6,
+       "proxy": "EEM"
+      },
+      {
+       "t": "ESIIX",
+       "w": 5.85
+      },
+      {
+       "t": "DYNF",
+       "w": 4.8,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 4.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 4
+      },
+      {
+       "t": "IMCG",
+       "w": 4
+      },
+      {
+       "t": "ICSH",
+       "w": 3.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 3.9
+      },
+      {
+       "t": "WINN",
+       "w": 3.6,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "FBND",
+       "w": 2.925
+      },
+      {
+       "t": "HABDX",
+       "w": 2.925
+      },
+      {
+       "t": "SMH",
+       "w": 2.4
+      },
+      {
+       "t": "BAI",
+       "w": 2.4,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.150Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -1500,12 +1754,12 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "07x9bll",
    "name": "NQ 70/30",
-   "benchmark": "SPY 70, AGG 30",
+   "benchmark": "@EQUITY BENCHMARK 70, AGG 30",
    "rebalance": "A",
    "holdings": [
     {
@@ -1614,6 +1868,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.520Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: SPY 70, AGG 30 → @EQUITY BENCHMARK 70, AGG 30"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 8.85
+      },
+      {
+       "t": "FVAL",
+       "w": 8.4,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 8.4
+      },
+      {
+       "t": "SCHG",
+       "w": 8.4
+      },
+      {
+       "t": "QQQ",
+       "w": 8.4
+      },
+      {
+       "t": "FNDF",
+       "w": 8.4,
+       "proxy": "VEA"
+      },
+      {
+       "t": "ICSH",
+       "w": 5.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 5.9
+      },
+      {
+       "t": "AVEM",
+       "w": 5.25,
+       "proxy": "EEM"
+      },
+      {
+       "t": "FBND",
+       "w": 4.425
+      },
+      {
+       "t": "HABDX",
+       "w": 4.425
+      },
+      {
+       "t": "DYNF",
+       "w": 4.2,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 4.2,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 3.5
+      },
+      {
+       "t": "IMCG",
+       "w": 3.5
+      },
+      {
+       "t": "WINN",
+       "w": 3.15,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 2.1
+      },
+      {
+       "t": "BAI",
+       "w": 2.1,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.150Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -1831,12 +2177,12 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "eypw6tf",
    "name": "NQ 60/40",
-   "benchmark": "SPY 60, AGG 40",
+   "benchmark": "@EQUITY BENCHMARK 60, AGG 40",
    "rebalance": "A",
    "holdings": [
     {
@@ -1945,6 +2291,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.520Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: SPY 60, AGG 40 → @EQUITY BENCHMARK 60, AGG 40"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 11.85
+      },
+      {
+       "t": "ICSH",
+       "w": 7.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 7.9
+      },
+      {
+       "t": "FVAL",
+       "w": 7.2,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 7.2
+      },
+      {
+       "t": "SCHG",
+       "w": 7.2
+      },
+      {
+       "t": "QQQ",
+       "w": 7.2
+      },
+      {
+       "t": "FNDF",
+       "w": 7.2,
+       "proxy": "VEA"
+      },
+      {
+       "t": "FBND",
+       "w": 5.925
+      },
+      {
+       "t": "HABDX",
+       "w": 5.925
+      },
+      {
+       "t": "AVEM",
+       "w": 4.5,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 3.6,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 3.6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 3
+      },
+      {
+       "t": "IMCG",
+       "w": 3
+      },
+      {
+       "t": "WINN",
+       "w": 2.7,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.8
+      },
+      {
+       "t": "BAI",
+       "w": 1.8,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.150Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -2162,12 +2600,12 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "uazi3zd",
    "name": "NQ 50/50",
-   "benchmark": "SPY 50, AGG 50",
+   "benchmark": "@EQUITY BENCHMARK 50, AGG 50",
    "rebalance": "A",
    "holdings": [
     {
@@ -2276,6 +2714,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.520Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: SPY 50, AGG 50 → @EQUITY BENCHMARK 50, AGG 50"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 14.85
+      },
+      {
+       "t": "ICSH",
+       "w": 9.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 9.9
+      },
+      {
+       "t": "FBND",
+       "w": 7.425
+      },
+      {
+       "t": "HABDX",
+       "w": 7.425
+      },
+      {
+       "t": "FVAL",
+       "w": 6,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 6
+      },
+      {
+       "t": "SCHG",
+       "w": 6
+      },
+      {
+       "t": "QQQ",
+       "w": 6
+      },
+      {
+       "t": "FNDF",
+       "w": 6,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 3.75,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 3,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 3,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 2.5
+      },
+      {
+       "t": "IMCG",
+       "w": 2.5
+      },
+      {
+       "t": "WINN",
+       "w": 2.25,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.5
+      },
+      {
+       "t": "BAI",
+       "w": 1.5,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.150Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -2493,12 +3023,12 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "zfaiyqw",
    "name": "NQ 40/60",
-   "benchmark": "AGG 60, SPY 40",
+   "benchmark": "AGG 60, @EQUITY BENCHMARK 40",
    "rebalance": "A",
    "holdings": [
     {
@@ -2607,6 +3137,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.521Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: AGG 60, SPY 40 → AGG 60, @EQUITY BENCHMARK 40"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 17.85
+      },
+      {
+       "t": "ICSH",
+       "w": 11.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 11.9
+      },
+      {
+       "t": "FBND",
+       "w": 8.925
+      },
+      {
+       "t": "HABDX",
+       "w": 8.925
+      },
+      {
+       "t": "FVAL",
+       "w": 4.8,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 4.8
+      },
+      {
+       "t": "SCHG",
+       "w": 4.8
+      },
+      {
+       "t": "QQQ",
+       "w": 4.8
+      },
+      {
+       "t": "FNDF",
+       "w": 4.8,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 3,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 2.4,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 2.4,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 2
+      },
+      {
+       "t": "IMCG",
+       "w": 2
+      },
+      {
+       "t": "WINN",
+       "w": 1.8,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.2
+      },
+      {
+       "t": "BAI",
+       "w": 1.2,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.150Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -2824,12 +3446,12 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "6r0oahb",
    "name": "NQ 30/70",
-   "benchmark": "AGG 70, SPY 30",
+   "benchmark": "AGG 70, @EQUITY BENCHMARK 30",
    "rebalance": "A",
    "holdings": [
     {
@@ -2938,6 +3560,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-19T18:47:37.521Z",
+     "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
+     "changes": [
+      "Benchmark: AGG 70, SPY 30 → AGG 70, @EQUITY BENCHMARK 30"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 20.85
+      },
+      {
+       "t": "ICSH",
+       "w": 13.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 13.9
+      },
+      {
+       "t": "FBND",
+       "w": 10.425
+      },
+      {
+       "t": "HABDX",
+       "w": 10.425
+      },
+      {
+       "t": "FVAL",
+       "w": 3.6,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 3.6
+      },
+      {
+       "t": "SCHG",
+       "w": 3.6
+      },
+      {
+       "t": "QQQ",
+       "w": 3.6
+      },
+      {
+       "t": "FNDF",
+       "w": 3.6,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 2.25,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 1.8,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 1.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 1.5
+      },
+      {
+       "t": "IMCG",
+       "w": 1.5
+      },
+      {
+       "t": "WINN",
+       "w": 1.35,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 0.9
+      },
+      {
+       "t": "BAI",
+       "w": 0.9,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T16:58:00.150Z",
      "note": "Auto-updated from 100 equity nonual + Fixed income + CASH",
@@ -3155,7 +3869,7 @@
      ]
     }
    ],
-   "u": 1797699480151
+   "u": 1797706057521
   },
   {
    "id": "mr0ywo4",
