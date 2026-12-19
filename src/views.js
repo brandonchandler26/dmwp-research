@@ -1095,12 +1095,12 @@ const discText = t => String(t || '').replace(/\s*Data sources: fund sponsors, T
 /* Fixed disclosure block on every printed report (not editable in the report settings): what the tool is and is
    not, how hypothetical performance was built, the benchmark, fee billing, and any automatic data corrections that
    touched the funds in the report (from data/status/adjfix.json, written by the data robot). */
-const REPORT_BANNER = 'Internal research · for financial professional use only · not for client distribution';
+const REPORT_BANNER = 'Internal use only · Not for redistribution';
 async function reportAboutHTML(tickers, o = {}) {
   let fx = {}; try { fx = await getJSON('data/status/adjfix.json') || {}; } catch (e) { fx = {}; }
   const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].slice(-3).join('; ')}`);
   const P = (h, b) => `<p class="small" style="line-height:1.5;margin:6px 0"><b>${h}.</b> ${b}</p>`;
-  return P('What this is', 'BC Research is an internal research tool built and maintained by Brandon Chandler. It is not an RBC Wealth Management system, publication or recommendation, it has not been reviewed or approved by RBC compliance, and it is not investment, tax or legal advice. It is meant for internal analysis by financial professionals; figures used with clients should come from approved firm sources.')
+  return P('About this report', 'BC Research is made by Brandon Chandler using sources believed to be accurate but not guaranteed. Internal use only. Not for redistribution.')
     + P('Hypothetical performance', 'All returns, risk figures, stress tests and charts are hypothetical back-tests: each model is run at its stated weights using the funds\' historical total returns. The results are computed with hindsight, do not reflect actual trading, cash flows, taxes or transaction costs, and the models did not exist in their current form for most or all of the period shown. Under the SEC Marketing Rule (206(4)-1), hypothetical performance may only be shown to audiences with the resources to understand its risks and limitations, with these disclosures. Past performance, actual or hypothetical, does not guarantee future results.')
     + (o.bench ? P('Benchmark', esc(o.bench)) : '')
     + (o.fee ? P('Advisory fee', esc(o.fee)) : '')
