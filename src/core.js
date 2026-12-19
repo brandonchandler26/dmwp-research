@@ -89,6 +89,7 @@ WS.settings = Object.assign({}, DEFAULT_WS.settings, WS.settings || {});
 WS.settings.gh = Object.assign({}, DEFAULT_WS.settings.gh, WS.settings.gh || {});
 WS.holdingsTrack = WS.holdingsTrack || [];
 WS.tomb = WS.tomb || {};
+WS.cmpSnaps = WS.cmpSnaps || [];
 /* ---------- Workspace safety: change stamps, tombstones, version history ----------
    Every model/watchlist carries u = last-edit time; deleted ids leave a tombstone, so two devices can be
    merged without losing either side's work (newest edit wins per item; nothing is silently dropped). */
@@ -97,7 +98,7 @@ const WSX = {
   sig(x) { const { u, ...rest } = x; return JSON.stringify(rest); },
   stamp() {
     const now = Date.now(), cur = {};
-    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
+    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
     if (WSX.last) for (const id of Object.keys(WSX.last)) if (!(id in cur)) WS.tomb[id] = now;
     WSX.last = cur;
   },
@@ -110,12 +111,12 @@ const WSX = {
       const order = [...a, ...b].map(x => x.id).filter((id, i, arr) => arr.indexOf(id) === i);
       return order.map(id => m.get(id)).filter(x => !(tomb[x.id] > (x.u || 0)));
     };
-    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves]);
-    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []); WS.jeeves = pick(WS.jeeves || [], remote.jeeves || []);
+    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps]);
+    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []); WS.jeeves = pick(WS.jeeves || [], remote.jeeves || []); WS.cmpSnaps = pick(WS.cmpSnaps || [], remote.cmpSnaps || []);
     WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
     const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
     WS.tomb = tomb; syncComposites(); WSX.last = null; WSX.stamp();
-    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves]);
+    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps]);
   },
   // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
   snap(label, force) {
@@ -125,7 +126,7 @@ const WSX = {
     while (h.length > 40 || (h.length > 5 && !LS.set('dmwp:wshist', h))) h.shift();
     LS.set('dmwp:wshist', h);
   },
-  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; if (data.jeeves) WS.jeeves = data.jeeves; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
+  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; if (data.jeeves) WS.jeeves = data.jeeves; if (data.cmpSnaps) WS.cmpSnaps = data.cmpSnaps; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
 };
 /* ---------- Composite models: e.g. 60/40 = 60% of the Equity model + 40% of the Fixed Income model, looked through to the funds.
    m.comp = [{ ref: <model id> | <ticker>, w: % }]; m.compBench !== false -> benchmark blended from the parts' benchmarks.
@@ -267,7 +268,7 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: type, client_payload: payload }) });
     if (!r.ok) throw new Error(GH.why(r.status));
   },
-  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], tomb: WS.tomb }; },
+  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], cmpSnaps: WS.cmpSnaps || [], tomb: WS.tomb }; },
   decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
   // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
@@ -942,6 +943,7 @@ const _onOrBefore = (d, ds) => { let lo = 0, hi = d.length - 1, r = -1; while (l
    'c:YYYY-MM-DD' = custom start. */
 function periodStart(dates, p, end) {
   const n = dates.length, e = end ?? n - 1, last = dates[e]; if (p === 'max') return 0;
+  if (typeof p === 'string' && p.startsWith('from:')) { const k = _onOrBefore(dates, p.slice(5)); return Math.max(0, Math.min(e, k < 0 ? 0 : k)); }   // custom start: anchor on the close on/before the date
   if (typeof p === 'number') return Math.max(0, e - p);
   const before = ds => Math.max(0, _onOrBefore(dates, ds) === -1 ? 0 : (dates[_onOrBefore(dates, ds)] === ds ? _onOrBefore(dates, ds) - 1 : _onOrBefore(dates, ds)));
   if (p === 'ytd') return Math.max(0, _onOrBefore(dates, (+last.slice(0, 4) - 1) + '-12-31'));
@@ -1228,6 +1230,46 @@ function topDrawdowns(dates, val, k = 3) {
 function corrOf(a, b) { const n = Math.min(a.length, b.length); if (n < 3) return null; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; } return saa && sbb ? sab / Math.sqrt(saa * sbb) : null; }
 /* month-end returns from a value series: [{m:'YYYY-MM', r}] (first month partial) */
 function monthlyOf(dates, val) { const o = []; let prev = val[0], cur = null, last = null; dates.forEach((d, i) => { const m = d.slice(0, 7); if (cur && m !== cur) { o.push({ m: cur, r: last / prev - 1 }); prev = last; } cur = m; last = val[i]; }); if (cur) o.push({ m: cur, r: last / prev - 1 }); return o; }
+/* ---- risk score (BC Research's own scale; not Nitrogen's Risk Number) ----
+   Score 1–99 = annualized volatility scaled linearly so 0% → 1 and 30% → 99 (a long-run S&P 500 at ~16% ≈ 53).
+   95% six-month range from the period's mean and volatility of daily returns, assuming normal returns:
+   mean×126 ± 1.96 × vol × √126 (log-free, simple). Actual best/worst six months from rolling 126-day windows. */
+function riskScore(bt) {
+  const r = bt.r, n = r.length; if (n < 40) return null;
+  const mu = r.reduce((a, x) => a + x, 0) / n, sd = Math.sqrt(r.reduce((a, x) => a + (x - mu) ** 2, 0) / (n - 1)), vol = sd * Math.sqrt(252);
+  const score = Math.max(1, Math.min(99, Math.round(1 + vol / 0.30 * 98)));
+  const m6 = mu * 126, s6 = sd * Math.sqrt(126);
+  const roll = n >= 126 ? rollingRet(bt.val, 126) : [];
+  return { score, vol, lo: m6 - 1.96 * s6, hi: m6 + 1.96 * s6, mid: m6, worst6: roll.length ? Math.min(...roll) : null, best6: roll.length ? Math.max(...roll) : null, n6: roll.length };
+}
+/* ordinary least squares with intercept: y (array), X (array of k columns, each an array). Returns alpha, betas,
+   standard errors, t-stats and R². Solves the normal equations by Gauss-Jordan with partial pivoting. */
+function olsMulti(y, X) {
+  const n = y.length, k = X.length + 1; if (n <= k + 2) return null;
+  const col = i => i === 0 ? null : X[i - 1], val = (i, r) => i === 0 ? 1 : X[i - 1][r];
+  const A = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => { let s = 0; for (let r = 0; r < n; r++) s += val(i, r) * val(j, r); return s; }));
+  const b = Array.from({ length: k }, (_, i) => { let s = 0; for (let r = 0; r < n; r++) s += val(i, r) * y[r]; return s; });
+  // invert A
+  const M = A.map((row, i) => [...row, ...Array.from({ length: k }, (_, j) => +(i === j))]);
+  for (let c = 0; c < k; c++) { let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; if (Math.abs(M[p][c]) < 1e-14) return null; [M[c], M[p]] = [M[p], M[c]]; const d = M[c][c]; for (let j = 0; j < 2 * k; j++) M[c][j] /= d; for (let r = 0; r < k; r++) if (r !== c) { const f = M[r][c]; if (f) for (let j = 0; j < 2 * k; j++) M[r][j] -= f * M[c][j]; } }
+  const inv = M.map(row => row.slice(k)), coef = inv.map(row => row.reduce((a, x, j) => a + x * b[j], 0));
+  let ssr = 0, my = y.reduce((a, x) => a + x, 0) / n, sst = 0;
+  for (let r = 0; r < n; r++) { let f = 0; for (let i = 0; i < k; i++) f += coef[i] * val(i, r); ssr += (y[r] - f) ** 2; sst += (y[r] - my) ** 2; }
+  const s2 = ssr / (n - k), se = inv.map((row, i) => Math.sqrt(Math.max(0, row[i] * s2)));
+  return { alpha: coef[0], beta: coef.slice(1), se: se.slice(1), seA: se[0], t: coef.slice(1).map((c, i) => se[i + 1] ? c / se[i + 1] : null), tA: se[0] ? coef[0] / se[0] : null, r2: sst ? 1 - ssr / sst : null, n };
+}
+/* weekly (Friday-close) returns from aligned dates/values, keyed by ISO week end date */
+function weeklyOf(dates, val) { const o = {}; let prevV = val[0], lastV = null, lastD = null, wk = null; const wkey = d => { const t = Date.parse(d + 'T00:00:00Z'), day = new Date(t).getUTCDay(); return new Date(t + ((5 - day + 7) % 7) * 864e5).toISOString().slice(0, 10); };
+  dates.forEach((d, i) => { const k = wkey(d); if (wk && k !== wk) { o[wk] = lastV / prevV - 1; prevV = lastV; } wk = k; lastV = val[i]; lastD = d; }); if (wk) o[wk] = lastV / prevV - 1; return o; }
+/* Tax cost of moving from one set of weights to another. from/to: {t: weight%}. value: account $. basis: {t: cost
+   basis as % of current value} (100 = no gain, 60 = 40% of the sale is gain; >100 = loss). rate: combined tax rate on
+   long-term gains (fraction). Only sales are taxed; losses offset gains within the switch (net, floored at zero). */
+function taxSwitch(from, to, value, basis, rate) {
+  const ts = [...new Set([...Object.keys(from), ...Object.keys(to)])], nf = Object.values(from).reduce((a, b) => a + b, 0) || 1, nt = Object.values(to).reduce((a, b) => a + b, 0) || 1;
+  const rows = ts.map(t => { const a = (from[t] || 0) / nf, b = (to[t] || 0) / nt, sell = Math.max(0, a - b) * value, buy = Math.max(0, b - a) * value, bp = basis[t] ?? 100, gain = t === 'CASH' ? 0 : sell * (1 - bp / 100); return { t, a, b, sell, buy, basis: bp, gain }; }).sort((x, y) => y.sell - x.sell || y.buy - x.buy);
+  const gains = rows.reduce((s, x) => s + Math.max(0, x.gain), 0), losses = rows.reduce((s, x) => s + Math.min(0, x.gain), 0), net = Math.max(0, gains + losses);
+  return { rows, sold: rows.reduce((s, x) => s + x.sell, 0), gains, losses, net, tax: net * rate };
+}
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
 function trailing(bt, key) {

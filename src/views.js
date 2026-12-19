@@ -467,6 +467,7 @@ async function vModels(arg) {
   if (arg === 'compare') return vCompare();
   if (arg === 'composite') return vCompositeBuilder();
   if (arg && arg.startsWith('test/')) return vTest(arg.slice(5));
+  if (arg && arg.startsWith('snap/')) return vCmpSnap(arg.slice(5));
   let m = WS.models.find(x => x.id === arg) || WS.models.find(x => x.id === LS.get('dmwp:lastM')) || WS.models[0];
   if (m) LS.set('dmwp:lastM', m.id);
   main().innerHTML = `<div class="row between"><h1>Model portfolios</h1><div class="row noprint"><button class="btn sm" id="mNew">+ New model</button><a class="btn sm" href="#/models/composite">◧ Composite builder</a><a class="btn sm" href="#/models/compare">Compare models</a></div></div>
@@ -862,7 +863,7 @@ async function vCompare() {
   $$('#cPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); vCompare(); });
   const models = WS.models.filter(m => sel.includes(m.id) && m.holdings.length);
   $('#cRep').onclick = e => { if (models.length < 2) { e.preventDefault(); toast('Select at least two models to build a comparison report'); } };
-  if (!models.length) return;
+  if (!models.length) { cmpLive($('#cLive'), []); return; }
   // common window: run all tickers together so every model starts on the same day
   const all = [...new Set(models.flatMap(m => m.holdings.map(h => h.t)))];
   const al = await alignSeries(all, proxiesOf(models)); const i1 = al.dates.length - 1, i0 = periodStart(al.dates, perVal(per));

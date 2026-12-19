@@ -53,3 +53,30 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   const mo = monthlyOf(['2026-01-02', '2026-01-30', '2026-02-27'], [1, 1.1, 1.21]);
   ok(mo.length === 2 && near(mo[0].r, 0.1) && near(mo[1].r, 0.1), 'monthly returns');
 })();
+// ---- risk score, regression, tax switch, custom start ----
+(async () => {
+  await new Promise(r => setTimeout(r, 6000));
+  const { riskScore, olsMulti, taxSwitch, periodStart, weeklyOf } = vm.runInContext('({riskScore,olsMulti,taxSwitch,periodStart,weeklyOf})', ctx);
+  // regression recovers known coefficients
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+  const x1 = Array.from({ length: 400 }, rnd), x2 = Array.from({ length: 400 }, rnd), y = x1.map((v, i) => 0.002 + 1.2 * v - 0.4 * x2[i] + rnd() * 0.01);
+  const f = olsMulti(y, [x1, x2]);
+  ok(Math.abs(f.beta[0] - 1.2) < 0.01 && Math.abs(f.beta[1] + 0.4) < 0.01 && Math.abs(f.alpha - 0.002) < 0.001 && f.r2 > 0.99 && Math.abs(f.t[0]) > 100, `OLS recovers betas 1.2 / -0.4 (got ${f.beta.map(b => b.toFixed(4))}, R² ${f.r2.toFixed(4)})`);
+  // single regressor matches closed form slope = cov/var
+  const g = olsMulti(y, [x1]), mx = x1.reduce((a, b) => a + b, 0) / 400, my = y.reduce((a, b) => a + b, 0) / 400;
+  const slope = x1.reduce((a, v, i) => a + (v - mx) * (y[i] - my), 0) / x1.reduce((a, v) => a + (v - mx) ** 2, 0);
+  ok(near(g.beta[0], slope, 1e-9), 'one-factor OLS = cov/var');
+  // risk score: constant 1%/day alternating gives known vol
+  const val = [1]; const r = []; for (let i = 0; i < 252; i++) { const x = i % 2 ? 0.01 : -0.01; r.push(x); val.push(val[val.length - 1] * (1 + x)); }
+  const rs = riskScore({ r, val }); const vol = 0.01 * Math.sqrt(252 / 251 * 252) ;
+  ok(Math.abs(rs.vol - Math.sqrt(252) * Math.sqrt(252 * 0.0001 / 251)) < 1e-9 && rs.score === Math.round(1 + rs.vol / 0.3 * 98), `risk score from volatility (vol ${(rs.vol * 100).toFixed(2)}% → ${rs.score})`);
+  ok(near(rs.hi - rs.lo, 2 * 1.96 * Math.sqrt(0.0001 * 252 / 251) * Math.sqrt(126), 1e-9), '95% six-month range width = 2 × 1.96 × σ × √126');
+  // tax switch: sell 10% of $1M of a fund with basis 60% → $40k gain; losses net
+  const T = taxSwitch({ A: 50, B: 50 }, { A: 40, B: 50, C: 10 }, 1e6, { A: 60 }, 0.238);
+  ok(near(T.sold, 100000) && near(T.gains, 40000) && near(T.tax, 9520), `tax on switch: $${T.tax} on $${T.gains} gain`);
+  const T2 = taxSwitch({ A: 50, B: 50 }, { C: 100 }, 1e6, { A: 60, B: 150 }, 0.2);
+  ok(near(T2.gains, 200000) && near(T2.losses, -250000) && T2.net === 0 && T2.tax === 0, 'losses offset gains, floored at zero');
+  ok(periodStart(['2026-01-02', '2026-01-05', '2026-01-06'], 'from:2026-01-05') === 1 && periodStart(['2026-01-02', '2026-01-05', '2026-01-06'], 'from:2026-01-04') === 0, 'custom start anchors on the close on/before the date');
+  const w = weeklyOf(['2026-01-05', '2026-01-09', '2026-01-12', '2026-01-16'], [1, 1.1, 1.1, 1.21]);
+  ok(Object.keys(w).join() === '2026-01-09,2026-01-16' && near(w['2026-01-09'], 0.1) && near(w['2026-01-16'], 0.1), 'weekly returns keyed by Friday');
+})();

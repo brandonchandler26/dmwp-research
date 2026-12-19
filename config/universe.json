@@ -145,5 +145,17 @@
     "HG=F",
     "DX-Y.NYB",
     "BTC=F"
-  ]
+  ],
+  "factors": [
+    "IWD",
+    "IWF",
+    "MTUM",
+    "QUAL",
+    "USMV",
+    "IWN",
+    "IWO",
+    "VLUE",
+    "SIZE"
+  ],
+  "_factors_note": "Factor ETFs for the Compare models factor regression (value/growth, momentum, quality, low volatility, small value/growth)."
 }
