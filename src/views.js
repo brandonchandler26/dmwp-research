@@ -1149,6 +1149,16 @@ function reportPaginate(doc, PH = RPAGE_H) {
     img.style.cssText = `width:${o.offsetWidth}px;height:${o.offsetHeight}px;display:block;` + (cs.position === 'absolute' ? `position:absolute;left:${cs.left};top:${cs.top}` : '');
     c.replaceWith(img); });
   src.style.width = RPRINT_W + 'px'; doc.after(src);
+  // a table wider than the page (a comparison of many models, with a change column for each) prints with smaller type
+  // and tighter cells, and as a last resort scaled down, instead of losing its right-hand columns
+  src.querySelectorAll('table.t').forEach(t => {
+    const box = () => Math.min(RPRINT_W, (t.closest('.tbl-wrap') || t.parentElement || src).clientWidth || RPRINT_W);
+    if (t.scrollWidth <= box() + 1) return;
+    const cells = [...t.querySelectorAll('th,td')]; let fs = parseFloat(getComputedStyle(cells[0] || t).fontSize) || 10, n = 0;
+    cells.forEach(c => { c.style.paddingLeft = c.style.paddingRight = '3px'; });
+    while (t.scrollWidth > box() + 1 && fs > 6.5 && n++ < 16) { fs -= 0.5; cells.forEach(c => { c.style.fontSize = fs + 'px'; }); }
+    if (t.scrollWidth > box() + 1) t.style.zoom = String(Math.max(0.5, box() / t.scrollWidth));
+  });
   const mv = el => { const cs = getComputedStyle(el); return (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0); };
   const hOf = el => el.getBoundingClientRect().height + mv(el);
   const isHeadRow = r => r.cells.length && [...r.cells].every(c => c.tagName === 'TH');
