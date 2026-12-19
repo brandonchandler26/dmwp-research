@@ -40,7 +40,9 @@ function bsGamma(S, K, T, iv, r = 0.04) {
   const sT = iv * Math.sqrt(T), d1 = (Math.log(S / K) + (r + iv * iv / 2) * T) / sT;
   return nPdf(d1) / (S * sT);
 }
-const gexYears = (exp, now = Date.now()) => Math.max(1 / (365 * 24), (Date.parse(exp + 'T16:00:00-05:00') - now) / (365 * 864e5));
+/* 4:00 pm New York on the expiry date, in daylight time too (EDT is UTC-4, EST UTC-5) */
+const nyClose = exp => { const m = /GMT([+-]\d+)/.exec(new Date(exp + 'T16:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', timeZoneName: 'shortOffset' })); const h = m ? -(+m[1]) : 5; return Date.parse(exp + 'T16:00:00Z') + h * 36e5; };
+const gexYears = (exp, now = Date.now()) => Math.max(1 / (365 * 24), (nyClose(exp) - now) / (365 * 864e5));
 
 /* Pure: contracts [{k, type:'call'|'put', exp, oi, g, iv, vol}] + spot -> exposures */
 function gexCompute(C, S, now = Date.now()) {

@@ -3258,7 +3258,7 @@ async function exposures(holdings, depth = 0) {
     if (t.startsWith('@')) { const sub = modelByRef(t); if (sub && depth < 4) { merge(await exposures(sub.holdings, depth + 1), w); E.cov.push([t, 'model sleeve', w]); } continue; }
     if (t.startsWith('#')) { const ca = assetByRef(t), k = assetKind(ca && ca.kind); add(E.asset, k[2], w); add(E.region, (ca && ca.region) || 'United States', w); if (ca && isNum(+ca.er) && ca.er !== '' && ca.er !== undefined) { E.er += +ca.er * w; } E.erCov += w; if (ca && isNum(+ca.yld)) { E.yld += (+ca.yld || 0) * w; E.yldCov += w; } E.cov.push([t, 'custom asset', w]); continue; }
     const m = metaOf(t), tp = typeOf(t);
-    if (tp === 'EQUITY') { add(E.asset, 'Stocks', w); add(E.sector, normSector(m.sector), w); const st = styleOf(t); if (st) add(E.style, st.join(' '), w); add(E.region, 'United States', w); E.erCov += w; if (isNum(m.pe)) { E.pe += m.pe * w; E.peW += w; } E.cov.push([t, 'stock', w]); continue; }
+    if (tp === 'EQUITY') { add(E.asset, 'Stocks', w); add(E.sector, normSector(m.sector), w); const st = styleOf(t); if (st) add(E.style, st.join(' '), w); add(E.region, 'United States', w); E.erCov += w; if (isNum(m.pe) && m.pe > 0) { E.pe += w / m.pe; E.peW += w; }   /* earnings yield, like the funds below, so P/E = peW / pe is harmonic */ E.cov.push([t, 'stock', w]); continue; }
     if (isNum(m.erPct)) { E.er += m.erPct * w; E.erCov += w; }
     const y = m.yield ?? m.divYield; if (isNum(y)) { E.yld += (y > 1 ? y : y * 100) * w; E.yldCov += w; }
     const A = m.assets || {};
@@ -4005,7 +4005,7 @@ async function vOvernight() {
       const syms = o.fut.filter(f => f.fmp).map(f => f.fmp);
       const rows = syms.length ? await FMPX.get('batch-quote', { symbols: syms.join(',') }, 15e3) : null;
       const by = Object.fromEntries((rows || []).filter(r => r && r.symbol && isNum(r.price)).map(r => [r.symbol, r]));
-      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r) return f; live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
+      o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r || (!r.volume && r.dayHigh === r.dayLow && r.price === r.previousClose)) return f;   /* an expired continuous contract (no trades, flat) is not a live price */ live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
     }
     FUTL = o.fut;
     put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');
@@ -6735,6 +6735,8 @@ const usdB = v => isNum(v) ? (Math.abs(v) >= 1e5 ? '$' + fmt.big(v) : '$' + fmt.
 const segHTML = (id, items, cur) => `<div class="seg" id="${id}">${items.map(([k, l]) => `<button data-k="${esc(k)}" class="${k === cur ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function wireSeg(id, fn) { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.k); }); }
 const tbl = (head, rows, empty = 'Nothing to show.') => rows.length ? `<div class="tbl-wrap"><table class="t"><tr>${head.map((h, i) => `<th class="${i === 0 || /^\*/.test(h) ? 'l' : ''}">${h.replace(/^\*/, '')}</th>`).join('')}</tr>${rows.join('')}</table></div>` : `<p class="muted small">${empty}</p>`;
+/* CPI 12-month change: only months whose year-earlier index exists (no interpolation across a missing release) */
+function cpiYoY(d, v) { const m = new Map(d.map((x, i) => [x, v[i]])); const pts = d.map((x, i) => { const b = m.get(String(+x.slice(0, 4) - 1) + x.slice(4)); return isNum(b) && b > 0 ? [x, +((v[i] / b - 1) * 100).toFixed(3)] : null; }).filter(Boolean); return pts.length ? { d: pts.map(p => p[0]), v: pts.map(p => p[1]) } : null; }
 const tr = cells => `<tr>${cells.map((c, i) => `<td class="${i === 0 ? 'txt l' : typeof c === 'object' && c && c.l ? 'txt l' : ''}">${typeof c === 'object' && c ? c.h : c}</td>`).join('')}</tr>`;
 const L = h => ({ l: 1, h });                                                                  // left-aligned text cell
 function hbars(rows, fmtv = pctS) {
@@ -7218,11 +7220,10 @@ async function vEconomy() {
   if (!E) { $('#ecBody').innerHTML = '<div class="notice">Economic data appears after the next daily robot run with your FMP key.</div>'; return; }
   const S = { ...(E.series || {}) };
   // derived: CPI year over year
-  if (S.CPI && S.CPI.d.length > 13) {   // year-over-year; a missing month a year back (e.g. Oct 2025, no release during the shutdown) is interpolated from its neighbours
-    const d = S.CPI.d, v = S.CPI.v, t = d.map(x => Date.parse(x));
-    const at = ms => { let j = t.findIndex(x => x >= ms); if (j < 0) return null; if (t[j] === ms) return v[j]; if (j === 0 || ms - t[j - 1] > 75 * 864e5 || t[j] - ms > 75 * 864e5) return null; const f = (ms - t[j - 1]) / (t[j] - t[j - 1]); return v[j - 1] * Math.pow(v[j] / v[j - 1], f); };
-    const pts = d.map((x, i) => { const b = at(Date.parse(String(+x.slice(0, 4) - 1) + x.slice(4))); return isNum(b) ? [x, +((v[i] / b - 1) * 100).toFixed(3)] : null; }).filter(Boolean);
-    if (pts.length) S.CPIyoy = { d: pts.map(p => p[0]), v: pts.map(p => p[1]), label: 'CPI, year over year', unit: '%', grp: 'Inflation' }; }
+  if (S.CPI && S.CPI.d.length > 13) {   // year-over-year; a month whose year-earlier index was never published (Oct 2025, no collection during the shutdown) has no 12-month rate, as at BLS
+    S.CPIyoy = cpiYoY(S.CPI.d, S.CPI.v);
+    if (S.CPIyoy) Object.assign(S.CPIyoy, { label: 'CPI, year over year', unit: '%', grp: 'Inflation' }); }
+  if (S.inflationRate) S.inflationRate = { ...S.inflationRate, label: '10-year breakeven inflation (market-implied)' };
   const order = ['Growth', 'Jobs', 'Inflation', 'Rates', 'Consumer', 'Housing', 'Risk'];
   const fv = (v, u) => !isNum(v) ? '—' : u === '%' ? v.toFixed(2) + '%' : u === '$bn' ? '$' + fmt.big(v * 1e9) : u === '$m' ? '$' + fmt.big(v * 1e6) : u === 'thousands' ? fmt.big(v * 1e3) : u === '$' ? '$' + Math.round(v).toLocaleString() : Math.abs(v) >= 1e4 ? fmt.big(v) : v.toFixed(1);
   const card = (k, s) => { const n = s.v.length, last = s.v[n - 1], prev = s.v[n - 2]; const ch = s.unit === '%' ? last - prev : prev ? last / prev - 1 : null;
@@ -7528,7 +7529,8 @@ async function vSmart() {
       const list = ((MG && MG.managers) || []).filter(m => qok(m.label, m.name, m.cik, ...(m.holdings || []).slice(0, 20).map(h => h.t)));
       out.innerHTML = `${list.length ? `<p class="tiny muted">Tap a manager for its full 13F portfolio and what changed last quarter. Search also matches the tickers they hold. Updated ${MG ? esc(new Date(MG.at).toLocaleDateString()) : ''}.</p>` : '<p class="muted small">Manager profiles appear after the next daily robot run.</p>'}
         ${tbl(['*Manager', 'Quarter', 'Value', 'Positions', 'New', 'Added', 'Trimmed', 'Sold', 'Qtr perf.', '*Top holdings'], list.map((m, i) => { const p0 = (m.perf || [])[0] || {};
-          return `<tr class="click" data-mg="${i}">` + tr([`<b>${esc(m.label)}</b>`, dshort(m.q), usdB(m.total), m.n, `<span class="up">${m.counts.NEW}</span>`, m.counts.ADD, m.counts.TRIM, `<span class="down">${m.counts.SOLD}</span>`, `<span class="${cls(p0.perf)}">${pctS(p0.perf, 1)}</span>`, L(`<span class="small">${(m.holdings || []).slice(0, 5).map(h => esc(h.t || h.nm.slice(0, 10))).join(', ')}</span>`)]).slice(4); }))}
+          const qNew = list.reduce((a, x) => x.q > a ? x.q : a, '');
+          return `<tr class="click" data-mg="${i}">` + tr([`<b>${esc(m.label)}</b>`, m.q < qNew ? `${dshort(m.q)} <span class="tiny down" title="FMP has no newer 13F for this filer (CIK ${esc(m.cik)}); it may file under another CIK or have stopped filing">no newer filing on file</span>` : dshort(m.q), usdB(m.total), m.n, `<span class="up">${m.counts.NEW}</span>`, m.counts.ADD, m.counts.TRIM, `<span class="down">${m.counts.SOLD}</span>`, `<span class="${cls(p0.perf)}">${pctS(p0.perf, 1)}</span>`, L(`<span class="small">${(m.holdings || []).slice(0, 5).map(h => esc(h.t || h.nm.slice(0, 10))).join(', ')}</span>`)]).slice(4); }))}
         <div class="card" id="mgrBox" style="margin-top:12px;display:none"></div>`;
       $$('#smOut tr[data-mg]').forEach(r => r.onclick = () => { const b = $('#mgrBox'); b.style.display = ''; mgrDetail(list[+r.dataset.mg], b); b.scrollIntoView({ behavior: 'smooth' }); });
     } else {
@@ -9134,7 +9136,9 @@ function bsGamma(S, K, T, iv, r = 0.04) {
   const sT = iv * Math.sqrt(T), d1 = (Math.log(S / K) + (r + iv * iv / 2) * T) / sT;
   return nPdf(d1) / (S * sT);
 }
-const gexYears = (exp, now = Date.now()) => Math.max(1 / (365 * 24), (Date.parse(exp + 'T16:00:00-05:00') - now) / (365 * 864e5));
+/* 4:00 pm New York on the expiry date, in daylight time too (EDT is UTC-4, EST UTC-5) */
+const nyClose = exp => { const m = /GMT([+-]\d+)/.exec(new Date(exp + 'T16:00:00Z').toLocaleString('en-US', { timeZone: 'America/New_York', timeZoneName: 'shortOffset' })); const h = m ? -(+m[1]) : 5; return Date.parse(exp + 'T16:00:00Z') + h * 36e5; };
+const gexYears = (exp, now = Date.now()) => Math.max(1 / (365 * 24), (nyClose(exp) - now) / (365 * 864e5));
 
 /* Pure: contracts [{k, type:'call'|'put', exp, oi, g, iv, vol}] + spot -> exposures */
 function gexCompute(C, S, now = Date.now()) {
@@ -9478,8 +9482,8 @@ function mxPos(B) {
         `<b class="${c.idx3y >= 90 ? 'down' : c.idx3y <= 10 ? 'up' : ''}">${mxNum(c.idx3y, 0)}</b>`, c.comm.toLocaleString(), { l: 1, h: sparkSVG(c.s.net.slice(-78), 110, 22) }])), 'COT data appears after the next robot run.')}
       <p class="tiny muted">Speculators = large non-commercial traders (hedge funds, CTAs) in the CFTC's legacy report; positions as of Tuesday, released Friday. A 3-year percentile above 90 = crowded long (fuel for a flush); below 10 = crowded short (fuel for a squeeze).</p></div>
     <div class="card"><h2>ETF creations & redemptions <span class="tiny muted">money in/out from share-count changes</span></h2>
-      ${tbl(['*ETF', 'Assets', '1 day', '5 days', '20 days', 'Tracking since'], (F.rows || []).sort((a, b) => (b.aum || 0) - (a.aum || 0)).map(r => tr([`<a href="${openHref(r.t)}">${esc(r.t)}</a>`, mxUsd(r.aum), `<span class="${cls(r.f1)}">${mxUsd(r.f1)}</span>`, `<span class="${cls(r.f5)}">${mxUsd(r.f5)}</span>`, `<span class="${cls(r.f20)}">${mxUsd(r.f20)}</span>`, dshort(r.since)])))}
-      <p class="tiny muted">Flow = change in shares outstanding × NAV, recorded only on days FMP's share count moved. History builds from ${dshort(F.since)}; the 5- and 20-day columns fill in as days accumulate. Large outflows from SPY/QQQ while prices hold up = buyers elsewhere absorbing; heavy SGOV/BIL inflows = cash on the sidelines.</p></div>`;
+      ${tbl(['*ETF', 'Assets', '1 day', '5 days', '20 days', 'Tracking since'], (F.rows || []).sort((a, b) => (b.aum || 0) - (a.aum || 0)).map(r => tr([`<a href="${openHref(r.t)}">${esc(r.t)}</a>`, mxUsd(r.aum), ...(r.frozen ? [{ l: 1, h: `<span class="tiny muted">FMP's share count hasn't changed since ${dshort(r.frozen)}; flow unknown</span>` }, '', ''] : [1, 5, 20].map(k => `<span class="${cls(r['f' + k])}">${mxUsd(r['f' + k])}</span>${r['f' + k + 'From'] ? ` <span class="tiny muted">since ${dshort(r['f' + k + 'From'])}</span>` : ''}`)), dshort(r.since)])))}
+      <p class="tiny muted">Flow = change in shares outstanding × NAV, from FMP's share counts, which update irregularly and can run a day or more behind the fund company's own figure; "since" shows the date each figure is measured from, so a "1 day" move can cover several days. Weekend runs count as Friday. History builds from ${dshort(F.since)}; the 5- and 20-day columns fill in as days accumulate. Large outflows from SPY/QQQ while prices hold up = buyers elsewhere absorbing; heavy SGOV/BIL inflows = cash on the sidelines.</p></div>`;
   mxLev();
   if (marketOpen()) MXtimer = setInterval(mxLev, 30000);
 }
@@ -10184,7 +10188,8 @@ const JV_METRICS = [
 /* market-wide questions (no ticker needed) */
 const JV_MARKET = [
   [/treasury|yield curve|\b(2|5|10|30)[- ]?(year|yr|y)\b.*(yield|rate|treasury)|bond yields?|interest rates? on treasur/, { ep: 'treasury-rates', p: {}, fields: ['date', 'month3', 'year2', 'year5', 'year10', 'year30'], list: 10, label: 'Treasury yields (%)' }],
-  [/\bcpi\b|inflation/, { ep: 'economic-indicators', p: { name: 'inflationRate' }, fields: ['date', 'value'], list: 12, label: 'Inflation rate (%)' }],
+  [/breakeven|inflation expectation|expected inflation/, { ep: 'economic-indicators', p: { name: 'inflationRate' }, fields: ['date', 'value'], list: 12, label: '10-year breakeven inflation, market-implied (%)' }],
+  [/\bcpi\b|inflation/, { ep: 'economic-indicators', p: { name: 'CPI' }, fields: ['date', 'value'], list: 13, label: 'CPI index level (BLS; compare a month with the same month a year earlier for the inflation rate)' }],
   [/unemployment|jobless rate/, { ep: 'economic-indicators', p: { name: 'unemploymentRate' }, fields: ['date', 'value'], list: 12, label: 'Unemployment rate (%)' }],
   [/fed funds|federal funds|fed rate/, { ep: 'economic-indicators', p: { name: 'federalFunds' }, fields: ['date', 'value'], list: 12, label: 'Fed funds rate (%)' }],
   [/jobless claims|initial claims/, { ep: 'economic-indicators', p: { name: 'initialClaims' }, fields: ['date', 'value'], list: 12, label: 'Initial jobless claims' }],
@@ -12249,7 +12254,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "7ba24cf8af";
+const BUILD = "ed804b6e7f";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
