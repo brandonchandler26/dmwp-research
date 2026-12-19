@@ -90,6 +90,7 @@ WS.settings.gh = Object.assign({}, DEFAULT_WS.settings.gh, WS.settings.gh || {})
 WS.holdingsTrack = WS.holdingsTrack || [];
 WS.tomb = WS.tomb || {};
 WS.cmpSnaps = WS.cmpSnaps || [];
+WS.assets = WS.assets || [];   // custom assets (#CODE): valuation series for anything without a market feed
 /* ---------- Workspace safety: change stamps, tombstones, version history ----------
    Every model/watchlist carries u = last-edit time; deleted ids leave a tombstone, so two devices can be
    merged without losing either side's work (newest edit wins per item; nothing is silently dropped). */
@@ -98,7 +99,7 @@ const WSX = {
   sig(x) { const { u, ...rest } = x; return JSON.stringify(rest); },
   stamp() {
     const now = Date.now(), cur = {};
-    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
+    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || []), ...(WS.assets || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
     if (WSX.last) for (const id of Object.keys(WSX.last)) if (!(id in cur)) WS.tomb[id] = now;
     WSX.last = cur;
   },
@@ -111,12 +112,12 @@ const WSX = {
       const order = [...a, ...b].map(x => x.id).filter((id, i, arr) => arr.indexOf(id) === i);
       return order.map(id => m.get(id)).filter(x => !(tomb[x.id] > (x.u || 0)));
     };
-    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps]);
-    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []); WS.jeeves = pick(WS.jeeves || [], remote.jeeves || []); WS.cmpSnaps = pick(WS.cmpSnaps || [], remote.cmpSnaps || []);
+    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps, WS.assets]);
+    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []); WS.jeeves = pick(WS.jeeves || [], remote.jeeves || []); WS.cmpSnaps = pick(WS.cmpSnaps || [], remote.cmpSnaps || []); WS.assets = pick(WS.assets || [], remote.assets || []);
     WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
     const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
     WS.tomb = tomb; syncComposites(); WSX.last = null; WSX.stamp();
-    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps]);
+    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps, WS.assets]);
   },
   // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
   snap(label, force) {
@@ -126,7 +127,7 @@ const WSX = {
     while (h.length > 40 || (h.length > 5 && !LS.set('dmwp:wshist', h))) h.shift();
     LS.set('dmwp:wshist', h);
   },
-  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; if (data.jeeves) WS.jeeves = data.jeeves; if (data.cmpSnaps) WS.cmpSnaps = data.cmpSnaps; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
+  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; if (data.jeeves) WS.jeeves = data.jeeves; if (data.cmpSnaps) WS.cmpSnaps = data.cmpSnaps; if (data.assets) WS.assets = data.assets; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || []), ...(WS.assets || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
 };
 /* ---------- Composite models: e.g. 60/40 = 60% of the Equity model + 40% of the Fixed Income model, looked through to the funds.
    m.comp = [{ ref: <model id> | <ticker>, w: % }]; m.compBench !== false -> benchmark blended from the parts' benchmarks.
@@ -268,7 +269,7 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: type, client_payload: payload }) });
     if (!r.ok) throw new Error(GH.why(r.status));
   },
-  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], cmpSnaps: WS.cmpSnaps || [], tomb: WS.tomb }; },
+  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], cmpSnaps: WS.cmpSnaps || [], assets: WS.assets || [], tomb: WS.tomb }; },
   decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
   // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
@@ -362,6 +363,7 @@ async function prices(t) {
   t = t.toUpperCase();
   if (t === 'CASH') return null;
   if (t.startsWith('@')) return modelSeries(t);
+  if (t.startsWith('#')) return customSeries(t);
   if (t in D.cache) return D.cache[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.prices(t);
@@ -416,8 +418,8 @@ function byName(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 const modelsSorted = () => [...(WS.models || [])].sort((a, b) => byName(a.name, b.name));
-function nameOf(t) { if (t && t.startsWith('@')) { const m = modelByRef(t); return m ? 'Model: ' + m.name : 'Unknown model'; } const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
-function typeOf(t) { if (t.startsWith('@')) return 'MODEL'; const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
+function nameOf(t) { if (t && t.startsWith('#')) { const a = assetByRef(t); return a ? a.name : 'Unknown custom asset'; } if (t && t.startsWith('@')) { const m = modelByRef(t); return m ? 'Model: ' + m.name : 'Unknown model'; } const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
+function typeOf(t) { if (t.startsWith('@')) return 'MODEL'; if (t.startsWith('#')) return 'CUSTOM'; const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
 /* fill in name/type for tickers the robot's meta file doesn't cover yet (loaded on demand earlier, or brand new):
    1) the robot's on-demand file, 2) the screener snapshot (≈13k U.S. stocks, ETFs, funds), 3) a live profile lookup. Returns how many were filled. */
 const META_TRIED = new Set();
@@ -544,6 +546,7 @@ const Q = {
 
 async function holdingsOf(t) {
   t = t.toUpperCase();
+  if (t.startsWith('#') || t.startsWith('@')) return null;
   if (t in D.hold) return D.hold[t];
   let h = null;
   if (D.mode === 'demo') h = Demo.holdings(t);
@@ -647,7 +650,7 @@ function trackedFunds() {
    3) The app polls the job's status file through the GitHub API and redraws when ready. */
 const OD = {
   known: {}, jobs: {}, listeners: new Set(),
-  have(t) { return t === 'CASH' || t.startsWith('@') || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
+  have(t) { return t === 'CASH' || t.startsWith('@') || t.startsWith('#') || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
   async profile(t) {
     if (D.meta[t] && D.meta[t].name) return;
     if (FMPX.on()) { const p = await FMPX.profile(t); if (p) { D.meta[t] = Object.assign(p, D.meta[t] || {}); return; } }
@@ -1317,6 +1320,55 @@ function cheapMix(o) {
   }
   const obj = wv => { let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) q += wv[i] * Q[i][j] * wv[j]; return q - 2 * c.reduce((a, x, i) => a + x * wv[i], 0) + g.reduce((a, x, i) => a + x * wv[i], 0); };
   return { w: w.map(x => x < 1e-6 ? 0 : x), obj: obj(w) };
+}
+/* ---- custom assets (#CODE) ----
+   An asset with no market feed (a house, farmland, a business, a coin, an annuity, a private fund, a single bond…)
+   is a list of dated valuations plus optional yearly income. customSeriesFrom turns it into a daily total-return
+   series on market trading dates so models, back-tests and comparisons treat it like any ticker:
+   · between valuations the value moves geometrically (a constant daily rate); after the last one it stays flat
+   · income minus costs (% a year: rent, cash rent, interest, an annuity's credited rate; upkeep, storage) accrues daily, reinvested
+   · appraisal smoothing can be corrected (Geltner): period returns r* = (r − ρ·r₋₁) / (1 − ρ), ρ = lag-1
+     autocorrelation of the valuation-to-valuation returns (estimated when there are 8+ of them, or typed in). */
+const ASSET_KINDS = [['real', 'Real estate', 'Real estate'], ['land', 'Land / farmland', 'Real estate'], ['biz', 'Private business', 'Private equity'], ['pe', 'Private fund / alternative', 'Alternatives'], ['coll', 'Collectible', 'Collectibles'], ['metal', 'Precious metal (physical)', 'Precious metals'], ['annuity', 'Annuity', 'Annuities'], ['bond', 'Single bond / note', 'Bonds'], ['stock', 'Private or single stock', 'Stocks'], ['cash', 'Cash / CD', 'Cash'], ['other', 'Other', 'Other']];
+const assetKind = k => ASSET_KINDS.find(x => x[0] === k) || ASSET_KINDS[ASSET_KINDS.length - 1];
+function assetByRef(t) { const c = String(t || '').replace(/^#/, '').toUpperCase(); return (WS.assets || []).find(a => String(a.code || '').toUpperCase() === c) || null; }
+function assetRho(pts) {
+  const r = []; for (let i = 1; i < pts.length; i++) if (pts[i - 1][1] > 0) r.push(pts[i][1] / pts[i - 1][1] - 1);
+  if (r.length < 8) return null; const m = r.reduce((a, b) => a + b, 0) / r.length; let num = 0, den = 0;
+  for (let i = 0; i < r.length; i++) { den += (r[i] - m) ** 2; if (i) num += (r[i] - m) * (r[i - 1] - m); }
+  return den ? Math.max(0, Math.min(0.9, num / den)) : null;
+}
+function customSeriesFrom(a, tdates) {
+  let pts = (a.pts || []).filter(p => p && p[0] && isFinite(+p[1]) && +p[1] > 0).map(p => [String(p[0]).slice(0, 10), +p[1]]).sort((x, y) => x[0] < y[0] ? -1 : 1);
+  pts = pts.filter((p, i) => !i || p[0] !== pts[i - 1][0]);
+  if (!pts.length) return null;
+  let rho = null; if (a.desmooth) { rho = a.rho !== undefined && a.rho !== null && a.rho !== '' ? +a.rho : assetRho(pts); if (!isFinite(rho) || rho <= 0) rho = null; }
+  if (rho && pts.length > 2) {   // de-smooth period returns, keep the first value and the dates
+    const out = [pts[0]]; let prev = null;
+    for (let i = 1; i < pts.length; i++) { const r = pts[i][1] / pts[i - 1][1] - 1, rs = prev === null ? r : (r - rho * prev) / (1 - rho); prev = r; out.push([pts[i][0], out[i - 1][1] * Math.max(0.01, 1 + rs)]); }
+    pts = out;
+  }
+  const d0 = pts[0][0], dates = tdates.filter(d => d >= d0); if (!dates.length || dates[0] !== d0) dates.unshift(d0);
+  const yd = ((+a.yld || 0) - (+a.cost || 0)) / 100, dayMs = 864e5, t = d => Date.parse(d + 'T00:00:00Z');
+  const c = []; let j = 0;
+  for (const d of dates) {
+    while (j + 1 < pts.length && pts[j + 1][0] <= d) j++;
+    let v;
+    if (j + 1 < pts.length) { const [da, va] = pts[j], [db, vb] = pts[j + 1], f = (t(d) - t(da)) / (t(db) - t(da)); v = va * Math.pow(vb / va, f); }
+    else v = pts[pts.length - 1][1];
+    c.push(v);
+  }
+  // income: reinvested daily on calendar time
+  const ac = c.slice(); let acc = 1;
+  for (let i = 1; i < dates.length; i++) { acc *= Math.pow(1 + yd, (t(dates[i]) - t(dates[i - 1])) / dayMs / 365.25); ac[i] = c[i] * acc; }
+  return { d: dates, c, ac, rho };
+}
+async function customSeries(ref) {
+  const a = assetByRef(ref); if (!a) return null;
+  const spy = await prices('SPY'); const td = spy && spy.d ? spy.d : [];
+  const r = customSeriesFrom(a, td); if (!r) return null;
+  const k = 100 / r.ac[0], ac = r.ac.map(v => v * k);
+  return { t: ref.toUpperCase(), d: r.d, o: ac, h: ac, l: ac, c: r.c.map(v => v * k), ac, v: ac.map(() => 0), src: 'custom', rho: r.rho, _prep: true };
 }
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */

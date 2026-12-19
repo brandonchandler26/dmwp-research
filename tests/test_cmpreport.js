@@ -99,3 +99,22 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   const k1 = cheapMix({ ...base, lam: 0, K: 1 }); ok(k1.w.filter(x => x > 0).length === 1 && near(k1.w.reduce((a, b) => a + b, 0), 1), 'max funds = 1 leaves exactly one fund at 100%');
   const mw = cheapMix({ ...base, lam: 0.001, K: 4, minW: 0.3 }); ok(mw.w.every(x => x === 0 || x >= 0.3 - 1e-9), 'minimum position respected');
 })();
+// ---- custom assets ----
+(async () => {
+  await new Promise(r => setTimeout(r, 12000));
+  const { customSeriesFrom, assetRho } = vm.runInContext('({customSeriesFrom,assetRho})', ctx);
+  const td = ['2026-01-02', '2026-01-05', '2026-07-01', '2027-01-04', '2027-06-01'];
+  const a = { pts: [['2026-01-02', 100], ['2027-01-02', 121]] };
+  const s = customSeriesFrom(a, td);
+  ok(s.d[0] === '2026-01-02' && near(s.c[0], 100) && near(s.c[s.c.length - 1], 121), 'starts at the first valuation, flat after the last');
+  const f = (Date.parse('2026-07-01') - Date.parse('2026-01-02')) / (Date.parse('2027-01-02') - Date.parse('2026-01-02'));
+  ok(near(s.c[2], 100 * Math.pow(1.21, f), 1e-9), 'geometric path between valuations');
+  const inc = customSeriesFrom({ pts: [['2026-01-02', 100]], yld: 5 }, ['2026-01-02', '2027-01-02']);
+  ok(near(inc.c[1], 100) && near(inc.ac[1] / inc.ac[0], Math.pow(1.05, 365 / 365.25), 1e-9), '5% income reinvested over a year, value unchanged');
+  // Geltner: smoothed returns 10%, 10% with rho 0.5 → second period becomes (0.10 − 0.5·0.10)/0.5 = 10%; with 10%, 0%: (0 − 0.05)/0.5 = −10%
+  const g = customSeriesFrom({ pts: [['2020-01-01', 100], ['2021-01-01', 110], ['2022-01-01', 110]], desmooth: true, rho: 0.5 }, ['2020-01-01', '2021-01-01', '2022-01-01']);
+  ok(near(g.c[1], 110) && near(g.c[2], 99), `de-smoothing (value ${g.c[2].toFixed(2)})`);
+  let sd = 11; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 - 0.5; }; const pts = [['2000-01-01', 100]]; let v = 100, r = 0; for (let i = 1; i <= 60; i++) { r = 0.7 * r + 0.3 * (0.02 + rn() * 0.2); v *= 1 + r; pts.push([String(2000 + Math.floor(i / 4)) + '-' + String(1 + (i % 4) * 3).padStart(2, '0') + '-01', v]); }
+  const rho = assetRho(pts); ok(rho > 0.4 && rho < 0.9, `estimates positive autocorrelation from smoothed data (ρ ${rho.toFixed(2)})`);
+  ok(customSeriesFrom({ pts: [] }, td) === null, 'no valuations → no series');
+})();

@@ -453,6 +453,7 @@ body.rprint .report .tkbar{display:none!important}
     <a href="#/changes" data-v="changes"><span class="ic">⇅</span>Holdings changes</a>
     <a href="#/bonds" data-v="bonds"><span class="ic">◇</span>Bonds &amp; CDs</a>
     <a href="#/history" data-v="history"><span class="ic">⌛</span>Historical prices</a>
+    <a href="#/assets" data-v="assets"><span class="ic">◆</span>Custom assets</a>
     <a href="#/dod" data-v="dod"><span class="ic">⚖</span>Date-of-death valuation</a>
     <a href="#/alerts" data-v="alerts"><span class="ic">🔔</span>Alerts</a>
     <a href="#/methodology" data-v="methodology"><span class="ic">ⓘ</span>How numbers are calculated</a>
@@ -563,6 +564,7 @@ WS.settings.gh = Object.assign({}, DEFAULT_WS.settings.gh, WS.settings.gh || {})
 WS.holdingsTrack = WS.holdingsTrack || [];
 WS.tomb = WS.tomb || {};
 WS.cmpSnaps = WS.cmpSnaps || [];
+WS.assets = WS.assets || [];   // custom assets (#CODE): valuation series for anything without a market feed
 /* ---------- Workspace safety: change stamps, tombstones, version history ----------
    Every model/watchlist carries u = last-edit time; deleted ids leave a tombstone, so two devices can be
    merged without losing either side's work (newest edit wins per item; nothing is silently dropped). */
@@ -571,7 +573,7 @@ const WSX = {
   sig(x) { const { u, ...rest } = x; return JSON.stringify(rest); },
   stamp() {
     const now = Date.now(), cur = {};
-    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
+    for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || []), ...(WS.assets || [])]) { if (!x.id) x.id = uid(); const s = WSX.sig(x); cur[x.id] = s; if (WSX.last && WSX.last[x.id] !== s) x.u = now; if (!x.u) x.u = WSX.last ? now : 1; }
     if (WSX.last) for (const id of Object.keys(WSX.last)) if (!(id in cur)) WS.tomb[id] = now;
     WSX.last = cur;
   },
@@ -584,12 +586,12 @@ const WSX = {
       const order = [...a, ...b].map(x => x.id).filter((id, i, arr) => arr.indexOf(id) === i);
       return order.map(id => m.get(id)).filter(x => !(tomb[x.id] > (x.u || 0)));
     };
-    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps]);
-    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []); WS.jeeves = pick(WS.jeeves || [], remote.jeeves || []); WS.cmpSnaps = pick(WS.cmpSnaps || [], remote.cmpSnaps || []);
+    const before = JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps, WS.assets]);
+    WS.models = pick(WS.models, remote.models); WS.watchlists = pick(WS.watchlists, remote.watchlists); WS.wlViews = pick(WS.wlViews || [], remote.wlViews || []); WS.alerts = pick(WS.alerts || [], remote.alerts || []); WS.jeeves = pick(WS.jeeves || [], remote.jeeves || []); WS.cmpSnaps = pick(WS.cmpSnaps || [], remote.cmpSnaps || []); WS.assets = pick(WS.assets || [], remote.assets || []);
     WS.holdingsTrack = [...new Set([...(WS.holdingsTrack || []), ...(remote.holdingsTrack || [])])];
     const cut = Date.now() - 365 * 864e5; for (const k of Object.keys(tomb)) if (tomb[k] < cut) delete tomb[k];
     WS.tomb = tomb; syncComposites(); WSX.last = null; WSX.stamp();
-    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps]);
+    return before !== JSON.stringify([WS.models, WS.watchlists, WS.holdingsTrack, WS.wlViews, WS.alerts, WS.jeeves, WS.cmpSnaps, WS.assets]);
   },
   // rolling local history: last 40 versions, at most one every 5 minutes, plus one before any merge/restore
   snap(label, force) {
@@ -599,7 +601,7 @@ const WSX = {
     while (h.length > 40 || (h.length > 5 && !LS.set('dmwp:wshist', h))) h.shift();
     LS.set('dmwp:wshist', h);
   },
-  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; if (data.jeeves) WS.jeeves = data.jeeves; if (data.cmpSnaps) WS.cmpSnaps = data.cmpSnaps; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
+  restore(data) { WSX.snap('Before restore', true); WS.models = data.models || WS.models; WS.watchlists = data.watchlists || WS.watchlists; WS.holdingsTrack = data.holdingsTrack || WS.holdingsTrack; if (data.wlViews) WS.wlViews = data.wlViews; if (data.alerts) WS.alerts = data.alerts; if (data.jeeves) WS.jeeves = data.jeeves; if (data.cmpSnaps) WS.cmpSnaps = data.cmpSnaps; if (data.assets) WS.assets = data.assets; WSX.last = null; WSX.stamp(); for (const x of [...WS.models, ...WS.watchlists, ...(WS.wlViews || []), ...(WS.alerts || []), ...(WS.jeeves || []), ...(WS.cmpSnaps || []), ...(WS.assets || [])]) { x.u = Date.now(); delete WS.tomb[x.id]; } saveWS(); }
 };
 /* ---------- Composite models: e.g. 60/40 = 60% of the Equity model + 40% of the Fixed Income model, looked through to the funds.
    m.comp = [{ ref: <model id> | <ticker>, w: % }]; m.compBench !== false -> benchmark blended from the parts' benchmarks.
@@ -741,7 +743,7 @@ const GH = {
     const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${g.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, body: JSON.stringify({ event_type: type, client_payload: payload }) });
     if (!r.ok) throw new Error(GH.why(r.status));
   },
-  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], cmpSnaps: WS.cmpSnaps || [], tomb: WS.tomb }; },
+  payload() { return { v: 2, savedAt: new Date().toISOString(), models: WS.models, watchlists: WS.watchlists, holdingsTrack: WS.holdingsTrack, wlViews: WS.wlViews || [], alerts: WS.alerts || [], jeeves: WS.jeeves || [], cmpSnaps: WS.cmpSnaps || [], assets: WS.assets || [], tomb: WS.tomb }; },
   decode(f) { return JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); },
   // pull = MERGE (never overwrite): items edited on this device and not yet uploaded are kept
   async pull(silent) {
@@ -835,6 +837,7 @@ async function prices(t) {
   t = t.toUpperCase();
   if (t === 'CASH') return null;
   if (t.startsWith('@')) return modelSeries(t);
+  if (t.startsWith('#')) return customSeries(t);
   if (t in D.cache) return D.cache[t];
   let s = null;
   if (D.mode === 'demo') s = Demo.prices(t);
@@ -889,8 +892,8 @@ function byName(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 const modelsSorted = () => [...(WS.models || [])].sort((a, b) => byName(a.name, b.name));
-function nameOf(t) { if (t && t.startsWith('@')) { const m = modelByRef(t); return m ? 'Model: ' + m.name : 'Unknown model'; } const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
-function typeOf(t) { if (t.startsWith('@')) return 'MODEL'; const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
+function nameOf(t) { if (t && t.startsWith('#')) { const a = assetByRef(t); return a ? a.name : 'Unknown custom asset'; } if (t && t.startsWith('@')) { const m = modelByRef(t); return m ? 'Model: ' + m.name : 'Unknown model'; } const m = metaOf(t); return m.name || m.short || (t === 'CASH' ? 'Cash' : ''); }
+function typeOf(t) { if (t.startsWith('@')) return 'MODEL'; if (t.startsWith('#')) return 'CUSTOM'; const m = metaOf(t); if (t.startsWith('^')) return 'INDEX'; return m.type || (/^[A-Z]{4}X$/.test(t) ? 'MUTUALFUND' : 'ETF'); }
 /* fill in name/type for tickers the robot's meta file doesn't cover yet (loaded on demand earlier, or brand new):
    1) the robot's on-demand file, 2) the screener snapshot (≈13k U.S. stocks, ETFs, funds), 3) a live profile lookup. Returns how many were filled. */
 const META_TRIED = new Set();
@@ -1017,6 +1020,7 @@ const Q = {
 
 async function holdingsOf(t) {
   t = t.toUpperCase();
+  if (t.startsWith('#') || t.startsWith('@')) return null;
   if (t in D.hold) return D.hold[t];
   let h = null;
   if (D.mode === 'demo') h = Demo.holdings(t);
@@ -1120,7 +1124,7 @@ function trackedFunds() {
    3) The app polls the job's status file through the GitHub API and redraws when ready. */
 const OD = {
   known: {}, jobs: {}, listeners: new Set(),
-  have(t) { return t === 'CASH' || t.startsWith('@') || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
+  have(t) { return t === 'CASH' || t.startsWith('@') || t.startsWith('#') || D.mode !== 'live' || D.universe.has(t) || this.known[t]; },
   async profile(t) {
     if (D.meta[t] && D.meta[t].name) return;
     if (FMPX.on()) { const p = await FMPX.profile(t); if (p) { D.meta[t] = Object.assign(p, D.meta[t] || {}); return; } }
@@ -1790,6 +1794,55 @@ function cheapMix(o) {
   }
   const obj = wv => { let q = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) q += wv[i] * Q[i][j] * wv[j]; return q - 2 * c.reduce((a, x, i) => a + x * wv[i], 0) + g.reduce((a, x, i) => a + x * wv[i], 0); };
   return { w: w.map(x => x < 1e-6 ? 0 : x), obj: obj(w) };
+}
+/* ---- custom assets (#CODE) ----
+   An asset with no market feed (a house, farmland, a business, a coin, an annuity, a private fund, a single bond…)
+   is a list of dated valuations plus optional yearly income. customSeriesFrom turns it into a daily total-return
+   series on market trading dates so models, back-tests and comparisons treat it like any ticker:
+   · between valuations the value moves geometrically (a constant daily rate); after the last one it stays flat
+   · income minus costs (% a year: rent, cash rent, interest, an annuity's credited rate; upkeep, storage) accrues daily, reinvested
+   · appraisal smoothing can be corrected (Geltner): period returns r* = (r − ρ·r₋₁) / (1 − ρ), ρ = lag-1
+     autocorrelation of the valuation-to-valuation returns (estimated when there are 8+ of them, or typed in). */
+const ASSET_KINDS = [['real', 'Real estate', 'Real estate'], ['land', 'Land / farmland', 'Real estate'], ['biz', 'Private business', 'Private equity'], ['pe', 'Private fund / alternative', 'Alternatives'], ['coll', 'Collectible', 'Collectibles'], ['metal', 'Precious metal (physical)', 'Precious metals'], ['annuity', 'Annuity', 'Annuities'], ['bond', 'Single bond / note', 'Bonds'], ['stock', 'Private or single stock', 'Stocks'], ['cash', 'Cash / CD', 'Cash'], ['other', 'Other', 'Other']];
+const assetKind = k => ASSET_KINDS.find(x => x[0] === k) || ASSET_KINDS[ASSET_KINDS.length - 1];
+function assetByRef(t) { const c = String(t || '').replace(/^#/, '').toUpperCase(); return (WS.assets || []).find(a => String(a.code || '').toUpperCase() === c) || null; }
+function assetRho(pts) {
+  const r = []; for (let i = 1; i < pts.length; i++) if (pts[i - 1][1] > 0) r.push(pts[i][1] / pts[i - 1][1] - 1);
+  if (r.length < 8) return null; const m = r.reduce((a, b) => a + b, 0) / r.length; let num = 0, den = 0;
+  for (let i = 0; i < r.length; i++) { den += (r[i] - m) ** 2; if (i) num += (r[i] - m) * (r[i - 1] - m); }
+  return den ? Math.max(0, Math.min(0.9, num / den)) : null;
+}
+function customSeriesFrom(a, tdates) {
+  let pts = (a.pts || []).filter(p => p && p[0] && isFinite(+p[1]) && +p[1] > 0).map(p => [String(p[0]).slice(0, 10), +p[1]]).sort((x, y) => x[0] < y[0] ? -1 : 1);
+  pts = pts.filter((p, i) => !i || p[0] !== pts[i - 1][0]);
+  if (!pts.length) return null;
+  let rho = null; if (a.desmooth) { rho = a.rho !== undefined && a.rho !== null && a.rho !== '' ? +a.rho : assetRho(pts); if (!isFinite(rho) || rho <= 0) rho = null; }
+  if (rho && pts.length > 2) {   // de-smooth period returns, keep the first value and the dates
+    const out = [pts[0]]; let prev = null;
+    for (let i = 1; i < pts.length; i++) { const r = pts[i][1] / pts[i - 1][1] - 1, rs = prev === null ? r : (r - rho * prev) / (1 - rho); prev = r; out.push([pts[i][0], out[i - 1][1] * Math.max(0.01, 1 + rs)]); }
+    pts = out;
+  }
+  const d0 = pts[0][0], dates = tdates.filter(d => d >= d0); if (!dates.length || dates[0] !== d0) dates.unshift(d0);
+  const yd = ((+a.yld || 0) - (+a.cost || 0)) / 100, dayMs = 864e5, t = d => Date.parse(d + 'T00:00:00Z');
+  const c = []; let j = 0;
+  for (const d of dates) {
+    while (j + 1 < pts.length && pts[j + 1][0] <= d) j++;
+    let v;
+    if (j + 1 < pts.length) { const [da, va] = pts[j], [db, vb] = pts[j + 1], f = (t(d) - t(da)) / (t(db) - t(da)); v = va * Math.pow(vb / va, f); }
+    else v = pts[pts.length - 1][1];
+    c.push(v);
+  }
+  // income: reinvested daily on calendar time
+  const ac = c.slice(); let acc = 1;
+  for (let i = 1; i < dates.length; i++) { acc *= Math.pow(1 + yd, (t(dates[i]) - t(dates[i - 1])) / dayMs / 365.25); ac[i] = c[i] * acc; }
+  return { d: dates, c, ac, rho };
+}
+async function customSeries(ref) {
+  const a = assetByRef(ref); if (!a) return null;
+  const spy = await prices('SPY'); const td = spy && spy.d ? spy.d : [];
+  const r = customSeriesFrom(a, td); if (!r) return null;
+  const k = 100 / r.ac[0], ac = r.ac.map(v => v * k);
+  return { t: ref.toUpperCase(), d: r.d, o: ac, h: ac, l: ac, c: r.c.map(v => v * k), ac, v: ac.map(() => 0), src: 'custom', rho: r.rho, _prep: true };
 }
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
@@ -2542,6 +2595,7 @@ const FUNDISH = new Set(['ETF', 'MUTUALFUND', 'MONEYMARKET']);
 const chartOnly = t => /^[\^@]|=F$|=X$|-USD$/.test(t);
 function openRoute(t) {
   t = String(t || '').trim().toUpperCase(); const e = encodeURIComponent(t);
+  if (t.startsWith('#')) return '#/assets/' + encodeURIComponent(t.slice(1));
   if (chartOnly(t)) return '#/chart/' + e;
   const tp = D.meta[t] && D.meta[t].type;
   if (FUNDISH.has(tp)) return '#/funds/' + e;
@@ -3136,6 +3190,7 @@ async function exposures(holdings, depth = 0) {
     const w = (+h.w || 0) / tot, t = h.t; if (!w) continue;
     if (t === 'CASH') { add(E.asset, 'Cash', w); E.erCov += w; E.yldCov += 0; E.cov.push([t, 'cash', w]); continue; }
     if (t.startsWith('@')) { const sub = modelByRef(t); if (sub && depth < 4) { merge(await exposures(sub.holdings, depth + 1), w); E.cov.push([t, 'model sleeve', w]); } continue; }
+    if (t.startsWith('#')) { const ca = assetByRef(t), k = assetKind(ca && ca.kind); add(E.asset, k[2], w); add(E.region, (ca && ca.region) || 'United States', w); if (ca && isNum(+ca.er) && ca.er !== '' && ca.er !== undefined) { E.er += +ca.er * w; } E.erCov += w; if (ca && isNum(+ca.yld)) { E.yld += (+ca.yld || 0) * w; E.yldCov += w; } E.cov.push([t, 'custom asset', w]); continue; }
     const m = metaOf(t), tp = typeOf(t);
     if (tp === 'EQUITY') { add(E.asset, 'Stocks', w); add(E.sector, normSector(m.sector), w); const st = styleOf(t); if (st) add(E.style, st.join(' '), w); add(E.region, 'United States', w); E.erCov += w; if (isNum(m.pe)) { E.pe += m.pe * w; E.peW += w; } E.cov.push([t, 'stock', w]); continue; }
     if (isNum(m.erPct)) { E.er += m.erPct * w; E.erCov += w; }
@@ -3366,6 +3421,7 @@ async function holdingsMatrix(m, out) {
     for (const h of holdings) {
       const w = mult * (+h.w || 0) / tot, t = h.t; if (!w) continue;
       if (t.startsWith('@')) { const s = modelByRef(t); if (s && depth < 4) { cover.push([t, 'model sleeve', w]); await walk(s.holdings, w, t.slice(1), depth + 1); } continue; }
+      if (t.startsWith('#')) { agg[t] = agg[t] || { tk: t, nm: nameOf(t), d: 0, i: 0, by: {}, custom: true }; via ? (agg[t].i += w, agg[t].by[via] = (agg[t].by[via] || 0) + w) : agg[t].d += w; if (!via) cover.push([t, 'custom asset', w]); continue; }
       if (t === 'CASH') { agg.CASH = agg.CASH || { tk: 'CASH', nm: 'Cash', d: 0, i: 0, by: {} }; via ? agg.CASH.i += w : agg.CASH.d += w; continue; }
       if (typeOf(t) === 'EQUITY') { agg[t] = agg[t] || { tk: t, nm: nameOf(t), d: 0, i: 0, by: {} }; if (via) { agg[t].i += w; agg[t].by[via] = (agg[t].by[via] || 0) + w; } else agg[t].d += w; if (!via) cover.push([t, 'stock', w]); continue; }
       const fh = await holdingsOf(t); fundH[t] = fh;
@@ -3380,11 +3436,11 @@ async function holdingsMatrix(m, out) {
   const funds = Object.keys(fundH).filter(t => fundH[t]);
   const ov = (A, B) => { const a = Object.fromEntries(fundH[A].holdings.map(x => [x.tk || x.k, x.w])); return fundH[B].holdings.reduce((s, x) => s + Math.min(a[x.tk || x.k] || 0, x.w), 0); };
   const real = WS.models.some(x => x.id === m.id);
-  out.innerHTML = `${real ? `<div class="row" style="margin-bottom:8px"><button class="btn sm pri" data-topwl>⭐ Watchlist: stocks over 1%</button><a class="btn sm" href="#/models/topstocks/${m.id}">📈 Top stocks over time</a><a class="btn sm" href="#/models/cheaper/${m.id}">💲 Cheapest mix with less overlap</a></div>` : ''}<p class="small muted">${rows.length} underlying positions found · top 10 = <b class="num">${fmt.w(top10 * 100, 1)}</b> of the model.</p>
+  out.innerHTML = `${real ? `<div class="row" style="margin-bottom:8px"><button class="btn sm pri" data-topwl>⭐ Watchlist: top stocks (50% of stocks)</button><a class="btn sm" href="#/models/topstocks/${m.id}">📈 Top stocks over time</a><a class="btn sm" href="#/models/cheaper/${m.id}">💲 Cheapest mix with less overlap</a></div>` : ''}<p class="small muted">${rows.length} underlying positions found · top 10 = <b class="num">${fmt.w(top10 * 100, 1)}</b> of the model.</p>
     <div class="tbl-wrap"><table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Direct</th><th>Indirect</th><th>Total</th><th class="l">Held via</th></tr>${top.map((x, i) => `<tr><td class="muted">${i + 1}</td><td class="l">${x.tk ? tkLink(x.tk) : ''}<span class="nm">${esc(x.nm)}</span></td><td>${x.d ? fmt.w(x.d * 100) : ''}</td><td>${x.i ? fmt.w(x.i * 100) : ''}</td><td><b>${fmt.w(x.tot * 100)}</b></td><td class="txt small muted l" style="white-space:normal;min-width:160px">${Object.entries(x.by).sort((a, b) => b[1] - a[1]).map(([f, v]) => `${esc(f)} ${(v * 100).toFixed(2)}`).join(', ')}</td></tr>`).join('')}</table></div>
     <div class="grid g2" style="margin-top:14px"><div><h3>Data coverage</h3><table class="t small">${cover.map(([t, c, w]) => `<tr><td>${esc(t)}</td><td class="txt l">${esc(c)}</td><td>${fmt.w(w * 100, 1)}</td></tr>`).join('')}</table></div>
     ${funds.length > 1 ? `<div><h3>Fund overlap</h3><div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${funds.map(f => `<th>${esc(f)}</th>`).join('')}</tr>${funds.map(a => `<tr><td>${tkLink(a)}</td>${funds.map(b => { if (a === b) return '<td class="muted">—</td>'; const v = ov(a, b); return `<td><span class="heat" style="background:rgba(212,175,55,${Math.min(1, v / 80) * .7})">${v.toFixed(0)}%</span></td>`; }).join('')}</tr>`).join('')}</table></div><p class="tiny muted">Overlap = sum of the smaller weight of each stock held by both funds; a minimum where a fund reports top holdings only.</p></div>` : ''}</div>`;
-  const tb = out.querySelector('[data-topwl]'); if (tb) tb.onclick = async () => { const wl = await topStockButton(m, 1); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); };
+  const tb = out.querySelector('[data-topwl]'); if (tb) tb.onclick = async () => { const wl = await topStockButton(m, { mode: 'cum', v: 50 }); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); };
 }
 
 async function vCompare() {
@@ -5647,7 +5703,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
         ['Effective number of stocks', LT.map(effN), null, v => isNum(v) ? Math.round(v).toLocaleString('en-US') : '—', d => fmt.pp(d, 0), 0],
       ], true), 'Weighted from each fund\'s latest FMP data. Price/earnings is the weighted harmonic average (how index providers combine it). Effective number of stocks = 1 ÷ sum of squared look-through weights: how many equal-weighted names would give the same concentration.');
     },
-    top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); const btns = live ? `<div class="row" style="margin-bottom:8px;gap:6px">${runs.filter(r => WS.models.some(x => x.id === r.m.id)).map(r => `<button class="btn sm" data-topwl="${r.m.id}">⭐ Watchlist: ${esc(short(r.m.name, 26))} stocks over 1%</button><a class="btn sm" href="#/models/topstocks/${r.m.id}">📈 Over time</a><a class="btn sm" href="#/models/cheaper/${r.m.id}">💲 Cheapest mix</a>`).join('')}</div>` : ''; return sec('top', 'Look-through holdings', btns + holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
+    top: () => { const rows = HL.rows.slice().sort((a, b) => b.max - a.max).slice(0, cfg.topN); const btns = live ? `<div class="row" style="margin-bottom:8px;gap:6px">${runs.filter(r => WS.models.some(x => x.id === r.m.id)).map(r => `<button class="btn sm" data-topwl="${r.m.id}">⭐ Watchlist: ${esc(short(r.m.name, 26))} top stocks (50%)</button><a class="btn sm" href="#/models/topstocks/${r.m.id}">📈 Over time</a><a class="btn sm" href="#/models/cheaper/${r.m.id}">💲 Cheapest mix</a>`).join('')}</div>` : ''; return sec('top', 'Look-through holdings', btns + holdGrid(HL, ltNames, rows), `Top ${rows.length} underlying positions by largest weight in any model, from fund holdings files (some funds report top holdings only). Shows how much the stock-level exposure actually changes.`); },
     risk: () => sec('risk', 'Risk statistics', grid([['Volatility', K.map(k => k.vol), KB.vol, Pu, dP, -1], ['Downside deviation', K.map(k => k.dn), KB.dn, Pu, dP, -1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1], ['Worst month', K.map(k => k.worst), KB.worst, P, dP, 1], ['Best month', K.map(k => k.best), KB.best, P, dP, 1], ['Positive months', K.map(k => k.pos), KB.pos, Pu, dP, 1], ['Monthly VaR (95%)', K.map(k => k.var95), KB.var95, P, dP, 1], ['Correlation to benchmark', runs.map(r => r.sp.corr), 1, X, dX, 0]], true)),
     riskc: () => {
       const ok = RC.every(Boolean); if (!ok) return sec('riskc', 'Risk contribution', '<p class="small muted">Not enough daily history to estimate.</p>');
@@ -5745,7 +5801,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   mk(idp + 'G', { log: true, x: R.bb.dates, series: lines(runs.map(r => r.bt.val.map(v => v * init)), R.bb.val.map(v => v * init)), yfmt: usdK });
   mk(idp + 'DD', { x: R.bb.dates, series: lines(runs.map(r => drawdownSeries(r.bt.val).map(v => v * 100)), drawdownSeries(R.bb.val).map(v => v * 100)), yfmt: v => v.toFixed(0) + '%' });
   if (win) mk(idp + 'RR', { x: R.bb.dates.slice(win), series: lines(RR.map(a => a.map(v => v * 100)), RRB.map(v => v * 100)), yfmt: v => v.toFixed(0) + '%' });
-  if (live) doc.querySelectorAll('[data-topwl]').forEach(b => b.onclick = async () => { const m = WS.models.find(x => x.id === b.dataset.topwl); if (!m) return; const wl = await topStockButton(m, 1); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); });
+  if (live) doc.querySelectorAll('[data-topwl]').forEach(b => b.onclick = async () => { const m = WS.models.find(x => x.id === b.dataset.topwl); if (!m) return; const wl = await topStockButton(m, { mode: 'cum', v: 50 }); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); });
   if (live) {
     const saveTax = () => { LS.set('dmwp:cmptax', TX); opts.rebuild && opts.rebuild(); };
     doc.querySelectorAll('.cmptax').forEach(el => el.onchange = () => { const k = el.dataset.k; TX[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' && k === 'acct' ? el.value : +el.value; saveTax(); });
@@ -5861,49 +5917,62 @@ async function vCmpSnap(id) {
    holdings are assumed to move with the fund), times the fund's drifting weight in the model from the back-test.
    Fund holdings history is only on file since Nov 29, 2026, so this is "today's portfolio, looked at back in time". */
 const TOPS_FUNDKEY = lab => String(lab).split(' › ').pop();
-async function topStockRows(m, thr) {
-  const box = document.createElement('div'); await holdingsMatrix(m, box);
-  return (box._rows || []).filter(x => x.tk && x.tot * 100 >= thr - 1e-9);
+/* rule: { mode: 'cum', v: 50 } = the biggest stocks that together make up v% of the model's stock holdings (looked
+   through); { mode: 'min', v: 1 } = every stock at least v% of the model. A bare number means 'min' (older calls). */
+const topRule = r => typeof r === 'number' ? { mode: 'min', v: r } : Object.assign({ mode: 'cum', v: 50 }, r || {});
+const topRuleLabel = r => { r = topRule(r); return r.mode === 'cum' ? `top stocks = ${r.v}% of stocks` : `stocks over ${r.v}%`; };
+async function topStockRows(m, rule) {
+  const r = topRule(rule), box = document.createElement('div'); await holdingsMatrix(m, box);
+  const all = (box._rows || []).filter(x => x.tk && !x.custom && !String(x.tk).startsWith('#'));
+  if (r.mode === 'min') return all.filter(x => x.tot * 100 >= r.v - 1e-9);
+  const tot = all.reduce((a, x) => a + x.tot, 0), out = []; let cum = 0;
+  for (const x of all) { if (cum >= tot * r.v / 100 - 1e-12) break; out.push(x); cum += x.tot; }
+  out.cum = cum; out.tot = tot; return out;
 }
 /* create or refresh the watchlist for a model's big look-through stocks; returns the watchlist */
-function topStockWatchlist(m, rows, thr) {
-  const name = `${m.name} · stocks over ${thr}%`;
-  let wl = WS.watchlists.find(w => w.topOf === m.id && +w.topThr === +thr) || WS.watchlists.find(w => w.name === name);
+function topStockWatchlist(m, rows, rule) {
+  const r = topRule(rule), key = r.mode + ':' + r.v, name = `${m.name} · ${topRuleLabel(r)}`;
+  let wl = WS.watchlists.find(w => w.topOf === m.id && (w.topKey === key || (!w.topKey && r.mode === 'min' && +w.topThr === +r.v))) || WS.watchlists.find(w => w.name === name);
   const tickers = rows.map(x => x.tk), notes = Object.fromEntries(rows.map(x => [x.tk, `${fmt.w(x.tot * 100, 2)} of ${m.name} (look-through, ${new Date().toISOString().slice(0, 10)})`]));
   if (wl) { wl.tickers = tickers; wl.notes = Object.assign(wl.notes || {}, notes); wl.name = name; }
-  else { wl = { id: uid(), name, tickers, view: 'v_over', notes, topOf: m.id, topThr: thr }; WS.watchlists.push(wl); }
+  else { wl = { id: uid(), name, tickers, view: 'v_over', notes, topOf: m.id, topKey: key }; WS.watchlists.push(wl); }
+  wl.topKey = key;
   saveWS(); return wl;
 }
-async function topStockButton(m, thr = 1) {
-  const rows = await topStockRows(m, thr);
-  if (!rows.length) return toast(`No single stock is ${thr}% or more of ${m.name}`);
-  const wl = topStockWatchlist(m, rows, thr);
-  toast(`Watchlist "${wl.name}": ${rows.length} stocks`); LS.set('dmwp:wl', wl.id);
+async function topStockButton(m, rule = { mode: 'cum', v: 50 }) {
+  const r = topRule(rule), rows = await topStockRows(m, r);
+  if (!rows.length) return toast(r.mode === 'min' ? `No single stock is ${r.v}% or more of ${m.name}` : `No stock holdings found for ${m.name}`);
+  const wl = topStockWatchlist(m, rows, r);
+  toast(`Watchlist "${wl.name}": ${rows.length} stocks${r.mode === 'cum' ? ` (${fmt.w(rows.cum * 100, 1)} of the model)` : ''}`); LS.set('dmwp:wl', wl.id);
   return wl;
 }
 async function vTopStocks(id) {
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
-  const st = Object.assign({ thr: 1, per: '5Y', show: 10 }, LS.get('dmwp:tops', {}));
+  const st = Object.assign({ thr: 1, cum: 50, mode: 'cum', per: '5Y', show: 10 }, LS.get('dmwp:tops', {}));
+  const rule = () => st.mode === 'cum' ? { mode: 'cum', v: st.cum } : { mode: 'min', v: st.thr };
   const save = () => LS.set('dmwp:tops', st);
   main().innerHTML = `<a class="small muted" href="#/models/${id}">← ${esc(m.name)}</a><h1 style="margin:4px 0 8px">Top stock exposure</h1>
     <div class="card"><div class="row" style="align-items:flex-end">
-      <label class="small muted">Stocks at least<br><input class="in" id="tsThr" type="number" min="0.1" max="20" step="0.1" value="${st.thr}" style="width:70px"> % of the model</label>
+      <label class="small muted">Which stocks<br><select class="in" id="tsMode"><option value="cum" ${st.mode === 'cum' ? 'selected' : ''}>Biggest stocks adding up to</option><option value="min" ${st.mode === 'min' ? 'selected' : ''}>Every stock at least</option></select></label>
+      <label class="small muted"><span id="tsLbl">${st.mode === 'cum' ? '% of the stocks' : '% of the model'}</span><br><input class="in" id="tsThr" type="number" min="0.1" max="100" step="0.1" value="${st.mode === 'cum' ? st.cum : st.thr}" style="width:70px"></label>
       <div class="seg" id="tsPer">${['1Y', '3Y', '5Y', '10Y'].map(l => `<button class="${l === st.per ? 'on' : ''}">${l}</button>`).join('')}</div>
       <button class="btn pri" id="tsWl">⭐ Make / update watchlist</button><a class="btn" id="tsOpenWl" href="#/watch" style="display:none">Open watchlist</a></div>
     <p class="tiny muted" style="margin:6px 0 0">Stocks held directly or through the model's funds and sleeves. The watchlist keeps the same name and is refreshed each time you tap the button.</p></div>
     <div id="tsOut"><p class="muted" style="padding:12px">Looking through the funds…</p></div>`;
-  const wlNow = () => WS.watchlists.find(w => w.topOf === m.id && +w.topThr === +st.thr);
+  const wlNow = () => { const r = rule(); return WS.watchlists.find(w => w.topOf === m.id && w.topKey === r.mode + ':' + r.v); };
   const showOpen = () => { const w = wlNow(); const a = $('#tsOpenWl'); if (!a) return; a.style.display = w ? '' : 'none'; if (w) a.onclick = () => LS.set('dmwp:wl', w.id); };
   showOpen();
-  $('#tsThr').onchange = e => { st.thr = Math.max(0.1, Math.min(20, +e.target.value || 1)); e.target.value = st.thr; save(); showOpen(); go(); };
+  $('#tsThr').onchange = e => { if (st.mode === 'cum') { st.cum = Math.max(1, Math.min(100, +e.target.value || 50)); e.target.value = st.cum; } else { st.thr = Math.max(0.1, Math.min(20, +e.target.value || 1)); e.target.value = st.thr; } save(); showOpen(); go(); };
+  $('#tsMode').onchange = e => { st.mode = e.target.value; $('#tsThr').value = st.mode === 'cum' ? st.cum : st.thr; $('#tsLbl').textContent = st.mode === 'cum' ? '% of the stocks' : '% of the model'; save(); showOpen(); go(); };
   $$('#tsPer button').forEach(b => b.onclick = () => { st.per = b.textContent; save(); $$('#tsPer button').forEach(x => x.classList.toggle('on', x === b)); go(); });
-  $('#tsWl').onclick = async () => { await topStockButton(m, st.thr); showOpen(); };
+  $('#tsWl').onclick = async () => { await topStockButton(m, rule()); showOpen(); };
   let seq = 0;
   const go = async () => {
     const my = ++seq, out = $('#tsOut'); out.innerHTML = '<p class="muted" style="padding:12px">Looking through the funds…</p>';
     const need = allTickersDeep(m).filter(pending); if (need.length) return loadPanel(out, need, go);
-    const rows = await topStockRows(m, st.thr); if (my !== seq) return;
-    if (!rows.length) { out.innerHTML = `<div class="card"><p class="muted">No single stock is ${st.thr}% or more of ${esc(m.name)}.</p></div>`; return; }
+    const rows = await topStockRows(m, rule()); if (my !== seq) return;
+    if (!rows.length) { out.innerHTML = `<div class="card"><p class="muted">${st.mode === 'min' ? `No single stock is ${st.thr}% or more of ${esc(m.name)}.` : 'No stock holdings found.'}</p></div>`; return; }
+    const minW = Math.min(...rows.map(x => x.tot)) * 100;
     const r = await runModel(m, perVal(st.per)); if (my !== seq) return;
     if (r.error) { out.innerHTML = `<div class="card"><p class="muted">${esc(r.error)}</p></div>`; return; }
     const D0 = r.bt.dates[0], DT = r.bt.dates[r.bt.dates.length - 1], dates = r.bt.dates, n = dates.length;
@@ -5942,17 +6011,17 @@ async function vTopStocks(id) {
     }
     const ok = rows.filter(x => W[x.tk]);
     const sumW = dates.map((_, i) => ok.reduce((a, x) => a + (W[x.tk][i] || 0), 0));
-    const bigNow = ok.filter(x => (W[x.tk][n - 1] || 0) * 100 >= st.thr), first = i => ok.filter(x => (W[x.tk][i] || 0) * 100 >= st.thr).length;
+    const cut = st.mode === 'cum' ? minW : st.thr, first = i => ok.filter(x => (W[x.tk][i] || 0) * 100 >= cut - 1e-9).length, lbl = st.mode === 'cum' ? `Top stocks (${st.cum}% of stocks)` : `Stocks over ${st.thr}%`;
     const cap = v => !isNum(v) ? '—' : v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : '$' + (v / 1e6).toFixed(0) + 'M';
     const firstVal = a => { if (!a) return null; for (const v of a) if (isNum(v) && v) return v; return null; };
     const tbl = ok.map(x => { const w = W[x.tk], mc = MCa[x.tk], px = onDates(PX[x.tk].d, PX[x.tk].c); return { x, w0: w.find(v => v > 0) ?? null, wT: w[n - 1], mc0: firstVal(mc), mcT: mc ? mc[n - 1] : null, pr: firstVal(px) ? px[n - 1] / firstVal(px) - 1 : null, est: MC[x.tk] && MC[x.tk].src === 'est' }; }).sort((a, b) => b.x.tot - a.x.tot);
     const pal = MC_PAL.concat(['#5C8A2E', '#8E44AD', '#16A085', '#D35400', '#2C3E50', '#C0392B', '#7F8C8D', '#27AE60']);
-    out.innerHTML = `<div class="kv card"><div>Stocks over ${st.thr}% today<b>${rows.length}</b></div><div>Their combined share<b>${fmt.w(rows.reduce((a, x) => a + x.tot, 0) * 100, 1)}</b></div><div>Combined share on ${esc(D0)}<b>${fmt.w(sumW.find(v => v > 0) * 100 || 0, 1)}</b></div><div>Over ${st.thr}% back then<b>${first(dates.findIndex((_, i) => sumW[i] > 0))} of these</b></div></div>
+    out.innerHTML = `<div class="kv card"><div>${esc(lbl)} today<b>${rows.length}</b></div>${st.mode === 'cum' ? `<div>Smallest of them<b>${fmt.w(minW, 2)}</b></div>` : ''}<div>Their combined share<b>${fmt.w(rows.reduce((a, x) => a + x.tot, 0) * 100, 1)}</b></div><div>Combined share on ${esc(D0)}<b>${fmt.w(sumW.find(v => v > 0) * 100 || 0, 1)}</b></div><div>At or above ${fmt.w(cut, 2)} back then<b>${first(dates.findIndex((_, i) => sumW[i] > 0))} of these</b></div></div>
       <div class="card"><h2>Share of the portfolio over time</h2><div id="tsLegW"></div><div id="tsW" style="height:320px"></div>
         <p class="tiny muted">Today's fund holdings rolled back with each stock's price relative to its fund, times each fund's drifting weight in the model (back-test, ${esc(st.per)}). Shows how much of the concentration came from these stocks outrunning their funds. Actual daily fund holdings are on file only since Nov 29, 2026.</p></div>
       <div class="card"><h2>Market cap over time</h2><div id="tsLegM"></div><div id="tsM" style="height:320px"></div>
         <p class="tiny muted">${live ? 'FMP historical market capitalization' : 'Estimated as price × today\'s share count (add the FMP key in Settings for FMP\'s actual market-cap history, which reflects buybacks and new shares)'}${tbl.some(t => t.est) && live ? '; marked ≈ where FMP had no history and the estimate is used' : ''}. Log scale.</p></div>
-      <div class="card"><h2>Stocks over ${st.thr}%</h2><div class="tbl-wrap"><table class="t"><tr><th class="l">Stock</th><th>Share now</th><th>Share on ${esc(D0)}</th><th>Change</th><th>Market cap now</th><th>Market cap then</th><th>Market cap change</th><th>Price return</th><th class="l">Held via</th></tr>
+      <div class="card"><h2>${esc(lbl)}</h2><div class="tbl-wrap"><table class="t"><tr><th class="l">Stock</th><th>Share now</th><th>Share on ${esc(D0)}</th><th>Change</th><th>Market cap now</th><th>Market cap then</th><th>Market cap change</th><th>Price return</th><th class="l">Held via</th></tr>
         ${tbl.map(t => `<tr><td class="txt l">${tkLink(t.x.tk)}<span class="nm">${esc((t.x.nm || '').slice(0, 30))}</span></td><td><b>${fmt.w(t.x.tot * 100, 2)}</b></td><td>${isNum(t.w0) ? fmt.w(t.w0 * 100, 2) : '—'}</td><td class="${cls(isNum(t.w0) ? t.wT - t.w0 : null)}">${isNum(t.w0) ? fmt.pp((t.wT - t.w0) * 100, 2) : '—'}</td><td>${t.est ? '≈' : ''}${cap(t.mcT)}</td><td>${t.est ? '≈' : ''}${cap(t.mc0)}</td><td class="${cls(t.mc0 ? t.mcT / t.mc0 - 1 : null)}">${t.mc0 ? fmt.pct(t.mcT / t.mc0 - 1, 0) : '—'}</td><td class="${cls(t.pr)}">${fmt.pct(t.pr, 0)}</td><td class="txt l small">${esc([...new Set(Object.keys(t.x.by || {}).map(TOPS_FUNDKEY))].join(', ') + (t.x.d ? (Object.keys(t.x.by || {}).length ? ', direct' : 'direct') : ''))}</td></tr>`).join('')}
         ${miss.length ? `<tr><td class="txt l muted" colspan="9">No price history yet for ${esc(miss.join(', '))}${live ? '' : ' — add the FMP key in Settings, or make the watchlist so the data robot starts tracking them tonight'}.</td></tr>` : ''}</table></div>
         <p class="tiny muted">"Share now" is today's look-through weight at the model's weights; the chart's last point can differ slightly because it uses the back-test's drifted fund weights.</p></div>`;
@@ -6119,6 +6188,135 @@ async function vCheaper(id) {
     let left = 200 - fl.reduce((a, r) => a + r.f, 0); fl.sort((a, b) => (b.v - b.f) - (a.v - a.f)).forEach(r => { if (left > 0) { r.f++; left--; } });
     return fl.filter(r => r.f > 0).map(r => ({ t: C_T[r.i], w: r.f / 200 })).sort((a, b) => b.w - a.w);
   }
+}
+
+/* ---------- Custom assets (#/assets, #/assets/<CODE>) ----------
+   Anything without a market feed — a house, farmland, a business, coins, a collectible, an annuity, a private fund,
+   a single bond — kept as dated valuations (+ optional income and cost). It is used in models as #CODE, exactly like a
+   ticker: back-tests, Compare models, reports and exposures all pick it up (engine: customSeriesFrom in core.js).
+   Synced across devices with the rest of the workspace (WS.assets). Feeds (Zillow, USDA, FRED…) attach later through
+   `a.feed`; for now values come from typing, pasting from Excel or a CSV file. */
+const ASSET_TEMPLATES = [
+  ['House (owner-occupied)', { kind: 'real', yld: 0, cost: 0, desmooth: false, proxy: '', notes: 'Appraisals, assessor values or a Zillow estimate. Add one value per date.' }],
+  ['Rental property', { kind: 'real', yld: 5, cost: 1.5, desmooth: true, proxy: 'VNQ', notes: 'Income = net rent ÷ value. Cost = upkeep/management not already netted out.' }],
+  ['Farmland', { kind: 'land', yld: 3, cost: 0, desmooth: true, proxy: '', notes: 'Income = cash rent ÷ land value (USDA land values by state are a good yardstick).' }],
+  ['Private business', { kind: 'biz', yld: 0, cost: 0, desmooth: true, proxy: 'IWM', notes: 'Valuations from appraisals or a multiple of earnings; income = owner distributions ÷ value.' }],
+  ['Private fund / alternative', { kind: 'pe', yld: 0, cost: 0, desmooth: true, proxy: '', notes: 'Quarterly NAVs from statements. Fees are usually already in the NAV.' }],
+  ['Gold / silver coins', { kind: 'metal', yld: 0, cost: 0, desmooth: false, proxy: 'GLD', notes: 'Dealer bid or a price-guide value. Track premium over melt in the notes.' }],
+  ['Collectible', { kind: 'coll', yld: 0, cost: 0.5, desmooth: true, proxy: '', notes: 'Auction comps or price-guide values; cost = insurance/storage.' }],
+  ['Fixed annuity (MYGA)', { kind: 'annuity', yld: 5, cost: 0, desmooth: false, proxy: '', notes: 'One valuation (the premium) and the credited rate as income. Surrender charges are not modeled.' }],
+  ['Single bond / CD', { kind: 'bond', yld: 4.5, cost: 0, desmooth: false, proxy: '', notes: 'Purchase price as the first value, coupon/price as income; add market values if you have them.' }],
+];
+function assetParseDate(s) {
+  s = String(s || '').trim().replace(/^"|"$/g, ''); let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))) { let y = +m[3]; if (y < 100) y += y > (new Date().getFullYear() % 100) + 1 ? 1900 : 2000; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+  if ((m = s.match(/^(\d{4})-(\d{1,2})$/))) { const last = new Date(Date.UTC(+m[1], +m[2], 0)).getUTCDate(); return `${m[1]}-${m[2].padStart(2, '0')}-${last}`; }
+  if ((m = s.match(/^(\d{4})$/))) return `${m[1]}-12-31`;
+  if ((m = s.match(/^Q([1-4])\s*(\d{4})$/i)) || (m = s.match(/^(\d{4})\s*Q([1-4])$/i))) { const q = /^Q/i.test(s) ? +m[1] : +m[2], y = /^Q/i.test(s) ? m[2] : m[1]; const mo = q * 3, last = new Date(Date.UTC(+y, mo, 0)).getUTCDate(); return `${y}-${String(mo).padStart(2, '0')}-${last}`; }
+  const t = Date.parse(s); return isNaN(t) ? null : new Date(t).toISOString().slice(0, 10);
+}
+function assetParseRows(text) {
+  const out = [], bad = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    // tab (Excel) or semicolon first; for commas, the date is before the first comma and the value may itself contain thousands commas
+    let dS, vS, note = '';
+    if (line.includes('\t') || line.includes(';')) { const c = line.split(line.includes('\t') ? '\t' : ';').map(x => x.trim()); dS = c[0]; vS = c[1] || ''; note = c.slice(2).join(' '); }
+    else { const i = line.indexOf(','); dS = i < 0 ? line : line.slice(0, i); const rest = i < 0 ? '' : line.slice(i + 1); const mm = rest.match(/^\s*"?\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*"?\s*(?:,(.*))?$/); if (mm) { vS = mm[1] + (mm[2] || ''); note = (mm[3] || '').trim(); } else vS = rest; }
+    const d = assetParseDate(dS), v = +String(vS).replace(/[$,\s"]/g, '');
+    if (d && isFinite(v) && v > 0) out.push([d, v, note.replace(/^"|"$/g, '')]); else if (!/date|value/i.test(line)) bad.push(line.slice(0, 40));
+  });
+  return { rows: out, bad };
+}
+function assetCodeFrom(name) { return (String(name || 'ASSET').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 10) || 'ASSET'); }
+function assetUniqueCode(c, self) { let code = c, i = 2; while ((WS.assets || []).some(a => a !== self && String(a.code).toUpperCase() === code)) code = c.slice(0, 9) + i++; return code; }
+function assetStats(a, s) {
+  // s = customSeriesFrom result (daily) or null; valuation-based stats from the points
+  const p = (a.pts || []).slice().sort((x, y) => x[0] < y[0] ? -1 : 1);
+  if (!p.length) return null;
+  const yrs = (Date.parse(p[p.length - 1][0]) - Date.parse(p[0][0])) / 864e5 / 365.25;
+  const pr = p[p.length - 1][1] / p[0][1] - 1, cagr = yrs > 0.25 ? Math.pow(1 + pr, 1 / yrs) - 1 : null;
+  const tr = s ? s.ac[s.ac.length - 1] / s.ac[0] - 1 : null, tcagr = s && yrs > 0.25 ? Math.pow(1 + tr, 1 / Math.max(yrs, (Date.parse(s.d[s.d.length - 1]) - Date.parse(s.d[0])) / 864e5 / 365.25)) - 1 : null;
+  const rets = []; for (let i = 1; i < p.length; i++) rets.push({ r: p[i][1] / p[i - 1][1] - 1, dt: (Date.parse(p[i][0]) - Date.parse(p[i - 1][0])) / 864e5 / 365.25 });
+  let vol = null; if (rets.length >= 3) { const avgDt = rets.reduce((x, y) => x + y.dt, 0) / rets.length, m = rets.reduce((x, y) => x + y.r, 0) / rets.length; vol = Math.sqrt(rets.reduce((x, y) => x + (y.r - m) ** 2, 0) / (rets.length - 1) / Math.max(avgDt, 1 / 365)); }
+  return { first: p[0], last: p[p.length - 1], n: p.length, yrs, pr, cagr, tr, tcagr, vol, rho: assetRho(p) };
+}
+async function vAssets(arg) {
+  WS.assets = WS.assets || [];
+  if (arg) return vAssetEdit(decodeURIComponent(arg));
+  const spy = await prices('SPY'), td = spy && spy.d ? spy.d : [];
+  const rows = WS.assets.map(a => { const s = customSeriesFrom(a, td); return { a, s, st: assetStats(a, s), used: WS.models.filter(m => m.holdings.some(h => String(h.t).toUpperCase() === '#' + String(a.code).toUpperCase())).map(m => m.name) }; });
+  main().innerHTML = `<div class="row between"><h1>Custom assets</h1><div class="row"><button class="btn pri" id="caNew">+ New custom asset</button></div></div>
+    <div class="card"><p class="small" style="margin:0">For anything without a market price feed: real estate, land, a business, private funds, coins, collectibles, annuities, single bonds. Enter dated values (type, paste from Excel, or upload a CSV); income and costs are optional. Put <b>#CODE</b> in any model's holdings and it is back-tested, compared and reported like a fund. Synced to your other devices.</p>
+      <div class="row" style="margin-top:8px;gap:6px"><span class="small muted">Start from:</span>${ASSET_TEMPLATES.map(([l], i) => `<button class="btn sm" data-tpl="${i}">${esc(l)}</button>`).join('')}</div></div>
+    <div class="card">${rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Code</th><th class="l">Name</th><th class="l">Type</th><th>Latest value</th><th class="l">As of</th><th>Values</th><th>Growth / yr</th><th>Income</th><th>Total / yr</th><th class="l">Used in</th></tr>
+      ${rows.map(({ a, st, used }) => `<tr><td class="txt l"><a href="#/assets/${encodeURIComponent(a.code)}"><b>#${esc(a.code)}</b></a></td><td class="txt l">${esc(a.name)}</td><td class="txt l small">${esc(assetKind(a.kind)[1])}</td><td>${st ? '$' + Math.round(st.last[1]).toLocaleString('en-US') : '—'}</td><td class="txt l">${st ? esc(st.last[0]) : '—'}</td><td>${st ? st.n : 0}</td><td class="${cls(st && st.cagr)}">${st && isNum(st.cagr) ? fmt.pct(st.cagr, 1) : '—'}</td><td>${+a.yld ? (+a.yld).toFixed(2) + '%' : '—'}</td><td class="${cls(st && st.tcagr)}">${st && isNum(st.tcagr) ? fmt.pct(st.tcagr, 1) : '—'}</td><td class="txt l small">${esc(used.join(', ') || '—')}</td></tr>`).join('')}</table></div>` : '<p class="muted small" style="margin:0">No custom assets yet. Pick a starting point above.</p>'}</div>`;
+  const make = async (tpl, label) => {
+    const name = await ask('Name for the asset', label || 'New asset'); if (!name) return;
+    const a = Object.assign({ id: uid(), name, code: assetUniqueCode(assetCodeFrom(name)), kind: 'other', yld: 0, cost: 0, desmooth: false, rho: '', proxy: '', region: 'United States', pts: [], notes: '' }, JSON.parse(JSON.stringify(tpl || {})));
+    a.name = name; WS.assets.push(a); saveWS(); nav('#/assets/' + encodeURIComponent(a.code));
+  };
+  $('#caNew').onclick = () => make(null);
+  $$('[data-tpl]').forEach(b => b.onclick = () => { const [l, t] = ASSET_TEMPLATES[+b.dataset.tpl]; make(t, l); });
+}
+async function vAssetEdit(code) {
+  const a = assetByRef(code); if (!a) { toast('No custom asset #' + code); return nav('#/assets'); }
+  a.pts = a.pts || [];
+  const save = () => { a.pts.sort((x, y) => x[0] < y[0] ? -1 : 1); saveWS(); };
+  const used = () => WS.models.filter(m => m.holdings.some(h => String(h.t).toUpperCase() === '#' + String(a.code).toUpperCase()));
+  main().innerHTML = `<a class="small muted" href="#/assets">← Custom assets</a>
+    <div class="row between" style="align-items:flex-end"><h1 style="margin:4px 0">${esc(a.name)} <span class="muted" style="font-weight:400">#${esc(a.code)}</span></h1><div class="row"><button class="btn sm" id="caAdd">Add to a model</button><button class="btn sm" id="caDel">Delete</button></div></div>
+    <div class="card"><div class="grid g3">
+      <label class="small muted">Name<br><input class="in ca" data-k="name" value="${esc(a.name)}" style="width:100%"></label>
+      <label class="small muted">Code (used in models as #CODE)<br><input class="in" id="caCode" value="${esc(a.code)}" style="width:100%;text-transform:uppercase"></label>
+      <label class="small muted">Type<br><select class="in ca" data-k="kind" style="width:100%">${ASSET_KINDS.map(([k, l]) => `<option value="${k}" ${a.kind === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+      <label class="small muted">Income, % a year (rent, interest, credited rate)<br><input class="in ca" data-k="yld" type="number" step="0.01" value="${+a.yld || 0}" style="width:100%"></label>
+      <label class="small muted">Costs, % a year (upkeep, insurance, storage, fees)<br><input class="in ca" data-k="cost" type="number" step="0.01" value="${+a.cost || 0}" style="width:100%"></label>
+      <label class="small muted">Region<br><input class="in ca" data-k="region" value="${esc(a.region || 'United States')}" style="width:100%"></label>
+      <label class="small muted">Stand-in before the first value (optional ticker)<br><input class="in ca" data-k="proxy" value="${esc(a.proxy || '')}" placeholder="e.g. VNQ" style="width:100%;text-transform:uppercase"></label>
+      <label class="small" style="align-self:end"><input type="checkbox" class="ca" data-k="desmooth" ${a.desmooth ? 'checked' : ''}> Correct appraisal smoothing</label>
+      <label class="small muted">Smoothing ρ (blank = estimate)<br><input class="in ca" data-k="rho" type="number" step="0.05" min="0" max="0.9" value="${a.rho ?? ''}" style="width:100%"></label></div>
+      <label class="small muted" style="display:block;margin-top:8px">Notes<textarea class="in ca" data-k="notes" rows="2" style="width:100%">${esc(a.notes || '')}</textarea></label></div>
+    <div class="card"><h2>Value over time</h2><div id="caStats"></div><div id="caChart" style="height:280px"></div></div>
+    <div class="card"><div class="row between"><h2 style="margin:0">Valuations</h2><div class="row"><button class="btn sm" id="caRow">+ Add value</button><label class="btn sm" style="cursor:pointer">⤒ CSV / text file<input type="file" id="caFile" accept=".csv,.txt,.tsv" style="display:none"></label></div></div>
+      <div id="caTbl" style="margin-top:8px"></div>
+      <details style="margin-top:8px"><summary class="small">Paste from Excel or a statement</summary><textarea class="in" id="caPaste" rows="5" placeholder="One per line: date, value[, note]&#10;2024-06-30, 650000&#10;12/31/2025	712,500	Appraisal&#10;Q3 2026, 730000" style="width:100%;font-family:var(--mono)"></textarea><div class="row" style="margin-top:6px"><button class="btn sm pri" id="caPasteGo">Add these</button><label class="small"><input type="checkbox" id="caReplace"> Replace all existing values</label></div></details>
+      <p class="tiny muted" style="margin:8px 0 0">Dates: 2026-06-30, 6/30/2026, 2026-06 (month end), 2026 (year end) or Q2 2026. Values can be the whole asset or one unit — only the changes matter for returns.</p></div>
+    <div class="card"><h2>How it's used</h2><p class="small" style="margin:0">Between valuations the value moves at a steady rate; after the last one it stays flat until you add another. Income minus costs is added every day (reinvested), so the model sees a total return. ${a.desmooth ? '' : 'Appraisal-based values (real estate, land, private funds, businesses) look smoother than the real thing; turn on "Correct appraisal smoothing" for a more honest volatility.'} The stand-in ticker fills history before the first value in model back-tests (set it on the model's holding row as its proxy). Used in: <b id="caUsed">${esc(used().map(m => m.name).join(', ') || 'no models yet')}</b>.</p></div>`;
+  const redraw = async () => {
+    const spy = await prices('SPY'), td = spy && spy.d ? spy.d : [];
+    const s = customSeriesFrom(a, td), st = assetStats(a, s);
+    $('#caStats').innerHTML = st ? `<div class="kv"><div>Latest value<b>$${Math.round(st.last[1]).toLocaleString('en-US')}</b></div><div>As of<b>${esc(st.last[0])}</b></div><div>Valuations<b>${st.n} over ${st.yrs.toFixed(1)} yrs</b></div><div>Growth / yr<b class="${cls(st.cagr)}">${isNum(st.cagr) ? fmt.pct(st.cagr, 2) : '—'}</b></div><div>Total return / yr (income − costs added)<b class="${cls(st.tcagr)}">${isNum(st.tcagr) ? fmt.pct(st.tcagr, 2) : '—'}</b></div><div>Volatility (from valuations)<b>${isNum(st.vol) ? fmt.pct(st.vol, 1, false) : 'needs 4+ values'}</b></div><div>Smoothing ρ estimate<b>${isNum(st.rho) ? st.rho.toFixed(2) : 'needs 9+ values'}</b></div>${s && s.rho ? `<div>De-smoothed with ρ<b>${s.rho.toFixed(2)}</b></div>` : ''}</div>` : '<p class="muted small">Add a value to start.</p>';
+    if (s && s.d.length > 1) new Chart($('#caChart')).set({ bg: '#FFFFFF', x: s.d, series: [{ name: 'Value', y: s.c, type: 'line', color: '#00205B' }, ...((+a.yld || +a.cost) ? [{ name: 'Total return (value × income − costs)', y: s.ac.map(v => v / s.ac[0] * s.c[0]), type: 'line', color: '#D4AF37', dash: [5, 4] }] : [])], yfmt: v => '$' + fmt.big(v) });
+    else $('#caChart').innerHTML = '<p class="muted small">The chart appears once there is a value (and market dates after it).</p>';
+    $('#caTbl').innerHTML = `<div class="tbl-wrap"><table class="t"><tr><th class="l">Date</th><th>Value</th><th>Change</th><th class="l">Note</th><th></th></tr>${a.pts.map((p, i) => `<tr><td class="txt l"><input class="in caD" data-i="${i}" type="date" value="${esc(p[0])}"></td><td><input class="in caV" data-i="${i}" type="number" step="any" value="${p[1]}" style="width:130px;text-align:right"></td><td class="${cls(i ? p[1] / a.pts[i - 1][1] - 1 : null)}">${i ? fmt.pct(p[1] / a.pts[i - 1][1] - 1, 1) : ''}</td><td class="txt l"><input class="in caN" data-i="${i}" value="${esc(p[2] || '')}" style="width:100%"></td><td><button class="btn sm" data-x="${i}">✕</button></td></tr>`).join('') || '<tr><td class="txt l muted" colspan="5">No values yet.</td></tr>'}</table></div>`;
+    $$('.caD').forEach(el => el.onchange = () => { a.pts[+el.dataset.i][0] = el.value; save(); redraw(); });
+    $$('.caV').forEach(el => el.onchange = () => { const v = +el.value; if (v > 0) { a.pts[+el.dataset.i][1] = v; save(); redraw(); } });
+    $$('.caN').forEach(el => el.onchange = () => { a.pts[+el.dataset.i][2] = el.value; save(); });
+    $$('#caTbl [data-x]').forEach(b => b.onclick = () => { a.pts.splice(+b.dataset.x, 1); save(); redraw(); });
+  };
+  $$('.ca').forEach(el => el.onchange = () => { const k = el.dataset.k; a[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : +el.value) : k === 'proxy' ? el.value.trim().toUpperCase() : el.value; save(); if (k === 'name') $('h1').firstChild.textContent = a.name + ' '; redraw(); });
+  $('#caCode').onchange = async e => {
+    const nc = assetUniqueCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 12) || a.code, a); if (nc === a.code) { e.target.value = a.code; return; }
+    const old = '#' + a.code.toUpperCase(), ms = used();
+    if (ms.length && !(await sure(`Rename #${a.code} to #${nc}? ${ms.length} model(s) will be updated.`))) { e.target.value = a.code; return; }
+    ms.forEach(m => m.holdings.forEach(h => { if (String(h.t).toUpperCase() === old) h.t = '#' + nc; }));
+    a.code = nc; save(); location.replace(location.pathname + location.search + '#/assets/' + encodeURIComponent(nc));
+  };
+  $('#caRow').onclick = () => { const last = a.pts[a.pts.length - 1]; a.pts.push([new Date().toISOString().slice(0, 10), last ? last[1] : 100000, '']); save(); redraw(); };
+  const addRows = (text, replace) => { const { rows, bad } = assetParseRows(text); if (!rows.length) return toast('No dated values found' + (bad.length ? ' — check: ' + bad.slice(0, 2).join(' | ') : '')); if (replace) a.pts = []; const m = new Map(a.pts.map(p => [p[0], p])); rows.forEach(r => m.set(r[0], r)); a.pts = [...m.values()]; save(); redraw(); toast(`${rows.length} value${rows.length > 1 ? 's' : ''} added${bad.length ? ` · ${bad.length} line(s) skipped` : ''}`); };
+  $('#caPasteGo').onclick = () => addRows($('#caPaste').value, $('#caReplace').checked);
+  $('#caFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; addRows(await f.text(), false); e.target.value = ''; };
+  $('#caDel').onclick = async () => { const ms = used(); if (!(await sure(ms.length ? `Delete #${a.code}? It is used in ${ms.map(m => m.name).join(', ')} — those holdings will have no price data.` : `Delete #${a.code}?`))) return; WS.assets = WS.assets.filter(x => x !== a); saveWS(); nav('#/assets'); };
+  $('#caAdd').onclick = async () => {
+    const ms = modelsSorted(); if (!ms.length) return toast('Make a model first');
+    const i = await choose('Add #' + a.code + ' to which model?', ms.map(m => m.name)); if (i === null || i === undefined) return;
+    const m = ms[+i], w = await ask('Weight in that model (%)', '5'); if (!w || !(+w > 0)) return;
+    const before = JSON.parse(JSON.stringify(m)); m.holdings.push({ t: '#' + a.code, w: +w, ...(a.proxy ? { proxy: a.proxy } : {}) }); logModelChange(m, before, 'Added from Custom assets');
+    saveWS(); $('#caUsed').textContent = used().map(x => x.name).join(', '); toast(`Added to ${m.name} at ${+w}% — the model now totals ${m.holdings.reduce((s, h) => s + (+h.w || 0), 0).toFixed(1)}%; adjust its other weights in the model editor`);
+  };
+  redraw();
 }
 
 /* ===== Historical prices · Prices on dates · Date-of-death valuation ===== */
@@ -11539,8 +11737,9 @@ const FIND = [
   ['Risk score & 95% six-month range', 'Models › Compare › Side by side', '#/models/compare', 'risk number score range expected loss six month', {}],
   ['Factor exposures & factor scenarios (compare models)', 'Models › Compare › Side by side', '#/models/compare', 'factor regression beta size value momentum quality low volatility scenario shock', {}],
   ['Saved comparisons (snapshots)', 'Models › Compare › Saved comparisons', '#/models/compare', 'saved snapshot archive history since saved decision', {}],
-  ['Watchlist of a model\'s stocks over 1% · top stocks over time', 'Models › model › Holdings', '#/models', 'watchlist stocks over 1% look through biggest positions market cap over time concentration share of portfolio', {}],
+  ['Watchlist of a model\'s top stocks (50% of its stocks, or over 1%) · top stocks over time', 'Models › model › Holdings', '#/models', 'watchlist stocks over 1% look through biggest positions market cap over time concentration share of portfolio', {}],
   ['Cheapest mix with less overlap (lower expense ratio, same stocks)', 'Models › model › Holdings', '#/models', 'cheapest expense ratio fee reduce overlap replicate index cheaper fiduciary optimizer', {}],
+  ['Custom assets: real estate, land, business, private funds, coins, collectibles, annuities, single bonds', 'Custom assets', '#/assets', 'custom asset house home rental property farmland land business private equity fund alternative coin gold silver collectible annuity myga bond cd appraisal valuation manual', {}],
   ['Model comparison report (holdings differences)', 'Models › Compare', '#/report/compare', 'click report compare models side by side holdings differences added removed overlap turnover print pdf', {}],
   ['Model version history (rate my past decisions)', 'Models › Version History', '#/models', 'version history versions past changes decisions what if never changed old allocation scorecard batting average rate', { ls: { 'dmwp:mtab': 'Version History' } }],
   ['Efficient frontier optimizer', 'Models › Efficient Frontier', '#/models', 'efficient frontier optimizer max sharpe min volatility mean variance', { ls: { 'dmwp:mtab': 'Efficient Frontier' } }],
@@ -11661,7 +11860,7 @@ if (typeof document !== 'undefined' && document.documentElement && typeof Mutati
 }
 
 /* ===== BC Research — boot + router ===== */
-const VIEWS = { open: vOpen, dod: vDOD, overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
+const VIEWS = { open: vOpen, dod: vDOD, overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, assets: vAssets, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
 const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];
 function editionNav() {
@@ -11771,7 +11970,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "eeb51e0c2a";
+const BUILD = "b803ae6055";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

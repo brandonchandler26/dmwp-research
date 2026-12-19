@@ -11,6 +11,7 @@ const FUNDISH = new Set(['ETF', 'MUTUALFUND', 'MONEYMARKET']);
 const chartOnly = t => /^[\^@]|=F$|=X$|-USD$/.test(t);
 function openRoute(t) {
   t = String(t || '').trim().toUpperCase(); const e = encodeURIComponent(t);
+  if (t.startsWith('#')) return '#/assets/' + encodeURIComponent(t.slice(1));
   if (chartOnly(t)) return '#/chart/' + e;
   const tp = D.meta[t] && D.meta[t].type;
   if (FUNDISH.has(tp)) return '#/funds/' + e;
@@ -605,6 +606,7 @@ async function exposures(holdings, depth = 0) {
     const w = (+h.w || 0) / tot, t = h.t; if (!w) continue;
     if (t === 'CASH') { add(E.asset, 'Cash', w); E.erCov += w; E.yldCov += 0; E.cov.push([t, 'cash', w]); continue; }
     if (t.startsWith('@')) { const sub = modelByRef(t); if (sub && depth < 4) { merge(await exposures(sub.holdings, depth + 1), w); E.cov.push([t, 'model sleeve', w]); } continue; }
+    if (t.startsWith('#')) { const ca = assetByRef(t), k = assetKind(ca && ca.kind); add(E.asset, k[2], w); add(E.region, (ca && ca.region) || 'United States', w); if (ca && isNum(+ca.er) && ca.er !== '' && ca.er !== undefined) { E.er += +ca.er * w; } E.erCov += w; if (ca && isNum(+ca.yld)) { E.yld += (+ca.yld || 0) * w; E.yldCov += w; } E.cov.push([t, 'custom asset', w]); continue; }
     const m = metaOf(t), tp = typeOf(t);
     if (tp === 'EQUITY') { add(E.asset, 'Stocks', w); add(E.sector, normSector(m.sector), w); const st = styleOf(t); if (st) add(E.style, st.join(' '), w); add(E.region, 'United States', w); E.erCov += w; if (isNum(m.pe)) { E.pe += m.pe * w; E.peW += w; } E.cov.push([t, 'stock', w]); continue; }
     if (isNum(m.erPct)) { E.er += m.erPct * w; E.erCov += w; }
@@ -835,6 +837,7 @@ async function holdingsMatrix(m, out) {
     for (const h of holdings) {
       const w = mult * (+h.w || 0) / tot, t = h.t; if (!w) continue;
       if (t.startsWith('@')) { const s = modelByRef(t); if (s && depth < 4) { cover.push([t, 'model sleeve', w]); await walk(s.holdings, w, t.slice(1), depth + 1); } continue; }
+      if (t.startsWith('#')) { agg[t] = agg[t] || { tk: t, nm: nameOf(t), d: 0, i: 0, by: {}, custom: true }; via ? (agg[t].i += w, agg[t].by[via] = (agg[t].by[via] || 0) + w) : agg[t].d += w; if (!via) cover.push([t, 'custom asset', w]); continue; }
       if (t === 'CASH') { agg.CASH = agg.CASH || { tk: 'CASH', nm: 'Cash', d: 0, i: 0, by: {} }; via ? agg.CASH.i += w : agg.CASH.d += w; continue; }
       if (typeOf(t) === 'EQUITY') { agg[t] = agg[t] || { tk: t, nm: nameOf(t), d: 0, i: 0, by: {} }; if (via) { agg[t].i += w; agg[t].by[via] = (agg[t].by[via] || 0) + w; } else agg[t].d += w; if (!via) cover.push([t, 'stock', w]); continue; }
       const fh = await holdingsOf(t); fundH[t] = fh;
@@ -849,11 +852,11 @@ async function holdingsMatrix(m, out) {
   const funds = Object.keys(fundH).filter(t => fundH[t]);
   const ov = (A, B) => { const a = Object.fromEntries(fundH[A].holdings.map(x => [x.tk || x.k, x.w])); return fundH[B].holdings.reduce((s, x) => s + Math.min(a[x.tk || x.k] || 0, x.w), 0); };
   const real = WS.models.some(x => x.id === m.id);
-  out.innerHTML = `${real ? `<div class="row" style="margin-bottom:8px"><button class="btn sm pri" data-topwl>⭐ Watchlist: stocks over 1%</button><a class="btn sm" href="#/models/topstocks/${m.id}">📈 Top stocks over time</a><a class="btn sm" href="#/models/cheaper/${m.id}">💲 Cheapest mix with less overlap</a></div>` : ''}<p class="small muted">${rows.length} underlying positions found · top 10 = <b class="num">${fmt.w(top10 * 100, 1)}</b> of the model.</p>
+  out.innerHTML = `${real ? `<div class="row" style="margin-bottom:8px"><button class="btn sm pri" data-topwl>⭐ Watchlist: top stocks (50% of stocks)</button><a class="btn sm" href="#/models/topstocks/${m.id}">📈 Top stocks over time</a><a class="btn sm" href="#/models/cheaper/${m.id}">💲 Cheapest mix with less overlap</a></div>` : ''}<p class="small muted">${rows.length} underlying positions found · top 10 = <b class="num">${fmt.w(top10 * 100, 1)}</b> of the model.</p>
     <div class="tbl-wrap"><table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Direct</th><th>Indirect</th><th>Total</th><th class="l">Held via</th></tr>${top.map((x, i) => `<tr><td class="muted">${i + 1}</td><td class="l">${x.tk ? tkLink(x.tk) : ''}<span class="nm">${esc(x.nm)}</span></td><td>${x.d ? fmt.w(x.d * 100) : ''}</td><td>${x.i ? fmt.w(x.i * 100) : ''}</td><td><b>${fmt.w(x.tot * 100)}</b></td><td class="txt small muted l" style="white-space:normal;min-width:160px">${Object.entries(x.by).sort((a, b) => b[1] - a[1]).map(([f, v]) => `${esc(f)} ${(v * 100).toFixed(2)}`).join(', ')}</td></tr>`).join('')}</table></div>
     <div class="grid g2" style="margin-top:14px"><div><h3>Data coverage</h3><table class="t small">${cover.map(([t, c, w]) => `<tr><td>${esc(t)}</td><td class="txt l">${esc(c)}</td><td>${fmt.w(w * 100, 1)}</td></tr>`).join('')}</table></div>
     ${funds.length > 1 ? `<div><h3>Fund overlap</h3><div class="tbl-wrap"><table class="t"><tr><th class="l"></th>${funds.map(f => `<th>${esc(f)}</th>`).join('')}</tr>${funds.map(a => `<tr><td>${tkLink(a)}</td>${funds.map(b => { if (a === b) return '<td class="muted">—</td>'; const v = ov(a, b); return `<td><span class="heat" style="background:rgba(212,175,55,${Math.min(1, v / 80) * .7})">${v.toFixed(0)}%</span></td>`; }).join('')}</tr>`).join('')}</table></div><p class="tiny muted">Overlap = sum of the smaller weight of each stock held by both funds; a minimum where a fund reports top holdings only.</p></div>` : ''}</div>`;
-  const tb = out.querySelector('[data-topwl]'); if (tb) tb.onclick = async () => { const wl = await topStockButton(m, 1); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); };
+  const tb = out.querySelector('[data-topwl]'); if (tb) tb.onclick = async () => { const wl = await topStockButton(m, { mode: 'cum', v: 50 }); if (wl && await sure(`Open the watchlist "${wl.name}" now?`)) nav('#/watch'); };
 }
 
 async function vCompare() {

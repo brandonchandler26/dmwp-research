@@ -6,49 +6,62 @@
    holdings are assumed to move with the fund), times the fund's drifting weight in the model from the back-test.
    Fund holdings history is only on file since Nov 29, 2026, so this is "today's portfolio, looked at back in time". */
 const TOPS_FUNDKEY = lab => String(lab).split(' › ').pop();
-async function topStockRows(m, thr) {
-  const box = document.createElement('div'); await holdingsMatrix(m, box);
-  return (box._rows || []).filter(x => x.tk && x.tot * 100 >= thr - 1e-9);
+/* rule: { mode: 'cum', v: 50 } = the biggest stocks that together make up v% of the model's stock holdings (looked
+   through); { mode: 'min', v: 1 } = every stock at least v% of the model. A bare number means 'min' (older calls). */
+const topRule = r => typeof r === 'number' ? { mode: 'min', v: r } : Object.assign({ mode: 'cum', v: 50 }, r || {});
+const topRuleLabel = r => { r = topRule(r); return r.mode === 'cum' ? `top stocks = ${r.v}% of stocks` : `stocks over ${r.v}%`; };
+async function topStockRows(m, rule) {
+  const r = topRule(rule), box = document.createElement('div'); await holdingsMatrix(m, box);
+  const all = (box._rows || []).filter(x => x.tk && !x.custom && !String(x.tk).startsWith('#'));
+  if (r.mode === 'min') return all.filter(x => x.tot * 100 >= r.v - 1e-9);
+  const tot = all.reduce((a, x) => a + x.tot, 0), out = []; let cum = 0;
+  for (const x of all) { if (cum >= tot * r.v / 100 - 1e-12) break; out.push(x); cum += x.tot; }
+  out.cum = cum; out.tot = tot; return out;
 }
 /* create or refresh the watchlist for a model's big look-through stocks; returns the watchlist */
-function topStockWatchlist(m, rows, thr) {
-  const name = `${m.name} · stocks over ${thr}%`;
-  let wl = WS.watchlists.find(w => w.topOf === m.id && +w.topThr === +thr) || WS.watchlists.find(w => w.name === name);
+function topStockWatchlist(m, rows, rule) {
+  const r = topRule(rule), key = r.mode + ':' + r.v, name = `${m.name} · ${topRuleLabel(r)}`;
+  let wl = WS.watchlists.find(w => w.topOf === m.id && (w.topKey === key || (!w.topKey && r.mode === 'min' && +w.topThr === +r.v))) || WS.watchlists.find(w => w.name === name);
   const tickers = rows.map(x => x.tk), notes = Object.fromEntries(rows.map(x => [x.tk, `${fmt.w(x.tot * 100, 2)} of ${m.name} (look-through, ${new Date().toISOString().slice(0, 10)})`]));
   if (wl) { wl.tickers = tickers; wl.notes = Object.assign(wl.notes || {}, notes); wl.name = name; }
-  else { wl = { id: uid(), name, tickers, view: 'v_over', notes, topOf: m.id, topThr: thr }; WS.watchlists.push(wl); }
+  else { wl = { id: uid(), name, tickers, view: 'v_over', notes, topOf: m.id, topKey: key }; WS.watchlists.push(wl); }
+  wl.topKey = key;
   saveWS(); return wl;
 }
-async function topStockButton(m, thr = 1) {
-  const rows = await topStockRows(m, thr);
-  if (!rows.length) return toast(`No single stock is ${thr}% or more of ${m.name}`);
-  const wl = topStockWatchlist(m, rows, thr);
-  toast(`Watchlist "${wl.name}": ${rows.length} stocks`); LS.set('dmwp:wl', wl.id);
+async function topStockButton(m, rule = { mode: 'cum', v: 50 }) {
+  const r = topRule(rule), rows = await topStockRows(m, r);
+  if (!rows.length) return toast(r.mode === 'min' ? `No single stock is ${r.v}% or more of ${m.name}` : `No stock holdings found for ${m.name}`);
+  const wl = topStockWatchlist(m, rows, r);
+  toast(`Watchlist "${wl.name}": ${rows.length} stocks${r.mode === 'cum' ? ` (${fmt.w(rows.cum * 100, 1)} of the model)` : ''}`); LS.set('dmwp:wl', wl.id);
   return wl;
 }
 async function vTopStocks(id) {
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
-  const st = Object.assign({ thr: 1, per: '5Y', show: 10 }, LS.get('dmwp:tops', {}));
+  const st = Object.assign({ thr: 1, cum: 50, mode: 'cum', per: '5Y', show: 10 }, LS.get('dmwp:tops', {}));
+  const rule = () => st.mode === 'cum' ? { mode: 'cum', v: st.cum } : { mode: 'min', v: st.thr };
   const save = () => LS.set('dmwp:tops', st);
   main().innerHTML = `<a class="small muted" href="#/models/${id}">← ${esc(m.name)}</a><h1 style="margin:4px 0 8px">Top stock exposure</h1>
     <div class="card"><div class="row" style="align-items:flex-end">
-      <label class="small muted">Stocks at least<br><input class="in" id="tsThr" type="number" min="0.1" max="20" step="0.1" value="${st.thr}" style="width:70px"> % of the model</label>
+      <label class="small muted">Which stocks<br><select class="in" id="tsMode"><option value="cum" ${st.mode === 'cum' ? 'selected' : ''}>Biggest stocks adding up to</option><option value="min" ${st.mode === 'min' ? 'selected' : ''}>Every stock at least</option></select></label>
+      <label class="small muted"><span id="tsLbl">${st.mode === 'cum' ? '% of the stocks' : '% of the model'}</span><br><input class="in" id="tsThr" type="number" min="0.1" max="100" step="0.1" value="${st.mode === 'cum' ? st.cum : st.thr}" style="width:70px"></label>
       <div class="seg" id="tsPer">${['1Y', '3Y', '5Y', '10Y'].map(l => `<button class="${l === st.per ? 'on' : ''}">${l}</button>`).join('')}</div>
       <button class="btn pri" id="tsWl">⭐ Make / update watchlist</button><a class="btn" id="tsOpenWl" href="#/watch" style="display:none">Open watchlist</a></div>
     <p class="tiny muted" style="margin:6px 0 0">Stocks held directly or through the model's funds and sleeves. The watchlist keeps the same name and is refreshed each time you tap the button.</p></div>
     <div id="tsOut"><p class="muted" style="padding:12px">Looking through the funds…</p></div>`;
-  const wlNow = () => WS.watchlists.find(w => w.topOf === m.id && +w.topThr === +st.thr);
+  const wlNow = () => { const r = rule(); return WS.watchlists.find(w => w.topOf === m.id && w.topKey === r.mode + ':' + r.v); };
   const showOpen = () => { const w = wlNow(); const a = $('#tsOpenWl'); if (!a) return; a.style.display = w ? '' : 'none'; if (w) a.onclick = () => LS.set('dmwp:wl', w.id); };
   showOpen();
-  $('#tsThr').onchange = e => { st.thr = Math.max(0.1, Math.min(20, +e.target.value || 1)); e.target.value = st.thr; save(); showOpen(); go(); };
+  $('#tsThr').onchange = e => { if (st.mode === 'cum') { st.cum = Math.max(1, Math.min(100, +e.target.value || 50)); e.target.value = st.cum; } else { st.thr = Math.max(0.1, Math.min(20, +e.target.value || 1)); e.target.value = st.thr; } save(); showOpen(); go(); };
+  $('#tsMode').onchange = e => { st.mode = e.target.value; $('#tsThr').value = st.mode === 'cum' ? st.cum : st.thr; $('#tsLbl').textContent = st.mode === 'cum' ? '% of the stocks' : '% of the model'; save(); showOpen(); go(); };
   $$('#tsPer button').forEach(b => b.onclick = () => { st.per = b.textContent; save(); $$('#tsPer button').forEach(x => x.classList.toggle('on', x === b)); go(); });
-  $('#tsWl').onclick = async () => { await topStockButton(m, st.thr); showOpen(); };
+  $('#tsWl').onclick = async () => { await topStockButton(m, rule()); showOpen(); };
   let seq = 0;
   const go = async () => {
     const my = ++seq, out = $('#tsOut'); out.innerHTML = '<p class="muted" style="padding:12px">Looking through the funds…</p>';
     const need = allTickersDeep(m).filter(pending); if (need.length) return loadPanel(out, need, go);
-    const rows = await topStockRows(m, st.thr); if (my !== seq) return;
-    if (!rows.length) { out.innerHTML = `<div class="card"><p class="muted">No single stock is ${st.thr}% or more of ${esc(m.name)}.</p></div>`; return; }
+    const rows = await topStockRows(m, rule()); if (my !== seq) return;
+    if (!rows.length) { out.innerHTML = `<div class="card"><p class="muted">${st.mode === 'min' ? `No single stock is ${st.thr}% or more of ${esc(m.name)}.` : 'No stock holdings found.'}</p></div>`; return; }
+    const minW = Math.min(...rows.map(x => x.tot)) * 100;
     const r = await runModel(m, perVal(st.per)); if (my !== seq) return;
     if (r.error) { out.innerHTML = `<div class="card"><p class="muted">${esc(r.error)}</p></div>`; return; }
     const D0 = r.bt.dates[0], DT = r.bt.dates[r.bt.dates.length - 1], dates = r.bt.dates, n = dates.length;
@@ -87,17 +100,17 @@ async function vTopStocks(id) {
     }
     const ok = rows.filter(x => W[x.tk]);
     const sumW = dates.map((_, i) => ok.reduce((a, x) => a + (W[x.tk][i] || 0), 0));
-    const bigNow = ok.filter(x => (W[x.tk][n - 1] || 0) * 100 >= st.thr), first = i => ok.filter(x => (W[x.tk][i] || 0) * 100 >= st.thr).length;
+    const cut = st.mode === 'cum' ? minW : st.thr, first = i => ok.filter(x => (W[x.tk][i] || 0) * 100 >= cut - 1e-9).length, lbl = st.mode === 'cum' ? `Top stocks (${st.cum}% of stocks)` : `Stocks over ${st.thr}%`;
     const cap = v => !isNum(v) ? '—' : v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : '$' + (v / 1e6).toFixed(0) + 'M';
     const firstVal = a => { if (!a) return null; for (const v of a) if (isNum(v) && v) return v; return null; };
     const tbl = ok.map(x => { const w = W[x.tk], mc = MCa[x.tk], px = onDates(PX[x.tk].d, PX[x.tk].c); return { x, w0: w.find(v => v > 0) ?? null, wT: w[n - 1], mc0: firstVal(mc), mcT: mc ? mc[n - 1] : null, pr: firstVal(px) ? px[n - 1] / firstVal(px) - 1 : null, est: MC[x.tk] && MC[x.tk].src === 'est' }; }).sort((a, b) => b.x.tot - a.x.tot);
     const pal = MC_PAL.concat(['#5C8A2E', '#8E44AD', '#16A085', '#D35400', '#2C3E50', '#C0392B', '#7F8C8D', '#27AE60']);
-    out.innerHTML = `<div class="kv card"><div>Stocks over ${st.thr}% today<b>${rows.length}</b></div><div>Their combined share<b>${fmt.w(rows.reduce((a, x) => a + x.tot, 0) * 100, 1)}</b></div><div>Combined share on ${esc(D0)}<b>${fmt.w(sumW.find(v => v > 0) * 100 || 0, 1)}</b></div><div>Over ${st.thr}% back then<b>${first(dates.findIndex((_, i) => sumW[i] > 0))} of these</b></div></div>
+    out.innerHTML = `<div class="kv card"><div>${esc(lbl)} today<b>${rows.length}</b></div>${st.mode === 'cum' ? `<div>Smallest of them<b>${fmt.w(minW, 2)}</b></div>` : ''}<div>Their combined share<b>${fmt.w(rows.reduce((a, x) => a + x.tot, 0) * 100, 1)}</b></div><div>Combined share on ${esc(D0)}<b>${fmt.w(sumW.find(v => v > 0) * 100 || 0, 1)}</b></div><div>At or above ${fmt.w(cut, 2)} back then<b>${first(dates.findIndex((_, i) => sumW[i] > 0))} of these</b></div></div>
       <div class="card"><h2>Share of the portfolio over time</h2><div id="tsLegW"></div><div id="tsW" style="height:320px"></div>
         <p class="tiny muted">Today's fund holdings rolled back with each stock's price relative to its fund, times each fund's drifting weight in the model (back-test, ${esc(st.per)}). Shows how much of the concentration came from these stocks outrunning their funds. Actual daily fund holdings are on file only since Nov 29, 2026.</p></div>
       <div class="card"><h2>Market cap over time</h2><div id="tsLegM"></div><div id="tsM" style="height:320px"></div>
         <p class="tiny muted">${live ? 'FMP historical market capitalization' : 'Estimated as price × today\'s share count (add the FMP key in Settings for FMP\'s actual market-cap history, which reflects buybacks and new shares)'}${tbl.some(t => t.est) && live ? '; marked ≈ where FMP had no history and the estimate is used' : ''}. Log scale.</p></div>
-      <div class="card"><h2>Stocks over ${st.thr}%</h2><div class="tbl-wrap"><table class="t"><tr><th class="l">Stock</th><th>Share now</th><th>Share on ${esc(D0)}</th><th>Change</th><th>Market cap now</th><th>Market cap then</th><th>Market cap change</th><th>Price return</th><th class="l">Held via</th></tr>
+      <div class="card"><h2>${esc(lbl)}</h2><div class="tbl-wrap"><table class="t"><tr><th class="l">Stock</th><th>Share now</th><th>Share on ${esc(D0)}</th><th>Change</th><th>Market cap now</th><th>Market cap then</th><th>Market cap change</th><th>Price return</th><th class="l">Held via</th></tr>
         ${tbl.map(t => `<tr><td class="txt l">${tkLink(t.x.tk)}<span class="nm">${esc((t.x.nm || '').slice(0, 30))}</span></td><td><b>${fmt.w(t.x.tot * 100, 2)}</b></td><td>${isNum(t.w0) ? fmt.w(t.w0 * 100, 2) : '—'}</td><td class="${cls(isNum(t.w0) ? t.wT - t.w0 : null)}">${isNum(t.w0) ? fmt.pp((t.wT - t.w0) * 100, 2) : '—'}</td><td>${t.est ? '≈' : ''}${cap(t.mcT)}</td><td>${t.est ? '≈' : ''}${cap(t.mc0)}</td><td class="${cls(t.mc0 ? t.mcT / t.mc0 - 1 : null)}">${t.mc0 ? fmt.pct(t.mcT / t.mc0 - 1, 0) : '—'}</td><td class="${cls(t.pr)}">${fmt.pct(t.pr, 0)}</td><td class="txt l small">${esc([...new Set(Object.keys(t.x.by || {}).map(TOPS_FUNDKEY))].join(', ') + (t.x.d ? (Object.keys(t.x.by || {}).length ? ', direct' : 'direct') : ''))}</td></tr>`).join('')}
         ${miss.length ? `<tr><td class="txt l muted" colspan="9">No price history yet for ${esc(miss.join(', '))}${live ? '' : ' — add the FMP key in Settings, or make the watchlist so the data robot starts tracking them tonight'}.</td></tr>` : ''}</table></div>
         <p class="tiny muted">"Share now" is today's look-through weight at the model's weights; the chart's last point can differ slightly because it uses the back-test's drifted fund weights.</p></div>`;
