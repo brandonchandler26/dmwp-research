@@ -92,7 +92,7 @@ const FMPX = {
       const chunk = syms.slice(i, i + 100);
       const rows = await this.get('batch-quote', { symbols: chunk.join(',') }, 15e3) || [];
       const by = Object.fromEntries(rows.filter(r => r && r.symbol).map(r => [r.symbol, r]));
-      chunk.forEach(s => { const r = by[s]; want.get(s).forEach(w => w.res(r && isNum(r.price) ? { p: r.price, pc: r.previousClose, ts: r.timestamp, o: r.open, h: r.dayHigh, l: r.dayLow, v: r.volume, src: 'real-time (FMP)' } : null)); });
+      chunk.forEach(s => { const r = by[s]; want.get(s).forEach(w => w.res(r && isNum(r.price) ? this._fixFlat(w.t, { p: r.price, pc: r.previousClose, ts: r.timestamp, o: r.open, h: r.dayHigh, l: r.dayLow, v: r.volume, src: 'real-time (FMP)' }) : null)); });
     }
   },
   _eWait: null, _eWant: new Map(),
@@ -123,7 +123,16 @@ const FMPX = {
     if (!/=F$|\.NYB$/.test(t)) return t;
     const f = (this._fut || {})[t]; return f || null;
   },
-  async loadFut() { if (this._fut) return; this._fut = {}; try { const o = await getJSON('data/overnight.json'); (o.fut || []).forEach(r => { if (r.fmp) this._fut[r.t] = r.fmp; }); } catch (e) { } },
+  async loadFut() { if (this._fut) return; this._fut = {}; this._futRow = {}; try { const o = await getJSON('data/overnight.json'); (o.fut || []).forEach(r => { if (r.fmp) this._fut[r.t] = r.fmp; this._futRow[r.t] = r; }); } catch (e) { } },
+  /* Over a weekend FMP's quote for some futures has no volume and its previous close overwritten by the last price
+     (ES 7,372 = 0.00% on Dec 19, 2026, after a +1.4% day). The robot rebuilds the prior settle from FMP's bars
+     (data/overnight.json); every page then shows the same change: Markets tiles, Overnight, watchlists, charts. */
+  _fixFlat(t, q) {
+    const row = (this._futRow || {})[t];
+    if (!row || !/=F$|\.NYB$/.test(t)) return q;
+    if (!q.v && q.h === q.l && q.p === q.pc) return { ...q, pc: isNum(row.pc) ? row.pc : null, ts: row.ts || q.ts, src: 'FMP (last trade; prior settle from bars)' };
+    return q;
+  },
 };
 
 /* Robot-made research file, or live from FMP when this browser has a key */

@@ -17,14 +17,48 @@ FUTURES = [
 ]
 
 
-def quote_usable(q):
-    """FMP's continuous future can sit on an expired contract after the quarterly roll (ES and RTY after the
-    Dec 18, 2026 expiry: no volume, no range, price = previous close = final settlement). Such a quote is not a
-    live price, so the row falls back to Yahoo's front month."""
+# CME settlement time (New York) of each contract, for the "change vs prior settle" when FMP blanks it
+SETTLE_ET = {"ES=F": (16, 0), "NQ=F": (16, 0), "YM=F": (16, 0), "RTY=F": (16, 0), "ZN=F": (15, 0), "ZB=F": (15, 0), "ZT=F": (15, 0),
+             "CL=F": (14, 30), "NG=F": (14, 30), "GC=F": (13, 30), "SI=F": (13, 25), "HG=F": (13, 0), "DX-Y.NYB": (15, 0),
+             "6E=F": (15, 0), "6J=F": (15, 0), "BTC=F": (16, 0), "ETH=F": (16, 0), "NKD=F": (16, 0)}
+
+
+def quote_flat(q):
+    """FMP's weekend quote for some futures has no volume and previousClose overwritten by the last price (ES 7,372,
+    RTY 2,707.4 and gold 3,677.9 all showed 0.00% on Dec 19, 2026, while their bars and the cash indexes rose on Dec 18).
+    The price is the real last trade of the front contract (ES March: last bar 7,373); only the previous close is lost."""
     if not q or q.get("price") is None:
         return False
-    flat = q.get("dayHigh") == q.get("dayLow") == q.get("price") == q.get("previousClose")
-    return not (flat and not (q.get("volume") or 0))
+    return q.get("dayHigh") == q.get("dayLow") == q.get("price") == q.get("previousClose") and not (q.get("volume") or 0)
+
+
+def quote_usable(q):
+    return bool(q and q.get("price") is not None)
+
+
+def prior_settle(ts, closes, t):
+    """The prior session's settlement from 15-minute bars (bar ts = bar start, New York time): the close of the bar that
+    ends at the contract's settlement time on the trading day before the last bar's trading day. A bar after 18:00 New
+    York belongs to the next trading day (CME's session starts at 18:00)."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    if not ts:
+        return None, None
+    hh, mm = SETTLE_ET.get(t, (16, 0))
+    last = dt.datetime.fromtimestamp(ts[-1], ny)
+    day = last.date() + (dt.timedelta(days=1) if last.hour >= 18 else dt.timedelta(0))
+    prev = day - dt.timedelta(days=1)
+    while prev.weekday() >= 5:
+        prev -= dt.timedelta(days=1)
+    target = int(dt.datetime(prev.year, prev.month, prev.day, hh, mm, tzinfo=ny).timestamp())
+    best = None
+    for x, c in zip(ts, closes):
+        if x + 15 * 60 <= target:
+            best = (x, c)
+    if not best or target - (best[0] + 15 * 60) > 3 * 3600:
+        return None, None
+    return best[1], prev.isoformat()
 
 
 def from_fmp():
@@ -44,6 +78,12 @@ def from_fmp():
         row = {"t": t, "name": name + (f" ({fmp.FUT_SPOT[t]})" if t in fmp.FUT_SPOT else ""), "grp": grp, "p": q["price"], "pc": q.get("previousClose"),
                "ts": q.get("timestamp"), "src": "FMP", "fmp": s}
         b = bars.get(t)
+        if quote_flat(q):
+            pc, pdate = prior_settle(b["ts"], b["c"], t) if b and b["c"] else (None, None)
+            row["pc"] = pc
+            row["pcNote"] = f"FMP's quote has no previous close; prior settle taken from its {pdate} bars" if pc else "FMP's quote has no previous close"
+            if b and b["ts"]:
+                row["ts"] = b["ts"][-1] + 15 * 60
         if b and b["c"]:
             row["spark"] = [round(float(x), 6) for x in b["c"][-96:]]
             if close_ts:

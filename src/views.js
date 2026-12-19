@@ -74,7 +74,10 @@ async function dayLine(t, q) {
 }
 function daySparkSVG(L, w, h, dir) {
   if (!L || L.x.length < 2) return '';
-  const vals = isNum(L.pc) ? [...L.y, L.pc] : L.y, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+  // a minimum height: a series quoted to 2 decimals that only ticks 4.98 <-> 4.99 (the 10-yr yield) must not fill the
+  // box with square waves; moves smaller than 0.25% of the level stay small on the chart
+  const vals = isNum(L.pc) ? [...L.y, L.pc] : L.y, mn0 = Math.min(...vals), mx0 = Math.max(...vals), pad = Math.max(0, Math.abs((mn0 + mx0) / 2) * 0.0025 - (mx0 - mn0)) / 2;
+  const mn = mn0 - pad, mx = mx0 + pad, rg = mx - mn || 1;
   const X = m => ((m - L.open) / (L.close - L.open) * w).toFixed(1), Y = v => (h - 2 - (v - mn) / rg * (h - 4)).toFixed(1);
   const up = isNum(dir) ? dir >= 0 : !isNum(L.pc) || L.y[L.y.length - 1] >= L.pc;
   const base = isNum(L.pc) ? `<line x1="0" x2="${w}" y1="${Y(L.pc)}" y2="${Y(L.pc)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1.5 2.5" opacity=".7"/>` : '';
@@ -94,6 +97,8 @@ async function daySpark(el, t, w, h, q) {
 const tileSpark = (el, t, q) => daySpark(el, t, 130, 28, q);
 
 /* ---------- live quote updater ---------- */
+/* yields quoted in percent: their daily change reads in basis points, not as a % of the yield */
+const YIELD_IDX = new Set(['^TNX', '^IRX', '^FVX', '^TYX']);
 const QW = {
   set: new Set(), timer: null,
   watch(ts) { ts.forEach(t => this.set.add(t)); this.tick(); if (!this.timer) this.timer = setInterval(() => this.tick(), 20000); },
@@ -107,7 +112,7 @@ const QW = {
         if (f === 'p') el.textContent = fmt.p(q.p);
         else if (f === 'spark') tileSpark(el, t, q);
         else if (f === 'chg') { el.textContent = (q.chg > 0 ? '+' : '') + fmt.p(q.chg); el.className = cls(q.chg); }
-        else if (f === 'pct') { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); }
+        else if (f === 'pct') { if (YIELD_IDX.has(t)) { const bp = (q.p - q.pc) * 100; el.textContent = isNum(bp) ? `${bp > 0 ? '+' : ''}${bp.toFixed(1)} bp` : '—'; el.className = cls(bp); } else { el.textContent = fmt.pct(q.pct); el.className = cls(q.pct); } }
         else if (f === 'both') { el.innerHTML = `<span class="${cls(q.chg)}">${q.chg > 0 ? '+' : ''}${fmt.p(q.chg)} (${fmt.pct(q.pct)})</span>`; }
         else if (f === 'ext') { const e = q.ext; el.innerHTML = e ? `${extLabel(e.kind)} <b class="num">${fmt.p(e.p)}</b> <span class="${cls(e.chg)}">${e.chg > 0 ? '+' : ''}${fmt.p(e.chg)} (${fmt.pct(e.pct)})</span>` : ''; }
         else if (f === 'src') { const d = q.ts ? new Date(q.ts * 1000) : null; el.textContent = (/close/.test(q.src) ? 'At close' : q.src) + (d ? ' · ' + (/close|NAV/.test(q.src) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : fmtTZ(d.getTime(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ' + tzAbbr(d)) : ''); }
