@@ -9482,8 +9482,14 @@ function mxPos(B) {
         `<b class="${c.idx3y >= 90 ? 'down' : c.idx3y <= 10 ? 'up' : ''}">${mxNum(c.idx3y, 0)}</b>`, c.comm.toLocaleString(), { l: 1, h: sparkSVG(c.s.net.slice(-78), 110, 22) }])), 'COT data appears after the next robot run.')}
       <p class="tiny muted">Speculators = large non-commercial traders (hedge funds, CTAs) in the CFTC's legacy report; positions as of Tuesday, released Friday. A 3-year percentile above 90 = crowded long (fuel for a flush); below 10 = crowded short (fuel for a squeeze).</p></div>
     <div class="card"><h2>ETF creations & redemptions <span class="tiny muted">money in/out from share-count changes</span></h2>
-      ${tbl(['*ETF', 'Assets', '1 day', '5 days', '20 days', 'Tracking since'], (F.rows || []).sort((a, b) => (b.aum || 0) - (a.aum || 0)).map(r => tr([`<a href="${openHref(r.t)}">${esc(r.t)}</a>`, mxUsd(r.aum), ...(r.frozen ? [{ l: 1, h: `<span class="tiny muted">FMP's share count hasn't changed since ${dshort(r.frozen)}; flow unknown</span>` }, '', ''] : [1, 5, 20].map(k => `<span class="${cls(r['f' + k])}">${mxUsd(r['f' + k])}</span>${r['f' + k + 'From'] ? ` <span class="tiny muted">since ${dshort(r['f' + k + 'From'])}</span>` : ''}`)), dshort(r.since)])))}
-      <p class="tiny muted">Flow = change in shares outstanding × NAV, from FMP's share counts, which update irregularly and can run a day or more behind the fund company's own figure; "since" shows the date each figure is measured from, so a "1 day" move can cover several days. Weekend runs count as Friday. History builds from ${dshort(F.since)}; the 5- and 20-day columns fill in as days accumulate. Large outflows from SPY/QQQ while prices hold up = buyers elsewhere absorbing; heavy SGOV/BIL inflows = cash on the sidelines.</p></div>`;
+      ${(() => { const IS = F.iss || {}, cell = (r, k) => r && isNum(r['f' + k]) ? `<span class="${cls(r['f' + k])}">${mxUsd(r['f' + k])}</span>${r['f' + k + 'From'] ? ` <span class="tiny muted">since ${dshort(r['f' + k + 'From'])}</span>` : ''}` : '<span class="tiny muted">—</span>';
+        const rows = []; (F.rows || []).slice().sort((a, b) => (b.aum || 0) - (a.aum || 0)).forEach(r => {
+          rows.push(tr([`<a href="${openHref(r.t)}">${esc(r.t)}</a>`, mxUsd(r.aum), { l: 1, h: `<span class="tiny">FMP share count · data of ${dshort(r.asOf)}</span>` }, ...(r.frozen ? [{ l: 1, h: `<span class="tiny muted">FMP's share count hasn't changed since ${dshort(r.frozen)}; flow unknown</span>` }, '', ''] : [1, 5, 20].map(k => cell(r, k)))]));
+          const x = IS[r.t];
+          rows.push(tr(['', '', { l: 1, h: x ? `<span class="tiny"><b>Fund company</b> (${esc(x.src)}) · ${(x.sh / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })}M shares as of ${dshort(x.asOf)}</span>` : '<span class="tiny muted">Fund company: not available for this fund yet</span>' }, ...(x ? [1, 5, 20].map(k => cell(x, k)) : ['', '', ''])]));
+        });
+        return tbl(['*ETF', 'Assets', '*Source and date', '1 day', '5 days', '20 days'], rows); })()}
+      <p class="tiny muted">Flow = change in shares outstanding × price. <b>FMP line:</b> FMP's share count and NAV, which reach FMP a day or more after the fund company publishes them; each reading is dated by the close its NAV matches (FMP stamps them with the time it fetched them). <b>Fund company line:</b> the share count printed on the fund company's own product page with its own date, × that day's closing price; it builds up one reading per business day. "since" shows the reading each change is measured from, so a "1 day" figure can cover more than one day. Large outflows from SPY/QQQ while prices hold up = buyers elsewhere absorbing; heavy SGOV/BIL inflows = cash on the sidelines.</p></div>`;
   mxLev();
   if (marketOpen()) MXtimer = setInterval(mxLev, 30000);
 }
@@ -12254,7 +12260,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "b4d031cae0";
+const BUILD = "0e994fda1b";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

@@ -63,3 +63,26 @@ def test_on_demand_tickers_get_the_daily_corrections(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch_one, "correct_series", lambda t, keep, mkt, fetch_actions=None: (called.append(t) or (keep, [])), raising=False)
     fetch_one.main("ZZFUND")
     assert called == ["ZZFUND"]
+
+
+def test_flows_fund_company_share_counts_and_dates():
+    # State Street's SPY page, Dec 19, 2026: "Fund Net Asset Value as of Dec 17 2026 ... Shares Outstanding 1,031.58 M";
+    # iShares' IVV page: "Shares Outstanding as of Dec 18, 2026 1,172,300,000". FMP's own copy of SPY (1,031,579,241
+    # shares, NAV 718.75) is State Street's Dec 17 figure, so it is dated Dec 17, not the run date.
+    import fetch_mechanics as m
+    ssga = '<div>Fund Net Asset Value <span>as of Dec 17 2026</span></div><table><tr><td>NAV</td><td>$718.75</td></tr><tr><td>Shares Outstanding</td><td>1,031.58 M</td></tr></table><h1>SPY</h1>'
+    ish = '<h1>iShares Core S&P 500 ETF IVV</h1><div><span>Shares Outstanding</span><span>as of Dec 18, 2026</span><span>1,172,300,000</span></div>'
+    assert m.parse_issuer_shares(ssga, "SPY") == {"d": "2026-12-17", "sh": 1031580000}
+    assert m.parse_issuer_shares(ish, "IVV") == {"d": "2026-12-18", "sh": 1172300000}
+    assert m.parse_issuer_shares(ish, "SPY") is None                     # a page for another fund is never used
+    I = {"IVV": [["2026-12-17", 1160000000, 719.0, "ishares.com"], ["2026-12-18", 1172300000, 727.0, "ishares.com"]]}
+    r = m.issuer_rows(I)["IVV"]
+    assert r["f1"] == (1172300000 - 1160000000) * 727.0 and r["f1From"] == "2026-12-17" and r["src"] == "ishares.com"
+
+
+def test_flows_fmp_reading_dated_by_its_nav(tmp_path, monkeypatch):
+    import common, fetch_mechanics as m
+    monkeypatch.setattr(m, "DATA", tmp_path); (tmp_path / "prices").mkdir()
+    common.save_json(tmp_path / "prices" / "SPY.json", {"d": ["2026-12-16", "2026-12-17", "2026-12-18"], "c": [700.1, 719.14, 727.39]})
+    assert m.nav_date("SPY", 718.75, "2026-12-18") == "2026-12-17"
+    assert m.nav_date("SPY", 650.0, "2026-12-18") == "2026-12-18"          # no close near the NAV: keep the run's day
