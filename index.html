@@ -1475,8 +1475,22 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     }
     ser[t] = s;
   }
+  // Dec 2026 audit H8: a file that stopped updating (a renamed or closed fund: SPLG became SPYM) used to be carried flat,
+  // so the holding silently earned 0% from then on. A holding whose prices end more than 7 calendar days before the
+  // newest holding's is treated like one with no data: left out, with a notice naming its last date. Only tickers in
+  // opts.live (current holdings and benchmark) are checked: a fund held in an older version and since closed keeps its
+  // real history for the time it was held.
+  const stale = [];
+  const ends = Object.keys(ser).map(t => ser[t].d[ser[t].d.length - 1]).sort();
+  if (opts.live && ends.length > 1) {
+    const newest = Date.parse(ends[ends.length - 1]);
+    for (const t of Object.keys(ser).filter(t => opts.live.has(String(t).toUpperCase()))) {
+      const last = ser[t].d[ser[t].d.length - 1];
+      if ((newest - Date.parse(last)) / 864e5 > 7) { stale.push({ t, last }); missing.push(t); delete ser[t]; }
+    }
+  }
   const ts = Object.keys(ser);
-  if (!ts.length) return { dates: [], px: {}, missing, limiter: null, spliced };
+  if (!ts.length) return { dates: [], px: {}, missing, stale, limiter: null, spliced };
   let start = '0000', limiter = null;
   ts.forEach(t => { if (ser[t].d[0] > start) { start = ser[t].d[0]; limiter = t; } });
   const set = new Set(); ts.forEach(t => ser[t].d.forEach(d => { if (d >= start) set.add(d); }));
@@ -1488,7 +1502,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
+  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
@@ -1584,6 +1598,10 @@ function benchGross(bench, models) {
   const held = new Set(models.flatMap(tickersOf).map(t => String(t).toUpperCase()));
   return new Set(bench.map(b => String(b.t).toUpperCase()).filter(t => t.startsWith('@') && !held.has(t)));
 }
+/* tickers that matter today: every model's current holdings plus the benchmark */
+function liveTickers(models, bench) {
+  return new Set([...models.flatMap(m => (m.holdings || []).filter(h => h.t && +h.w > 0).map(h => h.t)), ...(bench || []).map(b => b.t)].map(t => String(t).toUpperCase()));
+}
 async function modelSeries(ref, gross = false) {
   const m = modelByRef(ref); if (!m || MODEL_STACK.has(m.id)) return null;
   MODEL_STACK.add(m.id);
@@ -1611,9 +1629,27 @@ const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
 function cov(a, b) { const ma = mean(a), mb = mean(b); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - ma) * (b[i] - mb); return s / Math.max(1, a.length - 1); }
 function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out.push(acc - 1); acc = 1; } k = m; acc *= 1 + r[i]; } out.push(acc - 1); return out; }
+/* Fee actually taken in a window vs the pro-rata share of the yearly fee (Dec 2026 audit H12): with billing-date fees a
+   short or partial window can carry no fee at all (billed annually, or quarterly in advance with the bill just before the
+   window starts), so net equals gross. Reports print both numbers. */
+function feeWindow(bt, feePct) {
+  if (!+feePct || !bt.gross || bt.val.length < 2) return null;
+  const g = bt.gross.reduce((v, x) => v * (1 + x), 1), n = bt.val[bt.val.length - 1];
+  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5;
+  return { charged: 1 - n / g, prorata: feePct / 100 * days / 365.25, days };
+}
+function feeWindowNote(bt, feePct, short) {
+  const w = feeWindow(bt, feePct); if (!w) return '';
+  const pc = x => (x * 100).toFixed(2) + '%';
+  const off = Math.abs(w.charged - w.prorata) > Math.max(0.0005, 0.25 * w.prorata);
+  return short ? ` (${pc(w.charged)} taken in this period${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
+    : ` In this period the fee took ${pc(w.charged)} off the return${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
+}
 function perfStats(bt, bb, rfAnn) {
   const R = bt.val[bt.val.length - 1] - 1;
-  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days / 365.25;
+  // a window of 365+ calendar days is at least one year (Dec 2026 audit H9: an exact 1Y window is 365 days = 0.9993 of
+  // 365.25, and used to print "n/a (under 1 yr)")
+  const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5, yrs = days >= 365 ? Math.max(1, days / 365.25) : days / 365.25;
   const ann = yrs >= 1 ? Math.pow(1 + R, 1 / yrs) - 1 : null;
   const vol = sd(bt.r) * Math.sqrt(252);
   const rfD = Math.pow(1 + (rfAnn || 0), 1 / 252) - 1;
@@ -1645,7 +1681,7 @@ async function runModel(model, period, toDate) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
   const bench = parseBlend(model.benchmark || 'SPY');
   const all = [...new Set([...tickersOf(model), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]) });
+  const al = await alignSeries(all, proxiesOf([model]), { gross: benchGross(bench, [model]), live: liveTickers([model], bench) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = toDate ? Math.max(1, _onOrBefore(al.dates, toDate)) : al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   // one continuous run from the earliest common date, then the requested window is cut out of it
@@ -1671,7 +1707,7 @@ async function runModel(model, period, toDate) {
 async function runModels(models, period, benchStr) {
   const bench = parseBlend(benchStr || (models[0] && models[0].benchmark) || 'SPY');
   const all = [...new Set([...models.flatMap(tickersOf), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models), live: liveTickers(models, bench) });
   if (al.dates.length < 3) return { error: 'Not enough common price history yet for these models.', al };
   const i1 = al.dates.length - 1, i0 = Math.min(i1 - 1, periodStart(al.dates, period, i1));
   const bg = {}; bench.forEach(b => bg[b.t] = (bg[b.t] || 0) + b.w);
@@ -1988,7 +2024,7 @@ async function factorProfile(bt) {
 async function runSet(models, benchStr, period) {
   const bench = parseBlend(benchStr || 'SPY');
   const all = [...new Set([...models.flatMap(m => tickersOf(m)), ...bench.map(b => b.t)])];
-  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models) });
+  const al = await alignSeries(all, proxiesOf(models), { gross: benchGross(bench, models), live: liveTickers(models, bench) });
   if (al.dates.length < 3) return { error: 'Not enough price history yet for these tickers.', al };
   const i1 = al.dates.length - 1, i0 = periodStart(al.dates, period);
   const { rf, src } = await riskFree(al, i0, i1);
@@ -3333,7 +3369,9 @@ async function analyzeLegacy(m, tabOverride) {
   if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
   const limitNote = historyNotice(r.al, r.i0, [m]) + (m.versions && m.versions.length > 1 ? `<div class="notice">Allocation history: ${m.versions.slice().sort((a, b) => a.from < b.from ? -1 : 1).map(v => `<b>${esc(v.from === '0000' || v.from < '1901' ? 'start' : v.from)}</b> ${esc(v.holdings.map(h => h.t + ' ' + h.w).join(', '))}`).join(' → ')}</div>` : '');
   setTimeout(() => wireProxy(out, [m], () => analyze(m)), 0);
-  const miss = r.al.missing.length ? `<div class="notice warn">No price data for ${esc(r.al.missing.join(', '))} — left out of the calculation; remaining weights are scaled to 100%.</div>` : '';
+  const stl = r.al.stale || [], stT = new Set(stl.map(x => x.t)), noData = r.al.missing.filter(t => !stT.has(t));
+  const miss = (noData.length ? `<div class="notice warn">No price data for ${esc(noData.join(', '))} — left out of the calculation; remaining weights are scaled to 100%.</div>` : '')
+    + (stl.length ? `<div class="notice warn">Prices stopped updating for ${esc(stl.map(x => `${x.t} (last ${x.last})`).join(', '))} — a renamed, merged or closed fund? Left out of the calculation; remaining weights are scaled to 100%. Replace the ticker in the model.</div>` : '');
   const init = +m.initial || 10000, feeTxt = m.fee ? `net of a ${(+m.fee).toFixed(2)}% advisory fee` : 'no advisory fee';
   const disclaim = `<p class="tiny muted">Hypothetical, back-tested performance using fund total returns (fund expenses are inside fund prices); ${feeTxt}; no trading costs or taxes. Not indicative of future results.</p>`;
   const ddOf = bt => { let pk = 1; return bt.val.map(v => { pk = Math.max(pk, v); return v / pk - 1; }); };
@@ -3909,7 +3947,7 @@ async function vReport(id) {
     const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
       bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
-      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
+      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.${feeWindowNote(r.bt, m.fee)}` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
@@ -5455,8 +5493,23 @@ async function verRun(m, holdings, startDay) {
   const i1 = al.dates.length - 1; let i0 = 0;
   if (startDay) { i0 = _onOrBefore(al.dates, startDay); if (i0 < 0) i0 = 0; }
   if (i0 >= i1) return { dates: [al.dates[i1]], val: [1], al };
-  const bt = applyFee(backtest(scheduleOf(pm), al, i0, i1, pm.rebalance), m.fee, m.feeFreq, m.feeAccrue);
+  const bt = backtest(scheduleOf(pm), al, i0, i1, pm.rebalance);   // before fees: verNet takes the fee off on one shared calendar
   return { dates: bt.dates, val: bt.val, al };
+}
+/* The advisory fee follows the account's billing calendar, not the version: saving a change mid-quarter must not
+   start a new fee period (Dec 2026 audit H6: billed quarterly in advance, each version used to be charged its own
+   pro-rata quarter on the day it was saved). One fee schedule is built on the shared date axis, starting from the
+   first version, and taken off every version's returns on the same dates. */
+function verNet(m, axis, runs) {
+  if (!+m.fee || axis.length < 2) return runs;
+  const flat = { dates: axis, r: new Array(axis.length - 1).fill(0), val: new Array(axis.length).fill(1) };
+  const f = applyFee(flat, m.fee, m.feeFreq, m.feeAccrue), keep = new Map(axis.slice(1).map((d, i) => [d, 1 + f.r[i]]));
+  return runs.map(r => {
+    if (!r || r.dates.length < 2) return r;
+    const val = [r.val[0]];
+    for (let i = 1; i < r.dates.length; i++) val.push(val[i - 1] * (r.val[i] / r.val[i - 1]) * (keep.get(r.dates[i]) ?? 1));
+    return { ...r, val };
+  });
 }
 async function verBench(m) {
   const bl = parseBlend(m.benchmark || 'SPY'); if (!bl.length) return null;
@@ -5494,6 +5547,7 @@ async function tabVersions(m, out) {
   const runs = []; for (let k = 0; k < V.length; k++) runs.push(await verRun(m, V[k].holdings, k ? V[k].day : null));
   const bench = await verBench(m);
   const axis = [...new Set(runs.filter(Boolean).flatMap(r => r.dates))].sort();
+  runs.splice(0, runs.length, ...verNet(m, axis, runs));
   if (!runs[0] || axis.length < 3) { out.innerHTML = '<p class="muted">Not enough price history for the first version yet.</p>'; return; }
   const P = mPerNow(), i1 = P.to ? Math.max(1, _onOrBefore(axis, P.to)) : axis.length - 1, endDay = axis[i1];
   const st = Object.assign({ show: 'auto', judge: 'live', base: 'prev', mode: 'Percent', bench: true, win: 'first' }, LS.get('dmwp:vh', {}));
@@ -5706,7 +5760,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   const SPL = (R.al.spliced || []).filter(x => runs.some(r => (r.m.holdings || []).some(h => h.t === x.t)));
   const aboutH = on('disc') ? await reportAboutHTML([...new Set([...runs.flatMap(r => allTickersDeep(r.m)), ...R.bench.map(b => b.t)])], {
     bench: bDesc + '.',
-    fee: runs.map(r => `${r.m.name}: ${+r.m.fee ? `${(+r.m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[r.m.feeFreq || 'D']}` : 'none deducted'}`).join('; ') + '. Returns are shown after this fee. Fees taken on billing dates mean a period that is not a whole number of billing periods can carry more or less than a pro-rata fee.',
+    fee: runs.map(r => `${r.m.name}: ${+r.m.fee ? `${(+r.m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[r.m.feeFreq || 'D']}${feeWindowNote(r.bt, r.m.fee, true)}` : 'none deducted'}`).join('; ') + '. Returns are shown after this fee. Fees taken on billing dates mean a period that is not a whole number of billing periods can carry more or less than a pro-rata fee.',
     standins: SPL.length ? `Before a fund's first trading day, its returns come from a stand-in fund chosen in the model editor, joined at the fund's first price: ${SPL.map(x => `${x.t} → ${x.proxy} (before ${x.until})`).join(', ')}. This only affects dates before each fund existed, such as older stress-test windows.` : '' }) : '';
   // ---- table helpers ----
   const dot = c => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:0"></span>`;
@@ -12195,7 +12249,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "ce52b655df";
+const BUILD = "7ba24cf8af";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

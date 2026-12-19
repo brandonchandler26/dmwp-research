@@ -149,3 +149,18 @@ def test_robot_path_moves_ewy_step(tmp_path, monkeypatch):
     out, notes = fetch_prices.correct_series("EWY", s, FX["SPY_RET"])
     assert any("moved" in n for n in notes)
     assert abs(ret(out, "2026-11-12", "2026-12-18") - ret(s, "2026-11-12", "2026-12-18")) < 0.01
+
+
+# ---- H5: the ETF screener uses the robot's corrected price file, chaining FMP's newer days onto it ----
+def test_H5_screener_uses_corrected_price_file(tmp_path, monkeypatch):
+    import fetch_etfscreen as es, datetime as dt
+    (tmp_path / "prices").mkdir()
+    # corrected file: flat at 34 through Dec 17; FMP's own series carries the fake 22% step and one newer day (+1%)
+    d = ["2026-10-01", "2026-11-17", "2026-11-18", "2026-12-17"]
+    (tmp_path / "prices" / "BAI.json").write_text(json.dumps({"t": "BAI", "d": d, "c": [34] * 4, "ac": [34.0] * 4}))
+    rows = [{"date": x, "adjClose": a, "adjOpen": a} for x, a in zip(d + ["2026-12-18"], [26.6, 26.6, 34.0, 34.0, 34.34])]
+    monkeypatch.setattr(es, "DATA", tmp_path); monkeypatch.setattr(es, "TODAY", dt.date(2026, 11, 20) + dt.timedelta(days=0))
+    monkeypatch.setattr(es.fmp, "get", lambda *a, **k: rows)
+    h = es.history("BAI", years=0.01)
+    assert [x for x, _ in h] == d[1:] + ["2026-12-18"]          # from the window start (Oct 8)
+    assert abs(h[-1][1] / h[0][1] - 1.01) < 1e-9        # +1%, not FMP's +29%

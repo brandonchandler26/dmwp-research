@@ -719,7 +719,9 @@ async function analyzeLegacy(m, tabOverride) {
   if (r.error) { out.innerHTML = `<p class="muted">${esc(r.error)}</p>`; return; }
   const limitNote = historyNotice(r.al, r.i0, [m]) + (m.versions && m.versions.length > 1 ? `<div class="notice">Allocation history: ${m.versions.slice().sort((a, b) => a.from < b.from ? -1 : 1).map(v => `<b>${esc(v.from === '0000' || v.from < '1901' ? 'start' : v.from)}</b> ${esc(v.holdings.map(h => h.t + ' ' + h.w).join(', '))}`).join(' → ')}</div>` : '');
   setTimeout(() => wireProxy(out, [m], () => analyze(m)), 0);
-  const miss = r.al.missing.length ? `<div class="notice warn">No price data for ${esc(r.al.missing.join(', '))} — left out of the calculation; remaining weights are scaled to 100%.</div>` : '';
+  const stl = r.al.stale || [], stT = new Set(stl.map(x => x.t)), noData = r.al.missing.filter(t => !stT.has(t));
+  const miss = (noData.length ? `<div class="notice warn">No price data for ${esc(noData.join(', '))} — left out of the calculation; remaining weights are scaled to 100%.</div>` : '')
+    + (stl.length ? `<div class="notice warn">Prices stopped updating for ${esc(stl.map(x => `${x.t} (last ${x.last})`).join(', '))} — a renamed, merged or closed fund? Left out of the calculation; remaining weights are scaled to 100%. Replace the ticker in the model.</div>` : '');
   const init = +m.initial || 10000, feeTxt = m.fee ? `net of a ${(+m.fee).toFixed(2)}% advisory fee` : 'no advisory fee';
   const disclaim = `<p class="tiny muted">Hypothetical, back-tested performance using fund total returns (fund expenses are inside fund prices); ${feeTxt}; no trading costs or taxes. Not indicative of future results.</p>`;
   const ddOf = bt => { let pk = 1; return bt.val.map(v => { pk = Math.max(pk, v); return v / pk - 1; }); };
@@ -1295,7 +1297,7 @@ async function vReport(id) {
     const bM = r.bench.length === 1 && String(r.bench[0].t).startsWith('@') ? modelByRef(r.bench[0].t) : null;
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
       bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
-      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
+      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.${feeWindowNote(r.bt, m.fee)}` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
