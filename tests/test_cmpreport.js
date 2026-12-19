@@ -30,3 +30,26 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   const R2 = await runModels([m1, { ...m2, holdings: [{ t: 'VOO', w: 50 }, { t: 'WINN', w: 50 }] }], 'max');
   ok(R2.al.limiter === 'WINN' && R2.runs[0].bt.dates[0] === R2.runs[1].bt.dates[0], 'common start set by the latest-inception ticker across all models');
 })();
+// ---- comparison analytics ----
+(async () => {
+  await new Promise(r => setTimeout(r, 3000));
+  const { dollarContrib, riskContrib, rollingRet, drawdownSeries, topDrawdowns, corrOf, monthlyOf, runModels } = vm.runInContext('({dollarContrib,riskContrib,rollingRet,drawdownSeries,topDrawdowns,corrOf,monthlyOf,runModels})', ctx);
+  const m1 = { id: 'a', name: 'A', holdings: [{ t: 'VOO', w: 60 }, { t: 'BND', w: 40 }], benchmark: 'SPY', rebalance: 'Q', fee: 1 };
+  const R = await runModels([m1], 'y5'), bt = R.runs[0].bt, D = dollarContrib(bt);
+  const sum = Object.values(D.by).reduce((a, b) => a + b, 0);
+  ok(near(sum, D.gross, 1e-9), `holding contributions add up to gross growth (${sum.toFixed(6)} vs ${D.gross.toFixed(6)})`);
+  ok(near(D.gross + D.fee, D.net, 1e-9) && D.fee < 0, 'gross + fee drag = net growth');
+  const rc = riskContrib(bt, { VOO: 60, BND: 40 }), sh = Object.values(rc.share).reduce((a, b) => a + b, 0);
+  ok(near(sh, 1, 1e-9) && rc.share.VOO > 0.9, `risk shares sum to 1; VOO carries ${(rc.share.VOO * 100).toFixed(1)}% of a 60/40's risk`);
+  // brute check: portfolio vol from shares equals vol of a fixed-weight daily portfolio
+  const n = bt.hr.VOO.length, rp = Array.from({ length: n }, (_, k) => 0.6 * bt.hr.VOO[k] + 0.4 * bt.hr.BND[k]), mu = rp.reduce((a, b) => a + b, 0) / n;
+  const v = Math.sqrt(rp.reduce((a, x) => a + (x - mu) ** 2, 0) / (n - 1) * 252);
+  ok(near(v, rc.vol, 1e-9), `risk-model vol matches a direct calculation (${(v * 100).toFixed(3)}%)`);
+  ok(JSON.stringify(rollingRet([1, 1.1, 1.21, 1.1], 2).map(x => +x.toFixed(4))) === '[0.21,0]', 'rolling returns');
+  ok(JSON.stringify(drawdownSeries([1, 2, 1, 3]).map(x => +x.toFixed(2))) === '[0,0,-0.5,0]', 'drawdown series');
+  const td = topDrawdowns(['a', 'b', 'c', 'd', 'e', 'f'], [1, 2, 1, 2.5, 2, 2.2]);
+  ok(td[0].depth === -0.5 && td[0].rec === 'd' && td[1].rec === null && near(td[1].depth, -0.2), 'top drawdowns with recovery / still open');
+  ok(near(corrOf([1, 2, 3], [2, 4, 6]), 1) && near(corrOf([1, 2, 3], [3, 2, 1]), -1), 'correlation');
+  const mo = monthlyOf(['2026-01-02', '2026-01-30', '2026-02-27'], [1, 1.1, 1.21]);
+  ok(mo.length === 2 && near(mo[0].r, 0.1) && near(mo[1].r, 0.1), 'monthly returns');
+})();

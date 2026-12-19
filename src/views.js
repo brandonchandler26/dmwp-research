@@ -857,7 +857,7 @@ async function vCompare() {
   main().innerHTML = `<div class="row between"><h1>Compare models</h1><div class="row"><a class="btn pri sm" id="cRep" href="#/report/compare" title="Side-by-side report of the selected models: stats, holdings differences, exposures, risk">📄 Click Report</a><a class="btn sm" href="#/models">← Models</a></div></div>
   <div class="card"><div class="row" style="margin-bottom:8px">${modelsSorted().map(m => `<span class="chip ${sel.includes(m.id) ? 'on' : ''}" data-id="${m.id}">${esc(m.name)}</span>`).join('')}</div>
   <div class="seg" id="cPer">${PERIODS.map(([l]) => `<button class="${l === per ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-  <div class="card chartcard"><div id="cLeg"></div><div id="cChart" style="height:360px"></div></div><div class="card"><div class="tbl-wrap" id="cTbl"></div></div>`;
+  <div class="card chartcard"><div id="cLeg"></div><div id="cChart" style="height:360px"></div></div><div class="card"><div class="tbl-wrap" id="cTbl"></div></div><div id="cLive"></div>`;
   $$('.chip[data-id]').forEach(c => c.onclick = () => { const s = new Set(sel); s.has(c.dataset.id) ? s.delete(c.dataset.id) : s.add(c.dataset.id); LS.set('dmwp:cmpSel', [...s]); vCompare(); });
   $$('#cPer button').forEach(b => b.onclick = () => { LS.set('dmwp:mper', b.textContent); vCompare(); });
   const models = WS.models.filter(m => sel.includes(m.id) && m.holdings.length);
@@ -878,6 +878,7 @@ async function vCompare() {
   drawC();
   $('#cTbl').innerHTML = `<table class="t"><tr><th class="l">Model</th><th>Total</th><th>Annualized</th><th>Volatility</th><th>Sharpe</th><th>Max DD</th></tr>${res.map(r => `<tr><td class="txt">${esc(r.m.name)}</td><td class="${cls(r.s.R)}">${fmt.pct(r.s.R)}</td><td>${fmt.pct(r.s.ann)}</td><td>${fmt.pct(r.s.vol)}</td><td>${fmt.x(r.s.sharpe)}</td><td class="down">${fmt.pct(r.s.mdd)}</td></tr>`).join('')}</table>
   <p class="tiny muted">All models start ${esc(al.dates[i0])}${al.limiter && i0 === 0 ? ` (limited by ${esc(al.limiter)})` : ''}. Hypothetical back-test.</p>`;
+  cmpLive($('#cLive'), sel.map(id => models.find(m => m.id === id)).filter(Boolean));
 }
 
 /* ---------- Test changes: current model vs an editable proposal, side by side ---------- */

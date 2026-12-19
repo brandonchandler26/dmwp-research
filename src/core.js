@@ -1191,6 +1191,43 @@ function cmpHoldings(lists, base = 0) {
   });
   return { rows, sum };
 }
+/* ---- comparison analytics (Compare models page + Click Report) ---- */
+/* Each holding's contribution to the model's growth over the window, in growth-of-$1 terms: the sum over days of
+   (weight × return × value before the day). Sums exactly to the gross (pre-fee) growth: val_end_gross − 1. */
+function dollarContrib(bt) {
+  const out = {}; let v = 1; const n = bt.dates.length - 1, g = bt.gross || bt.r;
+  for (const t of bt.T) out[t] = 0;
+  for (let i = 0; i < n; i++) { for (const t of bt.T) out[t] += (bt.c[t][i] || 0) * v; v *= 1 + g[i]; }
+  return { by: out, gross: v - 1, net: bt.val[bt.val.length - 1] - 1, fee: bt.val[bt.val.length - 1] - v };
+}
+/* Risk contribution: share of portfolio variance from each holding at weights w ({t: weight}, any total), using the
+   holdings' daily returns in bt.hr over the window. Returns annualized portfolio vol and each holding's share (sums to 1). */
+function riskContrib(bt, w) {
+  const T = bt.T.filter(t => (w[t] || 0) > 0 && bt.hr[t] && bt.hr[t].length > 20); if (!T.length) return null;
+  const tot = T.reduce((a, t) => a + w[t], 0), W = T.map(t => w[t] / tot), n = bt.hr[T[0]].length;
+  const mu = T.map(t => bt.hr[t].reduce((a, x) => a + x, 0) / n);
+  const cov = T.map((a, i) => T.map((b, j) => { let s = 0; for (let k = 0; k < n; k++) s += (bt.hr[a][k] - mu[i]) * (bt.hr[b][k] - mu[j]); return s / (n - 1); }));
+  const Sw = cov.map(row => row.reduce((a, x, j) => a + x * W[j], 0)), varp = W.reduce((a, x, i) => a + x * Sw[i], 0);
+  const share = {}, vol = {}; T.forEach((t, i) => { share[t] = varp > 0 ? W[i] * Sw[i] / varp : 0; vol[t] = Math.sqrt(cov[i][i] * 252); });
+  return { vol: Math.sqrt(varp * 252), share, hvol: vol, w: Object.fromEntries(T.map((t, i) => [t, W[i]])) };
+}
+/* rolling total return over `win` trading days, aligned to dates[win..] */
+function rollingRet(val, win) { const o = []; for (let i = win; i < val.length; i++) o.push(val[i] / val[i - win] - 1); return o; }
+function drawdownSeries(val) { let pk = -Infinity; return val.map(v => { pk = Math.max(pk, v); return v / pk - 1; }); }
+/* the deepest separate drawdowns: [{peak, trough, rec (date or null), depth, days (peak→recovery or →end)}] */
+function topDrawdowns(dates, val, k = 3) {
+  const out = []; let pk = 0, tr = 0, inDD = false;
+  for (let i = 1; i < val.length; i++) {
+    if (val[i] >= val[pk]) { if (inDD) { out.push({ pi: pk, ti: tr, ri: i }); inDD = false; } pk = i; tr = i; }
+    else { inDD = true; if (val[i] < val[tr]) tr = i; }
+  }
+  if (inDD) out.push({ pi: pk, ti: tr, ri: null });
+  return out.map(d => ({ peak: dates[d.pi], trough: dates[d.ti], rec: d.ri === null ? null : dates[d.ri], depth: val[d.ti] / val[d.pi] - 1, days: (d.ri === null ? val.length - 1 : d.ri) - d.pi }))
+    .sort((a, b) => a.depth - b.depth).slice(0, k);
+}
+function corrOf(a, b) { const n = Math.min(a.length, b.length); if (n < 3) return null; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; } return saa && sbb ? sab / Math.sqrt(saa * sbb) : null; }
+/* month-end returns from a value series: [{m:'YYYY-MM', r}] (first month partial) */
+function monthlyOf(dates, val) { const o = []; let prev = val[0], cur = null, last = null; dates.forEach((d, i) => { const m = d.slice(0, 7); if (cur && m !== cur) { o.push({ m: cur, r: last / prev - 1 }); prev = last; } cur = m; last = val[i]; }); if (cur) o.push({ m: cur, r: last / prev - 1 }); return o; }
 /* trailing return from a value series ending at its last date. key: '1D','1W','MTD','QTD','YTD','1M','3M','6M','1Y','3Y','5Y','10Y'
    returns null when the series doesn't reach back far enough; 3Y+ are annualized (CAGR) */
 function trailing(bt, key) {
