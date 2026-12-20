@@ -4575,6 +4575,9 @@ async function wlCalc(t, bench) {
     }
     // monthly up/down capture
     const me = []; for (let i = i0; i < n; i++) if (i === n - 1 || d[i].slice(0, 7) !== d[i + 1].slice(0, 7)) me.push(i);
+    { const [Y, M, Dd] = d[n - 1].split('-').map(Number), dim = new Date(Date.UTC(Y, M, 0)).getUTCDate(); let full = true;   // complete months only (audit Dec 20, 2026)
+      for (let k = Dd + 1; k <= dim; k++) { const w = new Date(Date.UTC(Y, M - 1, k)).getUTCDay(); if (w > 0 && w < 6) { full = false; break; } }
+      if (!full && me[me.length - 1] === n - 1) me.pop(); }
     let up = [0, 0, 0], dn = [0, 0, 0];
     for (let k = 1; k < me.length; k++) {
       const a0 = d[me[k - 1]], a1 = d[me[k]]; const bi0 = wd.onOrBefore(b.d, a0), bi1 = wd.onOrBefore(b.d, a1); if (bi0 < 0 || bi1 <= bi0) continue;
@@ -4637,6 +4640,7 @@ function wlLive(o, q) {
    g = group, k = kind (pct | p | x | big | int | txt | date | spark | bar | yn), c = color up/down, h = heat scale,
    desc = shown in the column picker. get(x) receives { t, o (calc), L (live), q (quote), m (meta), tr (total-return flag), B (benchmark live), note } */
 const YR = new Date().getFullYear();
+const wlTtmYld = x => x.m && /^TTM distributions/.test(x.m.yieldSrc || '') && isNum(x.m.yield) ? x.m.yield : x.o.ttmYld;
 const WCOLS = [
   // Price & trading
   { id: 'name', g: 'Price & trading', l: 'Name', k: 'txt', desc: 'Fund / company name', get: x => nameOf(x.t) },
@@ -4721,8 +4725,10 @@ const WCOLS = [
   { id: 'industry', g: 'Details', l: 'Industry', k: 'txt', desc: 'Industry (stocks)', get: x => x.m.industry },
   { id: 'er', g: 'Details', l: 'Exp ratio', k: 'w', desc: 'Net expense ratio (FMP fund data; Yahoo where FMP has none)', get: x => x.m.erPct ?? (isNum(x.m.erNet) ? x.m.erNet : null) },
   { id: 'yld', g: 'Details', l: 'Yield', k: 'pctn', desc: 'Trailing-12-month yield as published (funds) / dividend yield (stocks)', get: x => x.m.yield ?? x.m.divYield ?? (isNum(x.m.divYield2) ? x.m.divYield2 / 100 : null) },
-  { id: 'ttmyld', g: 'Details', l: 'TTM dist. yld', k: 'pctn', desc: 'Distributions paid over the last 12 months ÷ price — computed from total vs price return, so it works for every fund', get: x => x.o.ttmYld },
-  { id: 'netyld', g: 'Details', l: 'Yield − ER', k: 'pctn', desc: 'TTM distribution yield minus expense ratio', get: x => { const e = x.m.erPct ?? x.m.erNet; return isNum(x.o.ttmYld) && isNum(e) ? x.o.ttmYld - e / 100 : null; } },
+  // audit Dec 20, 2026: total-return growth ÷ price growth − 1 compounds and measures payouts against older prices (EWY
+  // 13.04% vs 4.77%); the robot's TTM distributions ÷ price is used, the old estimate only where there are no records
+  { id: 'ttmyld', g: 'Details', l: 'TTM dist. yld', k: 'pctn', desc: 'Distributions that went ex in the last 12 months ÷ price (from the dividend records; funds without records: estimated from total vs price return)', get: x => wlTtmYld(x) },
+  { id: 'netyld', g: 'Details', l: 'Yield − ER', k: 'pctn', desc: 'TTM distribution yield minus expense ratio', get: x => { const e = x.m.erPct ?? x.m.erNet, y = wlTtmYld(x); return isNum(y) && isNum(e) ? y - e / 100 : null; } },
   { id: 'aum', g: 'Details', l: 'AUM / Mkt cap', k: 'big$', desc: 'Fund assets, or market cap for stocks', get: x => x.m.aum ?? x.m.mcap },
   { id: 'pe', g: 'Details', l: 'P/E', k: 'x1', desc: 'Price ÷ trailing earnings. Funds: harmonic average of the holdings (FMP holdings × TTM ratios, Morningstar method)', get: x => x.m.pe ?? (x.m.eq && x.m.eq['Price/Earnings'] ? 1 / x.m.eq['Price/Earnings'] : null) },
   { id: 'fpe', g: 'Details', l: 'Fwd P/E', k: 'x1', desc: 'Price ÷ next-year estimated earnings (stocks)', get: x => x.m.fpe },
@@ -12980,7 +12986,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "b8cfcf51f2";
+const BUILD = "74eee5517f";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
