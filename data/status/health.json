@@ -1,13 +1,14 @@
 {
- "at": "2026-12-19T22:01:55Z",
+ "at": "2026-12-20T00:51:09Z",
  "ok": false,
  "problems": [
   "Stale prices: CLUSD, NSVAX, PEIYX, SPLG",
   "Tickers the last run could not download: @EQUITY, @NQ",
-  "Hyperliquid snapshot is more than an hour old"
+  "Hyperliquid snapshot is more than an hour old",
+  "Capital-gain feeds returned nothing in distribution season (Yahoo 0 rows, iShares table 0); 4 payouts shown as estimates from prices"
  ],
  "healed": {
-  "daily.yml": "2026-12-19T22:01:56Z",
-  "intraday.yml": "2026-12-19T22:01:57Z"
+  "daily.yml": "2026-12-20T00:51:10Z",
+  "intraday.yml": "2026-12-20T00:51:11Z"
  }
 }
