@@ -15,8 +15,8 @@
    "by": "nvidia/nemotron-3.5-super-vl:free",
    "q": "[Compare funds — compare/FVAL,FELV] If I am going to change investments in a portfolio from FVAL to FELV, what exposure changes should I expect in terms of stocks, sectors, historical volatility, thin",
    "at": "2026-12-20T13:40:17.176Z",
-   "u": 1797774017176,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
@@ -30,8 +30,8 @@
    "by": "nvidia/nemotron-3.5-super-vl:free",
    "q": "[Compare models] Evaluate the merits of this model change",
    "at": "2026-12-20T02:02:01.936Z",
-   "u": 1797732121936,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
@@ -45,8 +45,8 @@
    "by": "nvidia/nemotron-3.5-super-vl:free",
    "q": "[Compare models] Evaluate the merits of this model change",
    "at": "2026-12-20T02:02:01.936Z",
-   "u": 1797732121936,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
@@ -60,8 +60,8 @@
    "by": "nvidia/nemotron-3.5-super-vl:free",
    "q": "[Compare models] Evaluate the merits of this model change",
    "at": "2026-12-20T02:02:01.935Z",
-   "u": 1797732121935,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
@@ -72,8 +72,8 @@
    "by": "you",
    "q": "Pull the stock prices the day after earnings for the last 8 earnings reports on Micron.",
    "at": "2026-12-17T23:26:24.830Z",
-   "u": 1797549984830,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
@@ -88,8 +88,8 @@
    "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
    "q": "[MU Micron Technology, Inc. — MU] Pull the stock prices the day after earnings for the last 8 earnings reports on Micron.",
    "at": "2026-12-17T23:24:53.517Z",
-   "u": 1797549893517,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
@@ -167,8 +167,8 @@
    "by": "nvidia/nemotron-3-ultra-550b-a55b:free",
    "q": "BRENT CRUDE",
    "at": "2026-12-12T16:03:47.790Z",
-   "u": 1797091427790,
-   "votes": 0,
+   "u": 1797774498903,
+   "votes": 1,
    "uses": 0
   },
   {
