@@ -649,3 +649,20 @@ def ttm_dividends(divs, asof):
         if n and len(wd) > n and (day(wd[0]) - day(lo)).days < 0.25 * gap:
             win = [(d, v) for d, v in win if d != wd[0]]
     return sum(v for _, v in win)
+
+
+def drop_weekend_bars(s):
+    """Daily files hold one bar per trading day. FMP's futures and currency series add a Sunday bar (the Sunday-evening
+    start of Monday's session; DXY had 28 since June 2026), so 'the last 63 bars' was not 3 months and returns measured
+    across bars differed from every other ticker (audit M6, Dec 20, 2026). Saturday and Sunday bars are removed; the
+    Monday close is unchanged, so returns between closes stay the same."""
+    import datetime as dt
+    D = (s or {}).get("d") or []
+    keep = [i for i, d in enumerate(D) if dt.date.fromisoformat(d[:10]).weekday() < 5]
+    if len(keep) == len(D):
+        return s
+    out = dict(s)
+    for k, v in s.items():
+        if isinstance(v, list) and len(v) == len(D):
+            out[k] = [v[i] for i in keep]
+    return out

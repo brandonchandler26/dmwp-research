@@ -39,3 +39,11 @@ def test_two_payouts_on_one_date_both_counted():
 def test_monthly():
     rows = q(*[f"2026-{m:02d}-27" for m in range(1, 12)], "2025-12-26")
     assert ttm_dividends(rows, "2026-12-18") == 12
+
+
+def test_weekend_bars_dropped():
+    from common import drop_weekend_bars
+    s = {"t": "X", "d": ["2026-06-05", "2026-06-07", "2026-06-08"], "c": [1.0, 1.1, 1.2], "ac": [1.0, 1.1, 1.2], "src": "FMP"}
+    o = drop_weekend_bars(s)
+    assert o["d"] == ["2026-06-05", "2026-06-08"] and o["c"] == [1.0, 1.2] and o["src"] == "FMP"
+    assert drop_weekend_bars({"d": ["2026-06-05"], "c": [1]}) == {"d": ["2026-06-05"], "c": [1]}

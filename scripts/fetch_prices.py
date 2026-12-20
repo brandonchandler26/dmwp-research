@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full, ttm_dividends
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full, ttm_dividends, drop_weekend_bars
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -133,6 +133,7 @@ def correct_series(t, keep, mkt, fetch_actions=None):
     - every series: a payout the feed recorded twice is counted once (ESIIX Jan 2024; C4), then vendor steps the
       records and the price don't support are moved to the day the price fell, or removed (C2)."""
     fetch_actions = fetch_actions or actions_for
+    keep = drop_weekend_bars(keep)   # one bar per trading day (FMP futures / FX add Sunday bars; audit M6)
     fx = []
     try:
         acts = None

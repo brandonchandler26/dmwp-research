@@ -16,7 +16,15 @@ async function indexReturns(el) {
     const o = await wlCalc(t, null).catch(() => null);
     if (!o) return `<tr><td class="txt l"><b>${esc(label)}</b> <span class="tiny muted">${esc(t.replace('^', ''))}</span></td><td colspan="${K.length + 3}" class="txt l muted small">Loads after the next daily data run</td></tr>`;
     const q = await Q.get(t).catch(() => null), L = wlLive(o, q), tr = basis !== 'Price', y0 = L.asOf.slice(0, 4) + '-01-01', m0 = +L.asOf.slice(5, 7);
-    const V = { d1: q && isNum(q.pct) ? q.pct : o.s.c[o.n - 1] / o.s.c[o.n - 2] - 1, wtd: L.ret(wd.monday(L.asOf), tr), mtd: L.ret(L.asOf.slice(0, 8) + '01', tr), qtd: L.ret(`${L.asOf.slice(0, 4)}-${String(m0 - (m0 - 1) % 3).padStart(2, '0')}-01`, tr), ytd: L.ret(y0, tr), y1: L.retBack(0, 1, tr), y3: L.ann(3, tr), y5: L.ann(5, tr), y10: L.ann(10, tr) };
+    // total-return rows: the day's move includes a dividend going ex that day (audit Dec 20, 2026: AGG showed −0.28% on its
+    // Dec 18 ex-date, the price change, while its total return was +0.09%)
+    let d1 = q && isNum(q.pct) ? q.pct : o.s.c[o.n - 1] / o.s.c[o.n - 2] - 1;
+    if (tr && proxy) {
+      const qd = q && q.ts ? new Date(q.ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null, last = o.s.d[o.n - 1];
+      if (!qd || qd <= last) d1 = o.s.ac[o.n - 1] / o.s.ac[o.n - 2] - 1;
+      else if (q && isNum(q.p) && isNum(q.pc) && q.pc) { const a = await cachedJSON(`data/actions/${safeT(t)}.json`).catch(() => null); const ex = ((a && a.divs) || []).filter(x => x[0] === qd).reduce((s2, x) => s2 + (+x[1] || 0), 0); d1 = (q.p + ex) / q.pc - 1; }
+    }
+    const V = { d1, wtd: L.ret(wd.monday(L.asOf), tr), mtd: L.ret(L.asOf.slice(0, 8) + '01', tr), qtd: L.ret(`${L.asOf.slice(0, 4)}-${String(m0 - (m0 - 1) % 3).padStart(2, '0')}-01`, tr), ytd: L.ret(y0, tr), y1: L.retBack(0, 1, tr), y3: L.ann(3, tr), y5: L.ann(5, tr), y10: L.ann(10, tr) };
     const chg = q && isNum(q.chg) ? q.chg : o.s.c[o.n - 1] - o.s.c[o.n - 2];
     return `<tr class="click" data-t="${esc(t)}"><td class="txt l"><b>${esc(label)}</b> <span class="tiny muted">${esc(t.replace('^', ''))}</span></td><td class="num"><b>${L.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></td><td class="${cls(chg)}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}</td>${K.map(([k]) => `<td><span class="heat" style="${t === '^VIX' ? '' : heat(V[k], k === 'd1' ? .02 : k === 'wtd' ? .03 : /y/.test(k) && k !== 'ytd' ? .15 : .08)}">${fmt.pct(V[k], 2)}</span></td>`).join('')}<td class="txt l tiny muted">${esc(proxy ? 'ETF total return' : basis)}</td></tr>`;
   };

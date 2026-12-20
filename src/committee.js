@@ -139,10 +139,11 @@ function aicReading(r) {
 
 /* ---------- helpers ---------- */
 const aicChg = (a, n) => a && a.length > n ? a[a.length - 1] / a[a.length - 1 - n] - 1 : null;
+const aicWeekday = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w > 0 && w < 6; };
 async function aicRatio(a, b, n = 252) {
   const [A, B] = await Promise.all([prices(a), prices(b)]); if (!A || !B) return null;
   const mb = new Map(B.d.map((d, i) => [d, (B.ac || B.c)[i]])), out = [];
-  A.d.forEach((d, i) => { const y = mb.get(d), x = (A.ac || A.c)[i]; if (isNum(x) && isNum(y)) out.push(x / y); });
+  A.d.forEach((d, i) => { const y = mb.get(d), x = (A.ac || A.c)[i]; if (isNum(x) && isNum(y) && aicWeekday(d)) out.push(x / y); });   // one point per trading day (futures files carry Sunday bars; audit M6)
   return out.slice(-n);
 }
 async function aicResearch() {
@@ -182,7 +183,7 @@ async function aicCredit() {
 async function aicLiquidity() {
   const [dx, y, cr] = await Promise.all([prices('DX-Y.NYB'), dataFile('data/macro/yields.json'), aicRatio('HYG', 'IEF')]);
   const parts = [];
-  const dxc = dx ? aicChg(dx.c, 63) : null; if (isNum(dxc)) parts.push(['Dollar, 3 mo', fmt.pct(dxc, 1), dxc < -0.01 ? 1 : dxc > 0.01 ? -1 : 0]);
+  const dxc = dx ? aicChg(dx.c.filter((_, i) => aicWeekday(dx.d[i])), 63) : null; if (isNum(dxc)) parts.push(['Dollar, 3 mo', fmt.pct(dxc, 1), dxc < -0.01 ? 1 : dxc > 0.01 ? -1 : 0]);
   const t10 = y && y.s && y.s['10Y']; if (t10 && t10.length > 63) { const ch = t10[t10.length - 1] - t10[t10.length - 64]; parts.push(['10-yr yield, 3 mo', (ch > 0 ? '+' : '') + Math.round(ch * 100) + ' bp', ch < -0.15 ? 1 : ch > 0.15 ? -1 : 0]); }
   const crc = aicChg(cr, 63); if (isNum(crc)) parts.push(['Credit (HYG/IEF), 3 mo', fmt.pct(crc, 1), crc > 0.005 ? 1 : crc < -0.005 ? -1 : 0]);
   if (!parts.length) return null;
