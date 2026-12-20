@@ -19,3 +19,7 @@ vm.runInContext('this.Y={monthlyFull,captureGeo}',ctx);
  ok(JSON.stringify(Object.keys(m))==='["2026-02","2026-03","2026-04","2026-05","2026-06"]','partial first month (from Jan 15) and partial last month (to Jul 15) are left out');
  const c=ctx.Y.captureGeo({a:0.2,b:0.1,c:0.3,d:-0.1,e:-0.2,f:-0.3},{a:0.1,b:0.05,c:0.15,d:-0.05,e:-0.1,f:-0.15});
  ok(Math.abs(c.upCap-((1.2*1.1*1.3)**(1/3)-1)/((1.1*1.05*1.15)**(1/3)-1))<1e-12 && Math.abs(c.dnCap-((0.9*0.8*0.7)**(1/3)-1)/((0.95*0.9*0.85)**(1/3)-1))<1e-12,'capture = geometric mean over up / down months, fund over benchmark');}
+// chunk 5: industrial measures are n/m for banks, insurers and brokers only
+{const rs=fs.readFileSync(__dirname+'/../src/research.js','utf8'), line=rs.split('\n').find(l=>l.startsWith('const isFinCo'));vm.runInContext(line+';this.isFinCo=isFinCo',ctx);
+ const f=i=>ctx.isFinCo({industry:i});
+ ok(f('Banks - Diversified')&&f('Insurance - Property & Casualty')&&f('Financial - Capital Markets')&&!f('Financial - Credit Services')&&!f('Asset Management')&&!f('Consumer Electronics'),'banks, insurers, brokers are n/m; card networks, asset managers and industrials are not');}

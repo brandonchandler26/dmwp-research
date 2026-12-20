@@ -80,19 +80,24 @@ function coLanding() {
   $('#coQ').oninput = debounce(async () => { const q = $('#coQ').value.trim(); if (q.length < 2) { $('#coHits').innerHTML = ''; return; } const r = await OD.search(q); $('#coHits').innerHTML = r.map(x => `<div class="small" style="padding:3px 0">${coLink(x.t)} <span class="muted">${esc(x.nm)}</span></div>`).join(''); }, 300);
   $('#coQ').focus();
 }
+/* Banks, insurers and brokers: Altman Z, DCF, interest coverage, current ratio and the EV / free-cash-flow measures are
+   built for industrial companies (deposits and float are their raw material, not debt), so they read "n/m" there
+   (audit Dec 20, 2026: JPM showed "Altman Z 0.19 distress" and "DCF value 697.98 +129%"). */
+const isFinCo = p => /^(Banks|Insurance)|Capital Markets|Mortgage|Savings|Thrift/i.test(String((p && p.industry) || ''));
+const NM_FIN = '<span class="muted" title="Not meaningful for banks, insurers and brokers">n/m</span>';
 const zone = z => !isNum(z) ? '' : z > 2.99 ? ' <span class="up tiny">safe</span>' : z >= 1.81 ? ' <span class="tiny muted">grey zone</span>' : ' <span class="down tiny">distress</span>';
 function coOverview(t, R, el) {
   const p = R.profile || {}, q = R.quote || {}, ra = R.ratios || {}, me = R.metrics || {}, sc = R.scores || {}, dc = R.dcf || {}, fl = R.float || {};
-  const px = q.price ?? p.price, dcf = N(dc.dcf);
+  const px = q.price ?? p.price, dcf = N(dc.dcf), fin = isFinCo(p), nf = v => fin ? NM_FIN : v;
   const kv = [['Sector', esc(p.sector || '—')], ['Industry', esc(p.industry || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['Enterprise value', usdB(me.enterpriseValueTTM)],
     ['52-wk range' + mi('hi52.intra'), '<span id="coHi52">…</span>'], ['50D / 200D avg' + mi('sma'), '<span id="coSma">…</span>'],
     ['Beta', fmt.x(p.beta)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ...fwdCells(fwdOf(R, px)), ['PEG', fmt.x(ra.priceToEarningsGrowthRatioTTM)], ['Fwd PEG', fmt.x(ra.forwardPriceToEarningsGrowthRatioTTM)],
-    ['P/B', fmt.x(ra.priceToBookRatioTTM)], ['P/S', fmt.x(ra.priceToSalesRatioTTM)], ['P/FCF', fmt.x(ra.priceToFreeCashFlowRatioTTM, 1)], ['EV/EBITDA', fmt.x(me.evToEBITDATTM, 1)], ['EV/Sales', fmt.x(me.evToSalesTTM)],
-    ['Earnings yield', frac(me.earningsYieldTTM)], ['FCF yield', frac(me.freeCashFlowYieldTTM)], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Dividend / share', fmt.p(ra.dividendPerShareTTM)], ['Payout ratio', frac(ra.dividendPayoutRatioTTM)],
+    ['P/B', fmt.x(ra.priceToBookRatioTTM)], ['P/S', fmt.x(ra.priceToSalesRatioTTM)], ['P/FCF', nf(fmt.x(ra.priceToFreeCashFlowRatioTTM, 1))], ['EV/EBITDA', nf(fmt.x(me.evToEBITDATTM, 1))], ['EV/Sales', nf(fmt.x(me.evToSalesTTM))],
+    ['Earnings yield', frac(me.earningsYieldTTM)], ['FCF yield', nf(frac(me.freeCashFlowYieldTTM))], ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Dividend / share', fmt.p(ra.dividendPerShareTTM)], ['Payout ratio', frac(ra.dividendPayoutRatioTTM)],
     ['Gross margin', frac(ra.grossProfitMarginTTM)], ['Operating margin', frac(ra.operatingProfitMarginTTM)], ['Net margin', frac(ra.netProfitMarginTTM)], ['ROE', frac(me.returnOnEquityTTM)], ['ROIC', frac(me.returnOnInvestedCapitalTTM)], ['ROA', frac(me.returnOnAssetsTTM)],
-    ['Debt / equity', fmt.x(ra.debtToEquityRatioTTM)], ['Net debt / EBITDA', fmt.x(me.netDebtToEBITDATTM)], ['Current ratio', fmt.x(ra.currentRatioTTM)], ['Interest coverage', fmt.x(ra.interestCoverageRatioTTM, 1)],
-    ['Altman Z', fmt.x(sc.altmanZScore) + zone(sc.altmanZScore)], ['Piotroski F', isNum(sc.piotroskiScore) ? sc.piotroskiScore + ' / 9' : '—'],
-    ['DCF value', isNum(dcf) ? `${fmt.p(dcf)}${isNum(px) ? ` <span class="tiny ${cls(dcf / px - 1)}">${fmt.pct(dcf / px - 1, 0)}</span>` : ''}` : '—'],
+    ['Debt / equity', fmt.x(ra.debtToEquityRatioTTM)], ['Net debt / EBITDA', nf(fmt.x(me.netDebtToEBITDATTM))], ['Current ratio', nf(fmt.x(ra.currentRatioTTM))], ['Interest coverage', nf(isNum(ra.interestCoverageRatioTTM) && ra.interestCoverageRatioTTM > 0 ? fmt.x(ra.interestCoverageRatioTTM, 1) : '—')],   // 0 = no interest expense reported (AAPL since FY2024)
+    ['Altman Z', nf(fmt.x(sc.altmanZScore) + zone(sc.altmanZScore))], ['Piotroski F', isNum(sc.piotroskiScore) ? sc.piotroskiScore + ' / 9' : '—'],
+    ['DCF value', fin ? NM_FIN : isNum(dcf) ? `${fmt.p(dcf)}${isNum(px) ? ` <span class="tiny ${cls(dcf / px - 1)}">${fmt.pct(dcf / px - 1, 0)}</span>` : ''}` : '—'],
     ['Shares out', fmt.big(fl.outstandingShares)], ['Float', isNum(fl.freeFloat) ? fl.freeFloat.toFixed(1) + '%' : '—'], ['Employees', isNum(p.fullTimeEmployees) ? (+p.fullTimeEmployees).toLocaleString() : fmt.big(N(p.fullTimeEmployees))], ['Employees (10-K trend)', (() => { const e = (R.employees || []).filter(x => isNum(x.employeeCount)); return e.length > 1 ? `${(+e[0].employeeCount).toLocaleString()} <span class="tiny ${cls(e[0].employeeCount / e[1].employeeCount - 1)}">${fmt.pct(e[0].employeeCount / e[1].employeeCount - 1, 0)} vs prior</span>` : '—'; })()],
     ['Total return 1M / 1Y / 5Y ann.' + mi('ret.period'), '<span id="coRet">…</span>'],
     ['ESG risk rating', (R.esg || [])[0] ? `${esc(R.esg[0].ESGRiskRating || '—')} <span class="tiny muted">${esc(R.esg[0].industryRank || '')} · FY${esc(R.esg[0].fiscalYear || '')}</span>` : '—'],
@@ -104,7 +109,7 @@ function coOverview(t, R, el) {
   const yrs = [...new Set((R.comp || []).map(c => c.year))].sort((a, b) => b - a), cy = yrs[0];
   const comp = (R.comp || []).filter(c => c.year === cy).sort((a, b) => (b.total || 0) - (a.total || 0));
   el.innerHTML = `<div class="card"><h2>Key numbers</h2><div class="kv">${kv.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
-    <p class="tiny muted" style="margin-top:8px">Altman Z above 3 = financially safe, below 1.8 = distress risk. Piotroski 8–9 = strong fundamentals, 0–2 = weak. DCF is FMP's discounted-cash-flow estimate of fair value — a model, not a target.</p></div>
+    <p class="tiny muted" style="margin-top:8px">Altman Z above 3 = financially safe, below 1.8 = distress risk. Piotroski 8–9 = strong fundamentals, 0–2 = weak. DCF is FMP's discounted-cash-flow estimate of fair value — a model, not a target.${fin ? ' n/m = not meaningful for a bank, insurer or broker: deposits and policy float are its raw material, not debt, so Altman Z, DCF, interest coverage, current ratio and the EV and free-cash-flow measures don\'t apply.' : ''}</p></div>
   <div class="card chartcard"><h2>Price, 1 year</h2><div class="chartbox" id="coPx" style="height:260px"></div></div>
   ${p.description ? `<div class="card"><h2>About</h2><p class="small" style="line-height:1.55">${esc(p.description)}</p>${p.website ? `<a class="small" href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>` : ''}</div>` : ''}
   ${peers.length ? `<div class="card"><h2>Peers</h2>${tbl(['Ticker', '*Company', 'Price', 'Market cap'], peers.map(x => tr([coLink(x.symbol), L(esc(x.companyName || '')), fmt.p(x.price), usdB(x.mktCap)])))}</div>` : ''}
@@ -250,12 +255,15 @@ const INST_LBL = [['Institutions holding', 'investorsHolding', 'investorsHolding
 function coOwnership(t, R, el) {
   const s = R.instSum || {};
   const f = (v, k) => k === '%' ? fmt.w(v) : k === 'big' ? fmt.big(v) : k === '$' ? usdB(v) : k === 'x' ? fmt.x(v) : isNum(v) ? v.toLocaleString() : '—';
+  // change vs the prior quarter: FMP sends the put/call change x100 (0.84 -> 0.88 came as 3.76), so it is taken from the two
+  // ratios; the ownership change is in percentage points (audit Dec 20, 2026)
+  const dOf = (k, c, fm) => fm === 'x' && isNum(s[k]) && isNum(s['last' + k[0].toUpperCase() + k.slice(1)]) ? s[k] - s['last' + k[0].toUpperCase() + k.slice(1)] : s[c];
   const etfs = (R.etfs || []).filter(x => x.symbol);
   const ins = R.insider || [];
   const congress = [...(R.senate || []).map(x => ({ ...x, ch: 'Senate' })), ...(R.house || []).map(x => ({ ...x, ch: 'House' }))].sort((a, b) => String(b.transactionDate).localeCompare(String(a.transactionDate)));
   const buys = ins.filter(x => /^P/.test(x.transactionType || '')), sells = ins.filter(x => /^S/.test(x.transactionType || ''));
   el.innerHTML = `<div class="card"><h2>Institutional ownership (13F) <span class="tiny muted">${esc(R.q13f || '')} filings · changes vs the prior quarter</span></h2>
-    <div class="kv">${INST_LBL.filter(([, k]) => s[k] != null).map(([l, k, c, fm]) => `<div>${l}<b>${f(s[k], fm)}${isNum(s[c]) && s[c] !== 0 ? ` <span class="tiny ${cls(s[c])}">${s[c] > 0 ? '+' : ''}${f(s[c], fm)}</span>` : ''}</b></div>`).join('') || '<p class="muted small">No 13F summary.</p>'}</div>
+    <div class="kv">${INST_LBL.filter(([, k]) => s[k] != null).map(([l, k, c, fm]) => { const d = dOf(k, c, fm); return `<div>${l}<b>${f(s[k], fm)}${isNum(d) && d !== 0 ? ` <span class="tiny ${cls(d)}">${d > 0 ? '+' : ''}${fm === 'x' ? d.toFixed(2) : fm === '%' ? d.toFixed(2) + ' pts' : f(d, fm)}</span>` : ''}</b></div>`; }).join('') || '<p class="muted small">No 13F summary.</p>'}</div>
     <div id="instTrend"></div>
     <h3 style="margin-top:14px">Largest holders <span class="tiny muted">share counts, split-adjusted</span></h3><div id="instHoldT">${tbl(['*Institution', 'Shares', 'Change', 'Change %', 'Value', '% of their portfolio', '% of company'], (R.instTop || []).map(h => tr([esc(h.investorName) + (h.isNew ? ' <span class="tiny up">new</span>' : '') + (h.isSoldOut ? ' <span class="tiny down">sold out</span>' : ''), fmt.big(h.sharesNumber), `<span class="${cls(h.changeInSharesNumber)}">${fmt.big(h.changeInSharesNumber)}</span>`, `<span class="${cls(h.changeInSharesNumberPercentage)}">${pctS(h.changeInSharesNumberPercentage, 1)}</span>`, usdB(h.marketValue), fmt.w(h.weight), fmt.w(h.ownership)])))}</div></div>
   <div class="card"><div class="row between"><h2>ETFs that hold ${esc(t)}</h2><label class="small"><input type="checkbox" id="etfUs" checked> U.S.-listed only</label></div><div id="etfTbl"></div></div>
@@ -383,7 +391,7 @@ async function coSummary(t, el) {
   const lq = await Q.get(t).catch(() => null), px = lq && isNum(lq.p) ? lq.p : q.price;
   const F = fwdOf(R, px);
   el.innerHTML = `<div class="kv">${[['Sector', esc(p.sector || '—')], ['Market cap', usdB(q.marketCap ?? p.marketCap)], ['P/E (ttm)', fmt.x(ra.priceToEarningsRatioTTM, 1)], ...fwdCells(F), ['Dividend yield', frac(ra.dividendYieldTTM, 2)], ['Net margin', frac(ra.netProfitMarginTTM)],
-    ['Target (consensus)', fmt.p(N(pt.targetConsensus))], ['Ratings', esc(gc.consensus || '—')], ['Altman Z / Piotroski', `${fmt.x(sc.altmanZScore, 1)} / ${sc.piotroskiScore ?? '—'}`], ['Next earnings', nx ? dshort(nx.date) : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
+    ['Target (consensus)', fmt.p(N(pt.targetConsensus))], ['Ratings', esc(gc.consensus || '—')], ['Altman Z / Piotroski', `${isFinCo(p) ? 'n/m' : fmt.x(sc.altmanZScore, 1)} / ${sc.piotroskiScore ?? '—'}`], ['Next earnings', nx ? dshort(nx.date) : '—']].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div>
     <p style="margin-top:10px"><a class="btn sm pri" href="#/company/${encodeURIComponent(t)}">Full company research →</a></p>`;
 }
 
