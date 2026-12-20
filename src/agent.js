@@ -218,6 +218,7 @@ async function jaAsk(q, ais, o = {}) {
   }
   out.innerHTML = jaResultHTML(S, agents, notes, lead, memMsg, rule);
   if (!page) { jaSaveRun(q, out.innerHTML); jvHist(q, 'AI research'); }
+  return { S, agents, notes, lead, html: out.innerHTML };   // "Ask about this page" saves this to its history
 }
 const jaModel = k => (jvAiCfg()[k] || {}).model || k;
 const jaName = k => JV_AI[k].or ? (jvAiCfg()[k] || {}).model || JV_AI[k].nm : JV_AI[k].nm;
@@ -226,7 +227,7 @@ const jaName = k => JV_AI[k].or ? (jvAiCfg()[k] || {}).model || JV_AI[k].nm : JV
 function jaMd(t, k) {   // tiny, safe markdown: escape first, then headings / bullets / bold / citations
   const lines = esc(String(t || '')).split('\n'); let html = '', ul = false;
   for (let l of lines) {
-    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[((?:d|c)\w*?)\]/g, (m, id) => `<a href="#" class="jaCite" data-k="${k}" data-id="${id}">[${id}]</a>`).replace(/\[m:(\w+)\]/g, '<span class="tiny muted">[memory]</span>');
+    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[((?:d|c)\w*?|(?:p|h)\d\w*?)\]/g, (m, id) => `<a href="#" class="jaCite" data-k="${k}" data-id="${id}">[${id}]</a>`).replace(/\[m:(\w+)\]/g, '<span class="tiny muted">[memory]</span>');
     if (/^\s*[-•*]\s+/.test(l)) { if (!ul) { html += '<ul style="margin:4px 0 8px 18px;padding:0">'; ul = true; } html += `<li>${l.replace(/^\s*[-•*]\s+/, '')}</li>`; continue; }
     if (ul) { html += '</ul>'; ul = false; }
     if (/^#{1,4}\s+/.test(l)) html += `<h4 style="margin:12px 0 4px">${l.replace(/^#+\s+/, '')}</h4>`;
@@ -283,7 +284,8 @@ function jaDataHTML(A) {
   const ds = Object.values(A.data), cs = Object.values(A.comp);
   if (!ds.length && !cs.length) return '';
   return `<details class="jaData" data-k="${A.k}"><summary class="tiny muted">Data & calculations behind this answer (${ds.length} dataset${ds.length === 1 ? '' : 's'}, ${cs.length} calculation${cs.length === 1 ? '' : 's'}, ${A.rounds || 0} round${A.rounds === 1 ? '' : 's'})</summary>
-    ${ds.map(d => { const cols = [...new Set(d.rows.slice(0, 40).flatMap(r => Object.keys(r)))].filter(k => !['_src', 'cik', 'link', 'finalLink'].includes(k)).slice(0, 12);
+    ${ds.filter(d => d.prior).length ? `<div class="jaDs tiny muted" style="margin-top:10px;border-top:1px solid var(--line);padding-top:6px">From earlier questions in this conversation: ${ds.filter(d => d.prior).map(d => `<span id="ja-${A.k}-${esc(d.id)}">[${esc(d.id)}] ${esc(d.label)} (${d.rows.length} rows)</span>`).join(' · ')}. Their full rows are under those questions' cached data.</div>` : ''}
+    ${ds.filter(d => !d.prior).map(d => { const cols = [...new Set(d.rows.slice(0, 40).flatMap(r => Object.keys(r)))].filter(k => !['_src', 'cik', 'link', 'finalLink'].includes(k)).slice(0, 12);
       return `<div class="jaDs" id="ja-${A.k}-${esc(d.id)}" style="margin-top:10px;border-top:1px solid var(--line);padding-top:6px"><b class="small">[${esc(d.id)}] ${esc(d.label)}</b> <span class="tiny muted">FMP <code>${esc(d.ep)}</code> ${esc(JSON.stringify(d.p))}${d.each ? ` × ${d.each.length} symbols` : ''} · ${d.rows.length} rows · ${esc(d.via || '')}${d.errs.length ? ` · <span class="down">${d.errs.length} error${d.errs.length > 1 ? 's' : ''}: ${esc(d.errs.slice(0, 3).join(' | '))}</span>` : ''}</span>
       ${d.rows.length ? tbl(cols.map((c, j) => (j ? '' : '*') + esc(jvLbl(c))), d.rows.slice(0, 150).map(r => tr(cols.map((c, j) => j === 0 || typeof r[c] === 'string' ? L(jvFmt(c, r[c])) : jvFmt(c, r[c]))))) + (d.rows.length > 150 ? `<p class="tiny muted">First 150 of ${d.rows.length} rows shown; the AI's code used all of them.</p>` : '') : ''}</div>`; }).join('')}
     ${cs.map(x => `<div class="jaDs" id="ja-${A.k}-${esc(x.id)}" style="margin-top:10px;border-top:1px solid var(--line);padding-top:6px"><b class="small">[${esc(x.id)}] Calculation</b> ${x.ok ? '' : `<span class="tiny down">error: ${esc(x.err)}</span>`}
@@ -316,7 +318,11 @@ function jaWire(out = $('#jvOut'), onFollow) {
   out.addEventListener('input', e => { if (e.target.matches && e.target.matches('textarea.jaGrow')) jaGrow.fit(e.target); });
   out.addEventListener('click', async e => {
     const cite = e.target.closest('.jaCite');
-    if (cite) { e.preventDefault(); const onPage = document.getElementById('px-' + cite.dataset.id); if (onPage && out.closest('#pxSheet')) { PX.show(onPage); return; } const el = document.getElementById(`ja-${cite.dataset.k}-${cite.dataset.id}`); if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => el.style.outline = '', 1600); } return; }
+    if (cite) { e.preventDefault();
+      // a saved/earlier question ([data-pxturn] without data-pxlive) cites its own data section, not whatever is on screen now
+      const turn = cite.closest('[data-pxturn]'), onPage = document.getElementById('px-' + cite.dataset.id);
+      if (onPage && out.closest('#pxSheet') && (!turn || turn.hasAttribute('data-pxlive'))) { PX.show(onPage); return; }
+      const sel = '#' + CSS.escape(`ja-${cite.dataset.k}-${cite.dataset.id}`), el = (turn && turn.querySelector(sel)) || document.querySelector(sel); if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => el.style.outline = '', 1600); } return; }
     const fol = e.target.closest('.jaFollow');
     if (fol && onFollow) { onFollow(fol.dataset.q); return; }
     if (fol) { $('#jvQ').value = fol.dataset.q; jaGrow.fit($('#jvQ')); window.scrollTo({ top: 0, behavior: 'smooth' }); jvAsk(fol.dataset.q); return; }
