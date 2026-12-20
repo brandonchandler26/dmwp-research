@@ -90,7 +90,7 @@ function vCompositeBuilder() {
     const P = plan().filter(p => !p.clash && !p.self && !p.bad); let made = 0, upd = 0;
     for (const p of P) {
       let m = p.ex;
-      if (!m) { m = { id: uid(), name: p.nm, benchmark: eq.benchmark || 'SPY', rebalance: eq.rebalance || 'Q', holdings: [], notes: `Composite: ${p.ew}% ${eq.name}${p.fw ? ` + ${p.fw}% ${fi.name}` : ''}${p.c ? ` + ${p.c}% cash` : ''}.`, initial: eq.initial || 10000, fee: eq.fee || 0, feeFreq: eq.feeFreq || 'D', feeAccrue: !!eq.feeAccrue }; WS.models.push(m); made++; } else upd++;
+      if (!m) { m = { id: uid(), name: p.nm, benchmark: eq.benchmark || 'SPY', rebalance: eq.rebalance || 'Q', holdings: [], notes: `Composite: ${p.ew}% ${eq.name}${p.fw ? ` + ${p.fw}% ${fi.name}` : ''}${p.c ? ` + ${p.c}% cash` : ''}.`, initial: eq.initial || 10000, fee: eq.fee || 0, feeFreq: eq.feeFreq || FEE_DEFAULT, feeAccrue: !!eq.feeAccrue }; WS.models.push(m); made++; } else upd++;
       m.comp = p.comp; m.compBench = $('#cbAuto').checked ? true : false;
       if ($('#cbReb').value) m.rebalance = $('#cbReb').value;
       if ($('#cbFee').value !== '') m.fee = +$('#cbFee').value;

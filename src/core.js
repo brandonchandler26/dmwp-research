@@ -1052,12 +1052,16 @@ function backtest(targets, al, i0, i1, reb) {
    (fee/4 of the value at the first close of each quarter). A period cut off by the start or end of the date range
    is charged pro rata by calendar days. In arrears, the current unfinished period is only charged when `accrue` is on
    (default off = fees taken on actual billing dates, like Koyfin and real account statements). */
+/* the practice bills quarterly in advance: the default for new models and any model without a setting (Dec 20, 2026);
+   every other method stays available in the model editor */
+const FEE_DEFAULT = 'QA';
 const FEE_METHODS = [['D', 'Daily accrual'], ['M', 'Monthly, in arrears'], ['Q', 'Quarterly, in arrears'], ['QA', 'Quarterly, in advance'], ['A', 'Annually, in arrears']];
-function applyFee(bt, feePct, method = 'D', accrue = false) {
+function applyFee(bt, feePct, method = FEE_DEFAULT, accrue = false) {
   if (!feePct) return bt;
   const f = feePct / 100, n = bt.r.length, D = bt.dates;   // D[i+1] = date of return r[i]
   const charge = new Array(n).fill(0);
-  if (method === 'D' || !method) charge.fill(f / 252);
+  if (!method) method = FEE_DEFAULT;   // blank setting = the practice's default (quarterly in advance), not daily
+  if (method === 'D') charge.fill(f / 252);
   else {
     const fr = method === 'QA' ? 'Q' : method, k = fr === 'M' ? 12 : fr === 'Q' ? 4 : 1;
     const key = d => periodKey(d, fr);
@@ -1147,16 +1151,18 @@ function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i =
    window starts), so net equals gross. Reports print both numbers. */
 function feeWindow(bt, feePct) {
   if (!+feePct || !bt.gross || bt.val.length < 2) return null;
-  const g = bt.gross.reduce((v, x) => v * (1 + x), 1), n = bt.val[bt.val.length - 1];
+  const g = bt.gross.reduce((v, x) => v * (1 + x), 1), n = bt.val[bt.val.length - 1] / bt.val[0];
   const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5;
-  return { charged: 1 - n / g, prorata: feePct / 100 * days / 365.25, days };
+  return { charged: 1 - n / g, prorata: feePct / 100 * days / 365.25, days, before: g - 1, after: n - 1 };
 }
+/* charged is a share of the portfolio's value, not points of return: over 5 years 4.88% of value took the return from
+   +75.53% to +66.96% (8.6 points). Both are printed (audit Dec 20, 2026: "took 4.88% off the return" read as points). */
 function feeWindowNote(bt, feePct, short) {
   const w = feeWindow(bt, feePct); if (!w) return '';
-  const pc = x => (x * 100).toFixed(2) + '%';
+  const pc = x => (x * 100).toFixed(2) + '%', sg = x => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(2) + '%';
   const off = Math.abs(w.charged - w.prorata) > Math.max(0.0005, 0.25 * w.prorata);
-  return short ? ` (${pc(w.charged)} taken in this period${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
-    : ` In this period the fee took ${pc(w.charged)} off the return${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
+  return short ? ` (fees took ${pc(w.charged)} of the value in this period: ${sg(w.before)} before fees, ${sg(w.after)} after${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
+    : ` In this period the fee took ${pc(w.charged)} of the portfolio's value: the return was ${sg(w.before)} before the fee and ${sg(w.after)} after it${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
 }
 /* returns per calendar period: P = 12 (months), 4 (quarters) or 1 (years). A custom asset valued quarterly is measured
    on quarterly returns: monthly returns of a quarterly series filled in between valuations still hide two-thirds of its swings. */

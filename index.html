@@ -1554,12 +1554,16 @@ function backtest(targets, al, i0, i1, reb) {
    (fee/4 of the value at the first close of each quarter). A period cut off by the start or end of the date range
    is charged pro rata by calendar days. In arrears, the current unfinished period is only charged when `accrue` is on
    (default off = fees taken on actual billing dates, like Koyfin and real account statements). */
+/* the practice bills quarterly in advance: the default for new models and any model without a setting (Dec 20, 2026);
+   every other method stays available in the model editor */
+const FEE_DEFAULT = 'QA';
 const FEE_METHODS = [['D', 'Daily accrual'], ['M', 'Monthly, in arrears'], ['Q', 'Quarterly, in arrears'], ['QA', 'Quarterly, in advance'], ['A', 'Annually, in arrears']];
-function applyFee(bt, feePct, method = 'D', accrue = false) {
+function applyFee(bt, feePct, method = FEE_DEFAULT, accrue = false) {
   if (!feePct) return bt;
   const f = feePct / 100, n = bt.r.length, D = bt.dates;   // D[i+1] = date of return r[i]
   const charge = new Array(n).fill(0);
-  if (method === 'D' || !method) charge.fill(f / 252);
+  if (!method) method = FEE_DEFAULT;   // blank setting = the practice's default (quarterly in advance), not daily
+  if (method === 'D') charge.fill(f / 252);
   else {
     const fr = method === 'QA' ? 'Q' : method, k = fr === 'M' ? 12 : fr === 'Q' ? 4 : 1;
     const key = d => periodKey(d, fr);
@@ -1649,16 +1653,18 @@ function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i =
    window starts), so net equals gross. Reports print both numbers. */
 function feeWindow(bt, feePct) {
   if (!+feePct || !bt.gross || bt.val.length < 2) return null;
-  const g = bt.gross.reduce((v, x) => v * (1 + x), 1), n = bt.val[bt.val.length - 1];
+  const g = bt.gross.reduce((v, x) => v * (1 + x), 1), n = bt.val[bt.val.length - 1] / bt.val[0];
   const days = (Date.parse(bt.dates[bt.dates.length - 1]) - Date.parse(bt.dates[0])) / 864e5;
-  return { charged: 1 - n / g, prorata: feePct / 100 * days / 365.25, days };
+  return { charged: 1 - n / g, prorata: feePct / 100 * days / 365.25, days, before: g - 1, after: n - 1 };
 }
+/* charged is a share of the portfolio's value, not points of return: over 5 years 4.88% of value took the return from
+   +75.53% to +66.96% (8.6 points). Both are printed (audit Dec 20, 2026: "took 4.88% off the return" read as points). */
 function feeWindowNote(bt, feePct, short) {
   const w = feeWindow(bt, feePct); if (!w) return '';
-  const pc = x => (x * 100).toFixed(2) + '%';
+  const pc = x => (x * 100).toFixed(2) + '%', sg = x => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(2) + '%';
   const off = Math.abs(w.charged - w.prorata) > Math.max(0.0005, 0.25 * w.prorata);
-  return short ? ` (${pc(w.charged)} taken in this period${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
-    : ` In this period the fee took ${pc(w.charged)} off the return${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
+  return short ? ` (fees took ${pc(w.charged)} of the value in this period: ${sg(w.before)} before fees, ${sg(w.after)} after${off ? `; pro rata would be ${pc(w.prorata)}` : ''})`
+    : ` In this period the fee took ${pc(w.charged)} of the portfolio's value: the return was ${sg(w.before)} before the fee and ${sg(w.after)} after it${off ? `; a pro-rata share of the yearly fee would be ${pc(w.prorata)}, because fees come out on billing dates` : ''}.`;
 }
 /* returns per calendar period: P = 12 (months), 4 (quarters) or 1 (years). A custom asset valued quarterly is measured
    on quarterly returns: monthly returns of a quarterly series filled in between valuations still hide two-thirds of its swings. */
@@ -3179,7 +3185,7 @@ async function vModels(arg) {
   ${WS.models.length ? `<div class="row noprint" style="margin:6px 0 12px;align-items:center;flex-wrap:nowrap"><label class="small muted" style="white-space:nowrap">Model</label><select class="in" id="mPick" style="flex:1;min-width:0;max-width:560px;font-weight:600">${[...WS.models].sort((a, b) => byName(a.name, b.name)).map(x => `<option value="${esc(x.id)}" ${m && x.id === m.id ? 'selected' : ''}>${isComp(x) ? '◧ ' : ''}${esc(x.name)} (${x.holdings.length}${usedBy(x).length ? ` · in ${usedBy(x).length} composite${usedBy(x).length > 1 ? 's' : ''}` : ''})</option>`).join('')}</select></div>` : '<p class="muted small">No models yet.</p>'}
   <div id="mBody"></div>`;
   if ($('#mPick')) $('#mPick').onchange = e => nav('#/models/' + e.target.value);
-  $('#mNew').onclick = () => { const x = { id: uid(), name: 'New model', benchmark: 'SPY', rebalance: 'Q', holdings: [], notes: '' }; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
+  $('#mNew').onclick = () => { const x = { id: uid(), name: 'New model', benchmark: 'SPY', rebalance: 'Q', holdings: [], notes: '', feeFreq: FEE_DEFAULT }; WS.models.push(x); saveWS(); nav('#/models/' + x.id); };
   if (!m) return;
   $('#mBody').innerHTML = `<details class="card noprint" ${!m.holdings.length ? 'open' : ''}><summary class="row between" style="display:flex"><h2 style="margin:0">✎ Edit portfolio ▾</h2><span class="small muted">${m.holdings.length} holdings</span></summary><div style="margin-top:10px">
     <div class="grid g2"><div><label class="small muted">Name</label><input class="in" id="mName" value="${esc(m.name)}" style="width:100%"></div>
@@ -3187,7 +3193,7 @@ async function vModels(arg) {
     <div><label class="small muted">Rebalance</label><br><select class="in" id="mReb">${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never (drift)']].map(([k, l]) => `<option value="${k}" ${m.rebalance === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></div>
     <div class="row" style="margin-top:10px;gap:14px"><label class="small muted">Initial value $<br><input class="in num" id="mInit" type="number" step="1000" min="0" value="${esc(m.initial || 10000)}" style="width:130px"></label>
       <label class="small muted">Advisory fee % / yr<br><input class="in num" id="mFee" type="number" step="0.05" min="0" value="${esc(m.fee || 0)}" style="width:110px"></label>
-      <label class="small muted">Fee collection<br><select class="in" id="mFeeF">${FEE_METHODS.map(([k, l]) => `<option value="${k}" ${(m.feeFreq || 'D') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="small muted">Fee collection<br><select class="in" id="mFeeF">${FEE_METHODS.map(([k, l]) => `<option value="${k}" ${(m.feeFreq || FEE_DEFAULT) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="small muted" title="Off = fees come out only on billing dates (matches Koyfin and statements). On = the current unbilled period is also deducted, so returns are fully net."><input type="checkbox" id="mFeeAcc" ${m.feeAccrue ? 'checked' : ''}> Accrue unbilled fee</label>
       <span class="tiny muted" style="align-self:flex-end;max-width:360px">Benchmark can be a ticker, a blend, or another model (e.g. <b>@Balanced 60/40 (sample)</b>). Currency: USD.</span></div>
     <div id="mEd" style="margin-top:12px"></div>
@@ -4075,21 +4081,34 @@ async function vReport(id) {
     const aboutH = cfg.on.disc ? await reportAboutHTML([...allTickersDeep(m), ...r.bench.map(b => b.t)], {
       bench: bM ? `${bM.name} = ${(bM.holdings || []).filter(h => +h.w > 0).map(h => `${h.t} ${+(+h.w).toFixed(2)}%`).join(', ')} (a model; no advisory fee${+bM.fee ? `: the ${(+bM.fee).toFixed(2)}% fee set on that model is not charged when it is used as a benchmark` : ''}).` : `${r.bench.map(b => b.t + (r.bench.length > 1 ? ' ' + b.w + '%' : '')).join(', ')} (no advisory fee).`,
       standins: standinText([{ name: m.name, bt: r.bt }], r.al, allTickersDeep(m)),
-      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || 'D']}; returns are shown after this fee.${feeWindowNote(r.bt, m.fee)}` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
+      fee: +m.fee ? `${(+m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[m.feeFreq || FEE_DEFAULT]}; returns are shown after this fee.${feeWindowNote(r.bt, m.fee)}` : 'No advisory fee is deducted; returns are after fund expenses only.' }) : '';
     const sec = (title, body) => `<section class="rsec"><h2 style="color:#00205B;border-bottom:2px solid ${A};padding-bottom:4px">${esc(title)}</h2>${body}</section>`;
     const yrs = Object.keys(r.cal).sort().reverse().slice(0, 10);
+    // a first or last year the period only partly covers is labelled with its dates (audit Dec 20, 2026: a 5Y report
+    // showed Dec 17-31, 2021 as "2021 +3.1%")
+    const cd = r.bt.dates, cd0 = cd[0], cd1 = cd[cd.length - 1], mdy = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const calPart = y => y === String(new Date().getFullYear()) ? (cd0.slice(0, 4) === y && cd0.slice(5) > '01-07' ? ` (${mdy(cd0)} on)` : ' YTD')
+      : cd0.slice(0, 4) === y && cd0.slice(5) > '01-07' ? ` (${mdy(cd0)}–Dec 31)` : cd1.slice(0, 4) === y && cd1.slice(5) < '12-24' ? ` (to ${mdy(cd1)})` : '';
+    const calNote = yrs.some(y => calPart(y) && !/YTD/.test(calPart(y))) ? '<p class="tiny muted">A year in brackets is only partly inside the report period.</p>' : '';
     const st = cfg.on.stress ? await stressTable([{ targets: scheduleOf(m), rebalance: m.rebalance, fee: m.fee, feeFreq: m.feeFreq }, { targets: Object.fromEntries(r.bench.map(b => [b.t, b.w])), rebalance: 'M' }], r.al) : [];
     const lt = cfg.on.top ? await (async () => { const box = document.createElement('div'); await holdingsMatrix(m, box); return (box._rows || []).slice(0, 15); })() : [];
     const S = {
       stats: () => sec('Key statistics', `<div class="kv">${[['Period', `${r.bt.dates[0]} – ${r.bt.dates[r.bt.dates.length - 1]}`], ['Total return', fmt.pct(r.sp.R)], ['Annualized return', fmt.pct(r.sp.ann)], ['Benchmark annualized', fmt.pct(r.sb.ann)], ['Volatility', fmt.pct(r.sp.vol, 2, false)], ['Sharpe ratio', fmt.x(r.sp.sharpe)], ['Max drawdown', fmt.pct(r.sp.mdd)], ['Beta', fmt.x(k.beta)], ['Weighted expense ratio', isNum(wavg(E, 'er', 'erCov')) ? wavg(E, 'er', 'erCov').toFixed(3) + '%' : '—'], ['Advisory fee', m.fee ? (+m.fee).toFixed(2) + '%' : 'not deducted'], ['Rebalancing', ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[m.rebalance || 'Q']], ['Benchmark', esc(m.benchmark)]].map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('')}</div>`),
       growth: () => { const end = v => '$' + Math.round(v[v.length - 1] * init).toLocaleString('en-US'); return sec(`Growth of $${fmt.big(init)}`, `<div class="row" style="gap:14px;margin-bottom:4px"><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#00205B;margin-right:5px"></span>${esc(m.name)} <b>${end(r.bt.val)}</b> <span class="muted">(${fmt.pct(r.sp.R)})</span></span><span class="small"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${A};margin-right:5px"></span>Benchmark <b>${end(r.bb.val)}</b> <span class="muted">(${fmt.pct(r.sb.R)})</span></span><span class="small muted">${esc(r.bt.dates[0])} – ${esc(r.bt.dates[r.bt.dates.length - 1])}</span></div><div id="rG" class="rchart" style="height:340px"></div>`); },
       alloc: () => sec('Allocation', `<table class="t"><tr><th class="l">Holding</th><th class="l">Name</th><th>Weight</th></tr>${m.holdings.slice().sort((a, b) => b.w - a.w).map(h => `<tr><td class="txt l"><b>${esc(h.t.replace(/^@/, '◧ '))}</b></td><td class="txt l">${esc(nameOf(h.t).replace(/^Model: /, ''))}</td><td>${fmt.w(h.w, 2)}</td></tr>`).join('')}</table>`),
-      calendar: () => sec('Calendar-year returns', `<table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${y === String(new Date().getFullYear()) ? ' YTD' : ''}</th>`).join('')}</tr><tr><td class="txt l">Model</td>${yrs.map(y => `<td>${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr><tr><td class="txt l">Benchmark</td>${yrs.map(y => `<td>${fmt.pct(r.calB[y], 1)}</td>`).join('')}</tr></table>`),
+      calendar: () => sec('Calendar-year returns', `<table class="t"><tr><th class="l"></th>${yrs.map(y => `<th>${y}${calPart(y)}</th>`).join('')}</tr><tr><td class="txt l">Model</td>${yrs.map(y => `<td>${fmt.pct(r.cal[y], 1)}</td>`).join('')}</tr><tr><td class="txt l">Benchmark</td>${yrs.map(y => `<td>${fmt.pct(r.calB[y], 1)}</td>`).join('')}</tr></table>${calNote}`),
       asset: () => sec('Asset allocation vs benchmark', vsBars(E.asset, EB.asset, { label: 'Asset class' })),
       sector: () => { const eA = E.asset.Stocks || 1, eB = EB.asset.Stocks || 1; const sc = (o, s) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, b / s])); return sec('Equity sector exposure vs benchmark', vsBars(sc(E.sector, eA), sc(EB.sector, eB), { label: 'Sector' })); },
       top: () => sec('Top underlying holdings (look-through)', `<table class="t"><tr><th class="l">#</th><th class="l">Holding</th><th>Weight</th></tr>${lt.map((x, i) => `<tr><td class="txt l">${i + 1}</td><td class="txt l"><b>${esc(x.tk || '')}</b> ${esc(x.nm || '')}</td><td>${fmt.w(x.tot * 100)}</td></tr>`).join('')}</table>`),
-      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB], ['Downside deviation', k.dn, null], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : fmt.pct(b)}</td></tr>`).join('')}</table>${k.freq && k.freq !== 'daily' ? `<p class="tiny muted">Risk figures use ${k.freq} returns: a holding is a custom asset valued ${k.freq === 'monthly' ? 'monthly' : k.freq === 'quarterly' ? 'quarterly' : 'yearly'}, and daily figures would hide most of its swings.</p>` : ''}`),
-      stress: () => sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th></tr>${st.filter(s => s.res[0]).map(s => `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}</td><td>${fmt.pct(s.res[1].R, 1)}</td></tr>`).join('')}</table>`),
+      risk: () => sec('Risk statistics', `<table class="t"><tr><th class="l"></th><th>Model</th><th>Benchmark</th></tr>${[['Volatility', k.vol, k.volB, 0, 1], ['Downside deviation', k.dn, null, 0, 1], ['Sortino ratio', k.sortino, null, 1], ['Alpha (ann.)', k.alpha, null], ['Beta', k.beta, 1, 1], ['Max drawdown', r.sp.mdd, r.sb.mdd], ['Worst month', k.worst, k.worstB], ['Best month', k.best, k.bestB]].map(([l, a, b, x, u]) => `<tr><td class="txt l">${l}</td><td>${x ? fmt.x(a) : u ? fmt.pct(a, 2, false) : fmt.pct(a)}</td><td>${b === null ? '' : x ? fmt.x(b) : u ? fmt.pct(b, 2, false) : fmt.pct(b)}</td></tr>`).join('')}</table>${k.freq && k.freq !== 'daily' ? `<p class="tiny muted">Risk figures use ${k.freq} returns: a holding is a custom asset valued ${k.freq === 'monthly' ? 'monthly' : k.freq === 'quarterly' ? 'quarterly' : 'yearly'}, and daily figures would hide most of its swings.</p>` : ''}`),
+      stress: () => {
+        // stand-ins per scenario, as in the comparison report (audit Dec 20, 2026: NQ 100/0's 2011 scenario was ~51% stand-ins
+        // with no flag, and the disclosure listed only stand-ins inside the report period)
+        const SP = (r.al && r.al.spliced) || [], hs = m.holdings.filter(h => +h.w > 0), tw = hs.reduce((a, h) => a + +h.w, 0) || 1, W = Object.fromEntries(hs.map(h => [h.t, +h.w / tw]));
+        const rows = st.filter(s => s.res[0]), used = sc => SP.filter(x => x.until > sc.a && W[x.t]), allU = [...new Map(rows.flatMap(used).map(x => [x.t, x])).values()];
+        return sec('Historical stress tests', `<table class="t"><tr><th class="l">Scenario</th><th class="l">Dates</th><th>Model</th><th>Benchmark</th><th>Weight on stand-ins</th></tr>${rows.map(s => { const sw = used(s).reduce((a, x) => a + W[x.t], 0); return `<tr><td class="txt l">${esc(s.name)}</td><td class="txt l small">${s.a} – ${s.b}</td><td>${fmt.pct(s.res[0].R, 1)}${sw > 0.25 ? '†' : ''}</td><td>${fmt.pct(s.res[1].R, 1)}</td><td class="small">${sw > 0 ? fmt.w(sw * 100, 0) : '0%'}</td></tr>`; }).join('')}</table>
+          <p class="tiny muted">Back-tested at the model's current target weights; the model did not exist then and these are not actual results. ${allU.length ? `Holdings that did not exist yet use a stand-in fund's returns until their first trading day: ${allU.map(x => `${esc(x.t)} → ${esc(x.proxy)} (until ${esc(x.until)})`).join(', ')}. † = more than 25% of the model on stand-ins, so the result says more about the stand-ins than the actual funds.` : 'No stand-ins were needed: every holding traded through every scenario shown.'}</p>`);
+      },
       disc: () => sec('Important disclosures', `<p id="rDiscOut" class="small" style="white-space:pre-wrap;line-height:1.5">${esc(discText(cfg.disc))}</p>${aboutH}<p class="small" style="line-height:1.5">${esc(srcNote)}</p>`),
     };
     doc.innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid ${A}"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
@@ -5223,7 +5242,7 @@ async function tabReturns(m, out) {
     const bar = (v, mm) => `<span class="cbar"><i class="${v >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(v) / mm * 100}%"></i></span>`;
     out.innerHTML = `${s.html}${short}<div class="row between" style="margin:6px 0">${span}${csvBtn('raC')}</div><div class="tbl-wrap"><table class="t ra" id="raC"><tr><th class="l">Ticker</th><th class="l">Name</th><th>Start Weight</th><th>Return</th><th>End Weight</th><th class="l" style="min-width:170px">Contribution</th><th class="l hide-sm" style="min-width:150px">vs ${esc(benchName(m))}</th></tr>
       <tr class="tot"><td class="txt">TOTAL</td><td></td><td></td><td></td><td></td><td class="l"><b class="${cls(r.sp.R)}">${pc2(r.sp.R)}</b></td><td class="l hide-sm"><b class="${cls(r.sp.R - r.sb.R)}">${bps(r.sp.R - r.sb.R)}</b> <span class="tiny muted">(${esc(benchName(m))} ${pc2(r.sb.R)})</span></td></tr>
-      ${rows.map(x => `<tr><td>${x.t === 'FEE' ? '—' : tkCell(x.t)}</td><td class="txt l small">${x.t === 'FEE' ? `<i>Advisor fees</i> <span class="muted tiny">${(+m.fee).toFixed(2)}%/yr · ${esc((FEE_METHODS.find(x => x[0] === (m.feeFreq || 'D')) || [])[1] || '')}</span>` : esc(nm(x.t).slice(0, 38))}</td><td>${x.sw === null ? '' : pc2(x.sw)}</td><td class="${cls(x.ret)}">${x.t === 'FEE' ? '' : pc2(x.ret)}</td><td>${x.ew === null ? '' : pc2(x.ew)}</td><td class="l">${bar(x.ct, mx)} <span class="${cls(x.ct)}">${bps(x.ct)}</span></td><td class="l hide-sm">${bar(x.act, mxa)} <span class="${cls(x.act)}">${bps(x.act)}</span></td></tr>`).join('')}</table></div>
+      ${rows.map(x => `<tr><td>${x.t === 'FEE' ? '—' : tkCell(x.t)}</td><td class="txt l small">${x.t === 'FEE' ? `<i>Advisor fees</i> <span class="muted tiny">${(+m.fee).toFixed(2)}%/yr · ${esc((FEE_METHODS.find(x => x[0] === (m.feeFreq || FEE_DEFAULT)) || [])[1] || '')}</span>` : esc(nm(x.t).slice(0, 38))}</td><td>${x.sw === null ? '' : pc2(x.sw)}</td><td class="${cls(x.ret)}">${x.t === 'FEE' ? '' : pc2(x.ret)}</td><td>${x.ew === null ? '' : pc2(x.ew)}</td><td class="l">${bar(x.ct, mx)} <span class="${cls(x.ct)}">${bps(x.ct)}</span></td><td class="l hide-sm">${bar(x.act, mxa)} <span class="${cls(x.act)}">${bps(x.act)}</span></td></tr>`).join('')}</table></div>
       <div class="tiny muted" style="margin-top:6px">Contribution = each holding's share of the model's return (1 bp = 0.01%); the rows add up exactly to the total. "vs ${esc(benchName(m))}" = how much each holding added to or subtracted from the lead over the benchmark (also adds up exactly). Daily drifted weights, Carino-linked. Start/End weight = weight at the start and end of the range, after drift.</div>`;
   } else {
     const ckey = Object.keys(CLASSIFY).includes(LS.get('dmwp:attcls', 'Category')) ? LS.get('dmwp:attcls', 'Category') : 'Category';
@@ -5888,7 +5907,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
   const SPL = (R.al.spliced || []).filter(x => runs.some(r => (r.m.holdings || []).some(h => h.t === x.t)));
   const aboutH = on('disc') ? await reportAboutHTML([...new Set([...runs.flatMap(r => allTickersDeep(r.m)), ...R.bench.map(b => b.t)])], {
     bench: bDesc + '.',
-    fee: runs.map(r => `${r.m.name}: ${+r.m.fee ? `${(+r.m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[r.m.feeFreq || 'D']}${feeWindowNote(r.bt, r.m.fee, true)}` : 'none deducted'}`).join('; ') + '. Returns are shown after this fee. Fees taken on billing dates mean a period that is not a whole number of billing periods can carry more or less than a pro-rata fee.',
+    fee: runs.map(r => `${r.m.name}: ${+r.m.fee ? `${(+r.m.fee).toFixed(2)}% a year, ${({ D: 'accrued daily', M: 'billed monthly in arrears', Q: 'billed quarterly in arrears', QA: 'billed quarterly in advance', A: 'billed annually in arrears' })[r.m.feeFreq || FEE_DEFAULT]}${feeWindowNote(r.bt, r.m.fee, true)}` : 'none deducted'}`).join('; ') + '. Returns are shown after this fee. Fees taken on billing dates mean a period that is not a whole number of billing periods can carry more or less than a pro-rata fee.',
     standins: standinText(runs.map(r => ({ name: r.m.name, bt: r.bt })), R.al, [...new Set(runs.flatMap(r => allTickersDeep(r.m)))]) }) : '';
   // ---- table helpers ----
   const dot = c => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:0"></span>`;
@@ -5928,7 +5947,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
     const cell = (k, x) => x ? `<td class="txt l" style="background:${tint[k]}"><b>${esc(x.t.replace(/^@/, '◧ '))}</b> <span class="${cls(x.d[j])}" style="float:right">${fmt.pp(x.d[j], 2)}</span></td>` : '<td></td>';
     return `<div class="tbl-wrap" style="margin-top:10px"><table class="t cmpchg"><tr>${kinds.map(k => `<th class="l"><span class="badge ${CMPR_BADGE[k][0]}">${CMPR_BADGE[k][1]}</span> <span class="muted">${L[k].length}</span></th>`).join('')}</tr>
       ${Array.from({ length: nr }, (_, i) => `<tr>${kinds.map(k => cell(k, L[k][i])).join('')}</tr>`).join('')}
-      <tr class="tot">${kinds.map(k => { const t = L[k].reduce((a, x) => a + Math.round(x.d[j] * 100) / 100, 0); return `<td class="txt l">${L[k].length ? `Net <span class="${cls(t)}" style="float:right">${fmt.pp(t, 2)}</span>` : ''}</td>`; }).join('')}</tr></table></div>
+      <tr class="tot">${kinds.map(k => { const t = Math.round(L[k].reduce((a, x) => a + x.d[j], 0) * 100) / 100; return `<td class="txt l">${L[k].length ? `Net <span class="${cls(t)}" style="float:right">${fmt.pp(t, 2)}</span>` : ''}</td>`; }).join('')}</tr></table></div>
       <p class="tiny muted" style="margin-top:4px">Change in percentage points of model weight. Full before/after weights are in Holdings side by side.</p>`;
   };
   // ---- analytics for the newer sections ----
@@ -5982,7 +6001,7 @@ async function cmpBuild(doc, ms, cfg, opts = {}) {
       ['Sharpe ratio', runs.map(r => r.sp.sharpe), R.sb.sharpe, X, dX, 1], ['Sortino ratio', K.map(k => k.sortino), KB.sortino, X, dX, 1], ['Max drawdown', runs.map(r => r.sp.mdd), R.sb.mdd, P, dP, 1],
       ['Beta', runs.map(r => r.sp.beta), 1, X, dX, 0], [yrsWin < 1 ? 'Alpha (over the period)' : 'Alpha (ann.)', K.map(k => k.alpha), null, P, dP, 1], ['Upside capture', runs.map(r => r.sp.upCap), null, X, dX, 1], ['Downside capture', runs.map(r => r.sp.dnCap), null, X, dX, -1],
       ['Tracking error', runs.map(r => r.sp.te), null, Pu, dP, 0], ['Weighted expense ratio', E.map(erOf), erOf(EB), v => isNum(v) ? v.toFixed(3) + '%' : '—', d => fmt.pp(d, 3), -1],
-      ['Advisory fee', runs.map(r => r.m.fee ? `${(+r.m.fee).toFixed(2)}%/yr, ${FEE_TXT[r.m.feeFreq || 'D'] || 'daily accrual'}` : 'not deducted'), 'none', null, null], ['Rebalancing', runs.map(r => ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']), bReb, null, null],
+      ['Advisory fee', runs.map(r => r.m.fee ? `${(+r.m.fee).toFixed(2)}%/yr, ${FEE_TXT[r.m.feeFreq || FEE_DEFAULT] || 'daily accrual'}` : 'not deducted'), 'none', null, null], ['Rebalancing', runs.map(r => ({ M: 'Monthly', Q: 'Quarterly', A: 'Annually', N: 'None' })[r.m.rebalance || 'Q']), bReb, null, null],
       ['Holdings', H.sum.map(s => s.n), bHold, v => String(v), d => fmt.pp(d, 0), 0], ['Underlying positions', LT.map(x => x.length || null), null, v => isNum(v) ? String(v) : '—', d => fmt.pp(d, 0), 0],
     ], true), `Period ${esc(R.bb.dates[0])} – ${esc(R.bb.dates[ND])}, the same window for every model${R.al.limiter && R.i0 === 0 ? ` (start limited by ${esc(R.al.limiter)})` : ''}${R.full ? '' : ' — shorter than the period chosen'}. Benchmark: ${esc(bDesc)}. Beta, alpha, capture and tracking error are vs the benchmark. Risk-free: ${esc(R.rfSrc)}.${yrsWin < 1 ? ' The period is under one year, so returns and alpha are for the period itself, not annualized; read short-period differences with caution.' : ''}${runs.some(r => +r.m.fee && (r.m.feeFreq === 'QA' || r.m.feeFreq === 'A' || r.m.feeFreq === 'Q' || r.m.feeFreq === 'M')) ? ' Advisory fees are taken on billing dates (as on account statements), so a period that is not a whole number of billing periods can carry more or less than a pro-rata fee: billed quarterly in advance, every quarter that starts inside the period is charged in full.' : ''} Hypothetical back-test.`),
     growth: () => sec('growth', `Growth of $${fmt.big(init)}`, `<div class="row" style="gap:12px;margin-bottom:4px">${runs.map((r, k) => `<span class="small">${dot(col[k])}${esc(r.m.name)} <b>$${Math.round(r.bt.val[r.bt.val.length - 1] * init).toLocaleString('en-US')}</b></span>`).join('')}<span class="small muted">${dot('#8A93A3')}Benchmark $${Math.round(R.bb.val[ND] * init).toLocaleString('en-US')}</span></div><div id="${idp}G" class="rchart" style="height:340px"></div>`),
@@ -8628,7 +8647,7 @@ function vCompositeBuilder() {
     const P = plan().filter(p => !p.clash && !p.self && !p.bad); let made = 0, upd = 0;
     for (const p of P) {
       let m = p.ex;
-      if (!m) { m = { id: uid(), name: p.nm, benchmark: eq.benchmark || 'SPY', rebalance: eq.rebalance || 'Q', holdings: [], notes: `Composite: ${p.ew}% ${eq.name}${p.fw ? ` + ${p.fw}% ${fi.name}` : ''}${p.c ? ` + ${p.c}% cash` : ''}.`, initial: eq.initial || 10000, fee: eq.fee || 0, feeFreq: eq.feeFreq || 'D', feeAccrue: !!eq.feeAccrue }; WS.models.push(m); made++; } else upd++;
+      if (!m) { m = { id: uid(), name: p.nm, benchmark: eq.benchmark || 'SPY', rebalance: eq.rebalance || 'Q', holdings: [], notes: `Composite: ${p.ew}% ${eq.name}${p.fw ? ` + ${p.fw}% ${fi.name}` : ''}${p.c ? ` + ${p.c}% cash` : ''}.`, initial: eq.initial || 10000, fee: eq.fee || 0, feeFreq: eq.feeFreq || FEE_DEFAULT, feeAccrue: !!eq.feeAccrue }; WS.models.push(m); made++; } else upd++;
       m.comp = p.comp; m.compBench = $('#cbAuto').checked ? true : false;
       if ($('#cbReb').value) m.rebalance = $('#cbReb').value;
       if ($('#cbFee').value !== '') m.fee = +$('#cbFee').value;
@@ -12915,7 +12934,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "e0af764de8";
+const BUILD = "368fea50fa";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

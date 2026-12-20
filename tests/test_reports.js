@@ -1,0 +1,14 @@
+// Verification chunk 10 (Dec 20, 2026): report fee wording and the default fee method. node tests/test_reports.js
+const fs=require('fs'),vm=require('vm');
+const ctx={console,Math,Date,Intl,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},document:{},location:{hash:''},navigator:{},fetch:()=>Promise.reject('no')};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(__dirname+'/../src/core.js','utf8')+';this.X={applyFee,feeWindowNote,FEE_DEFAULT}',ctx);
+const X=ctx.X, ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
+const days=[];for(let t=Date.parse('2021-12-17');t<=Date.parse('2026-12-18');t+=864e5){const d=new Date(t);if(d.getUTCDay()%6)days.push(d.toISOString().slice(0,10));}
+const r=days.slice(1).map(()=>Math.pow(1.7553,1/(days.length-1))-1), val=[1];r.forEach(x=>val.push(val[val.length-1]*(1+x)));
+const flat={dates:days,r,val};
+ok(X.FEE_DEFAULT==='QA','the practice default is quarterly in advance');
+const a=X.applyFee(flat,1), b=X.applyFee(flat,1,'QA'), c=X.applyFee(flat,1,'');
+ok(a.val[a.val.length-1]===b.val[b.val.length-1] && c.val[c.val.length-1]===b.val[b.val.length-1],'no method or a blank method bills quarterly in advance');
+const d=X.applyFee(flat,1,'D'); ok(d.val[d.val.length-1]!==b.val[b.val.length-1],'daily accrual is still available');
+const note=X.feeWindowNote(b,1);
+ok(/took 4\.\d\d% of the portfolio's value: the return was \+75\.\d\d% before the fee and \+6\d\.\d\d% after it/.test(note),'fee note gives the share of value and the return before and after: '+note.trim());

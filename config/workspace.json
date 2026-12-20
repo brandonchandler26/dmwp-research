@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-19T19:28:26.281Z",
+ "savedAt": "2026-12-20T15:50:22.951Z",
  "models": [
   {
    "id": "m1",
@@ -1003,7 +1003,7 @@
    "notes": "Composite: 90% 100 equity nonual + 9.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -1022,6 +1022,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 10.8,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 10.8
+      },
+      {
+       "t": "SCHG",
+       "w": 10.8
+      },
+      {
+       "t": "QQQ",
+       "w": 10.8
+      },
+      {
+       "t": "FNDF",
+       "w": 10.8,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 6.75,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 5.4,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 5.4,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 4.5
+      },
+      {
+       "t": "IMCG",
+       "w": 4.5
+      },
+      {
+       "t": "WINN",
+       "w": 4.05,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.85
+      },
+      {
+       "t": "SMH",
+       "w": 2.7
+      },
+      {
+       "t": "BAI",
+       "w": 2.7,
+       "proxy": "XLK"
+      },
+      {
+       "t": "ICSH",
+       "w": 1.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 1.9
+      },
+      {
+       "t": "FBND",
+       "w": 1.425
+      },
+      {
+       "t": "HABDX",
+       "w": 1.425
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.520Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -1331,7 +1423,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "2sdx8ow",
@@ -1426,7 +1518,7 @@
    "notes": "Composite: 80% 100 equity nonual + 19.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -1445,6 +1537,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "FVAL",
+       "w": 9.6,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 9.6
+      },
+      {
+       "t": "SCHG",
+       "w": 9.6
+      },
+      {
+       "t": "QQQ",
+       "w": 9.6
+      },
+      {
+       "t": "FNDF",
+       "w": 9.6,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 6,
+       "proxy": "EEM"
+      },
+      {
+       "t": "ESIIX",
+       "w": 5.85
+      },
+      {
+       "t": "DYNF",
+       "w": 4.8,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 4.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 4
+      },
+      {
+       "t": "IMCG",
+       "w": 4
+      },
+      {
+       "t": "ICSH",
+       "w": 3.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 3.9
+      },
+      {
+       "t": "WINN",
+       "w": 3.6,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "FBND",
+       "w": 2.925
+      },
+      {
+       "t": "HABDX",
+       "w": 2.925
+      },
+      {
+       "t": "SMH",
+       "w": 2.4
+      },
+      {
+       "t": "BAI",
+       "w": 2.4,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.520Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -1754,7 +1938,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "07x9bll",
@@ -1849,7 +2033,7 @@
    "notes": "Composite: 70% 100 equity nonual + 29.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -1868,6 +2052,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 8.85
+      },
+      {
+       "t": "FVAL",
+       "w": 8.4,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 8.4
+      },
+      {
+       "t": "SCHG",
+       "w": 8.4
+      },
+      {
+       "t": "QQQ",
+       "w": 8.4
+      },
+      {
+       "t": "FNDF",
+       "w": 8.4,
+       "proxy": "VEA"
+      },
+      {
+       "t": "ICSH",
+       "w": 5.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 5.9
+      },
+      {
+       "t": "AVEM",
+       "w": 5.25,
+       "proxy": "EEM"
+      },
+      {
+       "t": "FBND",
+       "w": 4.425
+      },
+      {
+       "t": "HABDX",
+       "w": 4.425
+      },
+      {
+       "t": "DYNF",
+       "w": 4.2,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 4.2,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 3.5
+      },
+      {
+       "t": "IMCG",
+       "w": 3.5
+      },
+      {
+       "t": "WINN",
+       "w": 3.15,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 2.1
+      },
+      {
+       "t": "BAI",
+       "w": 2.1,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.520Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -2177,7 +2453,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "eypw6tf",
@@ -2272,7 +2548,7 @@
    "notes": "Composite: 60% 100 equity nonual + 39.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -2291,6 +2567,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 11.85
+      },
+      {
+       "t": "ICSH",
+       "w": 7.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 7.9
+      },
+      {
+       "t": "FVAL",
+       "w": 7.2,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 7.2
+      },
+      {
+       "t": "SCHG",
+       "w": 7.2
+      },
+      {
+       "t": "QQQ",
+       "w": 7.2
+      },
+      {
+       "t": "FNDF",
+       "w": 7.2,
+       "proxy": "VEA"
+      },
+      {
+       "t": "FBND",
+       "w": 5.925
+      },
+      {
+       "t": "HABDX",
+       "w": 5.925
+      },
+      {
+       "t": "AVEM",
+       "w": 4.5,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 3.6,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 3.6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 3
+      },
+      {
+       "t": "IMCG",
+       "w": 3
+      },
+      {
+       "t": "WINN",
+       "w": 2.7,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.8
+      },
+      {
+       "t": "BAI",
+       "w": 1.8,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.520Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -2600,7 +2968,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "uazi3zd",
@@ -2695,7 +3063,7 @@
    "notes": "Composite: 50% 100 equity nonual + 49.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -2714,6 +3082,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 14.85
+      },
+      {
+       "t": "ICSH",
+       "w": 9.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 9.9
+      },
+      {
+       "t": "FBND",
+       "w": 7.425
+      },
+      {
+       "t": "HABDX",
+       "w": 7.425
+      },
+      {
+       "t": "FVAL",
+       "w": 6,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 6
+      },
+      {
+       "t": "SCHG",
+       "w": 6
+      },
+      {
+       "t": "QQQ",
+       "w": 6
+      },
+      {
+       "t": "FNDF",
+       "w": 6,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 3.75,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 3,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 3,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 2.5
+      },
+      {
+       "t": "IMCG",
+       "w": 2.5
+      },
+      {
+       "t": "WINN",
+       "w": 2.25,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.5
+      },
+      {
+       "t": "BAI",
+       "w": 1.5,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.520Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -3023,7 +3483,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "zfaiyqw",
@@ -3118,7 +3578,7 @@
    "notes": "Composite: 40% 100 equity nonual + 59.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -3137,6 +3597,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 17.85
+      },
+      {
+       "t": "ICSH",
+       "w": 11.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 11.9
+      },
+      {
+       "t": "FBND",
+       "w": 8.925
+      },
+      {
+       "t": "HABDX",
+       "w": 8.925
+      },
+      {
+       "t": "FVAL",
+       "w": 4.8,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 4.8
+      },
+      {
+       "t": "SCHG",
+       "w": 4.8
+      },
+      {
+       "t": "QQQ",
+       "w": 4.8
+      },
+      {
+       "t": "FNDF",
+       "w": 4.8,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 3,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 2.4,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 2.4,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 2
+      },
+      {
+       "t": "IMCG",
+       "w": 2
+      },
+      {
+       "t": "WINN",
+       "w": 1.8,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 1.2
+      },
+      {
+       "t": "BAI",
+       "w": 1.2,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.521Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -3446,7 +3998,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "6r0oahb",
@@ -3541,7 +4093,7 @@
    "notes": "Composite: 30% 100 equity nonual + 69.5% Fixed income + 0.5% cash.",
    "initial": 10000,
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "feeAccrue": false,
    "comp": [
     {
@@ -3560,6 +4112,98 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 20.85
+      },
+      {
+       "t": "ICSH",
+       "w": 13.9
+      },
+      {
+       "t": "PSDYX",
+       "w": 13.9
+      },
+      {
+       "t": "FBND",
+       "w": 10.425
+      },
+      {
+       "t": "HABDX",
+       "w": 10.425
+      },
+      {
+       "t": "FVAL",
+       "w": 3.6,
+       "proxy": "IVE"
+      },
+      {
+       "t": "SCHV",
+       "w": 3.6
+      },
+      {
+       "t": "SCHG",
+       "w": 3.6
+      },
+      {
+       "t": "QQQ",
+       "w": 3.6
+      },
+      {
+       "t": "FNDF",
+       "w": 3.6,
+       "proxy": "VEA"
+      },
+      {
+       "t": "AVEM",
+       "w": 2.25,
+       "proxy": "EEM"
+      },
+      {
+       "t": "DYNF",
+       "w": 1.8,
+       "proxy": "SPY"
+      },
+      {
+       "t": "FESM",
+       "w": 1.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "VOE",
+       "w": 1.5
+      },
+      {
+       "t": "IMCG",
+       "w": 1.5
+      },
+      {
+       "t": "WINN",
+       "w": 1.35,
+       "proxy": "SCHG"
+      },
+      {
+       "t": "SMH",
+       "w": 0.9
+      },
+      {
+       "t": "BAI",
+       "w": 0.9,
+       "proxy": "XLK"
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-19T18:47:37.521Z",
      "note": "Auto-updated from 100 equity nonqual + Fixed income + CASH",
@@ -3869,7 +4513,7 @@
      ]
     }
    ],
-   "u": 1797706057521
+   "u": 1797781822951
   },
   {
    "id": "mr0ywo4",
@@ -4413,7 +5057,7 @@
    "benchmark": "SPY 100",
    "rebalance": "A",
    "fee": 1,
-   "feeFreq": "D",
+   "feeFreq": "QA",
    "holdings": [
     {
      "t": "SCHG",
@@ -4449,7 +5093,50 @@
     }
    ],
    "notes": "Saved from Compare models › What-if on 2026-12-19",
-   "u": 1797646972679
+   "u": 1797781822951,
+   "log": [
+    {
+     "at": "2026-12-20T15:50:22.951Z",
+     "note": "Fee collection set to the practice standard (quarterly in advance)",
+     "changes": [
+      "Fee collection: D → QA"
+     ],
+     "holdings": [
+      {
+       "t": "SCHG",
+       "w": 28
+      },
+      {
+       "t": "SCHV",
+       "w": 22.5
+      },
+      {
+       "t": "FVAL",
+       "w": 13
+      },
+      {
+       "t": "VEA",
+       "w": 11
+      },
+      {
+       "t": "IEMG",
+       "w": 7.5
+      },
+      {
+       "t": "IWM",
+       "w": 7
+      },
+      {
+       "t": "SMH",
+       "w": 6
+      },
+      {
+       "t": "IMCG",
+       "w": 5
+      }
+     ]
+    }
+   ]
   }
  ],
  "watchlists": [
