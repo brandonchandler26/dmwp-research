@@ -47,3 +47,53 @@ def test_weekend_bars_dropped():
     o = drop_weekend_bars(s)
     assert o["d"] == ["2026-06-05", "2026-06-08"] and o["c"] == [1.0, 1.2] and o["src"] == "FMP"
     assert drop_weekend_bars({"d": ["2026-06-05"], "c": [1]}) == {"d": ["2026-06-05"], "c": [1]}
+
+
+def _ser(closes, start="2026-01-05"):
+    import datetime as dt
+    d0 = dt.date.fromisoformat(start); D = []
+    while len(D) < len(closes):
+        if d0.weekday() < 5: D.append(d0.isoformat())
+        d0 += dt.timedelta(days=1)
+    return {"t": "X", "d": D, "c": list(closes), "ac": list(closes)}
+
+
+def test_missing_small_payout_added_on_ex_date():
+    from common import apply_missing_payouts
+    s = _ser([100.0] * 10 + [98.0] * 10)            # 2% payout, vendor never adjusted
+    ex = s["d"][10]
+    o, notes = apply_missing_payouts(s, [(ex, 2.0)], {})
+    assert len(notes) == 1 and abs(o["ac"][9] - 98.0) < 1e-9 and o["ac"][10] == 98.0
+
+
+def test_large_payout_needs_the_price_to_confirm_it():
+    from common import apply_missing_payouts
+    s = _ser([3.0] * 10 + [2.42] * 10)              # FSELX-like: price fell 19% on day 10, record says day 12
+    o, notes = apply_missing_payouts(s, [(s["d"][12], 0.525)], {})
+    assert len(notes) == 1 and "added on " + s["d"][10] in notes[0] and abs(o["ac"][9] / o["ac"][10] - 1) < 0.03
+    flat = _ser([6.19] * 20)                        # SOXX 2003-like: a 65% "payout" with no price drop is left out
+    o2, n2 = apply_missing_payouts(flat, [(flat["d"][10], 4.01)], {})
+    assert not n2 and o2["ac"] == flat["ac"]
+
+
+def test_payout_already_in_the_series_untouched():
+    from common import apply_missing_payouts
+    s = _ser([100.0] * 10 + [98.0] * 10); s["ac"] = [98.0] * 10 + [98.0] * 10   # vendor adjusted it
+    o, notes = apply_missing_payouts(s, [(s["d"][10], 2.0)], {})
+    assert not notes and o is s
+
+
+def test_broken_start_trimmed_only_with_many_hits():
+    from common import trim_broken_start
+    c = [1.0, 3.0, 1.0, 3.0, 1.0, 3.0, 1.0, 3.0, 1.0, 3.0, 1.0] + [50.0 + i * 0.1 for i in range(40)]
+    o, note = trim_broken_start(_ser(c), {}, [])
+    assert note and o["c"][0] == 50.0 and len(o["d"]) == 40
+    o2, n2 = trim_broken_start(_ser([10.0, 17.0] + [17.0] * 40), {}, [])
+    assert n2 is None
+
+
+def test_clean_actions():
+    from common import clean_actions
+    a = {"divs": [["2023-10-02", 0.3, "2023-10-17"], ["2023-10-02", 0.3, "2023-10-17"], ["2009-12-30", 0.038, "2009-12-29"]]}
+    o = clean_actions(a)
+    assert len(o["divs"]) == 2 and o["divs"][1][2] is None

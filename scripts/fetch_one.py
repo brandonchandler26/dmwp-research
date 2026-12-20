@@ -71,7 +71,8 @@ def main(raw):
         try:
             a = actions_for(t)
             if a is not None:
-                save_json(DATA / "actions" / f"{safe_name(t)}.json", a)
+                from common import clean_actions
+                save_json(DATA / "actions" / f"{safe_name(t)}.json", clean_actions(a))
         except Exception as e:  # noqa
             print(f"actions fail {t}: {e}")
         if keep is not old:      # the same corrections the daily run applies (Tiingo rebuild, double payouts, bad steps)

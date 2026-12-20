@@ -239,6 +239,7 @@ def dists_for(ticker, actions=None):
     import datetime as dt
     sn = safe_name(ticker)
     a = actions if actions is not None else (load_json(DATA / "actions" / f"{sn}.json", None) or {})
+    a = clean_actions(a) or {}
     out = [(x[0], float(x[1])) for x in a.get("divs", []) if x and x[0] and x[1]]
     g = load_json(DATA / "distributions" / f"{sn}.json", None) or {}
     day = lambda s: dt.date.fromisoformat(s[:10])
@@ -666,3 +667,84 @@ def drop_weekend_bars(s):
         if isinstance(v, list) and len(v) == len(D):
             out[k] = [v[i] for i in keep]
     return out
+
+
+def clean_actions(a):
+    """Identical dividend rows the feed sends twice are kept once (SLVM 2023-10-02 $0.30), and a payment date before the
+    ex-date (22 old mutual-fund rows: RFFTX, RFGTX, FSELX) is treated as unknown (audit Dec 20, 2026)."""
+    if not a or not a.get("divs"):
+        return a
+    seen, out = set(), []
+    for x in a["divs"]:
+        k = (x[0], round(float(x[1] or 0), 8))
+        if k in seen:
+            continue
+        seen.add(k)
+        if len(x) > 2 and x[2] and x[2] < x[0]:
+            x = list(x); x[2] = None
+        out.append(x)
+    return {**a, "divs": out}
+
+
+def apply_missing_payouts(s, dists, mkt=None):
+    """A recorded payout that the vendor's adjusted series leaves out (no step in adjusted / close within 4 sessions of the
+    ex-date) is added (audit Dec 20, 2026: FSELX's Dec 1995 and Dec 2000 capital gains, ~20% each; VB 2004-07; SPMD,
+    XLE, XLK, LLY, PG, TSM). Under 5% of the price it goes on the ex-date. 5% or more is trusted only where the close fell
+    by 75%-150% of it beyond the market within 4 sessions, and goes on that day (FSELX fell on the 15th, the record says
+    the 18th); otherwise it is left out (vendor amounts such as NEM 1987 52%, SOXX 2003 65%). Returns (series, notes)."""
+    D, C, A = s.get("d") or [], s.get("c") or [], s.get("ac") or []
+    n = len(D)
+    if n < 3 or len(C) != n or len(A) != n:
+        return s, []
+    mk = mkt or {}
+    A = list(A); notes = []
+    q = lambda k: A[k] / C[k] if A[k] and C[k] else None
+    for ex, amt in sorted(dists):
+        if not amt or ex <= D[0] or ex > D[-1]:
+            continue
+        i = next(k for k in range(n) if D[k] >= ex)
+        if not C[i - 1]:
+            continue
+        frac = amt / C[i - 1]
+        if frac < 0.01:
+            continue
+        want = 1 / (1 - frac) - 1 if frac < 1 else 1
+        lo, hi = max(1, i - 4), min(n - 1, i + 4)
+        steps = [q(k) / q(k - 1) - 1 for k in range(lo, hi + 1) if q(k) and q(k - 1)]
+        if steps and max(steps) >= 0.25 * want:
+            continue                        # the vendor has a step: counted (a size mismatch is a record problem, e.g. XLE
+                                            # 2017 rows not restated for the 2025 split, so it is left alone)
+        at = i
+        if frac >= 0.05:
+            drops = [(C[k] / C[k - 1] - 1 - mk.get(D[k], 0.0), k) for k in range(lo, hi + 1) if C[k] and C[k - 1]]
+            d, k = min(drops) if drops else (0, None)
+            if k is None or not (0.75 * frac <= -d <= 1.5 * frac):
+                continue                    # the price does not confirm a payout that large
+            at = k
+            frac = amt / C[at - 1]
+        f = 1 - frac
+        if not 0 < f < 1:
+            continue
+        for k in range(at):
+            if A[k]:
+                A[k] = round(A[k] * f, 6)
+        notes.append(f"{ex}: recorded payout {amt:g} ({frac * 100:.2f}% of the price) was missing from the adjusted series; "
+                     f"added on {D[at]}")
+    if not notes:
+        return s, []
+    return {**s, "ac": A}, notes
+
+
+def trim_broken_start(s, mkt=None, splits=(), min_hits=5):
+    """A series whose early history is broken (5+ one-day moves of more than 60% beyond the market that are not splits:
+    TTE.PA before 2006 ran 0.0078 -> 54) starts after the last such move (audit Dec 20, 2026). Returns (series, note)."""
+    D, C = s.get("d") or [], s.get("c") or []
+    if is_level_series(s.get("t")) or len(D) < 30:
+        return s, None
+    mk = mkt or {}; sp = {x[0] for x in splits or []}
+    hits = [i for i in range(1, len(D)) if C[i] and C[i - 1] and D[i] not in sp and abs(C[i] / C[i - 1] - 1 - mk.get(D[i], 0.0)) > 0.6]
+    if len(hits) < min_hits:
+        return s, None
+    k = hits[-1]
+    out = {kk: (v[k:] if isinstance(v, list) and len(v) == len(D) else v) for kk, v in s.items()}
+    return out, f"history before {D[k]} dropped: {len(hits)} one-day moves of more than 60% beyond the market that are not splits"

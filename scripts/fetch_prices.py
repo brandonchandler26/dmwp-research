@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full, ttm_dividends, drop_weekend_bars
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full, ttm_dividends, drop_weekend_bars, clean_actions, apply_missing_payouts, trim_broken_start
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -135,20 +135,23 @@ def correct_series(t, keep, mkt, fetch_actions=None):
     fetch_actions = fetch_actions or actions_for
     keep = drop_weekend_bars(keep)   # one bar per trading day (FMP futures / FX add Sunday bars; audit M6)
     fx = []
+    keep, tn = trim_broken_start(keep, mkt, (load_json(DATA / "actions" / f"{safe_name(t)}.json", None) or {}).get("splits", []))
+    if tn:
+        fx.append(tn)
     try:
         acts = None
         if keep.get("src") == "Tiingo":
             try:
                 acts = fetch_actions(t)
                 if acts is not None and acts.get("divs"):
-                    acts = correct_duplicates(acts, keep)
+                    acts = correct_duplicates(clean_actions(acts), keep)
                     save_json(DATA / "actions" / f"{safe_name(t)}.json", acts)
             except Exception as e:  # noqa
                 print(f"  actions fail {t}: {e}")
         keep, fxb = fix_bad_bars(keep, mkt, ticker=t)            # Dec 2026 audit H4: reverting excursions, unadjusted splits
         dists = dists_for(t, acts if acts and acts.get("divs") else None)
         keep, fx, dup = fix_duplicate_payouts(keep, feed_dists(t, acts if acts and acts.get("divs") else None))
-        fx = fxb + fx
+        fx = ([tn] if tn else []) + fxb + fx
         dists = [(d, dup.get(d, v)) for d, v in dists]
         if keep.get("src") == "Tiingo" and dists:
             keep = rebuild_from_payouts(keep, dists, mkt)
@@ -157,6 +160,9 @@ def correct_series(t, keep, mkt, fetch_actions=None):
             fixed, fx2 = repair_adjusted(keep, dists, mkt)
             if fx2:
                 keep = fixed; fx = fx + fx2
+        if keep.get("src") != "Tiingo" and dists:
+            keep, fx3 = apply_missing_payouts(keep, dists, mkt)
+            fx = fx + fx3
         if fx:
             print(f"  adj fix {t}: {fx}")
     except Exception as e:  # noqa
@@ -445,7 +451,7 @@ def main():
         try:
             a = actions_for(t)
             if a is not None:
-                a = correct_duplicates(a, got.get(t))
+                a = correct_duplicates(clean_actions(a), got.get(t))
                 save_json(DATA / "actions" / f"{safe_name(t)}.json", a); n_act += 1
         except Exception as e:  # noqa
             print(f"  actions fail {t}: {e}")
