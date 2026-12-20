@@ -1607,15 +1607,16 @@ function irsValue(s, acts, cal, ds, kind, basis = null) {   // basis: price per 
   const C = cal && cal.length ? cal : s.d, r0 = calRank(C, ds);
   const a = r0 - calRank(C, B.d), b = calRank(C, A.d) - r0;           // trading days before / after
   const mB = (B.h + B.l) / 2, mA = (A.h + A.l) / 2;
-  return { fmv: (b * mB + a * mA) / (a + b), method: `No trading that day — weighted average of the means on ${B.d} and ${A.d}, weighted inversely by trading days (${a === b ? 'equal weights' : `${fmtN(a)} before, ${fmtN(b)} after`}) — Reg. §20.2031-2(b)(1)`, used: [{ ...B, mean: mB, w: b / (a + b) }, { ...A, mean: mA, w: a / (a + b) }], factor: B.f };
+  return { fmv: (b * mB + a * mA) / (a + b), method: `${_idx(C, ds) >= 0 ? 'No sales of this security that day' : 'Not a trading day'} — weighted average of the means on ${B.d} and ${A.d}, weighted inversely by trading days (${a === b ? 'equal weights' : `${fmtN(a)} before, ${fmtN(b)} after`}) — Reg. §20.2031-2(b)(1)`, used: [{ ...B, mean: mB, w: b / (a + b) }, { ...A, mean: mA, w: a / (a + b) }], factor: B.f };
 }
 const fmtN = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
 /* alternate valuation date: six months after death (same day of the month, or the last day if that month is shorter) */
 function avdDate(ds) { return _shiftD(ds, -6); }
-/* dividends that went ex within the 45 days before death (possible receivable per Reg. §20.2031-2(i)), per share as of the date */
+/* dividends that went ex within the 45 days before death (possible receivable per Reg. §20.2031-2(i)), per share as held on the
+   date of death (a split between the ex-date and death is undone; audit Dec 20, 2026: it used the ex-date's share basis) */
 function exDividendsNear(acts, ds, days = 45) {
   const lo = new Date(Date.parse(ds) - days * 864e5).toISOString().slice(0, 10);
   // Reg. §20.2031-2(i): a dividend is a receivable when death falls on/after the ex-date but before payment.
   // FMP rows carry [ex, amount, pay, record, declared, paid]; older Yahoo rows have no pay date -> 'check'.
-  return ((acts && acts.divs) || []).filter(([d]) => d > lo && d <= ds).map(([d, amt, pay, rec]) => ({ d, amt: amt * splitFactorAfter(acts, d), pay: pay || null, rec: rec || null, status: !pay ? 'check' : pay > ds ? 'receivable' : 'paid' }));
+  return ((acts && acts.divs) || []).filter(([d]) => d > lo && d <= ds).map(([d, amt, pay, rec]) => ({ d, amt: amt * splitFactorAfter(acts, ds), pay: pay || null, rec: rec || null, status: !pay ? 'check' : pay > ds ? 'receivable' : 'paid' }));
 }
