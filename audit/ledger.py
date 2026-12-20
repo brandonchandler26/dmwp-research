@@ -55,7 +55,15 @@ def main(out, routes, width=1400):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.add_init_script("localStorage.setItem('dmwp:ws', " + json.dumps(json.dumps(ws)) + ")")
         for r in routes:
+            # a route may carry localStorage settings: '#/models/x|dmwp:mtab=Risk|dmwp:mper=3Y'
+            r, *kv = r.split("|")
             pg.goto(f"http://127.0.0.1:{PORT}/index.html{r}")
+            if kv:
+                for x in kv:
+                    k, v = x.split("=", 1)
+                    pg.evaluate("([k, v]) => localStorage.setItem(k, JSON.stringify(v))", [k, v])
+                pg.reload()
+            r = "|".join([r] + kv)
             pg.wait_for_timeout(6000)
             for kind, lab, v in pg.evaluate(EXTRACT):
                 rows.append([r, kind, lab, v])

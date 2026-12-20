@@ -626,3 +626,26 @@ def market_full(spy=None, gspc=None):
     out = market_returns(gspc)
     out.update(market_returns(spy))
     return out
+
+
+def ttm_dividends(divs, asof):
+    """Sum of the distributions that went ex in the 12 months up to `asof` (the last price date), per share in the price
+    file's basis. Audit Dec 20, 2026: the old window had no end, so dividends declared but not yet ex were counted (VOE
+    2.46% instead of 1.92%, SMH 0.50% instead of 0.23%), and a 365-day window can catch the same quarter twice a year
+    apart (FVAL Dec 19, 2025 and Dec 18, 2026). When the window holds more payment dates than the fund's usual count
+    per year (from its last 5 payments) and the oldest sits within a quarter of a payment gap of the window's start, it
+    is the previous year's payment and is dropped. Several payouts on one ex-date count as one payment date."""
+    import datetime as dt, statistics
+    day = lambda x: dt.date.fromisoformat(x[:10])
+    a = day(asof)
+    lo = (a - dt.timedelta(days=365)).isoformat()
+    rows = sorted((x[0], float(x[1])) for x in divs or [] if x and x[0] and x[1] and x[0] <= asof)
+    win = [(d, v) for d, v in rows if d > lo]
+    dates = sorted({d for d, _ in rows})[-5:]
+    if len(dates) >= 3:
+        gap = statistics.median((day(b) - day(c)).days for c, b in zip(dates, dates[1:]))
+        n = min((12, 4, 2, 1), key=lambda k: abs(365 / k - gap)) if gap > 0 else None
+        wd = sorted({d for d, _ in win})
+        if n and len(wd) > n and (day(wd[0]) - day(lo)).days < 0.25 * gap:
+            win = [(d, v) for d, v in win if d != wd[0]]
+    return sum(v for _, v in win)

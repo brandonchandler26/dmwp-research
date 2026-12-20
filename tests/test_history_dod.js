@@ -17,3 +17,9 @@ ok(X.avdDate('2025-08-31')==='2026-02-28','alternate valuation date: Aug 31 -> F
 const log={IWR:['2001-07-23 to 2001-07-27: close -27.6% excursion that reverted (zero volume); replaced by the line between 2001-07-20 and 2001-07-30','2026-11-18: moved 7.57% adjustment to 2026-12-15'],OLD:['2008-10-13: c -1.3% excursion that reverted; replaced by the line']};
 ok(!!ctx.fixedOn(log,'IWR','2001-07-25') && !ctx.fixedOn(log,'IWR','2001-07-30') && !ctx.fixedOn(log,'IWR','2026-11-18'),'corrected close days are flagged; adjacent real bars and adjusted-only moves are not');
 ok(!!ctx.fixedOn(log,'OLD','2008-10-13'),'older log wording ("c … excursion") is read too');
+// chunk 9: a typed smoothing ρ ≥ 1 is held at 0.9 instead of dividing by zero
+vm.runInContext('this.CS=customSeriesFrom',ctx);
+{const days=[];for(let t=Date.parse('2020-01-01');t<=Date.parse('2022-12-31');t+=864e5){const d=new Date(t);if(d.getUTCDay()%6)days.push(d.toISOString().slice(0,10));}
+ const pts=[['2020-01-01',100],['2020-12-31',110],['2021-12-31',99],['2022-12-30',120]];
+ const a=ctx.CS({pts,desmooth:true,rho:1},days), b=ctx.CS({pts,desmooth:true,rho:0.9},days);
+ ok(isFinite(a.c[a.c.length-1]) && a.c[a.c.length-1]===b.c[b.c.length-1] && a.rho===0.9,'custom asset: typed ρ = 1 is held at 0.9 (series stays finite)');}

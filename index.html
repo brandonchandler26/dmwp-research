@@ -1918,7 +1918,7 @@ function customSeriesFrom(a, tdates) {
   let pts = (a.pts || []).filter(p => p && p[0] && isFinite(+p[1]) && +p[1] > 0).map(p => [String(p[0]).slice(0, 10), +p[1]]).sort((x, y) => x[0] < y[0] ? -1 : 1);
   pts = pts.filter((p, i) => !i || p[0] !== pts[i - 1][0]);
   if (!pts.length) return null;
-  let rho = null; if (a.desmooth) { rho = a.rho !== undefined && a.rho !== null && a.rho !== '' ? +a.rho : assetRho(pts); if (!isFinite(rho) || rho <= 0) rho = null; }
+  let rho = null; if (a.desmooth) { rho = a.rho !== undefined && a.rho !== null && a.rho !== '' ? +a.rho : assetRho(pts); if (!isFinite(rho) || rho <= 0) rho = null; else rho = Math.min(0.9, rho); }   // a typed ρ ≥ 1 divided by zero (audit Dec 20, 2026)
   if (rho && pts.length > 2) {   // de-smooth period returns, keep the first value and the dates
     const out = [pts[0]]; let prev = null;
     for (let i = 1; i < pts.length; i++) { const r = pts[i][1] / pts[i - 1][1] - 1, rs = prev === null ? r : (r - rho * prev) / (1 - rho); prev = r; out.push([pts[i][0], out[i - 1][1] * Math.max(0.01, 1 + rs)]); }
@@ -6455,7 +6455,10 @@ async function vCheaper(id) {
     // ---- target ----
     const box = document.createElement('div'); await holdingsMatrix(m, box); const LT = box._rows || [];
     const ET = await exposures(m.holdings);
-    const run = await runModel(m, perVal(st.per)); if (run.error) return say(esc(run.error));
+    // every column before the advisory fee: the alternatives carry no advisory fee, so the current model must not either
+    // (audit Dec 20, 2026: it was net of its 1% fee, so each alternative looked ~1%/yr better and the quarterly fee dips
+    // inflated tracking error). Fund expense ratios stay in every column through the funds' own prices.
+    const run = await runModel({ ...m, fee: 0 }, perVal(st.per)); if (run.error) return say(esc(run.error));
     const dates = run.bt.dates, rT = run.bt.r;
     // ---- candidates ----
     const own = [...new Set(LT.flatMap(x => Object.keys(x.by || {}).map(l => String(l).split(' › ').pop())))];
@@ -6505,11 +6508,14 @@ async function vCheaper(id) {
     const ovOf = w => { let num = 0, den = 0; C.forEach((a, i) => C.forEach((b, j) => { if (i < j && w[i] && w[j]) { num += w[i] * w[j] * OV[i][j]; den += w[i] * w[j]; } })); return den ? num / den : 0; };
     const curVec = C.map(c => curW[c.t] || 0), curOv = ovOf(curVec);
     const erOf = w => w.reduce((a, x, i) => a + x * C[i].er / 100, 0);
+    // share of the mix in stocks that 2+ of its funds hold (the "In stocks held by 2+ funds" row)
+    const dupOf = w => { const lt = {}, n = {}; C.forEach((c, i) => { if (!w[i]) return; Object.entries(c.sm).forEach(([k, v]) => { lt[k] = (lt[k] || 0) + w[i] * v; n[k] = (n[k] || 0) + 1; }); }); return Object.entries(lt).filter(([k]) => n[k] >= 2).reduce((a, [, v]) => a + v, 0); };
+    const curDup = LT.filter(x => new Set(Object.keys(x.by || {}).map(l => String(l).split(' › ').pop())).size >= 2).reduce((a, x) => a + x.tot, 0);
     // every option must come out cheaper and less overlapping than today: tighten λ / μ until it does (up to 8 tries)
     const sols = CHEAP_PRESETS.map(([lab, lam, om]) => {
-      let L = lam, M = 0.003 * om * ovMul, s = null;
-      for (let k = 0; k < 8; k++) { s = cheapMix({ H, h, Wk, R: C.map(c => c.R), r: rT, er: C.map(c => c.er / 100), OV, lam: L, mu: M, K: Kmax, minW: st.minW / 100 }); const e = erOf(s.w), o = ovOf(s.w); let ok = true; if (e >= curEr * 0.97) { L *= 2; ok = false; } if (curOv && o >= curOv) { M *= 2; ok = false; } if (ok) break; }
-      return { lab, w: roundW(s.w) };
+      let L = lam, M = 0.003 * om * ovMul, s = null, ok = false;
+      for (let k = 0; k < 8; k++) { s = cheapMix({ H, h, Wk, R: C.map(c => c.R), r: rT, er: C.map(c => c.er / 100), OV, lam: L, mu: M, K: Kmax, minW: st.minW / 100 }); const e = erOf(s.w), o = ovOf(s.w); ok = true; if (e >= curEr * 0.97) { L *= 2; ok = false; } if (curOv && o >= curOv) { M *= 2; ok = false; } if (curDup && dupOf(s.w) >= curDup) { M *= 2; ok = false; } if (ok) break; }
+      return { lab, w: roundW(s.w), miss: !ok };   // still not cheaper and less overlapping after 8 tries (said on the page)
     });
     // ---- describe every option the same way (current model included) ----
     const descr = (wts, isCur) => {
@@ -6543,11 +6549,11 @@ async function vCheaper(id) {
       ['Funds', d => String(d.n)], ['Weighted expense ratio', d => (d.er * 100).toFixed(3) + '%'], [`Fund expenses per year on ${usd(V)}`, d => usd(d.er * V)], [`Saving per year vs current`, (d, c) => c ? '' : `<b class="${cls(cur.er - d.er)}">${usd((cur.er - d.er) * V)}</b>`],
       ['In stocks held by 2+ funds', d => fmt.w(d.dup * 100, 1)], ['Average overlap between its funds', d => fmt.w(d.ovAvg * 100, 0)],
       ['Same stocks as current (look-through)', (d, c) => c ? '100%' : fmt.w(d.sim * 100, 1)], ['Biggest sector difference', (d, c) => c ? '—' : fmt.pp(d.secGap * 100, 1)], ['Stocks / bonds', d => `${fmt.w(d.stocks * 100, 0)} / ${fmt.w(d.bonds * 100, 0)}`],
-      [`Tracking error vs current (${st.per})`, (d, c) => c ? '—' : fmt.pct(d.te, 2, false)], [`Annualized return (${st.per}, back-tested)`, d => fmt.pct(d.ann, 2)], ['Volatility', d => fmt.pct(d.vol, 2, false)], ['Max drawdown', d => fmt.pct(d.mdd, 1)]];
-    out.innerHTML = `<div class="card"><h2>Current vs three cheaper, less-overlapping mixes</h2><div class="tbl-wrap"><table class="t"><tr><th class="l"></th><th>${esc(m.name)} (current)</th>${opts.map((o, k) => `<th>${esc(o.lab)}</th>`).join('')}</tr>
+      [`Tracking error vs current (${st.per})`, (d, c) => c ? '—' : fmt.pct(d.te, 2, false)], [`Annualized return (${st.per}, back-tested, before advisory fee)`, d => fmt.pct(d.ann, 2)], ['Volatility', d => fmt.pct(d.vol, 2, false)], ['Max drawdown', d => fmt.pct(d.mdd, 1)]];
+    out.innerHTML = `<div class="card"><h2>Current vs three cheaper, less-overlapping mixes</h2><div class="tbl-wrap"><table class="t"><tr><th class="l"></th><th>${esc(m.name)} (current)</th>${opts.map((o, k) => `<th>${esc(o.lab)}${o.miss ? ' <span class="tag" title="After 8 tries this mix is still not both cheaper and less overlapping than the current model on every measure; compare the rows before using it.">⚠ not on every measure</span>' : ''}</th>`).join('')}</tr>
       ${rowsT.map(([l, f]) => `<tr><td class="txt l">${l}</td><td>${f(cur, true)}</td>${opts.map(o => `<td>${f(o.d, false)}</td>`).join('')}</tr>`).join('')}</table></div>
       <div id="chG" style="height:280px;margin-top:10px"></div>
-      <p class="tiny muted">Chose from ${C.length} funds with price, expense-ratio and holdings data${noData.length ? `; not yet available: ${esc(noData.slice(0, 25).join(', '))}${noData.length > 25 ? ` and ${noData.length - 25} more` : ''}` : ''}${noHold.length ? `; skipped for missing holdings: ${esc(noHold.join(', '))}` : ''}${short.length ? `; too young for the ${esc(st.per)} window: ${esc(short.join(', '))}` : ''}. Max ${Kmax} funds, each at least ${st.minW}%, weights rounded to 0.5%. Back-tested with the chosen weights held constant (daily rebalanced) over the same dates as the model; current model shown as back-tested with its own rebalancing and fee.</p></div>
+      <p class="tiny muted">Chose from ${C.length} funds with price, expense-ratio and holdings data${noData.length ? `; not yet available: ${esc(noData.slice(0, 25).join(', '))}${noData.length > 25 ? ` and ${noData.length - 25} more` : ''}` : ''}${noHold.length ? `; skipped for missing holdings: ${esc(noHold.join(', '))}` : ''}${short.length ? `; too young for the ${esc(st.per)} window: ${esc(short.join(', '))}` : ''}. Max ${Kmax} funds, each at least ${st.minW}%, weights rounded to 0.5%. Back-tested with the chosen weights held constant (daily rebalanced) over the same dates as the model; current model shown as back-tested with its own rebalancing. Every column is before the advisory fee (fund expense ratios are in all of them, through the funds' prices).</p></div>
       <div class="grid g3">${opts.map((o, k) => `<div class="card" style="margin:0"><h3 style="margin:0 0 6px">${esc(o.lab)}</h3><table class="t small"><tr><th class="l">Fund</th><th>Weight</th><th>Exp. ratio</th></tr>${o.w.map(x => { const c = C.find(z => z.t === x.t); return `<tr><td class="txt l">${tkLink(x.t)}<span class="nm">${esc((nameOf(x.t) || '').slice(0, 26))}</span></td><td><b>${fmt.w(x.w * 100, 1)}</b></td><td>${c.er.toFixed(2)}%</td></tr>`; }).join('')}</table>
         <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm pri" data-wi="${k}">Try as what-if</button><button class="btn sm" data-sv="${k}">Save as new model</button></div></div>`).join('')}</div>
       <div class="card"><p class="small" style="margin:0"><b>Before acting:</b> expense ratio is one part of a fund decision. A cheaper index mix gives up any edge an active or factor fund was chosen for (the "same stocks" and tracking-error rows show how much changes), switching in a taxable account can realize gains (see Tax cost of switching on Compare models), and the past back-test doesn't promise the same results. Holdings-based matching uses each fund's latest holdings file.</p></div>`;
@@ -12909,7 +12915,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "40e886028e";
+const BUILD = "e0af764de8";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

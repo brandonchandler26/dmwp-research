@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full, ttm_dividends
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -509,13 +509,12 @@ def main():
     kept = {t for t in prev if (DATA / "prices" / f"{safe_name(t)}.json").exists()}
     save_json(DATA / "universe.json", {"tickers": sorted(set(got) | kept), "missing": missing})
     # trailing-12-month distribution yield from FMP's dividend history (replaces Yahoo's 'yield' where we have it)
-    cut = (dt.date.today() - dt.timedelta(days=365)).isoformat()
     ny = 0
     for t in got:
         a = load_json(DATA / "actions" / f"{safe_name(t)}.json", None)
         if not a or a.get("src") != "FMP" or not got[t]["c"]:
             continue
-        tot = sum(d[1] for d in a.get("divs", []) if d[0] > cut)
+        tot = ttm_dividends(a.get("divs", []), got[t]["d"][-1])   # ex-dates up to the last price, once per payment
         m = meta.setdefault(t, {})
         if m.get("type") in ("ETF", "MUTUALFUND", "EQUITY"):
             m["yield"] = round(tot / got[t]["c"][-1], 5) if tot else 0

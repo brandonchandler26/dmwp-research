@@ -1416,7 +1416,7 @@ function customSeriesFrom(a, tdates) {
   let pts = (a.pts || []).filter(p => p && p[0] && isFinite(+p[1]) && +p[1] > 0).map(p => [String(p[0]).slice(0, 10), +p[1]]).sort((x, y) => x[0] < y[0] ? -1 : 1);
   pts = pts.filter((p, i) => !i || p[0] !== pts[i - 1][0]);
   if (!pts.length) return null;
-  let rho = null; if (a.desmooth) { rho = a.rho !== undefined && a.rho !== null && a.rho !== '' ? +a.rho : assetRho(pts); if (!isFinite(rho) || rho <= 0) rho = null; }
+  let rho = null; if (a.desmooth) { rho = a.rho !== undefined && a.rho !== null && a.rho !== '' ? +a.rho : assetRho(pts); if (!isFinite(rho) || rho <= 0) rho = null; else rho = Math.min(0.9, rho); }   // a typed ρ ≥ 1 divided by zero (audit Dec 20, 2026)
   if (rho && pts.length > 2) {   // de-smooth period returns, keep the first value and the dates
     const out = [pts[0]]; let prev = null;
     for (let i = 1; i < pts.length; i++) { const r = pts[i][1] / pts[i - 1][1] - 1, rs = prev === null ? r : (r - rho * prev) / (1 - rho); prev = r; out.push([pts[i][0], out[i - 1][1] * Math.max(0.01, 1 + rs)]); }
