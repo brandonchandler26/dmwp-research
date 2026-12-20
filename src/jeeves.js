@@ -395,7 +395,8 @@ function jvFmt(k, v) {
   if (/^(totalReturn|priceReturn|vsSma50|vsSma200|fromHigh52w)$/.test(k)) return `<span class="${cls(v)}">${fmt.pct(v, 2)}</span>`;
   if (k === 'rsi14') return v.toFixed(1);
   if (/^(changePercentage|changesPercentage|averageChange|weightPercentage|percentOfClass|value|freeFloat|1D|5D|1M|3M|6M|ytd|1Y|3Y|5Y|10Y|max|year\d+|month\d+)$/.test(k)) return (k.match(/^(1D|5D|1M|3M|6M|ytd|1Y|3Y|5Y|10Y|max|changePercentage|changesPercentage|averageChange)$/) ? `<span class="${cls(v)}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>` : v.toFixed(2) + (k === 'value' ? '' : '%'));
-  if (/Margin|Yield|Growth|returnOn|ROE|payoutRatio|PayoutRatio|ToRevenue/i.test(k) && Math.abs(v) < 5) return (v * 100).toFixed(1) + '%';
+  // these FMP fields are fractions whatever their size (audit Dec 20, 2026: a 600% growth, 6.0, printed as "6.00")
+  if (/Margin|Yield|Growth|returnOn|ROE|payoutRatio|PayoutRatio|ToRevenue/i.test(k)) return (v * 100).toFixed(1) + '%';
   if (/price|Price|eps|Eps|dcf|target|Target|dividend|nav|PerShare/i.test(k) && Math.abs(v) < 1e5) return fmt.p(v);
   if (Math.abs(v) >= 1e5) return fmt.big(v);
   if (/Ratio|TTM|PE|beta|Score|ratio|forward/i.test(k)) return v.toFixed(2);
