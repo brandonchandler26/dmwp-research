@@ -32,7 +32,7 @@ from bisect import bisect_left, bisect_right
 import requests
 
 import fmp
-from common import DATA, ROOT, load_json, save_json, now_iso, update_status, safe_name, dists_for
+from common import DATA, ROOT, load_json, save_json, now_iso, update_status, safe_name, dists_for, repair_adjusted, market_full
 
 OUT = DATA / "market"
 RULES = json.loads((ROOT / "scripts" / "etf_rules.json").read_text())
@@ -784,7 +784,7 @@ def daily():
 
 
 if __name__ == "__main__":
-    MKT_RET.update(market_returns(load_json(DATA / "prices" / "SPY.json", None)))
+    MKT_RET.update(market_full())
     if not fmp.on():
         raise SystemExit("FMP_API_KEY missing")
     mode = (sys.argv[1] if len(sys.argv) > 1 else "daily").strip().lower()

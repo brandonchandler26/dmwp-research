@@ -147,8 +147,11 @@ def now_iso():
 
 
 def update_status(key, info):
-    """One small file per job (data/status/<key>.json) so parallel robot runs never collide on one file."""
-    save_json(DATA / "status" / f"{key}.json", {"at": now_iso(), **info}, compact=False)
+    """One small file per job (data/status/<key>.json) so parallel robot runs never collide on one file.
+    DMWP_STATUS_DIR redirects the files (the test suite points it at a temporary folder so tests never touch data/)."""
+    import os
+    base = Path(os.environ["DMWP_STATUS_DIR"]) if os.environ.get("DMWP_STATUS_DIR") else DATA / "status"
+    save_json(base / f"{key}.json", {"at": now_iso(), **info}, compact=False)
 
 
 def repair_adjusted(s, dists=None, mkt=None, min_y=0.01):
@@ -248,6 +251,17 @@ def dists_for(ticker, actions=None):
     return sorted(out)
 
 
+def feed_dists(ticker, actions=None):
+    """Like dists_for, but a dividend row this robot already corrected as "recorded twice" gives the amount the feed sent
+    (column 7 "feed"). The vendor's adjusted closes are built from the feed's amount, so duplicate_payouts has to see it
+    on every run (audit Dec 20, 2026: once the actions row held the corrected amount, ESIIX's doubled Jan 2024 step was
+    no longer found and its 2024 return went back to 7.30% instead of 6.65%)."""
+    a = actions if actions is not None else (load_json(DATA / "actions" / f"{safe_name(ticker)}.json", None) or {})
+    feed = {x[0]: float(x[6]["feed"]) for x in a.get("divs", [])
+            if x and len(x) > 6 and isinstance(x[6], dict) and "recorded twice" in str(x[6].get("note", "")) and x[6].get("feed")}
+    return [(d, feed.get(d, v)) for d, v in dists_for(ticker, actions)]
+
+
 def duplicate_payouts(dists, s):
     """Payouts the feed recorded twice (Dec 2026 audit: FMP lists ESIIX's January 2024 dividend as $0.0794, double its
     steady $0.0397, and its adjusted closes include the doubled amount). A payout is a duplicate when the fund pays a
@@ -295,6 +309,10 @@ def fix_duplicate_payouts(s, dists):
         i = bisect.bisect_left(D, d)
         if 0 < i < len(D) and D[i] == d:
             p = C[i - 1]
+            # only when the adjusted closes really carry the doubled amount (the step is nearer the recorded payout than
+            # the steady one); a vendor series that already counts it once is left alone, so this never corrects twice
+            if abs(fac[i] - 1 / (1 - v / p)) >= abs(fac[i] - 1 / (1 - med / p)):
+                continue
             fac[i] *= (1 - v / p) / (1 - med / p)
             notes.append(f"{d}: payout recorded as {v:g} is {v / med:.0f}x the fund's steady {med:g} and the price fell by "
                          f"the usual amount; counted once")
@@ -439,62 +457,172 @@ def beta_noise(C, D, mk, i, span=60):
 SPLIT_RATIOS = (2, 3, 4, 5, 10, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10, 3 / 2, 2 / 3)
 
 
-def fix_bad_bars(s, mkt=None, run=6):
-    """Bad bars in old vendor history (Dec 2026 audit H4):
-    - an excursion: the close jumps more than 15% beyond the market (beta-scaled) and comes back to within 4% of where
-      it started within `run` sessions (ESIIX 2009-07-20 +37% then -27%; IWR Jul-Aug 2001, zero-volume bars at
-      10.70 between real 14.78 trades). Those bars are replaced by the line between the good bars either side.
-    - an unadjusted split: a one-day move of more than 40% that holds, is a simple ratio (2, 3, 1/2, 3/2...) within 3%,
-      while the market moved less than 5% (IJS 2003-12-12 +101.5%). Earlier history is restated by the ratio.
-    The adjusted close is treated the same way, separately: an adjusted-only jump that reverts is an excursion too.
-    Returns (series, notes)."""
+def is_level_series(t):
+    """Index levels, rates, volatility, futures and FX: their real moves are big and often reverse within days (VIX
+    +65% on Aug 5, 2024; ^IRX), so no bad-bar or split check is applied to them."""
+    t = str(t or "")
+    return t.startswith(("^", "_")) or "=" in t or t.endswith(("USD", ".NYB")) or "-USD" in t
+
+
+def _beta(D, X, mk):
+    """Beta of a series to the market over all shared days, daily returns capped at +/-10%, clamped to 0-3 (1 if short)."""
+    xs, ys = [], []
+    for i in range(1, len(D)):
+        if X[i] and X[i - 1] and D[i] in mk:
+            r = max(-0.1, min(0.1, X[i] / X[i - 1] - 1)); m = max(-0.1, min(0.1, mk[D[i]]))
+            xs.append(m); ys.append(r)
+    if len(xs) < 60:
+        return 1.0
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    v = sum((x - mx) ** 2 for x in xs)
+    return max(0.0, min(3.0, sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / v)) if v else 1.0
+
+
+def fix_bad_bars(s, mkt=None, run=6, ticker=None):
+    """Bad bars in old vendor history (Dec 2026 audit H4, narrowed Dec 20, 2026 after it erased real history:
+    Black Monday 1987, Lehman week 2008, March 2020 and ~380 VIX / ^IRX bars had been replaced by straight lines).
+    - Index levels, rates, volatility, futures and FX are never touched (is_level_series).
+    - An excursion: the close moves more than 15% beyond its beta-scaled market move and comes back to within 4% (plus
+      the market's move) of where it started within `run` sessions, AND there is evidence the bars are not real trades:
+      zero volume on every bar of the excursion while the ticker normally trades (IWR Jul-Aug 2001: 10.70 between real
+      14.78 trades), or a move more than 35% beyond the market and 15x the ticker's ordinary daily move (a new,
+      volatile stock's real +42% day, CRWV 2025-04-01, stays), or, for a fund with no exchange volume (mutual funds), more than
+      40x its ordinary daily move (ESIIX, a bond fund, +37% on 2009-07-20 then back). A sharp real move that reverses (KO -23.6% on Oct 19, 1987; BAC -21%
+      on Sep 15, 2008) has volume and none of the rest, so it stays. Replaced bars get the line between the good bars
+      either side for c and ac (ac keeps its own adjustment ratio), and o = h = l = c, volume 0.
+    - An adjusted-only excursion: ac/c jumps more than 15% and comes back within `run` sessions while the close did not
+      (FSELX 1995/1997/2000, MLRRX 2018): the adjustment ratio is replaced by the line between the good bars.
+    - An unadjusted split: a one-day move of more than 40% that holds, is 2, 3, 4, 5, 10 or their inverse within 3%,
+      while the market moved less than 5%, and, where the ticker trades, volume moved inversely to the price (the share
+      count changed). 3:2 is not accepted: real +50% days (AMD 2016-04-22, NBIS 2025-09-09, SHOP 2015-05-21) were
+      mistaken for it. Earlier history is restated by the ratio (IJS 2003-12-12 +101.5%).
+    mkt: {date: market daily return}, SPY then the S&P 500 index before 1993 (market_full). Returns (series, notes)."""
+    import statistics
+    t = ticker or s.get("t")
     D = s.get("d") or []
     n = len(D)
-    if n < 4:
+    if n < 4 or is_level_series(t):
         return s, []
     mk = mkt or {}
     out = dict(s)
     notes = []
-    for col in ("c", "ac"):
-        X = list(out.get(col) or [])
-        if len(X) != n:
-            continue
+    X = list(out.get("c") or [])
+    A = list(out.get("ac") or [])
+    V = list(out.get("v") or [])
+    hasA, hasV = len(A) == n, len(V) == n
+    if len(X) != n:
+        return s, []
+    for oc in ("o", "h", "l"):
+        if len(out.get(oc) or []) == n:
+            out[oc] = list(out[oc])
+    beta = _beta(D, X, mk)
+    absr = [abs(X[k] / X[k - 1] - 1) for k in range(1, n) if X[k] and X[k - 1]]
+
+    def noise(i):
+        w = [abs(X[k] / X[k - 1] - 1) for k in range(max(1, i - 60), min(n, i + 61)) if not (i - 1 <= k <= i + run) and X[k] and X[k - 1]]
+        return statistics.median(w) if len(w) >= 10 else (statistics.median(absr) if absr else 0.01)
+
+    def trades(i):
+        if not hasV:
+            return False
+        w = [V[k] or 0 for k in range(max(0, i - 30), min(n, i + 31)) if not (i <= k <= i + run)]
+        return bool(w) and statistics.median(w) > 0
+
+    i = 1
+    while i < n - 1:
+        if not (X[i] and X[i - 1]):
+            i += 1; continue
+        m = mk.get(D[i], 0.0)
+        r = X[i] / X[i - 1] - 1
+        dev = abs(r - beta * m)
+        if dev > 0.15:
+            fixed = False
+            for j in range(i, min(n - 1, i + run)):
+                if not (X[j + 1] and abs(X[j + 1] / X[i - 1] - 1) < 0.04 + abs(beta * sum(mk.get(D[k], 0.0) for k in range(i, j + 2)))):
+                    continue
+                traded = trades(i)
+                zero_vol = traded and all(not V[k] for k in range(i, j + 1))
+                nz = max(noise(i), 1e-4)
+                why = ("zero volume" if zero_vol else f"{dev * 100:.0f}% beyond the market, {dev / nz:.0f}x its ordinary daily move"
+                       if dev > max(0.35, 15 * nz) else
+                       f"{dev / nz:.0f}x its ordinary daily move, no exchange volume"
+                       if not traded and dev > 40 * nz else None)
+                if not why:
+                    break          # a real move that reversed: keep it
+                a0, b0 = X[i - 1], X[j + 1]
+                qa = A[i - 1] / a0 if hasA and A[i - 1] else None
+                qb = A[j + 1] / b0 if hasA and A[j + 1] else None
+                for k in range(i, j + 1):
+                    f = (k - i + 1) / (j - i + 2)
+                    X[k] = round(a0 * (b0 / a0) ** f, 6)
+                    if qa and qb:
+                        A[k] = round(X[k] * qa * (qb / qa) ** f, 6)
+                    for oc in ("o", "h", "l"):
+                        if len(out.get(oc) or []) == n:
+                            out[oc][k] = X[k]
+                    if hasV:
+                        V[k] = 0
+                notes.append(f"{D[i]}{'' if j == i else ' to ' + D[j]}: close {r * 100:+.1f}% excursion that reverted ({why}); "
+                             f"replaced by the line between {D[i - 1]} and {D[j + 1]}")
+                i = j + 1; fixed = True; break
+            if not fixed and abs(m) < 0.05 and abs(r) > 0.4:
+                q = X[i] / X[i - 1]
+                hit = next((k for k in SPLIT_RATIOS if k not in (3 / 2, 2 / 3) and abs(q / k - 1) < 0.03), None)
+                holds = all(X[k] and abs(X[k] / X[i] - 1) < 0.25 for k in range(i, min(n, i + 10)))
+                vol_ok = True
+                if hit and hasV and trades(i):
+                    vb = [V[k] for k in range(max(0, i - 20), i) if V[k]]
+                    va = [V[k] for k in range(i + 1, min(n, i + 21)) if V[k]]
+                    if vb and va:
+                        vr = statistics.median(va) / statistics.median(vb)
+                        vol_ok = 0.5 / hit <= vr <= 2.0 / hit
+                if hit and holds and vol_ok:
+                    for k in range(i):
+                        if X[k]:
+                            X[k] = round(X[k] * hit, 6)
+                        if hasA and A[k]:
+                            A[k] = round(A[k] * hit, 6)
+                    for oc in ("o", "h", "l"):
+                        Y = list(out.get(oc) or [])
+                        if len(Y) == n:
+                            for k in range(i):
+                                if Y[k]:
+                                    Y[k] = round(Y[k] * hit, 6)
+                            out[oc] = Y
+                    notes.append(f"{D[i]}: close {r * 100:+.1f}% while the market moved {m * 100:+.1f}%, a {hit:g}x ratio that held: unadjusted split, earlier history restated")
+        i += 1
+    # adjusted-only excursions: the adjustment ratio ac/c jumps and comes back while the close did not
+    if hasA:
         i = 1
         while i < n - 1:
-            if not (X[i] and X[i - 1]):
+            if not (A[i] and A[i - 1] and X[i] and X[i - 1]):
                 i += 1; continue
-            m = mk.get(D[i], 0.0)
-            r = X[i] / X[i - 1] - 1
-            if abs(r - m) > 0.15:
-                fixed = False
+            q0, q1 = A[i - 1] / X[i - 1], A[i] / X[i]
+            if abs(q1 / q0 - 1) > 0.15:
                 for j in range(i, min(n - 1, i + run)):
-                    if X[j + 1] and abs(X[j + 1] / X[i - 1] - 1) < 0.04 + abs(sum(mk.get(D[k], 0.0) for k in range(i, j + 2))):
-                        a, b = X[i - 1], X[j + 1]
+                    if A[j + 1] and X[j + 1] and abs((A[j + 1] / X[j + 1]) / q0 - 1) < 0.04:
+                        qb = A[j + 1] / X[j + 1]
                         for k in range(i, j + 1):
-                            X[k] = round(a * (b / a) ** ((k - i + 1) / (j - i + 2)), 6)
-                        notes.append(f"{D[i]}{'' if j == i else ' to ' + D[j]}: {col} {r * 100:+.1f}% excursion that reverted; replaced by the line between {D[i - 1]} and {D[j + 1]}")
-                        i = j + 1; fixed = True; break
-                if not fixed and col == "c" and abs(m) < 0.05 and abs(r) > 0.4:
-                    q = X[i] / X[i - 1]
-                    hit = next((k for k in SPLIT_RATIOS if abs(q / k - 1) < 0.03), None)
-                    holds = all(X[k] and abs(X[k] / X[i] - 1) < 0.25 for k in range(i, min(n, i + 10)))
-                    if hit and holds:
-                        A = list(out.get("ac") or [])
-                        for k in range(i):
-                            if X[k]:
-                                X[k] = round(X[k] * hit, 6)
-                            if len(A) == n and A[k]:
-                                A[k] = round(A[k] * hit, 6)
-                        for oc in ("o", "h", "l"):
-                            Y = list(out.get(oc) or [])
-                            if len(Y) == n:
-                                for k in range(i):
-                                    if Y[k]:
-                                        Y[k] = round(Y[k] * hit, 6)
-                                out[oc] = Y
-                        if len(A) == n:
-                            out["ac"] = A
-                        notes.append(f"{D[i]}: close {r * 100:+.1f}% while the market moved {m * 100:+.1f}%, a {hit:g}x ratio that held: unadjusted split, earlier history restated")
+                            A[k] = round(X[k] * q0 * (qb / q0) ** ((k - i + 1) / (j - i + 2)), 6)
+                        notes.append(f"{D[i]}{'' if j == i else ' to ' + D[j]}: adjusted close {(q1 / q0 - 1) * 100:+.1f}% beyond the close, "
+                                     f"reverted; adjustment replaced by the line between {D[i - 1]} and {D[j + 1]}")
+                        i = j; break
             i += 1
-        out[col] = X
-    return (out, notes) if notes else (s, [])
+    if not notes:
+        return s, []
+    out["c"] = X
+    if hasA:
+        out["ac"] = A
+    if hasV:
+        out["v"] = V
+    return out, notes
+
+
+def market_full(spy=None, gspc=None):
+    """{date: market daily return}: SPY's total return, and the S&P 500 index on days before SPY (1993) so 1987 is
+    measured against the market, not against zero."""
+    spy = spy if spy is not None else load_json(DATA / "prices" / "SPY.json", None)
+    gspc = gspc if gspc is not None else load_json(DATA / "prices" / f"{safe_name('^GSPC')}.json", None)
+    out = market_returns(gspc)
+    out.update(market_returns(spy))
+    return out

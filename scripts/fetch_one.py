@@ -12,7 +12,7 @@ import re
 from common import DATA, save_json, safe_name, now_iso, load_json, guard_series
 import fmp
 from fetch_prices import from_tiingo, from_fmp, yf_batch, meta_for, actions_for, completed_only, correct_series, TIINGO, FMP
-from common import market_returns
+from common import market_full
 
 
 def intraday(t):
@@ -76,7 +76,7 @@ def main(raw):
             print(f"actions fail {t}: {e}")
         if keep is not old:      # the same corrections the daily run applies (Tiingo rebuild, double payouts, bad steps)
             try:
-                s, fx = correct_series(t, s, market_returns(load_json(DATA / "prices" / "SPY.json", None)))
+                s, fx = correct_series(t, s, market_full())
                 if fx:
                     print(f"corrected {t}: {fx}")
             except Exception as e:  # noqa

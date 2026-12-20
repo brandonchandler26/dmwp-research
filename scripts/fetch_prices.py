@@ -14,7 +14,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars
+from common import DATA, universe, save_json, load_json, safe_name, update_status, guard_series, now_iso, repair_adjusted, dists_for, market_returns, fix_duplicate_payouts, rebuild_from_payouts, duplicate_payouts, unadjusted_split_divs, fix_bad_bars, feed_dists, market_full
 import fmp
 
 START = "1980-01-01"   # FMP returns each fund from its first trading day; earlier windows come back empty
@@ -144,9 +144,9 @@ def correct_series(t, keep, mkt, fetch_actions=None):
                     save_json(DATA / "actions" / f"{safe_name(t)}.json", acts)
             except Exception as e:  # noqa
                 print(f"  actions fail {t}: {e}")
-        keep, fxb = fix_bad_bars(keep, mkt)            # Dec 2026 audit H4: reverting excursions, unadjusted splits
+        keep, fxb = fix_bad_bars(keep, mkt, ticker=t)            # Dec 2026 audit H4: reverting excursions, unadjusted splits
         dists = dists_for(t, acts if acts and acts.get("divs") else None)
-        keep, fx, dup = fix_duplicate_payouts(keep, dists)
+        keep, fx, dup = fix_duplicate_payouts(keep, feed_dists(t, acts if acts and acts.get("divs") else None))
         fx = fxb + fx
         dists = [(d, dup.get(d, v)) for d, v in dists]
         if keep.get("src") == "Tiingo" and dists:
@@ -449,7 +449,7 @@ def main():
         except Exception as e:  # noqa
             print(f"  actions fail {t}: {e}")
     print(f"actions saved for {n_act} tickers")
-    MKT = market_returns(got.get("SPY") or load_json(DATA / "prices" / "SPY.json", None))
+    MKT = market_full(got.get("SPY") or load_json(DATA / "prices" / "SPY.json", None), got.get("^GSPC"))
     for t in list(got):
         f = DATA / "prices" / f"{safe_name(t)}.json"
         raw = load_json(f, None)
