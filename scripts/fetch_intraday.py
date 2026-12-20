@@ -136,6 +136,23 @@ def yahoo_bars(chunk, quotes):
     return n
 
 
+def fix_flat_futures(quotes, overnight=None):
+    """Over a weekend FMP's futures quote can carry no volume and a previous close overwritten by the last price (ES 7,372
+    = 0.00% after a +1.4% day). fetch_overnight rebuilds the prior settle from FMP's bars into data/overnight.json; use it
+    here too, so the Markets tiles and the intraday alerts show the same change with or without an FMP key in the browser
+    (audit Dec 20, 2026: only the browser's live-FMP path applied it)."""
+    ov = overnight if overnight is not None else (load_json(DATA / "overnight.json", {}) or {})
+    rows = {r.get("t"): r for r in ov.get("fut", []) if r.get("t")}
+    n = 0
+    for t, q in quotes.items():
+        r = rows.get(t)
+        if not r or not (t.endswith("=F") or t.endswith(".NYB")) or not isinstance(q, dict):
+            continue
+        if not q.get("v") and q.get("h") == q.get("l") and q.get("p") == q.get("pc") and r.get("pc"):
+            q["pc"] = r["pc"]; q["src"] = "FMP (last trade; prior settle from bars)"; n += 1
+    return n
+
+
 def main():
     tickers = [t for t in universe()]
     quotes = {}
@@ -166,6 +183,7 @@ def main():
         if FINNHUB:
             finnhub_quotes(tickers, quotes)
         extended(tickers, quotes)
+    fix_flat_futures(quotes)
     save_json(DATA / "quotes.json", {"at": now_iso(), "q": quotes})
     update_status("intraday", {"ok": len(quotes), "fmpBars": len(done), "yahooBars": len([t for t in rest if t in quotes])})
     print(f"Intraday saved for {len(quotes)} tickers")

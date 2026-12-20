@@ -482,8 +482,14 @@ const Q = {
   async board() {
     if (D.mode === 'demo') return null;
     if (D.qboard && Date.now() - D.qboard._at < 60000) return D.qboard;
-    try { D.qboard = await getJSON('data/quotes.json'); D.qboard._at = Date.now(); } catch (e) { D.qboard = { q: {}, _at: Date.now() }; }
-    return D.qboard;
+    if (this._bl) return this._bl;   // one load shared by every quote that asks at the same time
+    this._bl = (async () => {
+      let b; try { b = await getJSON('data/quotes.json'); } catch (e) { b = { q: {} }; }
+      // a flat weekend futures quote gets the prior settle the robot rebuilt from bars, as the live-FMP path does (audit Dec 20, 2026)
+      try { if (typeof FMPX !== 'undefined') { await FMPX.loadFut(); Object.keys(b.q || {}).forEach(t => { b.q[t] = FMPX._fixFlat(t, b.q[t]); }); } } catch (e) { }
+      b._at = Date.now(); D.qboard = b; this._bl = null; return b;
+    })();
+    return this._bl;
   },
   async get(t) {
     t = t.toUpperCase();

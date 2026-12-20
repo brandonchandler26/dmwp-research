@@ -123,7 +123,9 @@ const FMPX = {
     if (!/=F$|\.NYB$/.test(t)) return t;
     const f = (this._fut || {})[t]; return f || null;
   },
-  async loadFut() { if (this._fut) return; this._fut = {}; this._futRow = {}; try { const o = await getJSON('data/overnight.json'); (o.fut || []).forEach(r => { if (r.fmp) this._fut[r.t] = r.fmp; this._futRow[r.t] = r; }); } catch (e) { } },
+  // one shared load: callers that arrive while it is in flight wait for it (audit Dec 20, 2026: a second caller returned at
+  // once with empty rows, so a flat weekend futures quote kept its 0.00% change)
+  loadFut() { if (!this._futP) this._futP = (async () => { const f = {}, rw = {}; try { const o = await getJSON('data/overnight.json'); (o.fut || []).forEach(r => { if (r.fmp) f[r.t] = r.fmp; rw[r.t] = r; }); } catch (e) { } this._fut = f; this._futRow = rw; })(); return this._futP; },
   /* Over a weekend FMP's quote for some futures has no volume and its previous close overwritten by the last price
      (ES 7,372 = 0.00% on Dec 19, 2026, after a +1.4% day). The robot rebuilds the prior settle from FMP's bars
      (data/overnight.json); every page then shows the same change: Markets tiles, Overnight, watchlists, charts. */
