@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T13:39:55Z",
+ "at": "2026-12-20T18:48:33Z",
  "earnings": [
   {
    "symbol": "C",
@@ -251,7 +251,7 @@
   {
    "symbol": "KEY",
    "date": "2027-01-20",
-   "epsEstimated": 0.5,
+   "epsEstimated": 0.4999,
    "revenueEstimated": 2125782000,
    "mine": false,
    "via": [
@@ -264,7 +264,7 @@
   {
    "symbol": "UNH",
    "date": "2027-01-20",
-   "epsEstimated": 2.39,
+   "epsEstimated": 2.41,
    "revenueEstimated": 112829500000,
    "mine": false,
    "via": [
@@ -290,7 +290,7 @@
   {
    "symbol": "KMI",
    "date": "2027-01-20",
-   "epsEstimated": 0.37,
+   "epsEstimated": 0.3795,
    "revenueEstimated": 4446360000,
    "mine": false,
    "via": [
@@ -3802,12 +3802,12 @@
  "economic": [
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Building Permits (Nov)",
-   "impact": "High",
-   "previous": 1.297,
-   "estimate": 1.315,
-   "actual": 1.191,
-   "unit": "M"
+   "event": "Import Prices MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1.1,
+   "estimate": -0.4,
+   "actual": 0.8,
+   "unit": "%"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -3820,21 +3820,12 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts (Nov)",
+   "event": "Building Permits (Nov)",
    "impact": "High",
-   "previous": 1.282,
-   "estimate": 1.255,
+   "previous": 1.297,
+   "estimate": 1.315,
    "actual": 1.191,
    "unit": "M"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Housing Starts MoM (Nov)",
-   "impact": "Medium",
-   "previous": 7.1,
-   "estimate": -2.2,
-   "actual": -7.1,
-   "unit": "%"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -3844,6 +3835,32 @@
    "estimate": 0.9,
    "actual": -8.2,
    "unit": "%"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Philadelphia Fed Manufacturing Index (Dec)",
+   "impact": "Medium",
+   "previous": 6.3,
+   "estimate": 12,
+   "actual": 2.3
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Housing Starts (Nov)",
+   "impact": "High",
+   "previous": 1.282,
+   "estimate": 1.255,
+   "actual": 1.191,
+   "unit": "M"
+  },
+  {
+   "date": "2026-12-17 13:30:00",
+   "event": "Jobless Claims 4-Week Average (Dec/12)",
+   "impact": "High",
+   "previous": 192.25,
+   "estimate": 189,
+   "actual": 187,
+   "unit": "K"
   },
   {
    "date": "2026-12-17 13:30:00",
@@ -3865,29 +3882,12 @@
   },
   {
    "date": "2026-12-17 13:30:00",
-   "event": "Philadelphia Fed Manufacturing Index (Dec)",
+   "event": "Housing Starts MoM (Nov)",
    "impact": "Medium",
-   "previous": 6.3,
-   "estimate": 12,
-   "actual": 2.3
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Import Prices MoM (Nov)",
-   "impact": "Medium",
-   "previous": 1.1,
-   "estimate": -0.4,
-   "actual": 0.8,
+   "previous": 7.1,
+   "estimate": -2.2,
+   "actual": -7.1,
    "unit": "%"
-  },
-  {
-   "date": "2026-12-17 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/12)",
-   "impact": "High",
-   "previous": 192.25,
-   "estimate": 189,
-   "actual": 187,
-   "unit": "K"
   },
   {
    "date": "2026-12-17 15:00:00",
@@ -3926,10 +3926,10 @@
   },
   {
    "date": "2026-12-18 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": 41.9,
-   "actual": 28.8,
+   "previous": 27.9,
+   "actual": 22.3,
    "unit": "K"
   },
   {
@@ -3950,10 +3950,10 @@
   },
   {
    "date": "2026-12-18 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": 27.9,
-   "actual": 22.3,
+   "previous": 41.9,
+   "actual": 28.8,
    "unit": "K"
   },
   {
@@ -3992,10 +3992,26 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
+   "event": "Personal Spending MoM (Nov)",
    "impact": "High",
-   "previous": 0.4,
-   "estimate": 0.2,
+   "previous": 0.3,
+   "estimate": 0.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Personal Income MoM (Nov)",
+   "impact": "High",
+   "previous": 0.7,
+   "estimate": 0.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.3,
+   "estimate": 0,
    "unit": "%"
   },
   {
@@ -4008,6 +4024,14 @@
   },
   {
    "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "estimate": 0.2,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
    "event": "Core PCE Price Index YoY (Nov)",
    "impact": "High",
    "previous": 3.3,
@@ -4016,9 +4040,9 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "Personal Income MoM (Nov)",
+   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
    "impact": "High",
-   "previous": 0.7,
+   "previous": 0.5,
    "estimate": 0.3,
    "unit": "%"
   },
@@ -4032,22 +4056,6 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.3,
-   "estimate": 0,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Personal Spending MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "estimate": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
    "event": "Core PCE Price Index MoM (Nov)",
    "impact": "High",
    "previous": 0.3,
@@ -4055,11 +4063,11 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
+   "date": "2026-12-23 15:00:00",
+   "event": "New Home Sales MoM (Nov)",
    "impact": "High",
-   "previous": 0.5,
-   "estimate": 0.3,
+   "previous": 14.2,
+   "estimate": -5.8,
    "unit": "%"
   },
   {
@@ -4071,24 +4079,16 @@
    "unit": "M"
   },
   {
-   "date": "2026-12-23 15:00:00",
-   "event": "New Home Sales MoM (Nov)",
-   "impact": "High",
-   "previous": 14.2,
-   "estimate": -5.8,
-   "unit": "%"
+   "date": "2026-12-23 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/18)",
+   "impact": "Medium",
+   "previous": 3.109
   },
   {
    "date": "2026-12-23 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Dec/18)",
    "impact": "Medium",
    "previous": -2.074
-  },
-  {
-   "date": "2026-12-23 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/18)",
-   "impact": "Medium",
-   "previous": 3.109
   },
   {
    "date": "2026-12-24 13:30:00",
@@ -4121,13 +4121,6 @@
   },
   {
    "date": "2026-12-25 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 28.8,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-25 20:30:00",
    "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
    "previous": -46.2,
@@ -4135,9 +4128,9 @@
   },
   {
    "date": "2026-12-25 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": 22.3,
+   "previous": 28.8,
    "unit": "K"
   },
   {
@@ -4145,6 +4138,13 @@
    "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
    "previous": 168.6,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-25 20:30:00",
+   "event": "CFTC Nasdaq 100 speculative net positions",
+   "impact": "Medium",
+   "previous": 22.3,
    "unit": "K"
   },
   {
@@ -4157,18 +4157,18 @@
   },
   {
    "date": "2026-12-28 13:30:00",
+   "event": "Retail Inventories Ex Autos MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.6,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-28 13:30:00",
    "event": "Goods Trade Balance (Nov)",
    "impact": "High",
    "previous": -149.7,
    "estimate": -0.16,
    "unit": "B"
-  },
-  {
-   "date": "2026-12-28 13:30:00",
-   "event": "Retail Inventories Ex Autos MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.6,
-   "unit": "%"
   },
   {
    "date": "2026-12-28 15:30:00",
@@ -4205,12 +4205,12 @@
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Dec/25)",
+   "event": "EIA Gasoline Stocks Change (Dec/25)",
    "impact": "Medium"
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/25)",
+   "event": "EIA Crude Oil Stocks Change (Dec/25)",
    "impact": "Medium"
   },
   {
@@ -4220,9 +4220,9 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/26)",
+   "event": "Initial Jobless Claims (Dec/26)",
    "impact": "High",
-   "estimate": 187,
+   "estimate": 190,
    "unit": "K"
   },
   {
@@ -4233,9 +4233,9 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Initial Jobless Claims (Dec/26)",
+   "event": "Jobless Claims 4-Week Average (Dec/26)",
    "impact": "High",
-   "estimate": 190,
+   "estimate": 187,
    "unit": "K"
   }
  ],
@@ -4248,13 +4248,6 @@
    "actions": "Priced"
   },
   {
-   "symbol": "RITR",
-   "date": "2026-12-08",
-   "company": "Reitar Logtech Holdings Limited Ordinary shares",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
    "symbol": "EZSX",
    "date": "2026-12-08",
    "company": "AlphaDroid Sweet 16 Stocks & Defensive Asset Rotation ETF",
@@ -4262,23 +4255,9 @@
    "actions": "Priced"
   },
   {
-   "symbol": "CAGQ",
-   "date": "2026-12-09",
-   "company": "Calamos Nasdaq Autocallable Growth ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "CCLO",
-   "date": "2026-12-09",
-   "company": "Carbon Collective Long Horizon Core Equity ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "NACB",
-   "date": "2026-12-09",
-   "company": "National Capital Bancorp, Inc.",
+   "symbol": "RITR",
+   "date": "2026-12-08",
+   "company": "Reitar Logtech Holdings Limited Ordinary shares",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -4289,6 +4268,20 @@
    "exchange": "NASDAQ",
    "actions": "Priced",
    "marketCap": 105538500
+  },
+  {
+   "symbol": "CAGQ",
+   "date": "2026-12-09",
+   "company": "Calamos Nasdaq Autocallable Growth ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "NACB",
+   "date": "2026-12-09",
+   "company": "National Capital Bancorp, Inc.",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
   },
   {
    "symbol": "TLWR",
@@ -4307,21 +4300,14 @@
    "marketCap": 1533750
   },
   {
-   "symbol": "ACOR",
-   "date": "2026-12-10",
-   "company": "Allspring Large Cap Core Fund",
+   "symbol": "CCLO",
+   "date": "2026-12-09",
+   "company": "Carbon Collective Long Horizon Core Equity ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
   {
-   "symbol": "DWTS",
-   "date": "2026-12-10",
-   "company": "REX 3x Inverse Crude Oil No K-1 ETNs",
-   "exchange": "NYSE",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "UWTI",
+   "symbol": "DWTI",
    "date": "2026-12-10",
    "company": "Citigroup Global Markets Holdings Inc.",
    "exchange": "NYSE",
@@ -4332,6 +4318,13 @@
    "date": "2026-12-10",
    "company": "Brickworks Extended Market ETF",
    "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "DWTS",
+   "date": "2026-12-10",
+   "company": "REX 3x Inverse Crude Oil No K-1 ETNs",
+   "exchange": "NYSE",
    "actions": "Priced"
   },
   {
@@ -4356,17 +4349,17 @@
    "actions": "Priced"
   },
   {
-   "symbol": "DWTI",
+   "symbol": "UWTI",
    "date": "2026-12-10",
    "company": "Citigroup Global Markets Holdings Inc.",
    "exchange": "NYSE",
    "actions": "Expected"
   },
   {
-   "symbol": "UWTU",
+   "symbol": "APLG",
    "date": "2026-12-10",
-   "company": "REX 3x Long Crude Oil No K-1 ETNs",
-   "exchange": "NYSE",
+   "company": "Allspring Premier Large Company Growth Fund",
+   "exchange": "NASDAQ",
    "actions": "Priced"
   },
   {
@@ -4377,9 +4370,16 @@
    "actions": "Priced"
   },
   {
-   "symbol": "APLG",
+   "symbol": "UWTU",
    "date": "2026-12-10",
-   "company": "Allspring Premier Large Company Growth Fund",
+   "company": "REX 3x Long Crude Oil No K-1 ETNs",
+   "exchange": "NYSE",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ACOR",
+   "date": "2026-12-10",
+   "company": "Allspring Large Cap Core Fund",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -4391,6 +4391,13 @@
    "actions": "Expected"
   },
   {
+   "symbol": "GWTT",
+   "date": "2026-12-11",
+   "company": "Northern Trust US Gigawatt ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
    "symbol": "JBAI",
    "date": "2026-12-11",
    "company": "Bitwise Funds Trust",
@@ -4398,9 +4405,9 @@
    "actions": "Expected"
   },
   {
-   "symbol": "GWTT",
-   "date": "2026-12-11",
-   "company": "Northern Trust US Gigawatt ETF",
+   "symbol": "BSML",
+   "date": "2026-12-14",
+   "company": "Invesco Exchange-Traded Self-Indexed Fund Trust - Invesco BulletShares 2021 Municipal Bond ETF",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -4419,13 +4426,6 @@
    "exchange": "NASDAQ",
    "actions": "Priced",
    "marketCap": 59209062
-  },
-  {
-   "symbol": "BSML",
-   "date": "2026-12-14",
-   "company": "Invesco Exchange-Traded Self-Indexed Fund Trust - Invesco BulletShares 2021 Municipal Bond ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
   },
   {
    "symbol": "TACK",
@@ -4487,20 +4487,6 @@
    "actions": "Expected"
   },
   {
-   "symbol": "BELW",
-   "date": "2026-12-18",
-   "company": "Airo Bellwether ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "RW",
-   "date": "2026-12-18",
-   "company": "Rainwater Equity ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
    "symbol": "LARSU",
    "date": "2026-12-18",
    "company": "Laris Growth Acquisition Corp. Units",
@@ -4517,9 +4503,16 @@
    "shares": 7500000
   },
   {
-   "symbol": "ANGV",
-   "date": "2026-12-21",
-   "company": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
+   "symbol": "RW",
+   "date": "2026-12-18",
+   "company": "Rainwater Equity ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "BELW",
+   "date": "2026-12-18",
+   "company": "Airo Bellwether ETF",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -4531,10 +4524,10 @@
    "actions": "Expected"
   },
   {
-   "symbol": "DIVZ",
+   "symbol": "ANGV",
    "date": "2026-12-21",
-   "company": "Polen Dividend Income ETF",
-   "exchange": "NYSE",
+   "company": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
@@ -4542,6 +4535,13 @@
    "date": "2026-12-21",
    "company": "SEI Ang Research Enhanced U.S. Large Cap Growth ETF",
    "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "DIVZ",
+   "date": "2026-12-21",
+   "company": "Polen Dividend Income ETF",
+   "exchange": "NYSE",
    "actions": "Expected"
   }
  ],
