@@ -1647,6 +1647,28 @@ function carinoActive(dailyActive, Rp, Rb, rp, rb) {
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
 function cov(a, b) { const ma = mean(a), mb = mean(b); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - ma) * (b[i] - mb); return s / Math.max(1, a.length - 1); }
+/* Monthly returns for complete calendar months only, keyed 'YYYY-MM' (dates[0] = the base close; r[i] lands on dates[i+1]).
+   The first month counts only when the window starts on a month-end close; the last only when no weekday is left in it. */
+function monthlyFull(r, dates) {
+  const out = {}; if (!r.length) return out;
+  const firstFull = dates[0].slice(0, 7) !== dates[1].slice(0, 7);
+  const last = dates[dates.length - 1], [Y, M, D] = last.split('-').map(Number), dim = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  let lastFull = true; for (let d = D + 1; d <= dim; d++) { const w = new Date(Date.UTC(Y, M - 1, d)).getUTCDay(); if (w > 0 && w < 6) { lastFull = false; break; } }
+  let k = null, acc = 1;
+  for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out[k] = acc - 1; acc = 1; } k = m; acc *= 1 + r[i]; }
+  out[k] = acc - 1;
+  const ks = Object.keys(out).sort();
+  if (!firstFull) delete out[ks[0]]; if (!lastFull && ks.length) delete out[ks[ks.length - 1]];
+  return out;
+}
+/* Up/down capture, Morningstar method: geometric average monthly return of the fund over the benchmark's up (or down)
+   months, divided by the benchmark's; complete months only, at least 3 months each side (audit Dec 20, 2026: model
+   pages used plain averages and fund pages paired a partial first month with a full one). */
+function captureGeo(mf, mb) {
+  const ks = Object.keys(mf).filter(k => isNum(mb[k])), up = ks.filter(k => mb[k] > 0), dn = ks.filter(k => mb[k] < 0);
+  const geo = (K, M) => Math.pow(K.reduce((a, k) => a * (1 + M[k]), 1), 1 / K.length) - 1;
+  return { upCap: up.length >= 3 ? geo(up, mf) / geo(up, mb) : null, dnCap: dn.length >= 3 ? geo(dn, mf) / geo(dn, mb) : null };
+}
 function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out.push(acc - 1); acc = 1; } k = m; acc *= 1 + r[i]; } out.push(acc - 1); return out; }
 /* Fee actually taken in a window vs the pro-rata share of the yearly fee (Dec 2026 audit H12): with billing-date fees a
    short or partial window can carry no fee at all (billed annually, or quarterly in advance with the bill just before the
@@ -1701,10 +1723,7 @@ function perfStats(bt, bb, rfAnn) {
     const rb = low ? periodRets(bb.r, bb.dates, P) : bb.r;
     s.beta = cov(rp, rb) / (sd(rb) ** 2 || 1); s.corr = cov(rp, rb) / (sd(rp) * sd(rb) || 1);
     const act = rp.map((x, i) => x - rb[i]); s.te = sd(act) * Math.sqrt(P); s.ir = s.te ? mean(act) * P / s.te : null;
-    const mp = monthly(bt.r, bt.dates), mb = monthly(bb.r, bb.dates);
-    const up = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x > 0), dn = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x < 0);
-    s.upCap = up.length ? mean(up.map(a => a[0])) / mean(up.map(a => a[1])) : null;
-    s.dnCap = dn.length ? mean(dn.map(a => a[0])) / mean(dn.map(a => a[1])) : null;
+    Object.assign(s, captureGeo(monthlyFull(bt.r, bt.dates), monthlyFull(bb.r, bb.dates)));
   }
   return s;
 }
@@ -8867,18 +8886,23 @@ const fsMean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const fsStd = a => { if (a.length < 2) return null; const m = fsMean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
 function fsMonthEnds(S) { const out = []; for (let i = 0; i < S.d.length; i++) if (i === S.d.length - 1 || S.d[i + 1].slice(0, 7) !== S.d[i].slice(0, 7)) out.push(i); return out; }
 function fsMonthly(S) { const me = fsMonthEnds(S), out = {}; for (let k = 1; k < me.length; k++) out[S.d[me[k]].slice(0, 7)] = S.ac[me[k]] / S.ac[me[k - 1]] - 1; if (me.length && S.d[0].slice(0, 7) === S.d[me[0]].slice(0, 7) && me[0] > 0) out[S.d[me[0]].slice(0, 7)] = S.ac[me[0]] / S.ac[0] - 1; return out; }
-async function fsRf(from) { const s = await prices('^IRX').catch(() => null); if (!s) return 0; const v = s.c.filter((x, i) => s.d[i] >= from && isNum(x)); return v.length ? fsMean(v) / 100 : 0; }
-function fsWindow(s, b, years, rf) {
+/* average 13-week T-bill over a window (same as the model pages' riskFree: each window gets its own rate) */
+function fsRf(irx, from, to) { if (!irx) return 0; const v = irx.c.filter((x, i) => irx.d[i] >= from && irx.d[i] <= to && isNum(x)); return v.length ? fsMean(v) / 100 : 0; }
+function fsWindow(s, b, years, irx) {
+  // audit Dec 20, 2026: windows start at the close on/before the same date N years back (they started a day early), a
+  // whole-year window is annualized over whole years, each window uses its own T-bill average, and Sharpe / Sortino /
+  // capture follow the model pages' definitions (EWY 1Y showed +59.8% here vs +57.4% in the trailing table)
   const n = s.d.length, end = s.d[n - 1];
-  const from = years ? ymd(new Date(Date.parse(end) - years * 365.25 * 864e5)) : s.d[0];
+  const from = years ? _shiftD(end, years * 12) : s.d[0];
   if (years && s.d[0] > from) return null;
-  const i0 = Math.max(0, fsAt(s, from)), yrs = (Date.parse(end) - Date.parse(s.d[i0])) / (365.25 * 864e5);
+  const i0 = Math.max(0, fsAt(s, from)), yrs0 = (Date.parse(end) - Date.parse(s.d[i0])) / (365.25 * 864e5), yrs = years && Math.abs(yrs0 - years) * 365.25 <= 4 ? years : yrs0;
+  const rf = fsRf(irx, s.d[i0], end), rfD = Math.pow(1 + rf, 1 / 252) - 1;
   if (yrs < 0.9) return null;
   const r = []; for (let i = i0 + 1; i < n; i++) r.push(s.ac[i] / s.ac[i - 1] - 1);
   const ann = Math.pow(s.ac[n - 1] / s.ac[i0], 1 / yrs) - 1, vol = fsStd(r) * Math.sqrt(252);
-  const dn = r.filter(x => x < 0), dd = Math.sqrt(dn.reduce((a, x) => a + x * x, 0) / Math.max(1, r.length)) * Math.sqrt(252);
+  const dd = Math.sqrt(r.reduce((a, x) => a + Math.min(0, x - rfD) ** 2, 0) / Math.max(1, r.length)) * Math.sqrt(252), mx = fsMean(r) - rfD;
   let pk = s.ac[i0], mdd = 0; for (let i = i0; i < n; i++) { if (s.ac[i] > pk) pk = s.ac[i]; mdd = Math.min(mdd, s.ac[i] / pk - 1); }
-  const o = { ann, vol, sharpe: vol ? (ann - rf) / vol : null, sortino: dd ? (ann - rf) / dd : null, mdd, best: Math.max(...r), worst: Math.min(...r), pos: r.filter(x => x > 0).length / r.length };
+  const o = { ann, vol, rf, sharpe: vol ? mx * 252 / vol : null, sortino: dd ? mx * 252 / dd : null, mdd, best: Math.max(...r), worst: Math.min(...r), pos: r.filter(x => x > 0).length / r.length };
   if (b) {
     const A = fsAlign(s, b, s.d[i0]);
     if (A.f.length > 100) {
@@ -8887,11 +8911,8 @@ function fsWindow(s, b, years, rf) {
       o.te = fsStd(A.f.map((x, i) => x - A.b[i])) * Math.sqrt(252);
       const bi0 = fsAt(b, s.d[i0]), bn = fsAt(b, end);
       if (bi0 >= 0 && bn > bi0) { o.bAnn = Math.pow(b.ac[bn] / b.ac[bi0], 1 / yrs) - 1; o.ir = o.te ? (ann - o.bAnn) / o.te : null; let bp = b.ac[bi0], bm = 0; for (let i = bi0; i <= bn; i++) { if (b.ac[i] > bp) bp = b.ac[i]; bm = Math.min(bm, b.ac[i] / bp - 1); } o.bMdd = bm; const br = []; for (let i = bi0 + 1; i <= bn; i++) br.push(b.ac[i] / b.ac[i - 1] - 1); o.bVol = fsStd(br) * Math.sqrt(252); }
-      const MF = fsMonthly({ d: s.d.slice(i0), ac: s.ac.slice(i0) }), MB = fsMonthly(b); const ks = Object.keys(MF).filter(k => isNum(MB[k]));
-      const up = ks.filter(k => MB[k] > 0), dnm = ks.filter(k => MB[k] < 0);
-      const geo = (ks2, M) => Math.pow(ks2.reduce((a, k) => a * (1 + M[k]), 1), 1 / Math.max(1, ks2.length)) - 1;
-      if (up.length >= 6) o.upCap = geo(up, MF) / geo(up, MB);
-      if (dnm.length >= 6) o.dnCap = geo(dnm, MF) / geo(dnm, MB);
+      const ad = [s.d[i0], ...A.d];   // the same days for both, complete months only, Morningstar geometric capture
+      Object.assign(o, captureGeo(monthlyFull(A.f, ad), monthlyFull(A.b, ad)));
     }
   }
   return o;
@@ -8960,8 +8981,8 @@ function distIncomeLabel(t, m) {
 const fsPct = (v, d = 1) => isNum(v) ? `<span class="${cls(v)}">${fmt.pct(v, d)}</span>` : '<span class="muted">—</span>';
 const FS_RENDER = {
   async risk(el, t, m, C) {
-    const rf = await fsRf(ymd(new Date(Date.now() - 3 * 365.25 * 864e5)));
-    const W = [['1Y', 1], ['3Y', 3], ['5Y', 5], ['10Y', 10], ['Since start', 0]].map(([l, y]) => [l, fsWindow(C.s, C.b, y, rf)]).filter(x => x[1]);
+    const irx = await prices('^IRX').catch(() => null);
+    const W = [['1Y', 1], ['3Y', 3], ['5Y', 5], ['10Y', 10], ['Since start', 0]].map(([l, y]) => [l, fsWindow(C.s, C.b, y, irx)]).filter(x => x[1]);
     const row = (lab, f, bf) => tr([lab, ...W.map(([, w]) => `${f(w)}${bf && isNum(bf(w)) ? `<div class="tiny muted">${esc(C.bm)} ${bf.fmt ? bf.fmt(bf(w)) : fmt.pct(bf(w), 1)}</div>` : ''}`)]);
     const x2 = v => isNum(v) ? v.toFixed(2) : '—';
     el.innerHTML = tbl(['*Measure', ...W.map(w => w[0])], [
@@ -8973,7 +8994,7 @@ const FS_RENDER = {
       row('Up-market capture', w => isNum(w.upCap) ? (w.upCap * 100).toFixed(0) + '%' : '—'), row('Down-market capture', w => isNum(w.dnCap) ? (w.dnCap * 100).toFixed(0) + '%' : '—'),
       row('Tracking error', w => isNum(w.te) ? fmt.pct(w.te, 1, false) : '—'), row('Information ratio', w => x2(w.ir)),
       row('Best / worst day', w => `${fsPct(w.best)} / ${fsPct(w.worst)}`), row('Up days', w => (w.pos * 100).toFixed(0) + '%'),
-    ]) + `<p class="tiny muted">Total return, daily data. Sharpe and Sortino use the average 13-week T-bill (${(rf * 100).toFixed(2)}%, last 3 years). Capture ratios use monthly returns: 90% down capture = the fund fell 90% as much as ${esc(C.bm)} in its down months.</p>`;
+    ]) + `<p class="tiny muted">Total return, daily data. Sharpe and Sortino use each window's own average 13-week T-bill (${W.map(([l, w]) => `${l} ${(w.rf * 100).toFixed(2)}%`).join(', ')}), as on the model pages. Capture ratios use complete calendar months (Morningstar method): 90% down capture = the fund fell 90% as much as ${esc(C.bm)} in its down months.</p>`;
   },
   async growth(el, t, m, C) {
     const s = C.s, b = C.b, i0 = b ? Math.max(0, fsAt(s, b.d[0])) : 0, d = s.d.slice(i0), f = s.ac.slice(i0).map(v => v / s.ac[i0] * 1e4);
@@ -8987,7 +9008,7 @@ const FS_RENDER = {
     const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
     el.innerHTML = `<div class="kv"><div>Current drawdown<b class="${cls(u[u.length - 1])}">${u[u.length - 1].toFixed(1)}%</b></div><div>Worst ever<b class="down">${eps[0] ? fmt.pct(eps[0].depth, 1) : '—'}</b></div></div>
       <div class="chartbox" id="fsDD" style="height:200px;margin-top:8px"></div>
-      ${tbl(['*Peak', '*Bottom', 'Decline', 'Days down', '*Recovered', 'Days to recover'], eps.map(e => tr([dshort(e.peak), dshort(e.trough), `<b class="down">${fmt.pct(e.depth, 1)}</b>`, days(e.peak, e.trough), e.rec ? dshort(e.rec) : '<span class="muted">not yet</span>', e.rec ? days(e.trough, e.rec) : '—'])))}
+      ${tbl(['*Peak', '*Bottom', 'Decline', 'Days down (calendar)', '*Recovered', 'Days to recover (calendar)'], eps.map(e => tr([dshort(e.peak), dshort(e.trough), `<b class="down">${fmt.pct(e.depth, 1)}</b>`, days(e.peak, e.trough), e.rec ? dshort(e.rec) : '<span class="muted">not yet</span>', e.rec ? days(e.trough, e.rec) : '—'])))}
       <p class="tiny muted">Declines from a prior high in total return (distributions reinvested). "Recovered" = back to the old high.</p>`;
     new Chart($('#fsDD')).set({ x: s.d, series: [{ name: 'Drawdown', y: u, type: 'area', color: '#C0392B' }], zero: true, yfmt: v => v.toFixed(0) + '%', endLabels: true });
   },
@@ -12934,7 +12955,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "368fea50fa";
+const BUILD = "c739654268";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

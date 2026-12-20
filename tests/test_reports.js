@@ -12,3 +12,10 @@ ok(a.val[a.val.length-1]===b.val[b.val.length-1] && c.val[c.val.length-1]===b.va
 const d=X.applyFee(flat,1,'D'); ok(d.val[d.val.length-1]!==b.val[b.val.length-1],'daily accrual is still available');
 const note=X.feeWindowNote(b,1);
 ok(/took 4\.\d\d% of the portfolio's value: the return was \+75\.\d\d% before the fee and \+6\d\.\d\d% after it/.test(note),'fee note gives the share of value and the return before and after: '+note.trim());
+// chunk 7: complete months only, Morningstar geometric capture
+vm.runInContext('this.Y={monthlyFull,captureGeo}',ctx);
+{const d=['2026-01-15','2026-01-30','2026-02-27','2026-03-31','2026-04-30','2026-05-29','2026-06-30','2026-07-15'];
+ const m=ctx.Y.monthlyFull([0.5,0.1,-0.1,0.2,-0.05,0.3,0.9],d);
+ ok(JSON.stringify(Object.keys(m))==='["2026-02","2026-03","2026-04","2026-05","2026-06"]','partial first month (from Jan 15) and partial last month (to Jul 15) are left out');
+ const c=ctx.Y.captureGeo({a:0.2,b:0.1,c:0.3,d:-0.1,e:-0.2,f:-0.3},{a:0.1,b:0.05,c:0.15,d:-0.05,e:-0.1,f:-0.15});
+ ok(Math.abs(c.upCap-((1.2*1.1*1.3)**(1/3)-1)/((1.1*1.05*1.15)**(1/3)-1))<1e-12 && Math.abs(c.dnCap-((0.9*0.8*0.7)**(1/3)-1)/((0.95*0.9*0.85)**(1/3)-1))<1e-12,'capture = geometric mean over up / down months, fund over benchmark');}

@@ -1145,6 +1145,28 @@ function carinoActive(dailyActive, Rp, Rb, rp, rb) {
 const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
 function cov(a, b) { const ma = mean(a), mb = mean(b); let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - ma) * (b[i] - mb); return s / Math.max(1, a.length - 1); }
+/* Monthly returns for complete calendar months only, keyed 'YYYY-MM' (dates[0] = the base close; r[i] lands on dates[i+1]).
+   The first month counts only when the window starts on a month-end close; the last only when no weekday is left in it. */
+function monthlyFull(r, dates) {
+  const out = {}; if (!r.length) return out;
+  const firstFull = dates[0].slice(0, 7) !== dates[1].slice(0, 7);
+  const last = dates[dates.length - 1], [Y, M, D] = last.split('-').map(Number), dim = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  let lastFull = true; for (let d = D + 1; d <= dim; d++) { const w = new Date(Date.UTC(Y, M - 1, d)).getUTCDay(); if (w > 0 && w < 6) { lastFull = false; break; } }
+  let k = null, acc = 1;
+  for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out[k] = acc - 1; acc = 1; } k = m; acc *= 1 + r[i]; }
+  out[k] = acc - 1;
+  const ks = Object.keys(out).sort();
+  if (!firstFull) delete out[ks[0]]; if (!lastFull && ks.length) delete out[ks[ks.length - 1]];
+  return out;
+}
+/* Up/down capture, Morningstar method: geometric average monthly return of the fund over the benchmark's up (or down)
+   months, divided by the benchmark's; complete months only, at least 3 months each side (audit Dec 20, 2026: model
+   pages used plain averages and fund pages paired a partial first month with a full one). */
+function captureGeo(mf, mb) {
+  const ks = Object.keys(mf).filter(k => isNum(mb[k])), up = ks.filter(k => mb[k] > 0), dn = ks.filter(k => mb[k] < 0);
+  const geo = (K, M) => Math.pow(K.reduce((a, k) => a * (1 + M[k]), 1), 1 / K.length) - 1;
+  return { upCap: up.length >= 3 ? geo(up, mf) / geo(up, mb) : null, dnCap: dn.length >= 3 ? geo(dn, mf) / geo(dn, mb) : null };
+}
 function monthly(r, dates) { const out = []; let k = null, acc = 1; for (let i = 0; i < r.length; i++) { const m = dates[i + 1].slice(0, 7); if (k !== null && m !== k) { out.push(acc - 1); acc = 1; } k = m; acc *= 1 + r[i]; } out.push(acc - 1); return out; }
 /* Fee actually taken in a window vs the pro-rata share of the yearly fee (Dec 2026 audit H12): with billing-date fees a
    short or partial window can carry no fee at all (billed annually, or quarterly in advance with the bill just before the
@@ -1199,10 +1221,7 @@ function perfStats(bt, bb, rfAnn) {
     const rb = low ? periodRets(bb.r, bb.dates, P) : bb.r;
     s.beta = cov(rp, rb) / (sd(rb) ** 2 || 1); s.corr = cov(rp, rb) / (sd(rp) * sd(rb) || 1);
     const act = rp.map((x, i) => x - rb[i]); s.te = sd(act) * Math.sqrt(P); s.ir = s.te ? mean(act) * P / s.te : null;
-    const mp = monthly(bt.r, bt.dates), mb = monthly(bb.r, bb.dates);
-    const up = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x > 0), dn = mb.map((x, i) => [mp[i], x]).filter(([, x]) => x < 0);
-    s.upCap = up.length ? mean(up.map(a => a[0])) / mean(up.map(a => a[1])) : null;
-    s.dnCap = dn.length ? mean(dn.map(a => a[0])) / mean(dn.map(a => a[1])) : null;
+    Object.assign(s, captureGeo(monthlyFull(bt.r, bt.dates), monthlyFull(bb.r, bb.dates)));
   }
   return s;
 }
