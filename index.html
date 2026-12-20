@@ -2874,7 +2874,10 @@ async function vMarkets() {
 }
 
 function yieldCurveSVG(y) {
-  const n = y.d.length, idx = [[n - 1, 'Today', 'var(--c1)', ''], [Math.max(0, n - 22), '1M ago', 'var(--c2)', '4 3'], [Math.max(0, n - 253), '1Y ago', 'var(--muted)', '2 3']];
+  // 1M / 1Y ago = the close on/before the same date a month / year back, as in the table beside it (audit Dec 20, 2026:
+  // 253 rows back was 2025-12-16 while the table used 2025-12-18)
+  const n = y.d.length, ago = m => Math.max(0, _onOrBefore(y.d, _shiftD(y.d[n - 1], m)));
+  const idx = [[n - 1, 'Today', 'var(--c1)', ''], [ago(1), '1M ago', 'var(--c2)', '4 3'], [ago(12), '1Y ago', 'var(--muted)', '2 3']];
   const W = 520, H = 230, pl = 36, pr = 12, pt = 14, pb = 34;
   const vals = idx.flatMap(([i]) => y.tenors.map(t => y.s[t][i])).filter(isNum);
   const mn = Math.floor(Math.min(...vals) * 4) / 4 - .25, mx = Math.ceil(Math.max(...vals) * 4) / 4 + .25;
@@ -7477,7 +7480,7 @@ async function vEconomy() {
   const order = ['Growth', 'Jobs', 'Inflation', 'Rates', 'Consumer', 'Housing', 'Risk'];
   const fv = (v, u) => !isNum(v) ? '—' : u === '%' ? v.toFixed(2) + '%' : u === '$bn' ? '$' + fmt.big(v * 1e9) : u === '$m' ? '$' + fmt.big(v * 1e6) : u === 'thousands' ? fmt.big(v * 1e3) : u === '$' ? '$' + Math.round(v).toLocaleString() : Math.abs(v) >= 1e4 ? fmt.big(v) : v.toFixed(1);
   const card = (k, s) => { const n = s.v.length, last = s.v[n - 1], prev = s.v[n - 2]; const ch = s.unit === '%' ? last - prev : prev ? last / prev - 1 : null;
-    return `<div class="tile" data-k="${esc(k)}"><div class="row between"><b class="small">${esc(s.label)}</b><span class="tiny muted">${dshort(s.d[n - 1])}</span></div><div class="p">${fv(last, s.unit)}</div><div class="small ${cls(ch)}">${isNum(ch) ? (s.unit === '%' ? (ch > 0 ? '+' : '') + ch.toFixed(2) + ' pts' : fmt.pct(ch, 1)) + ' vs prior' : ''}</div><div>${sparkSVG(s.v.slice(-60), 150, 26)}</div></div>`; };
+    return `<div class="tile" data-k="${esc(k)}"><div class="row between"><b class="small">${esc(s.label)}</b><span class="tiny muted">${dshort(s.d[n - 1])}</span></div><div class="p">${fv(last, s.unit)}</div>${(Date.now() - Date.parse(s.d[n - 1])) / 864e5 > 400 ? `<div class="small muted">Series discontinued — last reading ${esc(dshort(s.d[n - 1]))}</div>` : `<div class="small ${cls(ch)}">${isNum(ch) ? (s.unit === '%' ? (ch > 0 ? '+' : '') + ch.toFixed(2) + ' pts' : fmt.pct(ch, 1)) + ' vs prior' : ''}</div>`}<div>${sparkSVG(s.v.slice(-60), 150, 26)}</div></div>`; };
   const yc = Y && Y.d && Y.d.length ? Y : null;
   const ycRow = i => yc.tenors.map(t => yc.s[t][i]);
   const back = days => { const target = ymd(new Date(new Date(yc.d[yc.d.length - 1]) - days * 864e5)); let i = yc.d.length - 1; while (i > 0 && yc.d[i] > target) i--; return i; };
@@ -12986,7 +12989,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "74eee5517f";
+const BUILD = "8f4e2b5600";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

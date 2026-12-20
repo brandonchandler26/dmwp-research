@@ -144,7 +144,10 @@ async function vMarkets() {
 }
 
 function yieldCurveSVG(y) {
-  const n = y.d.length, idx = [[n - 1, 'Today', 'var(--c1)', ''], [Math.max(0, n - 22), '1M ago', 'var(--c2)', '4 3'], [Math.max(0, n - 253), '1Y ago', 'var(--muted)', '2 3']];
+  // 1M / 1Y ago = the close on/before the same date a month / year back, as in the table beside it (audit Dec 20, 2026:
+  // 253 rows back was 2025-12-16 while the table used 2025-12-18)
+  const n = y.d.length, ago = m => Math.max(0, _onOrBefore(y.d, _shiftD(y.d[n - 1], m)));
+  const idx = [[n - 1, 'Today', 'var(--c1)', ''], [ago(1), '1M ago', 'var(--c2)', '4 3'], [ago(12), '1Y ago', 'var(--muted)', '2 3']];
   const W = 520, H = 230, pl = 36, pr = 12, pt = 14, pb = 34;
   const vals = idx.flatMap(([i]) => y.tenors.map(t => y.s[t][i])).filter(isNum);
   const mn = Math.floor(Math.min(...vals) * 4) / 4 - .25, mx = Math.ceil(Math.max(...vals) * 4) / 4 + .25;
