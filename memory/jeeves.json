@@ -2,6 +2,24 @@
  "v": 1,
  "entries": [
   {
+   "id": "8zyyqjs",
+   "kind": "tip",
+   "text": "FVAL→FELV as of 2026-12-20: FELV 414 holdings vs 137, top-10 29.9% vs 40.7%, sector deltas Tech −14.9pp / Financials +7.3pp / Communication −5.1pp [c3]; vol 13.4% vs 14.9%, beta 0.74 vs 0.93, downside capture 68% vs 108% [p5][p6]; FMP price history for FELV starts 2023-11-20 so 5/10-yr stats are missing [p7].",
+   "tags": [
+    "fval",
+    "felv",
+    "sector",
+    "risk",
+    "liquidity"
+   ],
+   "by": "nvidia/nemotron-3.5-super-vl:free",
+   "q": "[Compare funds — compare/FVAL,FELV] If I am going to change investments in a portfolio from FVAL to FELV, what exposure changes should I expect in terms of stocks, sectors, historical volatility, thin",
+   "at": "2026-12-20T13:40:17.176Z",
+   "u": 1797774017176,
+   "votes": 0,
+   "uses": 0
+  },
+  {
    "id": "sa33waq",
    "kind": "tip",
    "text": "What-if (from NQ 100/0) is inferior: +8.63%, Sharpe 0.36, DD −14.32 vs benchmark +8.71%/16.46%/0.38 — skip it [p8][p10].",
