@@ -83,7 +83,7 @@ const PX = {
       <div id="pxSheet" class="pxSheet" role="dialog" aria-label="Ask about this page" hidden>
         <div class="pxHead"><b style="white-space:nowrap">Ask about this page</b><span class="tiny muted" id="pxWhat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="btn sm" id="pxMin" type="button" title="Shrink">▾</button><button class="btn sm" id="pxClose" type="button" title="Close">✕</button></div>
         <div class="pxBody">
-          <div class="pxTabs"><button class="chip pxTab on" type="button" data-t="ask">Ask</button><button class="chip pxTab" type="button" data-t="hist">History <span class="tiny muted" id="pxHn"></span></button><span style="flex:1"></span><span class="tiny muted" id="pxThr"></span><button class="btn sm" id="pxNew" type="button" hidden title="Start a new conversation on this page">＋ New</button></div>
+          <div class="pxTabs"><button class="chip pxTab on" type="button" data-t="ask">Ask</button><button class="chip pxTab" type="button" data-t="hist">History <span class="tiny muted" id="pxHn"></span></button><span style="flex:1"></span><span class="tiny muted" id="pxThr"></span><button class="btn sm" id="pxRep" type="button" hidden title="Turn this conversation into a printable report (Save as PDF)">📄 Report</button><button class="btn sm" id="pxNew" type="button" hidden title="Start a new conversation on this page">＋ New</button></div>
           <div id="pxAskP">
             <div class="row" style="gap:8px;align-items:flex-start"><textarea class="in jaGrow" id="pxQ" rows="1" enterkeyhint="send" placeholder="What do you want to know about your data?" style="flex:1;font-size:16px"></textarea><button class="btn pri" id="pxGo" type="button">Ask</button></div>
             <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px" id="pxSug"></div>
@@ -106,6 +106,7 @@ const PX = {
     jaGrow($('#pxQ'), () => PX.ask());
     $('#pxGo').onclick = () => PX.ask();
     $('#pxNew').onclick = () => PX.newThread();
+    $('#pxRep').onclick = () => { const th = PX.threadFor(location.hash); if (th) PX.reportMenu(th); };
     $$('.pxTab', sheet).forEach(b => b.onclick = () => PX.tab(b.dataset.t));
     $$('.pxHf', sheet).forEach(b => b.onclick = () => { $$('.pxHf', sheet).forEach(x => x.classList.toggle('on', x === b)); PXH.ui.f = b.dataset.f; PX.histList(); });
     $('#pxHq').addEventListener('input', debounce(() => PX.histList(), 200));
@@ -188,7 +189,7 @@ const PX = {
     const turns = th ? await PXH.thread(th).catch(() => []) : [];
     prev.innerHTML = await PX.turnsHTML(turns, { live: true });
     $('#pxThr').textContent = turns.length ? `Conversation · ${turns.length} question${turns.length === 1 ? '' : 's'}` : '';
-    $('#pxNew').hidden = !turns.length;
+    $('#pxNew').hidden = !turns.length; $('#pxRep').hidden = !turns.length;
   },
   async turnsHTML(turns, o = {}) {
     if (!turns.length) return '';
@@ -205,7 +206,7 @@ const PX = {
     const src = { screen: 'On screen', fmp: 'FMP', calc: 'Calculation' };
     return `<details class="pxCache"><summary class="tiny muted">Cached data for this question · ${L.length} dataset${L.length === 1 ? '' : 's'}, ${rows.toLocaleString()} rows saved on this device</summary>
       ${L.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Id</th><th class="l">Dataset</th><th class="l">Source</th><th>Rows</th><th></th></tr>${L.map(d => `<tr><td class="l"><code>${esc(d.id)}</code></td><td class="l">${esc(d.label)}${d.ai ? ` <span class="tiny muted">· ${esc(d.ai)}</span>` : ''}</td><td class="l">${esc(src[d.src] || d.src)}</td><td>${(d.kept || 0).toLocaleString()}${d.n > d.kept ? `<span class="tiny muted"> of ${d.n.toLocaleString()}</span>` : ''}</td><td>${d.kept ? `<button class="btn sm" type="button" data-pxcsv="${esc(m.id)}" data-ds="${esc(d.key || d.id)}">CSV</button>` : ''}</td></tr>`).join('')}</table></div>` : ''}
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" type="button" data-pxjson="${esc(m.id)}">⤓ This question as JSON</button><button class="btn sm" type="button" data-pxdel="${esc(m.id)}">Delete this question</button></div></details>`;
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${m.kind === 'report' ? `<a class="btn sm pri" href="#/report/ask/${esc(m.thread)}/${esc(m.id)}">📄 Open report</a>` : ''}<button class="btn sm" type="button" data-pxjson="${esc(m.id)}">⤓ This question as JSON</button><button class="btn sm" type="button" data-pxdel="${esc(m.id)}">Delete this question</button></div></details>`;
   },
 
   /* ---------- asking ---------- */
@@ -220,17 +221,19 @@ const PX = {
       const before = th ? await PXH.thread(th).catch(() => []) : [];
       if (th && !before.length) th = null;
       th = th || uid() + uid();
-      const page = PX.collect();
-      if (before.length) { const pr = await PXH.prior(before).catch(e => { console.error(e); return null; }); if (pr && pr.datasets.length + pr.n) { page.datasets.push(...pr.datasets); page.intro += '\n\n' + pr.text; } }
+      // a report works from the conversation's saved data, not from whatever page you happen to be on
+      const page = o.report ? { name: before.length ? before[before.length - 1].page : 'report', route, datasets: [], intro: 'REPORT REQUEST — no new screen capture; everything to report on is in the earlier questions below.', sys: JA_REPORT_SYS } : PX.collect();
+      if (before.length) { const pr = await PXH.prior(before, o.report ? 8 : 4).catch(e => { console.error(e); return null; }); if (pr && pr.datasets.length + pr.n) { page.datasets.push(...pr.datasets); page.intro += '\n\n' + pr.text; } }
       PX.setThread(route, th);
       if (PX.route !== route || !$('#pxPrev').children.length && before.length) { PX.route = route; await PX.renderThread(th); }
       $$('#pxPrev > details.pxTurn').forEach(d => { d.open = false; d.removeAttribute('data-pxlive'); });
-      $('#pxThr').textContent = `Conversation · ${before.length + 1} question${before.length ? 's' : ''}`; $('#pxNew').hidden = false;
+      $('#pxThr').textContent = `Conversation · ${before.length + 1} question${before.length ? 's' : ''}`; $('#pxNew').hidden = false; $('#pxRep').hidden = false;
       $('#pxSug').innerHTML = ''; $('#pxQ').value = ''; jaGrow.fit($('#pxQ'));
       const res = await jaAsk(q, ais, { out: cur, page });
       if (res) {
-        const id = await PXH.save(res, { thread: th, turn: before.length + 1, route, page }).catch(e => { console.error(e); toast('Answer shown, but it could not be saved to history: ' + e.message, 4000); return null; });
+        const id = await PXH.save(res, { thread: th, turn: before.length + 1, route, page, kind: o.report ? 'report' : '' }).catch(e => { console.error(e); toast('Answer shown, but it could not be saved to history: ' + e.message, 4000); return null; });
         if (id) { PX.liveId = id; if (location.hash === route) await PX.renderThread(th); PX.histCount(); }
+        if (id && o.report && res.agents.some(A => A.final)) { PX.close(); location.hash = `#/report/ask/${th}/${id}`; }
       }
       PX.hint();
     } catch (e) { console.error(e); cur.innerHTML = `<div class="notice warn">Something went wrong: ${esc(e.message)}</div>`; }
@@ -256,7 +259,7 @@ const PX = {
     const words = $('#pxHq').value.toLowerCase().split(/\s+/).filter(Boolean), f = PXH.ui.f || 'all';
     const T = PXH.threads(M).filter(t => (f !== 'page' || t.turns.some(m => m.route === location.hash)) && (f !== 'pin' || t.pin) && (!words.length || words.every(w => t.turns.some(m => m.search.includes(w)))));
     box.innerHTML = T.length ? T.slice(0, 300).map(t => { const a = t.turns[0], z = t.turns[t.turns.length - 1], nd = t.turns.reduce((s, m) => s + (m.dsl || []).length, 0);
-      return `<div class="pxHi" data-th="${esc(t.id)}" role="button" tabindex="0"><div class="row between" style="gap:8px;align-items:flex-start"><b class="small">${t.pin ? '📌 ' : ''}${esc(a.q)}</b><span class="tiny muted" style="white-space:nowrap">${esc(PXH.when(z.at))}</span></div>
+      return `<div class="pxHi" data-th="${esc(t.id)}" role="button" tabindex="0"><div class="row between" style="gap:8px;align-items:flex-start"><b class="small">${t.pin ? '📌 ' : ''}${t.turns.some(m => m.kind === 'report') ? '📄 ' : ''}${esc(a.q)}</b><span class="tiny muted" style="white-space:nowrap">${esc(PXH.when(z.at))}</span></div>
         <div class="tiny muted">${t.turns.length > 1 ? `${t.turns.length} questions · ` : ''}${esc([...new Set(t.turns.map(m => m.page))].join(', '))} · ${esc([...new Set(t.turns.flatMap(m => m.ais || []))].join(', '))} · ${nd} dataset${nd === 1 ? '' : 's'}</div>
         ${z.snip ? `<div class="tiny pxSnip">${esc(z.snip)}</div>` : ''}</div>`; }).join('')
       : `<p class="small muted">${M.length ? 'Nothing matches.' : 'No questions yet. Every question you ask here is saved on this device with its answer and the data behind it (what was on screen, what the AI pulled from FMP, and its calculations), so you can reopen it, download the data, or pick the conversation back up.'}</p>`;
@@ -273,6 +276,7 @@ const PX = {
         <button class="btn sm" type="button" data-pxagain="${esc(th)}" title="${onIt ? '' : 'Opens ' + esc(z.page) + ', then '}asks the last question again on today's screen and compares with the earlier answer">Ask again &amp; compare</button>
         <button class="btn sm" type="button" data-pxfresh="${esc(th)}" title="Same question, today's screen, no earlier context">Ask again fresh</button>
         ${onIt ? '' : `<button class="btn sm" type="button" data-pxgo="${esc(z.route)}">Go to ${esc(z.page)}</button>`}
+        <button class="btn sm" type="button" data-pxrep="${esc(th)}" title="Turn this conversation into a printable report (Save as PDF)">📄 Create report &amp; export</button>
         <button class="btn sm" type="button" data-pxtjson="${esc(th)}">⤓ JSON</button>
         <button class="btn sm" type="button" data-pxpin="${esc(th)}">${pin ? 'Unpin' : '📌 Pin'}</button>
         <button class="btn sm" type="button" data-pxtdel="${esc(th)}">Delete</button></div>
@@ -291,6 +295,7 @@ const PX = {
     if (d.pxpin) { const T = await PXH.thread(d.pxpin), v = !T.some(m => m.pin); for (const m of T) { m.pin = v; await PXH.putMeta(m); } PX.histOpen(d.pxpin); return; }
     if (d.pxgo) { location.hash = d.pxgo; return; }
     if (d.pxcont) { const T = await PXH.thread(d.pxcont); PX.setThread(location.hash, d.pxcont); PX.liveId = null; PX.route = location.hash; PX.tab('ask'); await PX.renderThread(d.pxcont); PX.hint(); if (T.length && T[T.length - 1].route !== location.hash) toast(`Continuing here; the earlier data from ${T[T.length - 1].page} comes along`, 3500); return; }
+    if (d.pxrep) { PX.reportMenu(d.pxrep); return; }
     if (d.pxagain || d.pxfresh) {
       const th = d.pxagain || d.pxfresh, T = await PXH.thread(th), z = T[T.length - 1];
       const q = d.pxagain ? `${z.q.replace(/\n\n\(Again on today's screen[\s\S]*$/, '')}\n\n(Again on today's screen — compare with the answer from ${PXH.when(z.at)}: what changed and why?)` : z.q;
@@ -380,10 +385,10 @@ const PXH = {
     for (const c of [PXH.ROWS, 1000, 200]) { cap = c; size = ds.reduce((s, d) => s + JSON.stringify(d.rows.slice(0, c)).length, 0); if (size <= PXH.ENTRY_BYTES) break; }
     ds.forEach(d => { d.rows = d.rows.slice(0, cap); d.kept = d.rows.length; });
     const html = res.html.length > 3e6 ? res.html.replace(/<details class="jaData"[\s\S]*?<\/details>/g, '<p class="tiny muted">(Data section left out of the saved copy for size; the cached data below has the datasets.)</p>') : res.html;
-    const answers = agents.map(A => ({ ai: jaName(A.k), model: jaModel(A.k), title: A.final ? A.final.title || '' : '', text: A.final ? String(A.final.answer || '') : '', err: A.final ? '' : A.err || 'No answer', rounds: A.rounds || 0, followups: A.final && Array.isArray(A.final.followups) ? A.final.followups.slice(0, 4) : [] }));
+    const answers = agents.map(A => ({ ai: jaName(A.k), model: jaModel(A.k), title: A.final ? A.final.title || '' : '', text: A.final ? String(A.final.answer || '') : '', err: A.final ? '' : A.err || 'No answer', rounds: A.rounds || 0, followups: A.final && Array.isArray(A.final.followups) ? A.final.followups.slice(0, 4) : [], tables: A.final && Array.isArray(A.final.tables) ? A.final.tables.slice(0, 8) : [], charts: A.final && Array.isArray(A.final.charts) ? A.final.charts.slice(0, 6) : [] }));
     const syms = new Set(); ds.forEach(d => d.rows.slice(0, 600).forEach(r => ['symbol', '_sym', 'ticker', 'Ticker', 'Symbol', 'item'].forEach(k => { if (typeof r[k] === 'string' && r[k].length <= 12) syms.add(r[k]); })));
     const id = uid() + uid(), at = new Date().toISOString(), lead = answers.find(a => a.text) || answers[0] || {};
-    const meta = { id, thread: ctx.thread, turn: ctx.turn, q: S.q, at, route: ctx.route, view: (ctx.route.replace(/^#\/?/, '').split('/')[0]) || 'markets', page: page.name, ais: answers.map(a => a.ai),
+    const meta = { id, kind: ctx.kind || '', thread: ctx.thread, turn: ctx.turn, q: S.q, at, route: ctx.route, view: (ctx.route.replace(/^#\/?/, '').split('/')[0]) || 'markets', page: page.name, ais: answers.map(a => a.ai),
       titles: answers.map(a => a.title).filter(Boolean), snip: (lead.title ? lead.title + ' — ' : '') + String(lead.text || lead.err || '').replace(/\[[\w:]+\]|[#*]/g, '').replace(/\s+/g, ' ').slice(0, 240),
       search: [S.q, page.name, ...answers.map(a => a.title + ' ' + a.text), notes || '', ...ds.map(d => d.label + ' ' + (d.ep || '')), ...syms].join(' ').toLowerCase().slice(0, 60000),
       dsl: ds.map(d => ({ id: d.id, key: d.key, label: d.label, src: d.src, ai: d.ai, n: d.n, kept: d.kept })), bytes: size + html.length, pin: false };
@@ -403,8 +408,8 @@ const PXH = {
     return kill.length;
   },
   /* the context a follow-up carries: earlier questions + answers, and their datasets preloaded as h<turn>_<id> */
-  async prior(turns) {
-    const T = turns.slice(-4), out = [], seen = new Set(); let text = '', budget = 45000;
+  async prior(turns, max = 4) {
+    const T = turns.slice(-max), out = [], seen = new Set(); let text = '', budget = 45000;
     const head = `EARLIER IN THIS CONVERSATION — this is a follow-up. The advisor's earlier questions, the answers given and the data behind them are below (oldest first). That data is preloaded in DATA for compute with ids like h1_d3 (= question 1's d3); cite it the same way, e.g. [h1_c2]. It is as of when each question was asked; the screen above was captured just now, so prefer it for anything current and say so when numbers changed.${turns.length > T.length ? ` (${turns.length - T.length} older question${turns.length - T.length === 1 ? '' : 's'} not shown.)` : ''}`;
     for (const m of T) {
       const [b, ds] = await Promise.all([PXH.body(m.id), PXH.data(m.id)]);
@@ -442,3 +447,136 @@ const PXH = {
     return n;
   },
 };
+
+/* ===== Reports from a conversation ("📄 Report" / "Create report & export") =====
+   Two ways, both open #/report/ask/<thread>/<run|all>, laid out like the model reports and printed through the same
+   paginator (Print → Save as PDF):
+   - AI report: one more AI run in the conversation, told to write a full report from every earlier question's cached data
+     (up to 8 questions; it may fetch/compute more). Saved like any question (kind 'report'), so it can be reopened later.
+   - As written: no AI call; each question and its answer, tables and charts, rebuilt from the cache.
+   Every figure keeps its source id; the Sources appendix lists what each id is (FMP endpoint + params, on-screen table,
+   calculation) and when it was captured. */
+const JA_REPORT_SYS = `
+
+THE ADVISOR WANTS A WRITTEN REPORT OF THIS CONVERSATION, to print as a PDF for internal research use. Everything to report on is in the earlier questions below; their data is preloaded in DATA (ids like h1_d3, h2_c1). Fetch or compute more only where it makes the report complete or corrects something; say when you do. Then reply with final only:
+- "title": a specific report title (not "Report").
+- "answer": the report body in this order: "## Executive summary" (3-6 bullets with the key figures), then "## " sections in a logical order (by theme, not necessarily by question), each explaining what the data shows with figures and their source ids after every figure, then "## Method and data" (which data, as-of dates, how figures were calculated, which methods are approximate or hypothetical), then "## Limitations". Roughly 600-1,500 words. Plain, professional English for an internal reader. No investment advice or recommendations, no filler, no mention of "the conversation" or "the AI".
+- "tables": up to 6 of the most useful tables (limit 25 rows each, clear column labels and fmt). "charts": up to 4. Cite each table/chart's id in the section it belongs to so it is placed there.
+- "followups": []. "memory": only lessons that are genuinely new.`;
+
+PX.reportMenu = async th => {
+  const T = await PXH.thread(th); if (!T.length) return;
+  const qs = T.filter(m => m.kind !== 'report'), last = [...T].reverse().find(m => m.kind === 'report');
+  const ai = jvAiOn().length && PX.allowed();
+  const v = await dlg(`<h3 style="margin-top:0">📄 Report from this conversation</h3>
+    <p class="small" style="margin:6px 0">${qs.length} question${qs.length === 1 ? '' : 's'} · started ${esc(PXH.when(T[0].at))} on ${esc(T[0].page)}</p>
+    <p class="small" style="margin:6px 0"><b>AI report</b>: ${esc(ai ? jvAiOn().map(jaName).join(', ') : 'AI')} writes a full report (summary, sections, tables, charts, method, limitations) from all the data saved with these questions. Takes about as long as a question.${ai ? '' : ' <span class="down">Not available here (no AI on this device or page).</span>'}</p>
+    <p class="small" style="margin:6px 0"><b>As written</b>: each question with its answer, tables and charts, instantly, no AI.</p>
+    <p class="tiny muted" style="margin:6px 0">Both open a printable page: Print → Save as PDF.</p>`,
+    [{ l: 'Cancel', v: null }, ...(last ? [{ l: 'Open last', v: 'last' }] : []), { l: 'As written', v: 'all' }, ...(ai ? [{ l: 'AI report', pri: 1, v: 'ai' }] : [])]);
+  if (v === 'last') { PX.close(); location.hash = `#/report/ask/${th}/${last.id}`; }
+  else if (v === 'all') { PX.close(); location.hash = `#/report/ask/${th}/all`; }
+  else if (v === 'ai') {
+    if (JA.busy) { toast('Wait for the current question to finish'); return; }
+    PX.open(); PX.tab('ask'); PX.setThread(location.hash, th); PX.route = location.hash; PX.liveId = null; await PX.renderThread(th);
+    PX.ask('📄 Write a full report of this conversation', { thread: th, report: true });
+  }
+};
+
+async function vAskReport(arg) {
+  const [th, rid = 'all'] = String(arg || '').split('/');
+  main().innerHTML = '<p class="muted">Loading report…</p>';
+  const T = await PXH.thread(th).catch(() => []);
+  if (!T.length) { main().innerHTML = `<h1>Report</h1><div class="card"><p class="small">This conversation isn't saved on this device (history is kept per device and per browser). Open it where you asked it, or import its JSON from the History tab.</p></div>`; return; }
+  const run = rid !== 'all' ? T.find(m => m.id === rid) : null;
+  const qs = T.filter(m => m.kind !== 'report' && (!run || m.turn < run.turn));
+  const DS = {}, B = {};
+  await Promise.all(T.map(async m => { DS[m.id] = (await PXH.data(m.id).catch(() => null)) || []; B[m.id] = await PXH.body(m.id).catch(() => null); }));
+  // h<turn>_<id> aliases, named exactly as PXH.prior named them for the AI
+  const hAlias = {};
+  for (const m of T) for (const d of DS[m.id]) { let id = `h${m.turn}_${d.id}`; if (d.ai) id += '_' + d.ai.replace(/[^\w]/g, '').slice(0, 6); if (!hAlias[id]) hAlias[id] = { d, m }; }
+  const Aof = (m, ai) => {
+    const A = { k: 'rep', data: {}, comp: {} };
+    for (const [id, x] of Object.entries(hAlias)) A.data[id] = { id, rows: x.d.rows };
+    for (const d of DS[m.id]) { if (ai && d.ai && d.ai !== ai) continue; if (d.src === 'calc') A.comp[d.id] = { id: d.id, ok: d.ok !== false, v: d.rows }; else A.data[d.id] = { id: d.id, rows: d.rows }; }
+    return A;
+  };
+  const CITE = /\[((?:d|c)\w*?|(?:p|h)\d\w*?)\]/g;
+  const plainCites = h => h.replace(/<a href="#" class="jaCite[^>]*data-id="([^"]*)"[^>]*>[^<]*<\/a>/g, '<span class="rcite">[$1]</span>');
+  const cfg = Object.assign({ q: true, src: true, data: false, code: false, disc: true }, LS.get('dmwp:askrep', {}));
+  const rcfg = LS.get('dmwp:report', {}); let prepared = rcfg.prepared ?? 'Brandon Chandler';
+  const lead = run && B[run.id] ? (B[run.id].answers || []).find(a => a.text) || (B[run.id].answers || [])[0] : null;
+  let title = lead && lead.title ? lead.title : run ? 'Research report' : (qs[0] ? qs[0].q.slice(0, 90) : 'Research report');
+  const cited = [];   // [{m, id}] in order of first use
+  const noteCite = (m, id) => { if (!cited.some(c => c.m === m && c.id === id)) cited.push({ m, id }); };
+  let exN = 0;
+  const exhibit = (A, sp, kind) => { const s = { ...sp, title: `Exhibit ${++exN}${sp.title ? ': ' + sp.title : ''}` }; return kind === 'table' ? jaTable(A, s) : jaChart(A, s); };
+  const sec = (h, body) => `<section class="rsec">${h ? `<h2 style="color:#00205B;border-bottom:2px solid #D4AF37;padding-bottom:4px">${esc(h)}</h2>` : ''}${body}</section>`;
+  // an answer split into report sections at its "## " headings; each table/chart goes into the section that cites it
+  const answerSecs = (m, a, A) => {
+    const text = String(a.text || a.err || ''), chunks = []; let cur = { h: '', lines: [] };
+    for (const l of text.split('\n')) { const h = /^#{1,2}\s+(.+)/.exec(l); if (h) { if (cur.h || cur.lines.some(x => x.trim())) chunks.push(cur); cur = { h: h[1].trim(), lines: [] }; } else cur.lines.push(l); }
+    chunks.push(cur);
+    const specs = [...(a.tables || []).map(s => ['table', s]), ...(a.charts || []).map(s => ['chart', s])], placed = chunks.map(() => []), left = [];
+    for (const sp of specs) { const i = chunks.findIndex(c => c.lines.join('\n').includes(`[${sp[1].from}]`)); (i >= 0 ? placed[i] : left).push(sp); noteCite(m, sp[1].from); }
+    for (const x of text.matchAll(CITE)) noteCite(m, x[1]);
+    return chunks.map((c, i) => sec(c.h, jaMd(c.lines.join('\n'), 'rep') + placed[i].map(([k, s]) => exhibit(A, s, k)).join(''))).join('') + (left.length ? sec('Exhibits', left.map(([k, s]) => exhibit(A, s, k)).join('')) : '');
+  };
+  // an answer from before tables/charts were saved separately: reuse its saved html, without buttons and feedback
+  const legacy = (m, b) => { const box = document.createElement('div'); box.innerHTML = b.html || ''; box.querySelectorAll('.jaFb, .jaFollow, button, details.jaData, .jaLog').forEach(e => e.remove()); box.querySelectorAll('.card').forEach(c => { c.classList.remove('card'); c.style.borderTop = '0'; }); for (const x of (b.html || '').matchAll(/data-id="([^"]+)"/g)) noteCite(m, x[1]); return box.innerHTML; };
+  const srcOf = (m, id) => {
+    const h = hAlias[id]; if (h && /^h\d/.test(id)) return { d: h.d, m: h.m, from: `from Q${h.m.turn}` };
+    const d = DS[m.id].find(x => x.id === id); return d ? { d, m } : null;
+  };
+  const srcText = x => { const d = x.d; return d.src === 'fmp' ? `FMP ${d.ep}${d.p && Object.keys(d.p).length ? ' ' + JSON.stringify(d.p) : ''}${d.each ? ` × ${d.each} symbols` : ''}${d.via && !/^FMP/i.test(d.via) ? ' · ' + d.via : ''}` : d.src === 'screen' ? `On screen in BC Research: ${x.m.page}` : 'Calculation run on the data above'; };
+  const build = () => {
+    exN = 0; cited.length = 0;
+    let body = '', by = '';
+    if (run) {
+      const b = B[run.id] || {}, A = Aof(run, (b.answers || []).length > 1 && lead ? lead.ai : '');
+      body = lead && lead.text ? answerSecs(run, lead, A) : sec('', `<p class="small down">${esc(lead ? lead.err : 'No saved answer.')}</p>`);
+      by = lead ? lead.ai : '';
+      if (b.notes) body += sec('Committee notes', jaMd(b.notes, 'rep'));
+    } else {
+      body = qs.map((m, i) => { const b = B[m.id] || {}, ans = b.answers || [];
+        const inner = ans.length && ans.some(a => Array.isArray(a.tables)) ? ans.map(a => { const A = Aof(m, ans.length > 1 ? a.ai : ''); for (const x of String(a.text || '').matchAll(CITE)) noteCite(m, x[1]); (a.tables || []).concat(a.charts || []).forEach(s => noteCite(m, s.from));
+            return `${ans.length > 1 ? `<h4 style="margin:10px 0 4px">${esc(a.ai)}</h4>` : ''}${a.title ? `<p style="margin:4px 0 8px"><b>${esc(a.title)}</b></p>` : ''}${a.text ? jaMd(a.text, 'rep') : `<p class="small down">${esc(a.err || 'No answer')}</p>`}${(a.tables || []).map(s => exhibit(A, s, 'table')).join('')}${(a.charts || []).map(s => exhibit(A, s, 'chart')).join('')}`; }).join('')
+          : legacy(m, b);
+        return sec(`Q${i + 1}. ${m.q}`, `<p class="tiny muted" style="margin:0 0 6px">${esc(PXH.when(m.at))} · ${esc(m.page)} · ${esc((m.ais || []).join(', '))}</p>${inner}${b.notes ? `<p class="small"><b>Committee notes.</b> ${esc(b.notes)}</p>` : ''}`); }).join('');
+      by = [...new Set(qs.flatMap(m => m.ais || []))].join(', ');
+    }
+    const qList = cfg.q && run ? sec('Questions behind this report', `<table class="t"><tr><th class="l">#</th><th class="l">Question</th><th class="l">Asked</th><th class="l">Page</th></tr>${qs.map(m => `<tr><td class="txt l">Q${m.turn}</td><td class="txt l">${esc(m.q)}</td><td class="txt l">${esc(PXH.when(m.at))}</td><td class="txt l">${esc(m.page)}</td></tr>`).join('')}</table>`) : '';
+    const C = cited.map(c => ({ ...c, x: srcOf(c.m, c.id) })).filter(c => c.x);
+    const srcs = cfg.src && C.length ? sec('Sources', `<p class="small" style="margin:0 0 6px">Each figure in this report carries one of these ids.</p><table class="t"><tr><th class="l">Id</th><th class="l">Dataset</th><th class="l">Source</th><th>Rows</th><th class="l">Captured</th></tr>${C.map(c => `<tr><td class="txt l"><code>${esc(c.id)}</code></td><td class="txt l">${esc(c.x.d.label || '')}${c.x.from ? ` <span class="muted">(${esc(c.x.from)})</span>` : ''}</td><td class="txt l">${esc(srcText(c.x))}</td><td>${(c.x.d.n || c.x.d.rows.length).toLocaleString()}</td><td class="txt l">${esc(PXH.when(c.x.m.at))}</td></tr>`).join('')}</table>`) : '';
+    const dataApp = cfg.data ? C.filter(c => c.x.d.src !== 'calc' && c.x.d.rows.length).map(c => { const R = c.x.d.rows.slice(0, 25), cols = [...new Set(R.flatMap(r => Object.keys(r)))].filter(k => !['_src', 'cik', 'link', 'finalLink'].includes(k)).slice(0, 8);
+        return sec(`Data: [${c.id}] ${c.x.d.label || ''}`, tbl(cols.map((k, j) => (j ? '' : '*') + esc(jvLbl(k))), R.map(r => tr(cols.map((k, j) => j === 0 || typeof r[k] === 'string' ? L(jvFmt(k, r[k])) : jvFmt(k, r[k]))))) + (c.x.d.rows.length > 25 ? `<p class="tiny muted">First 25 of ${c.x.d.rows.length.toLocaleString()} rows.</p>` : '')); }).join('') : '';
+    const codeApp = cfg.code ? C.filter(c => c.x.d.src === 'calc' && c.x.d.code).map(c => sec(`Calculation [${c.id}]`, `<pre class="tiny" style="white-space:pre-wrap;background:#F1F3F6;padding:8px;border-radius:6px">${esc(c.x.d.code)}</pre>`)).join('') : '';
+    const P = (h, t) => `<p class="small" style="line-height:1.5;margin:6px 0"><b>${h}.</b> ${t}</p>`;
+    const disc = cfg.disc ? sec('Important disclosures', P('About this report', 'BC Research is made by Brandon Chandler using sources believed to be accurate but not guaranteed. Internal use only. Not for redistribution.')
+      + P('AI-generated research', `The text${run ? '' : ' of each answer'} was written by an AI model${by ? ' (' + esc(by) + ')' : ''} from market data it was given or retrieved. Figures cite the dataset or calculation they come from (see Sources). AI can misread data or make mistakes; verify figures before relying on them.`)
+      + P('As-of dates', `Data reflects the time each question was asked (${esc(PXH.when(qs.length ? qs[0].at : T[0].at))}${qs.length > 1 ? ' to ' + esc(PXH.when(qs[qs.length - 1].at)) : ''}), not the date this report was printed.`)
+      + P('Not advice', 'For internal research only. Not investment advice, not a recommendation to buy or sell any security, and not for client distribution. Any hypothetical or back-tested figures are labeled as such and do not reflect actual trading.')
+      + P('Data', 'Market data comes primarily from Financial Modeling Prep (FMP) and from what BC Research showed on screen at the time; third-party data can contain errors or lag.')) : '';
+    const pages = [...new Set(qs.map(m => m.page))];
+    $('#arDoc').innerHTML = `<div class="rhead" style="background:#00205B;color:#fff;padding:18px 22px;border-bottom:4px solid #D4AF37"><div style="font-family:var(--serif);font-size:26px">BC Research</div></div>
+      <div class="rbanner">${REPORT_BANNER}</div><div style="padding:16px 22px"><div class="row between" style="align-items:flex-start;gap:12px"><div><div class="small muted">${run ? 'Research report' : 'Research notes'}</div><h1 style="margin:2px 0">${esc(title)}</h1>
+        <div class="small muted">Based on ${qs.length} question${qs.length === 1 ? '' : 's'} · ${esc(pages.join(', '))}</div></div><div class="small" style="text-align:right">Prepared by <b>${esc(prepared)}</b><br>${esc(new Date().toLocaleDateString('en-US', { timeZone: TZ(), year: 'numeric', month: 'long', day: 'numeric' }))}</div></div>
+        ${plainCites(body)}${qList}${srcs}${plainCites(dataApp)}${codeApp}${disc}</div>`;
+    const doc = $('#arDoc'); doc._charts = [];
+  };
+  const chips = [['q', 'Questions list'], ['src', 'Sources'], ['data', 'Data tables'], ['code', 'Calculation code'], ['disc', 'Disclosures']];
+  main().innerHTML = `<div class="noprint"><a class="small muted" href="#" id="arBack">← Back</a><h1 style="margin:4px 0 10px">${run ? 'AI report' : 'Report: as written'}</h1>
+    <div class="card"><div class="grid g2"><label class="small muted">Title<br><input class="in" id="arTitle" value="${esc(title)}" style="width:100%"></label><label class="small muted">Prepared by<br><input class="in" id="arPrep" value="${esc(prepared)}" style="width:100%"></label></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><span class="small muted">Include:</span>${chips.filter(([k]) => k !== 'q' || run).map(([k, l]) => `<button class="chip arC ${cfg[k] ? 'on' : ''}" type="button" data-k="${k}">${l}</button>`).join('')}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="arPrint" type="button">🖨 Print / Save as PDF</button><button class="btn" id="arConv" type="button">Open conversation</button>${jvAiOn().length ? `<button class="btn" id="arAI" type="button">${run ? '↻ Rewrite with AI' : '✦ AI report instead'}</button>` : ''}${run ? `<a class="btn" href="#/report/ask/${esc(th)}/all">As written</a>` : ''}</div>
+      <p class="tiny muted" style="margin:8px 0 0">On iPhone: Print → pinch out on the preview (or Share) → Save to Files. Tables split between pages with their headers repeated.</p></div></div>
+    <div class="report" id="arDoc"></div>`;
+  build();
+  $('#arBack').onclick = e => { e.preventDefault(); history.length > 1 ? history.back() : (location.hash = '#/markets'); };
+  $('#arTitle').oninput = debounce(() => { title = $('#arTitle').value.trim() || title; build(); }, 300);
+  $('#arPrep').oninput = debounce(() => { prepared = $('#arPrep').value.trim(); rcfg.prepared = prepared; LS.set('dmwp:report', rcfg); build(); }, 300);
+  $$('.arC').forEach(b => b.onclick = () => { cfg[b.dataset.k] = !cfg[b.dataset.k]; b.classList.toggle('on', cfg[b.dataset.k]); LS.set('dmwp:askrep', cfg); build(); });
+  $('#arPrint').onclick = () => reportPrint();
+  $('#arConv').onclick = () => { if (!PX.allowed()) { toast('Ask about this page is off on this device'); return; } PX.open(); PX.tab('hist'); PX.histOpen(th); };
+  if ($('#arAI')) $('#arAI').onclick = () => PX.reportMenu(th);
+}

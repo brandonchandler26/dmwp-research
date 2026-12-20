@@ -145,7 +145,7 @@ async function jaCompute(A, cmp) {
 
 /* ---------- the loop (one AI) ---------- */
 async function jaAgent(S, k, q) {
-  const c = jvAiCfg(), cfg = jaCfg(), sys = jaSys() + (S.page ? JA_PAGE_SYS : '') + jaMemText(S.mem);
+  const c = jvAiCfg(), cfg = jaCfg(), sys = jaSys() + (S.page ? (S.page.sys || JA_PAGE_SYS) : '') + jaMemText(S.mem);
   const A = { k, data: {}, comp: {}, turns: [], calls: 0, rounds: 0 };
   if (S.page) for (const d of S.page.datasets) A.data[d.id] = { ...d, rows: d.rows.slice(), errs: [], each: null, ep: 'on screen', p: {} };
   S.agents[k] = A;

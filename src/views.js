@@ -1340,6 +1340,7 @@ function reportPrint() {
 const DEFAULT_DISC = 'This report is for informational purposes only and is not an offer or solicitation to buy or sell any security. Performance shown is hypothetical and back-tested, based on the total returns of the funds held at the model weights shown, rebalanced as stated, and does not reflect actual trading, taxes or transaction costs. Fund expense ratios are reflected in fund returns; an advisory fee is deducted only if stated. Back-tested results have inherent limitations and are not indicative of future results. Investing involves risk, including possible loss of principal. Benchmark indices and ETFs are shown for comparison only. Please consult your financial advisor regarding your individual situation.';
 async function vReport(id) {
   if (id === 'compare') return vCmpReport();
+  if (/^ask\//.test(id)) return vAskReport(id.slice(4));   // report from an Ask-about-this-page conversation (pageask.js)
   const m = WS.models.find(x => x.id === id); if (!m) return nav('#/models');
   const cfg = LS.get('dmwp:report', {}); cfg.order = cfg.order && cfg.order.length === REPORT_SECTIONS.length ? cfg.order : REPORT_SECTIONS.map(s => s[0]); cfg.on = cfg.on || Object.fromEntries(REPORT_SECTIONS.map(s => [s[0], true]));
   if (/^Defining Moments/.test(cfg.prepared || '')) cfg.prepared = undefined;   // old default from before the rename
