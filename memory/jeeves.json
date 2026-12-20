@@ -2,6 +2,51 @@
  "v": 1,
  "entries": [
   {
+   "id": "sa33waq",
+   "kind": "tip",
+   "text": "What-if (from NQ 100/0) is inferior: +8.63%, Sharpe 0.36, DD −14.32 vs benchmark +8.71%/16.46%/0.38 — skip it [p8][p10].",
+   "tags": [
+    "model-compare",
+    "what-if"
+   ],
+   "by": "nvidia/nemotron-3.5-super-vl:free",
+   "q": "[Compare models] Evaluate the merits of this model change",
+   "at": "2026-12-20T02:02:01.936Z",
+   "u": 1797732121936,
+   "votes": 0,
+   "uses": 0
+  },
+  {
+   "id": "3hyf80x",
+   "kind": "tip",
+   "text": "Change model edges original: +12.79% vs +10.01% (+2.77pp), vol 18.38 vs 18.82, Sharpe 0.57 vs 0.42, max DD −13.25 vs −14.14, alpha +3.57 vs +0.67 — but edge rests on FELV (+2.54pp) & IHAK (+1.22pp), two recent winners; same 1.00% fee, near-identical expense ratio [p8][p9].",
+   "tags": [
+    "model-compare",
+    "merits"
+   ],
+   "by": "nvidia/nemotron-3.5-super-vl:free",
+   "q": "[Compare models] Evaluate the merits of this model change",
+   "at": "2026-12-20T02:02:01.936Z",
+   "u": 1797732121936,
+   "votes": 0,
+   "uses": 0
+  },
+  {
+   "id": "dq2ewvd",
+   "kind": "tip",
+   "text": "Preloaded compare page: NQ 100/0 (start) vs NQ 100/0 (12/18/26 change) (proposed revision). Key stats p8, contributions p9/p11, turnover p6/p11, tax p12–p15, style/sector p20–p23. Period 2025-12-31→2026-12-18 = 0.96 yr; returns/alpha not annualized; short-window gaps are noise per screen warning.",
+   "tags": [
+    "model-compare",
+    "screen"
+   ],
+   "by": "nvidia/nemotron-3.5-super-vl:free",
+   "q": "[Compare models] Evaluate the merits of this model change",
+   "at": "2026-12-20T02:02:01.935Z",
+   "u": 1797732121935,
+   "votes": 0,
+   "uses": 0
+  },
+  {
    "id": "hesm9ov",
    "kind": "correction",
    "text": "Review the results and show how it's showing the percentage. I believe it's understating the percentage return, plus or minus.",
