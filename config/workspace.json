@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-20T21:47:37.035Z",
+ "savedAt": "2026-12-20T21:47:54.999Z",
  "models": [
   {
    "id": "m1",
@@ -5585,9 +5585,102 @@
   {
    "id": "nbj5z5t",
    "name": "Green - for Athena Shlien",
-   "tickers": [],
+   "tickers": [
+    "FSLR",
+    "HASI",
+    "XYL",
+    "ECL",
+    "PL",
+    "VITL",
+    "OTLY",
+    "ZTS",
+    "IDXX",
+    "AMAL",
+    "WRBY",
+    "LMND",
+    "UTHR",
+    "COUR",
+    "EFRA",
+    "VEGN",
+    "BYND",
+    "GROV"
+   ],
    "view": "v_perf",
-   "u": 1797803252849
+   "u": 1797803270799,
+   "notes": {
+    "XYL": {
+     "addP": 94.58,
+     "addD": "2026-12-20"
+    },
+    "FSLR": {
+     "addP": 149.51,
+     "addD": "2026-12-20"
+    },
+    "HASI": {
+     "addP": 36.38,
+     "addD": "2026-12-20"
+    },
+    "VITL": {
+     "addP": 9.65,
+     "addD": "2026-12-20"
+    },
+    "PL": {
+     "addP": 13.23,
+     "addD": "2026-12-20"
+    },
+    "ECL": {
+     "addP": 302.02,
+     "addD": "2026-12-20"
+    },
+    "LMND": {
+     "addP": 43.38,
+     "addD": "2026-12-20"
+    },
+    "OTLY": {
+     "addP": 11.64,
+     "addD": "2026-12-20"
+    },
+    "WRBY": {
+     "addP": 19.79,
+     "addD": "2026-12-20"
+    },
+    "ZTS": {
+     "addP": 80.37,
+     "addD": "2026-12-20"
+    },
+    "AMAL": {
+     "addP": 41.21,
+     "addD": "2026-12-20"
+    },
+    "IDXX": {
+     "addP": 710.73,
+     "addD": "2026-12-20"
+    },
+    "UTHR": {
+     "addP": 561.23,
+     "addD": "2026-12-20"
+    },
+    "GROV": {
+     "addP": 0.4386,
+     "addD": "2026-12-20"
+    },
+    "VEGN": {
+     "addP": 72.37,
+     "addD": "2026-12-20"
+    },
+    "COUR": {
+     "addP": 3.77,
+     "addD": "2026-12-20"
+    },
+    "EFRA": {
+     "addP": 33.1301,
+     "addD": "2026-12-20"
+    },
+    "BYND": {
+     "addP": 6.86,
+     "addD": "2026-12-20"
+    }
+   }
   }
  ],
  "holdingsTrack": [
