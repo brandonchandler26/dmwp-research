@@ -84,6 +84,11 @@ def from_fmp():
             row["pcNote"] = f"FMP's quote has no previous close; prior settle taken from its {pdate} bars" if pc else "FMP's quote has no previous close"
             if b and b["ts"]:
                 row["ts"] = b["ts"][-1] + 15 * 60
+                # FMP's ES quote can stay frozen on the last trade while its bars keep coming (Sun Dec 20, 2026: 7,372
+                # from Friday while the 15-min bars traded 7,380): the newest bar's close is the price
+                if b["ts"][-1] + 15 * 60 > (q.get("timestamp") or 0) + 15 * 60:
+                    row["p"] = round(float(b["c"][-1]), 6)
+                    row["pNote"] = "FMP's quote is frozen; price from its latest 15-minute bar"
         if b and b["c"]:
             row["spark"] = [round(float(x), 6) for x in b["c"][-96:]]
             if close_ts:

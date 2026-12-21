@@ -150,6 +150,8 @@ def fix_flat_futures(quotes, overnight=None):
             continue
         if not q.get("v") and q.get("h") == q.get("l") and q.get("p") == q.get("pc") and r.get("pc"):
             q["pc"] = r["pc"]; q["src"] = "FMP (last trade; prior settle from bars)"; n += 1
+            if r.get("pNote") and r.get("p") and (r.get("ts") or 0) > (q.get("ts") or 0):
+                q["p"] = r["p"]; q["ts"] = r["ts"]; q["src"] = "FMP (latest 15-min bar; prior settle from bars)"
     return n
 
 

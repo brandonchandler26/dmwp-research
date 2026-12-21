@@ -23,3 +23,10 @@ vm.runInContext('this.Y={monthlyFull,captureGeo}',ctx);
 {const rs=fs.readFileSync(__dirname+'/../src/research.js','utf8'), line=rs.split('\n').find(l=>l.startsWith('const isFinCo'));vm.runInContext(line+';this.isFinCo=isFinCo',ctx);
  const f=i=>ctx.isFinCo({industry:i});
  ok(f('Banks - Diversified')&&f('Insurance - Property & Casualty')&&f('Financial - Capital Markets')&&!f('Financial - Credit Services')&&!f('Asset Management')&&!f('Consumer Electronics'),'banks, insurers, brokers are n/m; card networks, asset managers and industrials are not');}
+// Dec 20 evening: a frozen FMP futures quote takes the robot's newer bar price and the prior settle
+{const fx=fs.readFileSync(__dirname+'/../src/fmpx.js','utf8');vm.runInContext(fx+';this.FX=FMPX',ctx);const F=ctx.FX;
+ F._futRow={'ES=F':{t:'ES=F',p:7380.75,pc:7375,ts:1797813000,pNote:'frozen'}};
+ const q=F._fixFlat('ES=F',{p:7372,pc:7372,ts:1797634800,h:7372,l:7372,v:0});
+ ok(q.p===7380.75&&q.pc===7375&&q.ts===1797813000,'frozen ES quote: price from the latest bar (7,380.75), change vs the 7,375 settle');
+ const live=F._fixFlat('ES=F',{p:7390,pc:7375,ts:1797813600,h:7395,l:7370,v:1200});
+ ok(live.p===7390,'a live quote is left alone');}
