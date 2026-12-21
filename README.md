@@ -72,7 +72,7 @@ After each run, the run log is under **Settings → Data status → Holdings run
 
 The app source is in `src/`. Run `python build.py` to rebuild `index.html`. There are no frameworks and no CDNs (Google Fonts only; it falls back to system fonts).
 
-Tests: `pip install -r requirements.txt quadprog pytest`, then `python build.py`, `for f in tests/*.js; do node $f; done` and `pytest -q`. GitHub runs the same set on every code push (`.github/workflows/tests.yml`); data-only robot commits are skipped.
+Tests: `pip install -r requirements.txt quadprog pytest pyyaml`, then `python build.py`, `for f in tests/*.js; do node $f; done` and `pytest -q`. GitHub runs the same set on every code push (`.github/workflows/tests.yml`); data-only robot commits are skipped.
 
 Accuracy audit: the Dec 2026 page-by-page check is recorded in `audit/` (headless ledger scripts) and the project's verification plan. `audit/ledger.py OUT.csv '#/route'` dumps every number a page shows, for comparing against an independent calculation.
 

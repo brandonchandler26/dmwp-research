@@ -20,7 +20,7 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - run: pip install -r requirements.txt quadprog pytest
+      - run: pip install -r requirements.txt quadprog pytest pyyaml
       - name: Build
         run: python build.py
       - name: JavaScript tests
