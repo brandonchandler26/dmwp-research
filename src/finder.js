@@ -99,7 +99,6 @@ const FIND = [
   ['Model correlation, up/down months, characteristics & cost', 'Models › Compare › Side by side', '#/models/compare', 'correlation matrix up months down months batting average yield income cost per million pe style box regions', {}],
   ['What-if model (edit weights live, compare side by side)', 'Models › Compare › What-if', '#/models/compare', 'what if sandbox hypothetical proposed change weights test live', {}],
   ['Stock intersection / fund overlap matrix', 'Models › Compare › Side by side', '#/models/compare', 'overlap intersection duplicate holdings same stocks funds', {}],
-  ['Tax cost of switching models', 'Models › Compare › Side by side', '#/models/compare', 'tax transition capital gains cost basis switch sell realize break even tax light', {}],
   ['Risk score & 95% six-month range', 'Models › Compare › Side by side', '#/models/compare', 'risk number score range expected loss six month', {}],
   ['Factor exposures & factor scenarios (compare models)', 'Models › Compare › Side by side', '#/models/compare', 'factor regression beta size value momentum quality low volatility scenario shock', {}],
   ['Saved comparisons (snapshots)', 'Models › Compare › Saved comparisons', '#/models/compare', 'saved snapshot archive history since saved decision', {}],

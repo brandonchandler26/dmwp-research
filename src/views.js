@@ -1779,7 +1779,7 @@ function vSettings() {
   };
   dkStat();
   const dkMsg = t => { const m = $('#dkMsg'); if (m) m.textContent = t; };
-  $('#dkSave').onclick = async () => { const k = $('#dkIn').value.trim(); try { if (VAULT.b64.dec(k).length !== 32) throw 0; } catch (e) { return dkMsg('That is not a data key (it should be 44 characters ending in =).'); } VAULT.setKey(k); $('#dkIn').value = ''; dkMsg('Key saved on this device.'); dkStat(); };
+  $('#dkSave').onclick = async () => { const k = $('#dkIn').value.trim(); try { if (VAULT.b64.dec(k).length !== 32) throw 0; } catch (e) { return dkMsg('That is not a data key (it should be 44 characters ending in =).'); } VAULT.setKey(k); $('#dkIn').value = ''; if (D.mode === 'locked') { dkMsg('Key saved. Opening your data…'); return setTimeout(() => location.reload(), 400); } dkMsg('Key saved on this device.'); dkStat(); };
   $('#dkShow').onclick = () => { const k = VAULT.key(); if (!k) return dkMsg('No key on this device.'); $('#dkIn').type = 'text'; $('#dkIn').value = k; dkMsg('Copy it into your password manager, or paste it on your other devices. Clear the box when done.'); };
   $('#dkDel').onclick = async () => { if (!(await sure('Remove the data key from this device? Sealed data will stop loading here until you paste the key again.'))) return; VAULT.setKey(''); dkMsg('Removed from this device.'); dkStat(); };
   $('#dkNew').onclick = async () => {

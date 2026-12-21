@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - run: pip install -r requirements.txt quadprog pytest pyyaml
+      - name: Open sealed data for the tests (on this runner only; nothing is committed)
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: if [ -n "$DATA_KEY" ]; then python scripts/vault.py open data config memory; fi
       - name: Build
         run: python build.py
       - name: JavaScript tests

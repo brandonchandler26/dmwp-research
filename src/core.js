@@ -382,6 +382,8 @@ async function initData() {
     D.meta = meta; D.status = status; D.hindex = hidx;
     getJSON('data/market/holidays.json').then(h => { D.hol = Object.fromEntries(((h && h.days) || []).map(r => [r.d, r])); }).catch(() => { });
   } catch (e) {
+    // sealed data with no key (or the wrong key) on this device: say so, never fall back to made-up demo numbers
+    if (e && e.sealed) { D.mode = 'locked'; D.lockMsg = e.message; return; }
     D.mode = 'demo';
     Demo.init();
   }
@@ -1417,15 +1419,6 @@ function olsMulti(y, X) {
 /* weekly (Friday-close) returns from aligned dates/values, keyed by ISO week end date */
 function weeklyOf(dates, val) { const o = {}; let prevV = val[0], lastV = null, lastD = null, wk = null; const wkey = d => { const t = Date.parse(d + 'T00:00:00Z'), day = new Date(t).getUTCDay(); return new Date(t + ((5 - day + 7) % 7) * 864e5).toISOString().slice(0, 10); };
   dates.forEach((d, i) => { const k = wkey(d); if (wk && k !== wk) { o[wk] = lastV / prevV - 1; prevV = lastV; } wk = k; lastV = val[i]; lastD = d; }); if (wk) o[wk] = lastV / prevV - 1; return o; }
-/* Tax cost of moving from one set of weights to another. from/to: {t: weight%}. value: account $. basis: {t: cost
-   basis as % of current value} (100 = no gain, 60 = 40% of the sale is gain; >100 = loss). rate: combined tax rate on
-   long-term gains (fraction). Only sales are taxed; losses offset gains within the switch (net, floored at zero). */
-function taxSwitch(from, to, value, basis, rate) {
-  const ts = [...new Set([...Object.keys(from), ...Object.keys(to)])], nf = Object.values(from).reduce((a, b) => a + b, 0) || 1, nt = Object.values(to).reduce((a, b) => a + b, 0) || 1;
-  const rows = ts.map(t => { const a = (from[t] || 0) / nf, b = (to[t] || 0) / nt, sell = Math.max(0, a - b) * value, buy = Math.max(0, b - a) * value, bp = basis[t] ?? 100, gain = t === 'CASH' ? 0 : sell * (1 - bp / 100); return { t, a, b, sell, buy, basis: bp, gain }; }).sort((x, y) => y.sell - x.sell || y.buy - x.buy);
-  const gains = rows.reduce((s, x) => s + Math.max(0, x.gain), 0), losses = rows.reduce((s, x) => s + Math.min(0, x.gain), 0), net = Math.max(0, gains + losses);
-  return { rows, sold: rows.reduce((s, x) => s + x.sell, 0), gains, losses, net, tax: net * rate };
-}
 /* ---- cheapest mix with less overlap ----
    Find fund weights w (≥ 0, sum 1) that keep a model's exposures while costing less and overlapping less. Minimizes
      A·Σ_k Wk·(H_k·w − h_k)²        holdings exposure gap (look-through stocks, asset classes, sectors, regions, style)
