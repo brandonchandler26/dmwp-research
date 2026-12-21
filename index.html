@@ -2376,7 +2376,11 @@ const FMPX = {
   _fixFlat(t, q) {
     const row = (this._futRow || {})[t];
     if (!row || !/=F$|\.NYB$/.test(t)) return q;
-    if (!q.v && q.h === q.l && q.p === q.pc) return { ...q, pc: isNum(row.pc) ? row.pc : null, ts: row.ts || q.ts, src: 'FMP (last trade; prior settle from bars)' };
+    if (!q.v && q.h === q.l && q.p === q.pc) {
+      // a frozen quote (no volume, no range, price = previous close): the robot's newer bar price wins when it has one
+      const newer = row.pNote && isNum(row.p) && (row.ts || 0) > (q.ts || 0);
+      return { ...q, p: newer ? row.p : q.p, pc: isNum(row.pc) ? row.pc : null, ts: newer ? row.ts : (row.ts || q.ts), src: newer ? 'FMP (latest 15-min bar; prior settle from bars)' : 'FMP (last trade; prior settle from bars)' };
+    }
     return q;
   },
 };
@@ -12990,7 +12994,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "fa08852c3d";
+const BUILD = "5bc9ef7927";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
