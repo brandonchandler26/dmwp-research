@@ -1,1 +1,1 @@
-{"etf":"MTUM","days":[{"d":"2026-12-20","from":"2026-12-19","flow":0.0,"ev":[]}]}
+{"etf":"MTUM","days":[{"d":"2026-12-20","from":"2026-12-19","flow":0.0,"ev":[]},{"d":"2026-12-21","from":"2026-12-20","flow":-0.144,"ev":[{"type":"ADD","k":"CASH COLLATERAL USD SGAFT","tk":null,"nm":"CASH COLLATERAL USD SGAFT","sec":null,"w0":0.0101,"w1":0.0102,"dw":0.0001,"sh0":1646000,"sh1":1668000,"shChg":1.337,"relChg":1.482,"tradeSh":24362.53,"px":1.0,"tradeUsd":24363}]}]}

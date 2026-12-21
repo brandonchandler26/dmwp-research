@@ -1,6 +1,14 @@
 {
  "items": [
   {
+   "at": "2026-12-21T09:20:58Z",
+   "id": "a6dt54oe",
+   "msg": "BAI holdings changed 2026-12-21: NEW JPY CASH (-0.51 pts), NEW JPY/USD (-0.00 pts), EXIT ONTO (-0.00 pts), EXIT TWD/USD (+0.00 pts), ADD 6857.T (+0.53 pts)",
+   "via": [
+    "github"
+   ]
+  },
+  {
    "at": "2026-12-19T22:30:46Z",
    "id": "a6dt54oe",
    "msg": "BAI holdings changed 2026-12-18: TRIM ONTO (-0.52 pts)",
