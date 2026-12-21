@@ -51,12 +51,21 @@ const METHOD = {
   'mkt.sectorpe': { g: 'Market pages', t: 'Sector P/E vs its own history', src: 'FMP historical-sector-pe (robot)', how: 'Percentile = share of the last 10 years of readings at or below today\'s P/E.', inputs: 'FMP' },
   'mkt.revisions': { g: 'Market pages', t: 'Rating revisions breadth', src: 'Calculated from FMP grades-historical', how: 'For each stock: (Strong Buy + Buy) ÷ all ratings now vs ~3 months ago. Breadth = rising ÷ (rising + falling), counting moves over 1 point. Fund rows weight each holding by its fund weight.', inputs: 'FMP monthly rating counts; robot holdings' },
 };
+/* the free edition names its own feeds (METHOD_FREE in free.js); entries that need FMP say so */
+function methodOf(key) {
+  const m = METHOD[key]; if (!m || !freeFeed()) return m;
+  const f = METHOD_FREE[key];
+  if (f) return { ...m, note: undefined, ...f };
+  const yf = x => x && x.replace(/ \((live )?FMP\)/g, '').replace(/Calculated from FMP daily bars/, 'Calculated').replace(/^FMP daily/, 'Daily').replace(/\bFMP\b(?! )/g, 'Tiingo / Yahoo Finance');
+  if (/^Calculated/.test(m.src) && !/FMP/.test(yf(m.src) + yf(m.how) + yf(m.inputs))) return { ...m, src: yf(m.src), inputs: yf(m.inputs), note: /FMP/.test(m.note || '') ? undefined : m.note };
+  return { ...m, src: m.src + ' — needs your own FMP key' };
+}
 function mi(key, label) {
-  const m = METHOD[key]; if (!m) return '';
+  const m = methodOf(key); if (!m) return '';
   return `<button type="button" class="mi" data-mi="${esc(key)}" title="${esc(m.src)}" aria-label="How ${esc(label || m.t)} is calculated">ⓘ</button>`;
 }
 function miHTML(key) {
-  const m = METHOD[key]; if (!m) return '';
+  const m = methodOf(key); if (!m) return '';
   const calc = /^Calculated/.test(m.src);
   return `<div class="row between" style="gap:8px"><b>${esc(m.t)}</b><span class="badge" style="${calc ? 'color:#1F4E8C;background:#E2ECF8' : 'color:#1F7A44;background:#E3F2E8'}">${calc ? 'Calculated by the tool' : 'Shown as reported'}</span></div>
     <div class="small" style="margin-top:6px"><b>Source:</b> ${esc(m.src)}</div>
@@ -78,10 +87,10 @@ document.addEventListener('click', e => {
   p.style.width = w + 'px'; p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + window.scrollX - w / 2)) + 'px'; p.style.top = (r.bottom + window.scrollY + 6) + 'px';
 }, true);
 function vMethodology() {
-  const groups = [...new Set(Object.values(METHOD).map(m => m.g))];
+  const shown = Object.entries(METHOD).filter(([k]) => !(freeFeed() && k === 'ret.fmp')), groups = [...new Set(shown.map(([, m]) => m.g))];
   main().innerHTML = `<h1>How numbers are calculated</h1>
-    <p class="small">Full transparency: every figure in the app is either <b>shown as reported</b> by its source (named below with the exact FMP endpoint) or <b>calculated by the tool</b> (formula below). Tap the ⓘ next to a number anywhere in the app to see its entry. Raw prices and fundamentals come from Financial Modeling Prep; the robot copies them nightly and the browser pulls live with your FMP key.</p>
+    <p class="small">Full transparency: every figure in the app is either <b>shown as reported</b> by its source (named below${feed(' with the exact FMP endpoint', '')}) or <b>calculated by the tool</b> (formula below). Tap the ⓘ next to a number anywhere in the app to see its entry. ${feed('Raw prices and fundamentals come from Financial Modeling Prep; the robot copies them nightly and the browser pulls live with your FMP key.', 'Prices come from Tiingo and Yahoo Finance, dividends from Yahoo Finance, the economy and yields from FRED; your robot collects them nightly with your own keys.')}</p>
     <div class="notice small"><b>Checking a number against FactSet or a brokerage screen?</b> The usual reasons two correct numbers differ, in order: price vs. total return · calendar-date vs. trading-day periods · annualized vs. cumulative · closing vs. intraday highs/lows · GAAP vs. adjusted EPS · the moment the price was taken. The chart's press-and-drag measure and every table's CSV export let you recompute any figure.</div>
-    ${groups.map(g => `<div class="card"><h2>${esc(g)}</h2>${Object.entries(METHOD).filter(([, m]) => m.g === g).map(([k, m]) => `<div id="m-${esc(k)}" style="padding:8px 0;border-bottom:1px solid var(--line)">${miHTML(k).replace(/<div class="tiny" style="margin-top:6px"><a href="#\/methodology">.*?<\/a><\/div>/, '')}</div>`).join('')}</div>`).join('')}
-    <p class="tiny muted">Full detail for models, back-tests, the optimizer, fund statistics and market mechanics: project doc "03-methodology".</p>`;
+    ${groups.map(g => `<div class="card"><h2>${esc(g)}</h2>${shown.filter(([, m]) => m.g === g).map(([k, m]) => `<div id="m-${esc(k)}" style="padding:8px 0;border-bottom:1px solid var(--line)">${miHTML(k).replace(/<div class="tiny" style="margin-top:6px"><a href="#\/methodology">.*?<\/a><\/div>/, '')}</div>`).join('')}</div>`).join('')}
+    ${EDITION === 'free' ? '' : '<p class="tiny muted">Full detail for models, back-tests, the optimizer, fund statistics and market mechanics: project doc "03-methodology".</p>'}`;
 }

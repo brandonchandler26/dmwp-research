@@ -49,23 +49,23 @@ const AIC_PICKS = {
 
 /* status: live = robot data drawn here · proxy = a stand-in for the real thing · partial = some of it · none = not wired */
 const AIC_SIGNALS = {
-  revisions: { t: 'Estimate & rating revisions', status: 'live', live: aicRevisions, note: 'Analyst Buy/Strong Buy share now vs. 3 months ago (FMP grades-historical, monthly) for ~700 stocks: researched names and top holdings of tracked funds; fund rows are holdings-weighted. Earnings beats from FMP earnings-surprises-bulk. True EPS-estimate revision breadth builds in the data library.' },
+  revisions: { fmp: 1, t: 'Estimate & rating revisions', status: 'live', live: aicRevisions, note: 'Analyst Buy/Strong Buy share now vs. 3 months ago (FMP grades-historical, monthly) for ~700 stocks: researched names and top holdings of tracked funds; fund rows are holdings-weighted. Earnings beats from FMP earnings-surprises-bulk. True EPS-estimate revision breadth builds in the data library.' },
   credit: { t: 'Credit spreads', status: 'proxy', live: aicCredit, note: 'Proxy: high-yield bonds (HYG) vs. Treasuries (IEF), total return. Actual BBB/CCC spreads need FRED (ICE BofA OAS series).' },
   liquidity: { t: 'Liquidity & financial conditions', status: 'partial', live: aicLiquidity, note: 'Partial: dollar, 10-year yield and credit over 3 months. Missing: Fed balance sheet, Treasury cash account, reverse repo and NFCI (FRED).' },
-  insiders: { t: 'Insider buying clusters', status: 'live', live: aicInsiders, note: 'SEC Form 4 open-market purchases, last 30 days, via the robot (FMP).' },
-  erp: { t: 'Equity risk premium', status: 'live', live: aicErp, note: 'FMP equity risk premium for the U.S. and the 10-year Treasury.' },
-  issuance: { t: 'Net share issuance', status: 'live', live: aicIssuance, note: 'Diluted share count vs. a year earlier, for the stocks the robot researches (FMP income statements).' },
-  recession: { t: 'Recession indicators', status: 'live', live: aicRecession, note: 'Jobless claims, Sahm rule (unemployment) and the Fed\'s smoothed recession probability (FMP economic data). ISM not wired.' },
+  insiders: { fmp: 1, t: 'Insider buying clusters', status: 'live', live: aicInsiders, note: 'SEC Form 4 open-market purchases, last 30 days, via the robot (FMP).' },
+  erp: { fmp: 1, t: 'Equity risk premium', status: 'live', live: aicErp, note: 'FMP equity risk premium for the U.S. and the 10-year Treasury.' },
+  issuance: { fmp: 1, t: 'Net share issuance', status: 'live', live: aicIssuance, note: 'Diluted share count vs. a year earlier, for the stocks the robot researches (FMP income statements).' },
+  recession: { t: 'Recession indicators', status: 'live', live: aicRecession, note: 'Jobless claims, Sahm rule (unemployment) and the Fed\'s smoothed recession probability (' + feed('FMP economic data', 'FRED') + '). ISM not wired.' },
   short: { t: 'Short interest', status: 'none', need: 'FINRA short interest (twice a month, free) or an FMP short-interest feed if the plan has one.' },
   sentiment: { t: 'Sentiment extremes', status: 'partial', live: aicSentiment, note: 'Partial: Cboe equity put/call and consumer sentiment. AAII, NAAIM and margin debt not wired.' },
   options: { t: 'Options skew & dealer gamma', status: 'partial', live: aicOptions, note: 'Partial: VIX term structure and implied-vs-realized from Market mechanics. Skew and dealer gamma wait on the Massive options key.' },
   positioning: { t: 'Institutional positioning', status: 'partial', live: aicPositioning, note: 'Partial: vol-control and trend-follower estimates from Market mechanics; 13F and ETF flows live on the Smart money page.' },
   breadth: { t: 'Breadth & the drawdown beneath the index', status: 'partial', live: aicBreadth, note: 'Partial: S&P drawdown and share of S&P stocks above their moving averages (Market mechanics). Median-stock drawdown and % down 20%+ not built yet.' },
-  capex: { t: 'Hyperscaler AI capex', status: 'live', live: aicCapex, note: 'Capital spending, trailing 4 quarters vs. the 4 before, from FMP cash-flow statements. Guidance vs. actual isn\'t tracked yet (it would come from call transcripts).' },
+  capex: { fmp: 1, t: 'Hyperscaler AI capex', status: 'live', live: aicCapex, note: 'Capital spending, trailing 4 quarters vs. the 4 before, from FMP cash-flow statements. Guidance vs. actual isn\'t tracked yet (it would come from call transcripts).' },
   realyield: { t: 'Real yield vs. breakeven inflation', status: 'partial', live: aicTenYear, note: 'Partial: nominal 10-year only. The real-yield / breakeven split needs FRED (DFII10, T10YIE).' },
   correlation: { t: 'Correlation (implied & realized)', status: 'partial', live: aicCorrelation, note: 'Partial: realized 3-month correlation among QQQ, SCHG, SMH and BAI. Cboe implied correlation (COR3M) not wired.' },
   trend: { t: 'Cross-asset trend', status: 'live', live: aicTrend, note: '12-month total return minus cash (SHY). Gold stands in for commodities (no broad commodity fund in the robot yet).' },
-  valuation: { t: 'Valuation gap between sleeves', status: 'live', live: aicValuation, note: 'Fund P/Es from the robot\'s holdings math; sector P/E percentile vs. each sector\'s own 10 years (FMP historical-sector-pe, NYSE).' },
+  valuation: { fmp: 1, t: 'Valuation gap between sleeves', status: 'live', live: aicValuation, note: 'Fund P/Es from the robot\'s holdings math; sector P/E percentile vs. each sector\'s own 10 years (FMP historical-sector-pe, NYSE).' },
   supply: { t: 'Supply chain, commodities & inventories', status: 'proxy', live: aicCopperGold, note: 'Proxy: copper vs. gold (industrial demand vs. safety). Inventories and the futures curve (EIA, LME, deferred contracts) and vessel/port data aren\'t wired.' },
   nlp: { t: 'Transcript & filing text', status: 'partial', live: aicNlp, note: 'The robot already saves the latest earnings call per stock; tone scoring isn\'t built yet (Claude could score each new transcript).' },
   predict: { t: 'Prediction markets', status: 'none', need: 'Kalshi and Polymarket have free public APIs (Fed decisions, policy). Easy add to the robot.' },
@@ -112,7 +112,7 @@ function aicDraw(who, votes) {
     const whys = v.filter(x => !m || x.m.k === m.k).map(x => `<div style="margin-top:6px"><b style="color:${x.m.col}">${esc(x.m.nm)} #${x.rank}</b> <span class="small">${esc(x.p.t)}</span><div class="tiny muted">${esc(x.p.why)}</div></div>`).join('');
     return `<div class="card" style="display:flex;flex-direction:column;gap:6px">
       <div class="row between" style="align-items:flex-start;gap:8px"><h2 style="margin:0">${esc(S.t)}</h2><div class="row" style="gap:3px;flex-shrink:0">${aicDots(v)}</div></div>
-      <div>${aicBadge(S.status)}</div>
+      <div>${aicBadge(S.fmp && freeFeed() ? 'none' : S.status)}</div>
       <div class="aicLive" data-s="${esc(s)}">${S.live ? (AIC_CACHE[s] || '<span class="small muted">Loading…</span>') : `<div class="small muted">${esc(S.need || '')}</div>`}</div>
       ${S.note ? `<div class="tiny muted">${esc(S.note)}</div>` : ''}
       <details><summary class="small">Why it was picked</summary>${whys}</details>
@@ -121,7 +121,7 @@ function aicDraw(who, votes) {
   keys.forEach(async s => {
     const S = AIC_SIGNALS[s]; if (!S || !S.live || AIC_CACHE[s]) return;
     let html;
-    try { const r = await S.live(); html = r ? aicReading(r) : '<span class="small muted">No data yet.</span>'; }
+    try { const r = await S.live(); html = r ? aicReading(r) : `<span class="small muted">${S.fmp && freeFeed() ? 'Needs an FMP key.' : 'No data yet.'}</span>`; }
     catch (e) { console.error(e); html = '<span class="small muted">Couldn\'t load this reading.</span>'; }
     AIC_CACHE[s] = html;
     const el = $(`.aicLive[data-s="${s}"]`); if (el) el.innerHTML = html;

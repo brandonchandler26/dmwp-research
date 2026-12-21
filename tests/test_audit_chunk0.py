@@ -2,6 +2,8 @@
 Jan 2024 dividend must be counted once on every run. Bars below are FMP's own (historical-price-eod-full)."""
 import datetime as dt
 import json
+
+import pytest
 import pathlib
 import sys
 
@@ -111,6 +113,7 @@ def _ret(s, a, b):
     return A[j] / A[i] - 1
 
 
+@pytest.mark.skipif(not (ROOT / "data/prices/ESIIX.json").exists(), reason="no data in this copy")
 def test_esiix_duplicate_counted_once_every_run():
     s = json.loads((ROOT / "data/prices/ESIIX.json").read_text())
     acts = json.loads((ROOT / "data/actions/ESIIX.json").read_text())

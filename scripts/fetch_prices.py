@@ -519,13 +519,14 @@ def main():
     ny = 0
     for t in got:
         a = load_json(DATA / "actions" / f"{safe_name(t)}.json", None)
-        if not a or a.get("src") != "FMP" or not got[t]["c"]:
+        # without an FMP key (free edition) Yahoo's dividend records get the same calculation
+        if not a or (a.get("src") != "FMP" and (fmp.on() or not a.get("divs"))) or not got[t]["c"]:
             continue
         tot = ttm_dividends(a.get("divs", []), got[t]["d"][-1])   # ex-dates up to the last price, once per payment
         m = meta.setdefault(t, {})
         if m.get("type") in ("ETF", "MUTUALFUND", "EQUITY"):
             m["yield"] = round(tot / got[t]["c"][-1], 5) if tot else 0
-            m["yieldSrc"] = "TTM distributions / price (FMP)"; ny += 1
+            m["yieldSrc"] = f"TTM distributions / price ({a.get('src') or 'Yahoo'})"; ny += 1
     if ny:
         save_json(DATA / "meta.json", meta)
     print(f"TTM yields computed for {ny} tickers")
