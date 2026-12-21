@@ -7,6 +7,10 @@ ever grow: a day is never rewritten except to re-run that same day.
 Everything is CSV (opens in Excel). Long format: one row per date × ticker (or signal / sector), so a pivot table
 or a filter on `ticker` gives a time series.
 
+The files on this branch are sealed (encrypted) because the data is licensed (FMP and others). To open a
+checkout on your computer: set DATA_KEY to your data key (Settings > Data protection in the app), then run
+`python scripts/vault.py open <folder>` from the main branch; everything below then opens in Excel.
+
 | Path | What | Granularity |
 |---|---|---|
 | `intraday/5min/<TICKER>/<YEAR>.csv` | every 5-minute bar (ET time), incl. pre/after-market when FMP has it | archived the night after each session |
@@ -25,4 +29,4 @@ or a filter on `ticker` gives a time series.
 Daily price history (OHLCV + total return, back to inception), dividends/splits and dated fund-holdings snapshots
 already live permanently on `main` under `data/prices`, `data/actions`, `data/holdings/<T>/hist`.
 
-Last run: 2026-12-18 (2026-12-19T02:12:37Z): intraday 32758 bars; research 37 stocks; estimates 283 rows; funds 165 funds; mechanics score -1 (Neutral); sectors 11 sectors, 126 industries; putcall 273 days; etf_flows 546 rows; market 863 stocks from 5 bulk files; surprises 7490 reports; revisions 57695 rows; sector_pe 16038 rows; raw 9 files
+Last run: 2026-12-21 (2026-12-21T21:50:03Z): intraday 58011 bars; research 134 stocks; estimates 1055 rows; funds 169 funds; mechanics score 1 (Neutral); sectors 11 sectors, 126 industries; putcall 275 days; etf_flows 595 rows; market 839 stocks from 5 bulk files; surprises 7480 reports; revisions 56411 rows; sector_pe 16016 rows; raw 8 files
