@@ -1,0 +1,85 @@
+name: Private history copy
+
+# Every day, copies what the robot has pulled into Brandon's private repo, unencrypted, so he keeps his own records:
+#   main branch     <- data/, config/, memory/ from this repo (files are added and updated, never deleted; git history
+#                      in the private repo keeps every day's version)
+#   archive branch  <- the dated CSV data library from this repo's `archive` branch
+# Runs after the Data library job, and once more late each night in case that job did not run.
+# Needs the HISTORY_TOKEN secret: a fine-grained GitHub token limited to BC-Research-Historical-Data with
+# "Contents: read and write". Without it the job does nothing and says so.
+on:
+  workflow_run:
+    workflows: ["Data library (archive)"]
+    types: [completed]
+  schedule:
+    - cron: "17 5 * * *"     # about 11:17 pm Central, every day
+  workflow_dispatch:
+
+concurrency:
+  group: robot-history
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  DATA_KEY: ${{ secrets.DATA_KEY }}
+  HISTORY_TOKEN: ${{ secrets.HISTORY_TOKEN }}
+  HISTORY_REPO: brandonchandler26/BC-Research-Historical-Data
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the token
+        id: tok
+        run: |
+          if [ -z "$HISTORY_TOKEN" ]; then echo "::notice::HISTORY_TOKEN is not set: nothing copied"; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.tok.outputs.ok == '1'
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        if: steps.tok.outputs.ok == '1'
+        with:
+          ref: archive
+          path: archive-branch
+      - uses: actions/setup-python@v5
+        if: steps.tok.outputs.ok == '1'
+        with:
+          python-version: "3.12"
+      - name: Open sealed files (on this runner only)
+        if: steps.tok.outputs.ok == '1'
+        run: |
+          pip install -q cryptography
+          python scripts/vault.py open data config memory archive-branch
+      - name: Copy to the private repo
+        if: steps.tok.outputs.ok == '1'
+        run: |
+          set -e
+          day=$(TZ=America/New_York date +%F)
+          url="https://x-access-token:${HISTORY_TOKEN}@github.com/${HISTORY_REPO}.git"
+          git config --global user.name "dmwp-data-robot"
+          git config --global user.email "actions@users.noreply.github.com"
+          copy() {   # copy <branch> <dir> <tar arguments for what to copy>
+            br=$1; dir=$2; shift 2
+            git clone -q --depth 1 --branch "$br" "$url" "$dir"
+            tar --exclude=.git -cf - "$@" | tar -C "$dir" -xf -     # add and update files; nothing is deleted
+            cd "$dir"; git add -A
+            if git diff --cached --quiet; then echo "$br: nothing new"; cd ..; return 0; fi
+            git commit -q -m "daily copy $day"
+            for i in 1 2 3 4 5; do
+              if git -c push.negotiate=true push -q origin "HEAD:$br"; then echo "$br: pushed ($(git show --stat --format= HEAD | tail -1))"; cd ..; return 0; fi
+              sleep $((i * 10)); git pull -q --rebase -X theirs origin "$br" || true
+            done
+            echo "::error::could not push $br"; exit 1
+          }
+          copy main hist-main data config memory
+          copy archive hist-archive -C archive-branch .
+      - name: Alert on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/alert_failure.py
