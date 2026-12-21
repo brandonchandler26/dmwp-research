@@ -65,7 +65,7 @@ const fsStd = a => { if (a.length < 2) return null; const m = fsMean(a); return 
 function fsMonthEnds(S) { const out = []; for (let i = 0; i < S.d.length; i++) if (i === S.d.length - 1 || S.d[i + 1].slice(0, 7) !== S.d[i].slice(0, 7)) out.push(i); return out; }
 function fsMonthly(S) { const me = fsMonthEnds(S), out = {}; for (let k = 1; k < me.length; k++) out[S.d[me[k]].slice(0, 7)] = S.ac[me[k]] / S.ac[me[k - 1]] - 1; if (me.length && S.d[0].slice(0, 7) === S.d[me[0]].slice(0, 7) && me[0] > 0) out[S.d[me[0]].slice(0, 7)] = S.ac[me[0]] / S.ac[0] - 1; return out; }
 /* average 13-week T-bill over a window (same as the model pages' riskFree: each window gets its own rate) */
-function fsRf(irx, from, to) { if (!irx) return 0; const v = irx.c.filter((x, i) => irx.d[i] >= from && irx.d[i] <= to && isNum(x)); return v.length ? fsMean(v) / 100 : 0; }
+function fsRf(irx, from, to) { if (!irx) return 0; const v = irx.c.filter((x, i) => irx.d[i] >= from && irx.d[i] <= to && isNum(x)); return v.length ? irxYield(fsMean(v)) : 0; }
 function fsWindow(s, b, years, irx) {
   // audit Dec 20, 2026: windows start at the close on/before the same date N years back (they started a day early), a
   // whole-year window is annualized over whole years, each window uses its own T-bill average, and Sharpe / Sortino /

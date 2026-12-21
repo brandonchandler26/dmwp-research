@@ -429,10 +429,17 @@ def unadjusted_split_divs(a, s):
         if F < 1.5:
             continue
         i = bisect.bisect_left(d, x[0])
-        if i <= 0 or i >= len(d) or d[i] != x[0] or not c[i - 1] or not c[i] or not ac[i - 1]:
+        if i <= 0 or i >= len(d) or not c[i - 1]:
             continue
-        step = (ac[i] / ac[i - 1]) / (c[i] / c[i - 1]) - 1
-        if step <= 0:
+        # the vendor's step can sit a session or two off the recorded ex-date (XLE Mar 17, 2017: step on the 16th), so
+        # the largest step within 3 sessions is used (closeout Dec 20, 2026: 7 sector-SPDR rows were missed)
+        from datetime import date as _dt
+        x0 = _dt.fromisoformat(x[0])
+        near = range(max(1, i - 3), min(len(d), i + 4)) if x[1] / c[i - 1] >= 0.004 else ([i] if d[i] == x[0] else [])
+        steps = [(ac[k] / ac[k - 1]) / (c[k] / c[k - 1]) - 1 for k in near     # a small payout uses its own day only
+                 if c[k] and c[k - 1] and ac[k] and ac[k - 1] and abs((_dt.fromisoformat(d[k]) - x0).days) <= 5]
+        step = max(steps) if steps else 0
+        if step < 0.001:      # below 0.1% the step is lost in rounding noise
             continue
         k = (x[1] / c[i - 1]) / step
         if abs(k / F - 1) < 0.2:

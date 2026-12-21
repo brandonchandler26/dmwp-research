@@ -568,7 +568,11 @@ const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Ame
 /* NYSE holidays / early closes from the robot (FMP holidays-by-exchange); D.hol = { 'YYYY-MM-DD': {closed, close} } */
 const isHoliday = ymd => !!(D.hol && D.hol[ymd] && D.hol[ymd].closed);
 function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(), e = etParts(Date.now() / 1000); return d >= 1 && d <= 5 && !isHoliday(e.date) && m >= 570 && m < (earlyCloseMin(e.date) || 960); }
-const ymd = d => d.toISOString().slice(0, 10);
+/* A date-only value (UTC midnight, as Date.parse('YYYY-MM-DD') gives) prints as is; any other moment prints as the New
+   York calendar date, so "today" no longer turns into tomorrow after 6 pm Central (audit M8, Dec 20, 2026). */
+const ymd = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds()) ? d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : d.toISOString().slice(0, 10);
+/* 13-week T-bill: ^IRX is quoted on a discount basis; as a yield it is 365·d / (360 − 91·d) (audit L1) */
+const irxYield = pct => { const d = (+pct || 0) / 100; return d > 0 ? 365 * d / (360 - 91 * d) : d; };
 
 /* ---------- Workspace (models, watchlists, settings) ---------- */
 const DEFAULT_WS = {
@@ -1515,7 +1519,14 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
   let start = '0000', limiter = null;
   ts.forEach(t => { if (ser[t].d[0] > start) { start = ser[t].d[0]; limiter = t; } });
   const set = new Set(); ts.forEach(t => ser[t].d.forEach(d => { if (d >= start) set.add(d); }));
-  const dates = [...set].sort();
+  let dates = [...set].sort();
+  // M1 (audit Dec 18): mutual funds publish a day after ETFs; rather than carry them flat on the newest day, a live run
+  // ends on the last date every holding has, and says which holdings set it
+  let lag = [];
+  if (opts.live && ts.length > 1) {
+    const ends2 = ts.map(t => [t, ser[t].d[ser[t].d.length - 1]]), common = ends2.reduce((a, [, d]) => d < a ? d : a, '9999');
+    if (common < dates[dates.length - 1]) { lag = ends2.filter(([, d]) => d === common).map(([t]) => t); dates = dates.filter(d => d <= common); }
+  }
   const px = {};
   ts.forEach(t => {
     const s = ser[t], out = new Array(dates.length); let j = 0, last = null;
@@ -1523,7 +1534,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, lowFreq, lowDays, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
+  return { dates, px, missing, stale, lag, limiter: ts.length > 1 ? limiter : null, start, spliced, lowFreq, lowDays, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
@@ -1741,7 +1752,7 @@ function calendarYears(bt) {
 async function riskFree(al, i0, i1) {
   const s = await prices('^IRX'); if (!s) return { rf: 0, src: 'none (0%)' };
   const from = al.dates[i0], to = al.dates[i1]; const v = s.c.filter((_, i) => s.d[i] >= from && s.d[i] <= to);
-  return v.length ? { rf: mean(v) / 100, src: '13-wk T-bill avg' } : { rf: 0, src: 'none (0%)' };
+  return v.length ? { rf: irxYield(mean(v)), src: '13-wk T-bill avg (bond-equivalent yield)' } : { rf: 0, src: 'none (0%)' };
 }
 async function runModel(model, period, toDate, opts = {}) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);
@@ -3475,6 +3486,7 @@ async function analyzeLegacy(m, tabOverride) {
   setTimeout(() => wireProxy(out, [m], () => analyze(m)), 0);
   const stl = r.al.stale || [], stT = new Set(stl.map(x => x.t)), noData = r.al.missing.filter(t => !stT.has(t));
   const miss = (noData.length ? `<div class="notice warn">No price data for ${esc(noData.join(', '))} — left out of the calculation; remaining weights are scaled to 100%.</div>` : '')
+    + ((r.al.lag || []).length ? `<div class="notice">Figures run through ${esc(r.al.dates[r.al.dates.length - 1])}, the latest date every holding has: ${esc(r.al.lag.join(', '))} ${r.al.lag.length > 1 ? 'publish' : 'publishes'} a day after ETFs.</div>` : '')
     + (stl.length ? `<div class="notice warn">Prices stopped updating for ${esc(stl.map(x => `${x.t} (last ${x.last})`).join(', '))} — a renamed, merged or closed fund? Left out of the calculation; remaining weights are scaled to 100%. Replace the ticker in the model.</div>` : '');
   const init = +m.initial || 10000, feeTxt = m.fee ? `net of a ${(+m.fee).toFixed(2)}% advisory fee` : 'no advisory fee';
   const disclaim = `<p class="tiny muted">Hypothetical, back-tested performance using fund total returns (fund expenses are inside fund prices); ${feeTxt}; no trading costs or taxes. Not indicative of future results.</p>`;
@@ -3878,7 +3890,7 @@ function standinText(runs, al, tickers) {
 }
 async function reportAboutHTML(tickers, o = {}) {
   let fx = {}; try { fx = await getJSON('data/status/adjfix.json') || {}; } catch (e) { fx = {}; }
-  const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].slice(-3).join('; ')}`);
+  const fixes = [...new Set(tickers)].filter(t => fx[t] && fx[t].length).map(t => `${t}: ${fx[t].join('; ')}`);   // every correction (audit L3: only the last 3 were listed)
   const P = (h, b) => `<p class="small" style="line-height:1.5;margin:6px 0"><b>${h}.</b> ${b}</p>`;
   return P('About this report', 'BC Research is made by Brandon Chandler using sources believed to be accurate but not guaranteed. Internal use only. Not for redistribution.')
     + P('Hypothetical performance', 'All returns, risk figures, stress tests and charts are hypothetical back-tests: each model is run at its stated weights using the funds\' historical total returns. The results are computed with hindsight, do not reflect actual trading, cash flows, taxes or transaction costs, and the models did not exist in their current form for most or all of the period shown. Under the SEC Marketing Rule (206(4)-1), hypothetical performance may only be shown to audiences with the resources to understand its risks and limitations, with these disclosures. Past performance, actual or hypothetical, does not guarantee future results.')
@@ -4744,7 +4756,7 @@ const WCOLS = [
   { id: 'nmgn', g: 'Details', l: 'Net margin', k: 'pctn', desc: 'Weighted net profit margin of the holdings (FMP)', get: x => x.m.netMargin ?? null },
   { id: 'scov', g: 'Details', l: 'Stats coverage', k: 'w', desc: 'Share of the fund the P/E etc. are based on (holdings matched to FMP ratios)', get: x => x.m.statsCov ?? null },
   { id: 'epsg', g: 'Details', l: 'EPS gr 3Y', k: 'w', desc: '3-year earnings growth of the holdings (equity funds)', get: x => x.m.eq ? x.m.eq['3 Year Earnings Growth'] : null },
-  { id: 'incep', g: 'Details', l: 'Inception', k: 'date', desc: 'Fund inception date (or start of price history)', get: x => x.m.incepDate || (x.m.inception ? new Date(x.m.inception * 1000).toISOString().slice(0, 10) : x.o.s.d[0]) },
+  { id: 'incep', g: 'Details', l: 'Inception', k: 'date', desc: 'Fund inception date (or start of price history); a converted mutual fund shows the predecessor fund\'s date — see History from', get: x => x.m.incepDate || (x.m.inception ? new Date(x.m.inception * 1000).toISOString().slice(0, 10) : x.o.s.d[0]) },
   { id: 'age', g: 'Details', l: 'Age (yrs)', k: 'x1', desc: 'Years since inception', get: x => wd.years(x.m.incepDate || (x.m.inception ? new Date(x.m.inception * 1000).toISOString().slice(0, 10) : x.o.s.d[0]), x.L.asOf) },
   { id: 'hist', g: 'Details', l: 'History from', k: 'date', desc: 'First date of price history in the data set (matters for backtests)', get: x => x.o.s.d[0] },
   { id: 'exch', g: 'Details', l: 'Exchange', k: 'txt', desc: 'Listing exchange', get: x => x.m.exch },
@@ -7305,7 +7317,7 @@ function fundResearch(t, R, body) {
   const i = R.info || {}, p = R.profile || {}, q = R.quote || {};
   const secs = (R.sectors || []).map(x => [esc(x.sector), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const ctry = (R.countries || []).map(x => [esc(x.country), N(fmp_pct(x.weightPercentage))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 15);
-  const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate)],
+  const kv = [['Fund family', esc(i.etfCompany || p.companyName || '—')], ['AUM', usdB(i.assetsUnderManagement)], ['Expense ratio', isNum(i.expenseRatio) ? i.expenseRatio.toFixed(2) + '%' : '—'], ['Holdings', i.holdingsCount ?? '—'], ['Inception', dshort(i.inceptionDate) + (D.cache[t] && D.cache[t].d && i.inceptionDate && D.cache[t].d[0] > _shiftD(String(i.inceptionDate).slice(0, 10), -12) ? ` <span class="tiny muted" title="The fund (or a predecessor share class) started earlier than its exchange price history (audit L6: FESM/FELV)">· prices from ${esc(dshort(D.cache[t].d[0]))}</span>` : '')],
     ['Asset class', esc(i.assetClass || '—')], ['NAV', fmt.p(i.nav)], ['Price', qspan(t, 'p')], ['Premium / discount', `<span data-prem>${'—'}</span>`], ['Avg daily volume', (() => { const v = i.avgVolume ?? q.avgVolume ?? q.volume, px = q.price ?? i.nav; if (!isNum(v)) return '—'; const dv = isNum(px) ? v * px : null; return `${v >= 1000 ? fmt.big(v) : Math.round(v).toLocaleString()} shares${isNum(dv) ? ` <span class="tiny muted">≈ ${usdB(dv)}/day</span>` : ''}${isNum(dv) && dv < 1e6 ? '<div class="tiny down" style="font-family:var(--sans)">Thinly traded — use limit orders</div>' : ''}`; })()], ['52-wk range (price)', isNum(q.yearLow) ? `${fmt.p(q.yearLow)} – ${fmt.p(q.yearHigh)}` : '—'], ['Domicile', esc(i.domicile || '—')], ['CUSIP', esc(i.securityCusip || p.cusip || '—')]];
   { const M = metaOf(t), A = M.assets || {};
     if (isNum(M.pe)) kv.push(['P/E (holdings)', fmt.x(M.pe, 1)], ['P/B', fmt.x(M.pb, 2)], ['P/S', fmt.x(M.ps, 2)], ['Wtd mkt cap', usdB(M.wMcap)], ['Median mkt cap', usdB(M.medMcap)], ['ROE', frac(M.roe)], ['Stats coverage', fmt.w(M.statsCov, 0)]);
@@ -8920,7 +8932,7 @@ const fsStd = a => { if (a.length < 2) return null; const m = fsMean(a); return 
 function fsMonthEnds(S) { const out = []; for (let i = 0; i < S.d.length; i++) if (i === S.d.length - 1 || S.d[i + 1].slice(0, 7) !== S.d[i].slice(0, 7)) out.push(i); return out; }
 function fsMonthly(S) { const me = fsMonthEnds(S), out = {}; for (let k = 1; k < me.length; k++) out[S.d[me[k]].slice(0, 7)] = S.ac[me[k]] / S.ac[me[k - 1]] - 1; if (me.length && S.d[0].slice(0, 7) === S.d[me[0]].slice(0, 7) && me[0] > 0) out[S.d[me[0]].slice(0, 7)] = S.ac[me[0]] / S.ac[0] - 1; return out; }
 /* average 13-week T-bill over a window (same as the model pages' riskFree: each window gets its own rate) */
-function fsRf(irx, from, to) { if (!irx) return 0; const v = irx.c.filter((x, i) => irx.d[i] >= from && irx.d[i] <= to && isNum(x)); return v.length ? fsMean(v) / 100 : 0; }
+function fsRf(irx, from, to) { if (!irx) return 0; const v = irx.c.filter((x, i) => irx.d[i] >= from && irx.d[i] <= to && isNum(x)); return v.length ? irxYield(fsMean(v)) : 0; }
 function fsWindow(s, b, years, irx) {
   // audit Dec 20, 2026: windows start at the close on/before the same date N years back (they started a day early), a
   // whole-year window is annualized over whole years, each window uses its own T-bill average, and Sharpe / Sortino /
@@ -12097,7 +12109,14 @@ const OPT = (() => {
     months = months.filter(mo => mo >= (from || '').slice(0, 7));
     // drop the latest month unless its last price is the month's final weekday (a partial month would be annualized as a full one)
     const last = real.length ? Math.max(...tickers.map((t, k) => t === 'CASH' ? '' : series[k].d.filter(x => x <= to).slice(-1)[0]).filter(Boolean).map(x => Date.parse(x + 'T12:00:00Z'))) : 0;
-    if (months.length && last) { let nx = new Date(last + 864e5); while (nx.getUTCDay() === 0 || nx.getUTCDay() === 6) nx = new Date(nx.getTime() + 864e5); if (nx.toISOString().slice(0, 7) === months[months.length - 1]) months.pop(); }
+    if (months.length && last) {
+      // a month is finished when its last price is on/after the month's last trading day: weekdays left in it count only
+      // when they are not market holidays (audit L5: March 2024 ended on Good Friday, Mar 29, and was dropped)
+      const lm = months[months.length - 1], cal = (series.find(S => S && S.d && S.d.length) || {}).d || [];
+      let nx = new Date(last + 864e5), open = false;
+      while (nx.toISOString().slice(0, 7) === lm) { const w = nx.getUTCDay(), ds = nx.toISOString().slice(0, 10); if (w > 0 && w < 6 && !isHoliday(ds) && !(cal.length && ds <= cal[cal.length - 1] && !cal.includes(ds))) { open = true; break; } nx = new Date(nx.getTime() + 864e5); }
+      if (open) months.pop();
+    }
     const R = tickers.map(() => []);
     for (let i = 1; i < months.length; i++) maps.forEach((m, k) => R[k].push(m ? m[months[i]] / m[months[i - 1]] - 1 : 0));
     return { months: months.slice(1), R };
@@ -12990,7 +13009,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "fa08852c3d";
+const BUILD = "1595c3eb78";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {

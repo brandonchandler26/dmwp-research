@@ -175,6 +175,16 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     ok(r.al.missing.includes('STALEX') && (r.al.stale||[]).some(x=>x.t==='STALEX' && x.last===spy.d[k-1]),'stale holding is flagged with its last date');
     ok(Math.abs(r.sp.R-r.sb.R)<1e-9,'stale holding left out: the rest (100% SPY) matches SPY');
     delete ctx.API.D.cache['STALEX']; }
+  // ---- M1 (closeout Dec 20, 2026): a holding a day behind ends the window there (not carried flat), and is named ----
+  { const spy=await ctx.API.prices('SPY'), k=spy.d.length-1;
+    ctx.API.D.cache['LAGX']={t:'LAGX',d:spy.d.slice(0,k),c:spy.c.slice(0,k),ac:spy.ac.slice(0,k),o:spy.c.slice(0,k),h:spy.c.slice(0,k),l:spy.c.slice(0,k),v:spy.c.slice(0,k).map(()=>0),_prep:true};
+    const r=await runModel({holdings:[{t:'SPY',w:50},{t:'LAGX',w:50}],benchmark:'SPY',rebalance:'Q'},252);
+    ok(r.al.dates[r.al.dates.length-1]===spy.d[k-1] && (r.al.lag||[]).includes('LAGX'),'a holding a day behind ends the window on its last date and is named');
+    delete ctx.API.D.cache['LAGX']; }
+  // ---- M8 / L1 ----
+  { const y=vm.runInContext('ymd(new Date(Date.UTC(2026,11,21,1,30)))',ctx), z=vm.runInContext("ymd(new Date(Date.parse('2026-12-21')))",ctx);
+    ok(y==='2026-12-20' && z==='2026-12-21','ymd: 7:30 pm CT Dec 20 is still Dec 20 in New York; a date-only value is unchanged');
+    const b=vm.runInContext('irxYield(3.6)',ctx); ok(Math.abs(b-0.036833)<2e-5,'13-week T-bill 3.60% discount = '+(b*100).toFixed(3)+'% bond-equivalent yield'); }
   // ---- H9: an exact one-year window (365 days) is annualized ----
   { const s=ctx.API.perfStats({dates:['2025-12-18','2026-12-18'],val:[1,1.1],r:[0.1]},null,0);
     ok(s.ann!==null && Math.abs(s.ann-0.1)<1e-9,'365-day window has an annualized return equal to its return'); }

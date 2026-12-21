@@ -197,3 +197,16 @@ def test_screener_uses_corrected_file_for_young_funds(tmp_path, monkeypatch):
     monkeypatch.setattr(fe.fmp, "get", lambda *a, **k: fmp_rows)
     h = fe.history("ZBAI")
     assert dict(h)["2025-12-31"] == 30.0
+
+
+def test_unrestated_row_with_step_a_day_early():
+    """Closeout Dec 20, 2026: XLE Mar 17, 2017 shows 0.41902 (pre-split) while the vendor's adjusted close stepped on
+    the 16th; the step is looked for within 5 calendar days for a payout of 0.4% or more."""
+    import common
+    a = {"t": "XLE", "splits": [["2025-12-05", 2.0]], "divs": [["2017-03-17", 0.41902, "", "", "", 0.41902]]}
+    s = {"d": ["2017-03-15", "2017-03-16", "2017-03-17"], "c": [35.0, 35.0, 35.0], "ac": [30.0, 30.0 * (1 + 0.20951 / 35), 30.0 * (1 + 0.20951 / 35)]}
+    assert common.unadjusted_split_divs(a, s) == {"2017-03-17": (0.41902, 2.0)}
+    # a tiny payout must match on its own day (old SMH rows were noise a session away)
+    a2 = {"t": "X", "splits": [["2025-12-05", 2.0]], "divs": [["2017-03-17", 0.02, "", "", "", 0.02]]}
+    s2 = {"d": s["d"], "c": s["c"], "ac": [30.0, 30.0 * (1 + 0.01 / 35), 30.0 * (1 + 0.01 / 35)]}
+    assert common.unadjusted_split_divs(a2, s2) == {}

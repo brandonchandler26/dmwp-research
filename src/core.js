@@ -66,7 +66,11 @@ const nyNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Ame
 /* NYSE holidays / early closes from the robot (FMP holidays-by-exchange); D.hol = { 'YYYY-MM-DD': {closed, close} } */
 const isHoliday = ymd => !!(D.hol && D.hol[ymd] && D.hol[ymd].closed);
 function marketOpen() { const n = nyNow(), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(), e = etParts(Date.now() / 1000); return d >= 1 && d <= 5 && !isHoliday(e.date) && m >= 570 && m < (earlyCloseMin(e.date) || 960); }
-const ymd = d => d.toISOString().slice(0, 10);
+/* A date-only value (UTC midnight, as Date.parse('YYYY-MM-DD') gives) prints as is; any other moment prints as the New
+   York calendar date, so "today" no longer turns into tomorrow after 6 pm Central (audit M8, Dec 20, 2026). */
+const ymd = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds()) ? d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : d.toISOString().slice(0, 10);
+/* 13-week T-bill: ^IRX is quoted on a discount basis; as a yield it is 365·d / (360 − 91·d) (audit L1) */
+const irxYield = pct => { const d = (+pct || 0) / 100; return d > 0 ? 365 * d / (360 - 91 * d) : d; };
 
 /* ---------- Workspace (models, watchlists, settings) ---------- */
 const DEFAULT_WS = {
@@ -1013,7 +1017,14 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
   let start = '0000', limiter = null;
   ts.forEach(t => { if (ser[t].d[0] > start) { start = ser[t].d[0]; limiter = t; } });
   const set = new Set(); ts.forEach(t => ser[t].d.forEach(d => { if (d >= start) set.add(d); }));
-  const dates = [...set].sort();
+  let dates = [...set].sort();
+  // M1 (audit Dec 18): mutual funds publish a day after ETFs; rather than carry them flat on the newest day, a live run
+  // ends on the last date every holding has, and says which holdings set it
+  let lag = [];
+  if (opts.live && ts.length > 1) {
+    const ends2 = ts.map(t => [t, ser[t].d[ser[t].d.length - 1]]), common = ends2.reduce((a, [, d]) => d < a ? d : a, '9999');
+    if (common < dates[dates.length - 1]) { lag = ends2.filter(([, d]) => d === common).map(([t]) => t); dates = dates.filter(d => d <= common); }
+  }
   const px = {};
   ts.forEach(t => {
     const s = ser[t], out = new Array(dates.length); let j = 0, last = null;
@@ -1021,7 +1032,7 @@ async function alignSeries(tickers, proxies = {}, opts = {}) {
     px[t] = out;
   });
   if (tickers.includes('CASH')) px.CASH = new Array(dates.length).fill(1);
-  return { dates, px, missing, stale, limiter: ts.length > 1 ? limiter : null, start, spliced, lowFreq, lowDays, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
+  return { dates, px, missing, stale, lag, limiter: ts.length > 1 ? limiter : null, start, spliced, lowFreq, lowDays, firsts: Object.fromEntries(ts.map(t => [t, ser[t].d[0]])) };
 }
 const proxiesOf = models => { const p = {}; models.forEach(m => (m.holdings || []).forEach(h => { if (h.proxy) p[h.t] = h.proxy.toUpperCase(); })); return p; };
 const periodKey = (d, f) => f === 'M' ? d.slice(0, 7) : f === 'Q' ? d.slice(0, 4) + 'Q' + Math.ceil(+d.slice(5, 7) / 3) : f === 'A' ? d.slice(0, 4) : null;
@@ -1239,7 +1250,7 @@ function calendarYears(bt) {
 async function riskFree(al, i0, i1) {
   const s = await prices('^IRX'); if (!s) return { rf: 0, src: 'none (0%)' };
   const from = al.dates[i0], to = al.dates[i1]; const v = s.c.filter((_, i) => s.d[i] >= from && s.d[i] <= to);
-  return v.length ? { rf: mean(v) / 100, src: '13-wk T-bill avg' } : { rf: 0, src: 'none (0%)' };
+  return v.length ? { rf: irxYield(mean(v)), src: '13-wk T-bill avg (bond-equivalent yield)' } : { rf: 0, src: 'none (0%)' };
 }
 async function runModel(model, period, toDate, opts = {}) {
   const hold = model.holdings.filter(h => h.t && h.w > 0);

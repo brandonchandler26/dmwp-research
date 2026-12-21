@@ -1,0 +1,29 @@
+name: tests
+# Runs the calculation tests on every code change (closeout Dec 20, 2026). Data-only robot commits are skipped.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**', 'version.json']
+  pull_request:
+    paths-ignore: ['data/**']
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install -r requirements.txt quadprog pytest
+      - name: Build
+        run: python build.py
+      - name: JavaScript tests
+        run: for f in tests/*.js; do echo "== $f"; node "$f" || exit 1; done
+      - name: Python tests
+        run: pytest -q

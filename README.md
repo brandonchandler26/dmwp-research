@@ -23,11 +23,13 @@ Brandon Chandler's personal research terminal, in the style of Koyfin. One web a
 GitHub repo ──► GitHub Pages serves index.html (the app) + data/*.json
      ▲
      └── GitHub Actions ("data robot", free on public repos)
-           • weekdays ~4:40pm ET   prices, NAVs, fund data (Yahoo; Tiingo if key added)
-           • weekdays ~7:20am ET   ETF holdings from issuer files → change detection
-           • every 15 min (market hours)  5-min intraday bars + delayed quote board
-           • daily                 Treasury yields from FRED
-Phone / work PC ──► the app ──► Finnhub (optional free key) for real-time quotes
+           • weekdays ~4:40pm ET + ~7:20am ET   prices, NAVs, actions, fund data (FMP; Yahoo/Tiingo fallback),
+                                                each series cleaned (bad bars, missing payouts, unrestated splits)
+           • weekday evenings + Saturday        ETF screener performance and holdings
+           • every 15 min                       intraday bars, quote board, overnight futures
+           • daily                              Treasury yields and economic series from FRED
+           • every code change                  calculation tests (tests.yml)
+Phone / work PC ──► the app ──► FMP (browser key) for live quotes and company research
 ```
 
 There's no server to run and nothing to pay for. Models and watchlists stay in each browser. You can also sync them through the repo; see step 5.
@@ -70,14 +72,16 @@ After each run, the run log is under **Settings → Data status → Holdings run
 
 The app source is in `src/`. Run `python build.py` to rebuild `index.html`. There are no frameworks and no CDNs (Google Fonts only; it falls back to system fonts).
 
-Tests: `python tests/test_diff.py` and `node tests/test_engine.js`.
+Tests: `pip install -r requirements.txt quadprog pytest`, then `python build.py`, `for f in tests/*.js; do node $f; done` and `pytest -q`. GitHub runs the same set on every code push (`.github/workflows/tests.yml`); data-only robot commits are skipped.
+
+Accuracy audit: the Dec 2026 page-by-page check is recorded in `audit/` (headless ledger scripts) and the project's verification plan. `audit/ledger.py OUT.csv '#/route'` dumps every number a page shows, for comparing against an independent calculation.
 
 ## Honest gaps vs Koyfin (decision checklist)
 
 | Koyfin has | Here |
 |---|---|
-| 10 years of financials & estimates, screener with thousands of filters, transcripts, news | Not included. Needs a paid fundamentals feed (FMP, EODHD) |
-| Licensed, reliable data with support | Yahoo is unofficial and can break or rate-limit. Tiingo is the licensed swap ($0–30/mo) |
+| 10 years of financials & estimates, screener with thousands of filters, transcripts, news | Financials, estimates, transcripts and news through FMP Ultimate; the stock screener is narrower |
+| Licensed, reliable data with support | FMP is licensed; Yahoo remains a fallback and can break or rate-limit |
 | Client-ready, compliance-friendly reports and proposals | Print one-pager only. Internal research use |
 | Custodian/statement import, households | Models only (by design, no tax lots) |
 | Daily holdings for every ETF and mutual fund | Full daily files for issuers with downloads; top 10 for the rest. Mutual funds publish full holdings only monthly or quarterly anywhere |
