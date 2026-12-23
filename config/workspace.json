@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T11:54:00.373Z",
+ "savedAt": "2026-12-23T11:55:50.386Z",
  "models": [
   {
    "id": "m1",
@@ -10110,19 +10110,21 @@
    "rebalance": "Q",
    "holdings": [
     {
+     "t": "FELV",
+     "w": 13.5,
+     "proxy": "VONV"
+    },
+    {
+     "t": "BKDV",
+     "w": 13.5,
+     "proxy": "VONV"
+    },
+    {
      "t": "QQQ",
      "w": 12
     },
     {
-     "t": "FVAL",
-     "w": 12
-    },
-    {
      "t": "SCHG",
-     "w": 12
-    },
-    {
-     "t": "SCHV",
      "w": 12
     },
     {
@@ -10155,22 +10157,81 @@
      "w": 4.5
     },
     {
-     "t": "BAI",
-     "w": 3,
-     "proxy": "XNTK"
-    },
-    {
      "t": "SMH",
      "w": 3
     }
    ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1798026811051,
+   "u": 1798026945884,
    "initial": 1000000,
    "fee": 1,
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-23T11:55:45.881Z",
+     "note": "",
+     "changes": [
+      "Added FELV 13.5%",
+      "Added BKDV 13.5%",
+      "Removed FVAL (was 12%)",
+      "Removed SCHV (was 12%)",
+      "Removed BAI (was 3%)"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 13.5,
+       "proxy": "VONV"
+      },
+      {
+       "t": "BKDV",
+       "w": 13.5,
+       "proxy": "VONV"
+      },
+      {
+       "t": "QQQ",
+       "w": 12
+      },
+      {
+       "t": "SCHG",
+       "w": 12
+      },
+      {
+       "t": "FNDF",
+       "w": 12
+      },
+      {
+       "t": "AVEM",
+       "w": 7.5
+      },
+      {
+       "t": "DYNF",
+       "w": 6
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "IMCG",
+       "w": 5
+      },
+      {
+       "t": "VOE",
+       "w": 5
+      },
+      {
+       "t": "WINN",
+       "w": 4.5
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      }
+     ]
+    },
     {
      "at": "2026-12-23T11:53:31.049Z",
      "note": "",
@@ -10259,6 +10320,16 @@
    "rebalance": "Q",
    "holdings": [
     {
+     "t": "FELV",
+     "w": 13.4325,
+     "proxy": "VONV"
+    },
+    {
+     "t": "BKDV",
+     "w": 13.4325,
+     "proxy": "VONV"
+    },
+    {
      "t": "FNDF",
      "w": 11.94
     },
@@ -10268,14 +10339,6 @@
     },
     {
      "t": "QQQ",
-     "w": 9.6
-    },
-    {
-     "t": "FVAL",
-     "w": 9.6
-    },
-    {
-     "t": "SCHV",
      "w": 9.6
     },
     {
@@ -10312,21 +10375,6 @@
      "w": 2.925
     },
     {
-     "t": "FELV",
-     "w": 2.6325,
-     "proxy": "VONV"
-    },
-    {
-     "t": "BKDV",
-     "w": 2.6325,
-     "proxy": "VONV"
-    },
-    {
-     "t": "BAI",
-     "w": 2.4,
-     "proxy": "XNTK"
-    },
-    {
      "t": "CASH",
      "w": 0.5
     }
@@ -10353,6 +10401,78 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-23T11:55:45.883Z",
+     "note": "Auto-updated from Fidelity NQ proposal + Fidelity fixed income proposal 12/2026 + CASH",
+     "changes": [
+      "FELV 2.6325% → 13.4325%",
+      "BKDV 2.6325% → 13.4325%",
+      "Removed FVAL (was 9.6%)",
+      "Removed SCHV (was 9.6%)",
+      "Removed BAI (was 2.4%)"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 13.4325,
+       "proxy": "VONV"
+      },
+      {
+       "t": "BKDV",
+       "w": 13.4325,
+       "proxy": "VONV"
+      },
+      {
+       "t": "FNDF",
+       "w": 11.94
+      },
+      {
+       "t": "SCHG",
+       "w": 10.77
+      },
+      {
+       "t": "QQQ",
+       "w": 9.6
+      },
+      {
+       "t": "AVEM",
+       "w": 7.4625
+      },
+      {
+       "t": "DYNF",
+       "w": 5.97
+      },
+      {
+       "t": "FESM",
+       "w": 5.97,
+       "proxy": "IWM"
+      },
+      {
+       "t": "WINN",
+       "w": 5.0625
+      },
+      {
+       "t": "IMCG",
+       "w": 4.975
+      },
+      {
+       "t": "VOE",
+       "w": 4.975
+      },
+      {
+       "t": "SMH",
+       "w": 2.985
+      },
+      {
+       "t": "FAGCX",
+       "w": 2.925
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-23T11:53:56.068Z",
      "note": "Created in the Composite builder: 80% Fidelity NQ proposal + 19.5% Fidelity fixed income proposal 12/2026 + 0.5% cash",
@@ -10452,7 +10572,7 @@
      ]
     }
    ],
-   "u": 1798026836070
+   "u": 1798026945884
   }
  ],
  "watchlists": [
