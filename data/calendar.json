@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T22:19:56Z",
+ "at": "2026-12-23T22:35:15Z",
  "earnings": [
   {
    "symbol": "AJG",
@@ -2217,7 +2217,7 @@
    "symbol": "SHEL.L",
    "date": "2027-02-04",
    "epsEstimated": 1.47,
-   "revenueEstimated": 81238920000,
+   "revenueEstimated": 81105520000,
    "mine": true,
    "via": [
     "FNDF 2.8%",
@@ -3093,38 +3093,11 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index YoY (Nov)",
-   "impact": "Medium",
-   "previous": 3.9,
-   "estimate": 3.7,
-   "actual": 3.8,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
+   "event": "Core PCE Price Index MoM (Nov)",
    "impact": "High",
-   "previous": 0.4,
+   "previous": 0.3,
    "estimate": 0.2,
-   "actual": -2.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index YoY (Nov)",
-   "impact": "High",
-   "previous": 3.3,
-   "estimate": 3.4,
-   "actual": 3.4,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
-   "impact": "High",
-   "previous": 0.5,
-   "estimate": 0.5,
-   "actual": -0.2,
+   "actual": 0.2,
    "unit": "%"
   },
   {
@@ -3134,33 +3107,6 @@
    "previous": 0.2,
    "estimate": 0.3,
    "actual": 0.4,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/19)",
-   "impact": "High",
-   "previous": 187,
-   "estimate": 186,
-   "actual": 184.5,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "GDP Price Index QoQ (Q3)",
-   "impact": "Medium",
-   "previous": 6.1,
-   "estimate": 1.9,
-   "actual": 2,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "estimate": 0.2,
-   "actual": 0.2,
    "unit": "%"
   },
   {
@@ -3183,11 +3129,74 @@
   },
   {
    "date": "2026-12-23 13:30:00",
+   "event": "Jobless Claims 4-Week Average (Dec/19)",
+   "impact": "High",
+   "previous": 187,
+   "estimate": 186,
+   "actual": 184.5,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index YoY (Nov)",
+   "impact": "Medium",
+   "previous": 3.9,
+   "estimate": 3.7,
+   "actual": 3.8,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Core PCE Price Index YoY (Nov)",
+   "impact": "High",
+   "previous": 3.3,
+   "estimate": 3.4,
+   "actual": 3.4,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
    "event": "Durable Goods Orders MoM (Nov)",
    "impact": "High",
    "previous": 0.1,
    "estimate": -0.6,
    "actual": -1.6,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "GDP Growth Rate QoQ (Q3)",
+   "impact": "High",
+   "previous": 2.2,
+   "estimate": 4.3,
+   "actual": 4.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "estimate": 0.2,
+   "actual": -2.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.3,
+   "estimate": 0.1,
+   "actual": 0.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Transp MoM (Nov)",
+   "impact": "High",
+   "previous": 0.5,
+   "estimate": 0.5,
+   "actual": -0.2,
    "unit": "%"
   },
   {
@@ -3201,20 +3210,11 @@
   },
   {
    "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index MoM (Nov)",
+   "event": "GDP Price Index QoQ (Q3)",
    "impact": "Medium",
-   "previous": 0.3,
-   "estimate": 0.1,
-   "actual": 0.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "GDP Growth Rate QoQ (Q3)",
-   "impact": "High",
-   "previous": 2.2,
-   "estimate": 4.3,
-   "actual": 4.3,
+   "previous": 6.1,
+   "estimate": 1.9,
+   "actual": 2,
    "unit": "%"
   },
   {
@@ -3296,18 +3296,18 @@
   },
   {
    "date": "2026-12-28 13:30:00",
-   "event": "Retail Inventories Ex Autos MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.6,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-28 13:30:00",
    "event": "Goods Trade Balance (Nov)",
    "impact": "High",
    "previous": -149.7,
    "estimate": -0.16,
    "unit": "B"
+  },
+  {
+   "date": "2026-12-28 13:30:00",
+   "event": "Retail Inventories Ex Autos MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.6,
+   "unit": "%"
   },
   {
    "date": "2026-12-28 15:30:00",
@@ -3363,14 +3363,6 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/26)",
-   "impact": "High",
-   "previous": 184.5,
-   "estimate": 187,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-31 13:30:00",
    "event": "Initial Jobless Claims (Dec/26)",
    "impact": "High",
    "previous": 181,
@@ -3385,11 +3377,11 @@
    "estimate": 1698
   },
   {
-   "date": "2027-01-04 15:00:00",
-   "event": "ISM Manufacturing Employment (Dec)",
-   "impact": "Medium",
-   "previous": 54.2,
-   "estimate": 54.2
+   "date": "2026-12-31 13:30:00",
+   "event": "Continuing Jobless Claims (Dec/19)",
+   "impact": "High",
+   "previous": 1652,
+   "estimate": 1698
   },
   {
    "date": "2027-01-04 15:00:00",
@@ -3397,6 +3389,13 @@
    "impact": "High",
    "previous": 55.4,
    "estimate": 55.5
+  },
+  {
+   "date": "2027-01-04 15:00:00",
+   "event": "ISM Manufacturing Employment (Dec)",
+   "impact": "Medium",
+   "previous": 54.2,
+   "estimate": 54.2
   },
   {
    "date": "2027-01-05 15:00:00",
@@ -3419,12 +3418,12 @@
   },
   {
    "date": "2027-01-06 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Jan/01)",
+   "event": "EIA Crude Oil Stocks Change (Jan/01)",
    "impact": "Medium"
   },
   {
    "date": "2027-01-06 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Jan/01)",
+   "event": "EIA Gasoline Stocks Change (Jan/01)",
    "impact": "Medium"
   }
  ],
