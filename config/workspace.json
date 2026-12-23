@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T04:11:30.077Z",
+ "savedAt": "2026-12-23T04:12:58.530Z",
  "models": [
   {
    "id": "m1",
@@ -6633,12 +6633,12 @@
    "holdings": [
     {
      "t": "FELV",
-     "w": 13,
+     "w": 15,
      "proxy": "VONV"
     },
     {
      "t": "FNDF",
-     "w": 13
+     "w": 10
     },
     {
      "t": "QQQ",
@@ -6650,7 +6650,7 @@
     },
     {
      "t": "SCHV",
-     "w": 13
+     "w": 15
     },
     {
      "t": "AVEM",
@@ -6658,7 +6658,7 @@
     },
     {
      "t": "DYNF",
-     "w": 6
+     "w": 5
     },
     {
      "t": "FESM",
@@ -6667,8 +6667,7 @@
     },
     {
      "t": "WINN",
-     "w": 5,
-     "proxy": "QQQ"
+     "w": 5
     },
     {
      "t": "IMCG",
@@ -6684,8 +6683,7 @@
     },
     {
      "t": "BAI",
-     "w": 3,
-     "proxy": "XLK"
+     "w": 3
     },
     {
      "t": "IHAK",
@@ -6694,7 +6692,7 @@
    ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1797999085387,
+   "u": 1797999174008,
    "initial": 1000000,
    "fee": 1,
    "feeAccrue": false,
@@ -7421,16 +7419,16 @@
    "holdings": [
     {
      "t": "FELV",
-     "w": 10.4,
+     "w": 12,
      "proxy": "VONV"
     },
     {
-     "t": "FNDF",
-     "w": 10.4
+     "t": "SCHV",
+     "w": 12
     },
     {
-     "t": "SCHV",
-     "w": 10.4
+     "t": "FNDF",
+     "w": 8
     },
     {
      "t": "QQQ",
@@ -7439,10 +7437,6 @@
     {
      "t": "SCHG",
      "w": 8
-    },
-    {
-     "t": "DYNF",
-     "w": 4.8
     },
     {
      "t": "FESM",
@@ -7454,9 +7448,12 @@
      "w": 4
     },
     {
+     "t": "DYNF",
+     "w": 4
+    },
+    {
      "t": "WINN",
-     "w": 4,
-     "proxy": "QQQ"
+     "w": 4
     },
     {
      "t": "IMCG",
@@ -7492,8 +7489,7 @@
     },
     {
      "t": "BAI",
-     "w": 2.4,
-     "proxy": "XLK"
+     "w": 2.4
     },
     {
      "t": "IHAK",
@@ -7540,6 +7536,114 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-23T04:12:54.008Z",
+     "note": "Auto-updated from Reconciled ishares/fidelity/dmwp 12/2026 + Reconciled fixed income ishares/fidelity/dmwp 12/2026 + CASH",
+     "changes": [
+      "FELV 10.4% → 12%",
+      "SCHV 10.4% → 12%",
+      "FNDF 10.4% → 8%",
+      "DYNF 4.8% → 4%"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 12,
+       "proxy": "VONV"
+      },
+      {
+       "t": "SCHV",
+       "w": 12
+      },
+      {
+       "t": "FNDF",
+       "w": 8
+      },
+      {
+       "t": "QQQ",
+       "w": 8
+      },
+      {
+       "t": "SCHG",
+       "w": 8
+      },
+      {
+       "t": "FESM",
+       "w": 4.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "AVEM",
+       "w": 4
+      },
+      {
+       "t": "DYNF",
+       "w": 4
+      },
+      {
+       "t": "WINN",
+       "w": 4
+      },
+      {
+       "t": "IMCG",
+       "w": 4
+      },
+      {
+       "t": "VOE",
+       "w": 4
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.925
+      },
+      {
+       "t": "FBND",
+       "w": 2.925
+      },
+      {
+       "t": "HABDX",
+       "w": 2.925
+      },
+      {
+       "t": "PSDYX",
+       "w": 2.925
+      },
+      {
+       "t": "ICSH",
+       "w": 2.925
+      },
+      {
+       "t": "SMH",
+       "w": 2.4
+      },
+      {
+       "t": "BAI",
+       "w": 2.4
+      },
+      {
+       "t": "IHAK",
+       "w": 2.4
+      },
+      {
+       "t": "IALT",
+       "w": 1.95,
+       "proxy": "BIMBX"
+      },
+      {
+       "t": "GGOV",
+       "w": 1.56,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "JAAA",
+       "w": 1.365
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-23T04:11:25.387Z",
      "note": "Auto-updated from Reconciled ishares/fidelity/dmwp 12/2026 + Reconciled fixed income ishares/fidelity/dmwp 12/2026 + CASH",
@@ -7878,7 +7982,7 @@
      ]
     }
    ],
-   "u": 1797999085387
+   "u": 1797999174008
   }
  ],
  "watchlists": [
