@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-20T21:48:48.986Z",
+ "savedAt": "2026-12-23T03:07:27.275Z",
  "models": [
   {
    "id": "m1",
@@ -5137,6 +5137,16 @@
      ]
     }
    ]
+  },
+  {
+   "id": "9j6f2zz",
+   "name": "New model",
+   "benchmark": "SPY",
+   "rebalance": "Q",
+   "holdings": [],
+   "notes": "",
+   "feeFreq": "QA",
+   "u": 1797995242922
   }
  ],
  "watchlists": [
