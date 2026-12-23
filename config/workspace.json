@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:38:37.581Z",
+ "savedAt": "2026-12-23T04:00:36.858Z",
  "models": [
   {
    "id": "m1",
@@ -7006,6 +7006,170 @@
      ]
     }
    ]
+  },
+  {
+   "id": "8rkzk3w",
+   "name": "Fidelity equity sleeve qual proposal 12/2026 80/20",
+   "benchmark": "@EQUITY BENCHMARK 80, AGG 20",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FAGCX",
+     "w": 14.925
+    },
+    {
+     "t": "FELV",
+     "w": 13.4325,
+     "proxy": "VONV"
+    },
+    {
+     "t": "BKDV",
+     "w": 13.4325,
+     "proxy": "VONV"
+    },
+    {
+     "t": "FNDF",
+     "w": 11.94
+    },
+    {
+     "t": "WINN",
+     "w": 7.4625
+    },
+    {
+     "t": "AVEM",
+     "w": 7.4625
+    },
+    {
+     "t": "SCHG",
+     "w": 5.97
+    },
+    {
+     "t": "DYNF",
+     "w": 5.97
+    },
+    {
+     "t": "FESM",
+     "w": 5.97,
+     "proxy": "IWM"
+    },
+    {
+     "t": "IMCG",
+     "w": 4.975
+    },
+    {
+     "t": "VOE",
+     "w": 4.975
+    },
+    {
+     "t": "SMH",
+     "w": 2.985
+    },
+    {
+     "t": "CASH",
+     "w": 0.5
+    }
+   ],
+   "notes": "Composite: 80% Fidelity equity sleeve qual proposal 12/2026 + 19.5% Fidelity fixed income proposal 12/2026 + 0.5% cash.",
+   "initial": 1000000,
+   "fee": 1,
+   "feeFreq": "QA",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "trphhwe",
+     "w": 80
+    },
+    {
+     "ref": "goa0xds",
+     "w": 19.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-12-23T04:00:32.344Z",
+     "note": "Created in the Composite builder: 80% Fidelity equity sleeve qual proposal 12/2026 + 19.5% Fidelity fixed income proposal 12/2026 + 0.5% cash",
+     "changes": [
+      "Added FAGCX 14.925%",
+      "Added FELV 13.4325%",
+      "Added BKDV 13.4325%",
+      "Added FNDF 11.94%",
+      "Added WINN 7.4625%",
+      "Added AVEM 7.4625%",
+      "Added SCHG 5.97%",
+      "Added DYNF 5.97%",
+      "Added FESM 5.97%",
+      "Added IMCG 4.975%",
+      "Added VOE 4.975%",
+      "Added SMH 2.985%",
+      "Added CASH 0.5%",
+      "Benchmark: @Equity benchmark → @EQUITY BENCHMARK 80, AGG 20"
+     ],
+     "holdings": [
+      {
+       "t": "FAGCX",
+       "w": 14.925
+      },
+      {
+       "t": "FELV",
+       "w": 13.4325,
+       "proxy": "VONV"
+      },
+      {
+       "t": "BKDV",
+       "w": 13.4325,
+       "proxy": "VONV"
+      },
+      {
+       "t": "FNDF",
+       "w": 11.94
+      },
+      {
+       "t": "WINN",
+       "w": 7.4625
+      },
+      {
+       "t": "AVEM",
+       "w": 7.4625
+      },
+      {
+       "t": "SCHG",
+       "w": 5.97
+      },
+      {
+       "t": "DYNF",
+       "w": 5.97
+      },
+      {
+       "t": "FESM",
+       "w": 5.97,
+       "proxy": "IWM"
+      },
+      {
+       "t": "IMCG",
+       "w": 4.975
+      },
+      {
+       "t": "VOE",
+       "w": 4.975
+      },
+      {
+       "t": "SMH",
+       "w": 2.985
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    }
+   ],
+   "u": 1797998432345
   }
  ],
  "watchlists": [
