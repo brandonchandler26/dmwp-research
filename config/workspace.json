@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:19:26.910Z",
+ "savedAt": "2026-12-23T03:20:13.681Z",
  "models": [
   {
    "id": "m1",
@@ -5958,13 +5958,99 @@
   },
   {
    "id": "evnqo5v",
-   "name": "New model",
-   "benchmark": "SPY",
-   "rebalance": "Q",
-   "holdings": [],
+   "name": "Reconciled fixed income ishares/fidelity/dmwp 12/2026",
+   "benchmark": "AGG",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "ESIIX",
+     "w": 20
+    },
+    {
+     "t": "BIV",
+     "w": 17.5
+    },
+    {
+     "t": "FGBPX",
+     "w": 17.5
+    },
+    {
+     "t": "PSDYX",
+     "w": 15
+    },
+    {
+     "t": "JAAA",
+     "w": 10
+    },
+    {
+     "t": "GGOV",
+     "w": 10,
+     "proxy": "BNDX"
+    },
+    {
+     "t": "IALT",
+     "w": 10,
+     "proxy": "BIMBX"
+    }
+   ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1797995962399
+   "u": 1797996009063,
+   "initial": 1000000,
+   "fee": 1,
+   "feeAccrue": false,
+   "log": [
+    {
+     "at": "2026-12-23T03:20:09.062Z",
+     "note": "",
+     "changes": [
+      "Added ESIIX 20%",
+      "Added BIV 17.5%",
+      "Added FGBPX 17.5%",
+      "Added PSDYX 15%",
+      "Added JAAA 10%",
+      "Added GGOV 10%",
+      "Added IALT 10%",
+      "Benchmark: SPY → AGG",
+      "Rebalancing: Q → A",
+      "Advisory fee: — → 1",
+      "Accrue unbilled fee: — → false",
+      "Name: New model → Reconciled fixed income ishares/fidelity/dmwp 12/2026"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 20
+      },
+      {
+       "t": "BIV",
+       "w": 17.5
+      },
+      {
+       "t": "FGBPX",
+       "w": 17.5
+      },
+      {
+       "t": "PSDYX",
+       "w": 15
+      },
+      {
+       "t": "JAAA",
+       "w": 10
+      },
+      {
+       "t": "GGOV",
+       "w": 10,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "IALT",
+       "w": 10,
+       "proxy": "BIMBX"
+      }
+     ]
+    }
+   ]
   }
  ],
  "watchlists": [
