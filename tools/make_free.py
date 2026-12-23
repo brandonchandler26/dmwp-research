@@ -51,8 +51,6 @@ REBRAND_AT = [
     ("src/views.js", " : 'the dmwp-research repo, with <i>Contents: read &amp; write</i>'}", " : ''}"),
     ("src/extras.js", "dmwp-alerts-8k2q", "my-alerts-8k2q"),
     ("src/views.js", "'dmwp-research-workspace.json'", "'research-terminal-workspace.json'"),
-    ("src/composite.js", "  if (/^DMWP\\b/.test(S.tpl || '')) S.tpl = S.tpl.replace(/^DMWP\\b/, 'NQ');   // saved pattern from before the rename\n", ""),
-    ("src/composite.js", "tpl: 'NQ {E}/{F}'", "tpl: '{E}/{F}'"),
 ]
 REBRAND = [('brand: "BC" in the serif, RESEARCH in gold small caps', "brand"), ("BC-Research", "Research-Terminal"), ("bc-research-ask-history", "research-terminal-ask-history"), ("bc-research", "research-terminal"),
            ("BC Research", APP), ("bc-data-robot", "data-robot"), ("NQ 100/0", "a 100/0 model"), ("Brandon Chandler", ""), ("Brandon", "the owner")]

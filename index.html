@@ -450,10 +450,16 @@ body.rprint .report .tkbar{display:none!important}
 
 .report .rbanner{background:#FFF6DB;color:#5B4A00;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:5px 22px;border-bottom:1px solid #EAD9A0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
+/* ‹ Back, first thing in the header on every screen size; dimmed on the first page of a visit */
+header.top .iconbtn.backbtn,body.hdrL header.top .iconbtn.backbtn{order:-5;margin:0 -4px 0 -8px;flex:none}
+.backbtn:disabled{opacity:.3;cursor:default}
+.backbtn:disabled:hover{background:none}
+
 </style>
 </head>
 <body>
 <header class="top">
+  <button class="iconbtn backbtn" id="backBtn" type="button" disabled aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <a class="brand" href="#/markets" style="text-decoration:none;color:#fff"><b class="bmk">BC</b><span class="bsub2">Research</span></a>
   <span class="modebadge" id="modeBadge">…</span>
   <button class="iconbtn sbtn" id="sBtn" type="button" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -2815,7 +2821,7 @@ async function vOpen(t) {
   t = (t || '').trim().toUpperCase(); if (!t) return nav('#/markets');
   let r = openRoute(t);
   if (!r) { main().innerHTML = `<p class="muted small">Opening ${esc(t)}…</p>`; const h = location.hash; await metaFill([t]).catch(() => 0); if (location.hash !== h) return; r = openRoute(t) || stockRoute(t); }
-  location.replace(location.pathname + location.search + r);
+  NAVBACK.replace(location.pathname + location.search + r);
 }
 const tkLink = t => `<a class="tk" href="${openHref(t)}">${esc(t)}</a>`;
 const pending = t => !OD.have(t);
@@ -6808,7 +6814,7 @@ async function vAssetEdit(code) {
     const old = '#' + a.code.toUpperCase(), ms = used();
     if (ms.length && !(await sure(`Rename #${a.code} to #${nc}? ${ms.length} model(s) will be updated.`))) { e.target.value = a.code; return; }
     ms.forEach(m => m.holdings.forEach(h => { if (String(h.t).toUpperCase() === old) h.t = '#' + nc; }));
-    a.code = nc; save(); location.replace(location.pathname + location.search + '#/assets/' + encodeURIComponent(nc));
+    a.code = nc; save(); NAVBACK.replace(location.pathname + location.search + '#/assets/' + encodeURIComponent(nc));
   };
   $('#caRow').onclick = () => { const last = a.pts[a.pts.length - 1]; a.pts.push([new Date().toISOString().slice(0, 10), last ? last[1] : 100000, '']); save(); redraw(); };
   const addRows = (text, replace) => { const { rows, bad } = assetParseRows(text); if (!rows.length) return toast('No dated values found' + (bad.length ? ' — check: ' + bad.slice(0, 2).join(' | ') : '')); if (replace) a.pts = []; const m = new Map(a.pts.map(p => [p[0], p])); rows.forEach(r => m.set(r[0], r)); a.pts = [...m.values()]; save(); redraw(); toast(`${rows.length} value${rows.length > 1 ? 's' : ''} added${bad.length ? ` · ${bad.length} line(s) skipped` : ''}`); };
@@ -8715,59 +8721,116 @@ function compositeEditor(box, m) {
   return { composite: true, get: () => compositeFlatten(parts.filter(p => p.ref && +p.w > 0)), parts: () => parts.filter(p => p.ref && +p.w > 0).map(p => ({ ref: p.ref, w: +p.w })), auto: () => auto };
 }
 
-/* builder page: #/models/composite */
+/* builder page: #/models/composite
+   Create always makes NEW models. It never writes over one that is already saved: until Dec 22, 2026 it matched on the name, so a second
+   set with the same name pattern silently replaced the first. Changing a saved set is a separate, explicit step ("Edit this set"), matched by id.
+   The form is a draft in memory only: it survives a data refresh, and is blank after Create, after Clear and when the page is opened again. */
+const CB = { draft: null, edit: null, made: [] };
+const CB_BLANK = () => ({ eq: '', fi: '', mixes: [], custom: '', cash: 0.5, cashTk: 'CASH', tpl: '{eq} {E}/{F}', reb: '', fee: '', auto: true });
+const cbReset = () => { CB.draft = null; CB.edit = null; };
+if (typeof addEventListener === 'function') addEventListener('hashchange', () => { if (!/^#\/models\/composite\b/.test(location.hash)) { cbReset(); CB.made = []; } });
+/* a name no other model uses: "Growth 80/20", then "Growth 80/20 (2)", "(3)"… */
+function freeModelName(nm, taken) {
+  const used = new Set([...(taken || [])].map(x => String(x).trim().toLowerCase()));
+  if (!used.has(nm.trim().toLowerCase())) return nm;
+  let k = 2; while (used.has(`${nm} (${k})`.toLowerCase())) k++;
+  return `${nm} (${k})`;
+}
+/* sleeves of one mix. Cash comes out of fixed income, or out of equity in a 100/0 */
+function mixParts(e, eqId, fiId, cash, cashTk) {
+  const c = Math.max(0, +cash || 0), ew = e < 100 ? e : +(100 - c).toFixed(4), fw = e < 100 ? +(100 - e - c).toFixed(4) : 0;
+  return { ew, fw, c, bad: ew < 0 || fw < 0, comp: [...(ew > 0 ? [{ ref: eqId, w: ew }] : []), ...(fw > 0 ? [{ ref: fiId, w: fw }] : []), ...(c > 0 ? [{ ref: cashTk || 'CASH', w: c }] : [])] };
+}
+/* what the builder will do, one row per mix. edit = { "80": modelId } when changing a saved set; anything not in it is new */
+function compositePlan(o, models, edit) {
+  const eq = models.find(m => m.id === o.eq) || null, fi = models.find(m => m.id === o.fi) || null, taken = models.map(m => m.name);
+  return o.mixes.map(e => {
+    const x = mixParts(e, eq && eq.id, fi && fi.id, o.cash, o.cashTk), ex = edit && edit[e] ? models.find(m => m.id === edit[e]) || null : null;
+    const want = (o.tpl || '').replace(/\{E\}/g, e).replace(/\{F\}/g, 100 - e).replace(/\{eq\}/g, eq ? eq.name : '').replace(/\{fi\}/g, fi ? fi.name : '').replace(/\s+/g, ' ').trim() || `${e}/${100 - e}`;
+    const nm = ex ? ex.name : freeModelName(want, taken); if (!ex && !x.bad) taken.push(nm);
+    return { e, nm, renamed: !ex && nm !== want, ex, ...x, missing: (x.ew > 0 && !eq) || (x.fw > 0 && !fi) };
+  });
+}
+/* write the plan into the workspace; the caller saves */
+function applyCompositePlan(P, o) {
+  const eq = compPart(o.eq), fi = compPart(o.fi), base = eq || fi, out = { made: [], upd: [] };
+  for (const p of P) {
+    if (p.bad || p.missing) continue;
+    const says = [p.ew > 0 ? `${p.ew}% ${eq.name}` : '', p.fw > 0 ? `${p.fw}% ${fi.name}` : '', p.c > 0 ? `${p.c}% ${o.cashTk === 'CASH' ? 'cash' : o.cashTk}` : ''].filter(Boolean).join(' + ');
+    let m = p.ex; const isNew = !m;
+    if (isNew) { m = { id: uid(), name: p.nm, benchmark: base.benchmark || 'SPY', rebalance: base.rebalance || 'Q', holdings: [], notes: `Composite: ${says}.`, initial: base.initial || 10000, fee: base.fee || 0, feeFreq: base.feeFreq || FEE_DEFAULT, feeAccrue: !!base.feeAccrue }; WS.models.push(m); }
+    m.comp = p.comp; m.compBench = !!o.auto;
+    if (!isNew && /^Composite: [^\n]*\.$/.test(m.notes || '')) m.notes = `Composite: ${says}.`;   // the builder's own line; typed notes are left alone
+    if (o.reb) m.rebalance = o.reb;
+    if (o.fee !== '' && isFinite(+o.fee)) m.fee = +o.fee;
+    const n = (m.log || []).length; syncComposites();
+    if ((m.log || []).length > n) m.log[0].note = `${isNew ? 'Created' : 'Changed'} in the Composite builder: ${says}`;
+    out[isNew ? 'made' : 'upd'].push(m);
+  }
+  return out;
+}
+/* the builder's fields for a saved set, or null when its sleeves aren't equity + fixed income + one cash line */
+function compositeSetForm(ms) {
+  const F = CB_BLANK(), ids = {}; let cash = null;
+  const two = ms.find(m => m.comp.filter(p => compPart(p.ref)).length === 2), mp = (two || ms[0]).comp.filter(p => compPart(p.ref));
+  F.eq = (mp[0] || {}).ref || ''; F.fi = (mp[1] || {}).ref || '';
+  for (const m of ms) {
+    const mod = m.comp.filter(p => compPart(p.ref)), tk = m.comp.filter(p => !compPart(p.ref)), at = r => +(mod.find(p => p.ref === r) || { w: 0 }).w;
+    if (!mod.length || mod.length > 2 || tk.length > 1 || mod.some(p => p.ref !== F.eq && p.ref !== F.fi)) return null;
+    const c = tk.length ? +tk[0].w : 0, e = at(F.fi) > 0 ? at(F.eq) : 100;
+    if ((cash !== null && Math.abs(cash - c) > 1e-6) || ids[e]) return null;
+    cash = c; if (tk.length) F.cashTk = tk[0].ref; ids[e] = m.id; F.mixes.push(e);
+  }
+  F.cash = cash || 0; F.auto = ms.every(m => m.compBench !== false);
+  const std = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0]; F.custom = F.mixes.filter(e => !std.includes(e)).map(e => `${e}/${+(100 - e).toFixed(4)}`).join(', ');
+  return { form: F, ids };
+}
 function vCompositeBuilder() {
-  const plain = modelsSorted().filter(m => !isComp(m));
-  const guess = re => (plain.find(m => re.test(m.name)) || {}).id;
-  const S = Object.assign({ eq: guess(/equit|stock|growth|100/i) || (plain[0] || {}).id, fi: guess(/fixed|bond|income/i) || (plain[1] || {}).id, mixes: [100, 80, 70, 60, 50], custom: '', cash: 0.5, cashTk: 'CASH', tpl: 'NQ {E}/{F}', reb: '', fee: '', feeFreq: '', auto: true }, LS.get('dmwp:compb', {}));
-  if (/^DMWP\b/.test(S.tpl || '')) S.tpl = S.tpl.replace(/^DMWP\b/, 'NQ');   // saved pattern from before the rename
+  if (CB.edit && !Object.values(CB.edit.ids).every(id => WS.models.some(m => m.id === id))) cbReset();   // a model of the set was deleted meanwhile
+  const plain = modelsSorted().filter(m => !isComp(m)), S = Object.assign(CB_BLANK(), CB.draft || {}), ED = CB.edit;
   const sets = {}; modelsSorted().filter(isComp).forEach(m => { const k = m.comp.map(p => p.ref).sort().join('+'); (sets[k] = sets[k] || []).push(m); });
+  const fams = Object.values(sets); fams.forEach(ms => ms.sort((a, b) => (b.comp[0].w || 0) - (a.comp[0].w || 0)));
+  const made = CB.made.map(id => WS.models.find(m => m.id === id)).filter(Boolean);
+  const opts = (sel, ph) => `<option value="">${ph}</option>` + plain.map(m => `<option value="${esc(m.id)}" ${m.id === sel ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
   main().innerHTML = `<a class="small muted" href="#/models">← Models</a><h1>Composite model builder</h1>
-  <p class="small muted" style="max-width:760px">Pick your equity model and your fixed-income model, tick the mixes you run, and the builder creates (or updates) one model per mix — e.g. <b>60/40</b> = 60% of every equity holding + 40% of every bond holding. From then on you only maintain the two base models: every composite re-weights itself the moment you save a change, keeps the dated allocation history for back-tests, and logs the update in its change log.</p>
-  <div class="card"><div class="grid g2"><div><label class="small muted">Equity model</label><select class="in" id="cbEq" style="width:100%">${plain.map(m => `<option value="${m.id}" ${m.id === S.eq ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
-    <div><label class="small muted">Fixed-income model</label><select class="in" id="cbFi" style="width:100%">${plain.map(m => `<option value="${m.id}" ${m.id === S.fi ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div></div>
+  <p class="small muted" style="max-width:760px">Pick an equity model and a fixed-income model, tick the mixes you run, and press Create. Each mix is saved as its own model — e.g. <b>60/40</b> = 60% of every equity holding + 40% of every bond holding — and the form clears for the next set. Create never changes a composite you already have. From then on every composite re-weights itself the moment you save a change to its base models, and logs the update in its change log.</p>
+  ${made.length ? `<div class="notice" id="cbMade" style="margin-bottom:10px"><b>Saved this visit:</b> ${made.map(m => `<a href="#/models/${esc(m.id)}">${esc(m.name)}</a>`).join(' · ')}</div>` : ''}
+  ${ED ? `<div class="notice warn" id="cbEditing" style="margin-bottom:10px"><b>Editing a saved set:</b> ${Object.values(ED.ids).map(id => esc(compPart(id).name)).join(' · ')}. Saving changes these models. A mix you add becomes a new model; a mix you untick is left as it is.</div>` : ''}
+  <div class="card"><div class="grid g2"><div><label class="small muted" for="cbEq">Equity model</label><select class="in" id="cbEq" style="width:100%">${opts(S.eq, 'Choose an equity model…')}</select></div>
+    <div><label class="small muted" for="cbFi">Fixed-income model</label><select class="in" id="cbFi" style="width:100%">${opts(S.fi, 'Choose a fixed-income model…')}</select></div></div>
     <div style="margin-top:12px"><label class="small muted">Mixes (equity / fixed income)</label><div class="row" id="cbMix" style="margin-top:4px">${[100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0].map(e => `<span class="chip ${S.mixes.includes(e) ? 'on' : ''}" data-e="${e}">${e}/${100 - e}</span>`).join('')}
       <input class="in" id="cbCustom" placeholder="Other, e.g. 65/35, 85/15" value="${esc(S.custom)}" style="width:180px"></div></div>
     <div class="row" style="margin-top:12px;align-items:flex-end"><label class="small muted">Cash %<br><input class="in num" id="cbCash" type="number" step="0.1" min="0" max="20" value="${esc(S.cash)}" style="width:80px"></label>
       <label class="small muted">Cash held as<br><input class="in" id="cbCashTk" value="${esc(S.cashTk)}" style="width:90px;text-transform:uppercase" title="CASH (earns nothing in back-tests) or a money-market / T-bill ticker such as SWVXX, BIL, SGOV"></label>
       <span class="tiny muted" style="max-width:440px">Cash comes out of the fixed-income side — with 0.5% cash, 80/20 = 80% equity model + 19.5% fixed-income model + 0.5% cash. In a 100/0 it comes out of equity (99.5 / 0.5).</span></div>
-    <div class="grid g2" style="margin-top:12px"><div><label class="small muted">Name pattern <span class="tiny">({E} = equity %, {F} = fixed %, {eq} / {fi} = base model names)</span></label><input class="in" id="cbTpl" value="${esc(S.tpl)}" style="width:100%"></div>
-      <div class="row" style="align-items:flex-end"><label class="small muted">Rebalance<br><select class="in" id="cbReb"><option value="">Same as equity model</option>${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never']].map(([k, l]) => `<option value="${k}" ${S.reb === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="grid g2" style="margin-top:12px"><div><label class="small muted" for="cbTpl">${ED ? 'Name for added mixes' : 'Name'} <span class="tiny">({E} = equity %, {F} = fixed %, {eq} / {fi} = base model names)</span></label><input class="in" id="cbTpl" value="${esc(S.tpl)}" placeholder="e.g. Growth {E}/{F}" style="width:100%"></div>
+      <div class="row" style="align-items:flex-end"><label class="small muted">Rebalance<br><select class="in" id="cbReb"><option value="">${ED ? 'Leave as it is' : 'Same as equity model'}</option>${[['M', 'Monthly'], ['Q', 'Quarterly'], ['A', 'Annually'], ['N', 'Never']].map(([k, l]) => `<option value="${k}" ${S.reb === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="small muted">Advisory fee %<br><input class="in num" id="cbFee" type="number" step="0.05" min="0" placeholder="same" value="${esc(S.fee)}" style="width:90px"></label>
         <label class="small"><input type="checkbox" id="cbAuto" ${S.auto ? 'checked' : ''}> Blend the benchmarks too</label></div></div>
     <div id="cbPrev" style="margin-top:12px"></div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" id="cbGo">Create / update models</button><span class="tiny muted" id="cbMsg"></span></div></div>
-  ${Object.values(sets).length ? `<div class="card"><h2>Your composite families</h2>${Object.values(sets).map(ms => { ms.sort((a, b) => (b.comp[0].w || 0) - (a.comp[0].w || 0)); const ps = [...new Set(ms.flatMap(m => m.comp.map(partName)))]; return `<h3>${esc(ps.join(' + '))}</h3>${lookThrough(ms)}`; }).join('')}</div>` : ''}`;
-  const mixes = () => { const c = String($('#cbCustom').value).split(/[,;\s]+/).filter(x => /^\d/.test(x)).map(x => +String(x).split('/')[0]).filter(x => isFinite(x) && x >= 0 && x <= 100); return [...new Set([...$$('#cbMix .chip.on').map(c => +c.dataset.e), ...c])].sort((a, b) => b - a); };
-  const name = (e, eq, fi) => $('#cbTpl').value.replace(/\{E\}/g, e).replace(/\{F\}/g, 100 - e).replace(/\{eq\}/g, eq ? eq.name : '').replace(/\{fi\}/g, fi ? fi.name : '').trim() || `${e}/${100 - e}`;
-  const plan = () => {
-    const eq = compPart($('#cbEq').value), fi = compPart($('#cbFi').value);
-    return mixes().map(e => { const nm = name(e, eq, fi), ex = WS.models.find(x => x.name.toLowerCase() === nm.toLowerCase());
-      const c = Math.max(0, +$('#cbCash').value || 0), ctk = ($('#cbCashTk').value.trim() || 'CASH').toUpperCase();
-      const ew = e < 100 ? e : 100 - c, fw = e < 100 ? +(100 - e - c).toFixed(4) : 0;
-      return { e, nm, ex, ew, fw, c, comp: [...(ew > 0 ? [{ ref: eq && eq.id, w: ew }] : []), ...(fw > 0 ? [{ ref: fi && fi.id, w: fw }] : []), ...(c > 0 ? [{ ref: ctk, w: c }] : [])], bad: e < 100 && fw < 0, clash: ex && !isComp(ex) && ex !== eq && ex !== fi, self: ex && (ex === eq || ex === fi) }; });
-  };
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="cbGo">${ED ? 'Save changes' : 'Create'}</button><button class="btn" id="cbClear">${ED ? 'Cancel' : 'Clear'}</button></div></div>
+  ${fams.length ? `<div class="card"><h2>Your composite families</h2>${fams.map((ms, i) => { const ps = [...new Set(ms.flatMap(m => m.comp.map(partName)))]; return `<div class="row between" style="margin-top:10px"><h3 style="margin:0">${esc(ps.join(' + '))}</h3>${compositeSetForm(ms) ? `<button class="btn sm" data-set="${i}">Edit this set</button>` : ''}</div>${lookThrough(ms)}`; }).join('')}</div>` : ''}`;
+  const custom = () => String($('#cbCustom').value).split(/[,;\s]+/).filter(x => /^\d/.test(x)).map(x => +String(x).split('/')[0]).filter(x => isFinite(x) && x >= 0 && x <= 100);
+  const form = () => ({ eq: $('#cbEq').value, fi: $('#cbFi').value, mixes: [...new Set([...$$('#cbMix .chip.on').map(c => +c.dataset.e), ...custom()])].sort((a, b) => b - a), custom: $('#cbCustom').value, cash: +$('#cbCash').value || 0, cashTk: ($('#cbCashTk').value.trim() || 'CASH').toUpperCase(), tpl: $('#cbTpl').value, reb: $('#cbReb').value, fee: $('#cbFee').value, auto: $('#cbAuto').checked });
+  const need = o => !o.mixes.length ? 'Pick at least one mix.' : o.eq && o.eq === o.fi ? 'Pick two different models.' : o.mixes.some(e => e > 0) && !o.eq ? 'Choose an equity model.' : o.mixes.some(e => e < 100) && !o.fi ? 'Choose a fixed-income model.' : '';
   const prev = () => {
-    LS.set('dmwp:compb', { eq: $('#cbEq').value, fi: $('#cbFi').value, mixes: $$('#cbMix .chip.on').map(c => +c.dataset.e), custom: $('#cbCustom').value, cash: +$('#cbCash').value || 0, cashTk: $('#cbCashTk').value.trim().toUpperCase() || 'CASH', tpl: $('#cbTpl').value, reb: $('#cbReb').value, fee: $('#cbFee').value, auto: $('#cbAuto').checked });
-    const P = plan(); if (!P.length) { $('#cbPrev').innerHTML = '<p class="muted small">Pick at least one mix.</p>'; return; }
-    if ($('#cbEq').value === $('#cbFi').value) { $('#cbPrev').innerHTML = '<div class="notice warn">Pick two different models.</div>'; return; }
-    $('#cbPrev').innerHTML = `${tbl(['*Model', 'Equity model', 'Fixed-income model', 'Cash', '*Action'], P.map(p => tr([esc(p.nm), fmt.w(p.ew), fmt.w(p.fw), fmt.w(p.c), L(p.bad ? '<span class="down">cash is more than the fixed-income share — skipped</span>' : p.clash || p.self ? '<span class="down">name taken by a regular model — skipped</span>' : p.ex ? 'update' : 'create')])))}
-      <h3>Preview — look-through weights</h3>${lookThrough(P.map(p => ({ name: p.nm, id: '', holdings: compositeFlatten(p.comp) })))}`;
+    const o = CB.draft = form(), miss = need(o);
+    if (miss) { $('#cbPrev').innerHTML = `<p class="muted small">${miss}</p>`; return; }
+    const P = compositePlan(o, WS.models, ED && ED.ids);
+    $('#cbPrev').innerHTML = `${tbl(['*Model', 'Equity model', 'Fixed-income model', 'Cash', '*Action'], P.map(p => tr([esc(p.nm), fmt.w(p.ew), fmt.w(p.fw), fmt.w(p.c), L(p.bad ? '<span class="down">cash is more than the fixed-income share — skipped</span>' : p.ex ? 'change' : p.renamed ? 'create — that name is taken, so a number is added' : 'create')])))}
+      <h3>Preview — look-through weights</h3>${lookThrough(P.filter(p => !p.bad).map(p => ({ name: p.nm, id: '', holdings: compositeFlatten(p.comp) })))}`;
   };
   $$('#cbMix .chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); prev(); });
   ['cbEq', 'cbFi', 'cbReb', 'cbAuto'].forEach(id => $('#' + id).onchange = prev);
-  ['cbCustom', 'cbTpl', 'cbFee', 'cbCash', 'cbCashTk'].forEach(id => $('#' + id).oninput = debounce(prev, 250));
+  ['cbCustom', 'cbTpl', 'cbFee', 'cbCash', 'cbCashTk'].forEach(id => $('#' + id).oninput = debounce(() => { if ($('#cbPrev')) prev(); }, 250));
+  $$('[data-set]').forEach(b => b.onclick = () => { const x = compositeSetForm(fams[+b.dataset.set]); if (!x) return; CB.edit = { ids: x.ids }; CB.draft = x.form; vCompositeBuilder(); scrollTo(0, 0); });
+  $('#cbClear').onclick = () => { cbReset(); vCompositeBuilder(); };
   $('#cbGo').onclick = () => {
-    const eq = compPart($('#cbEq').value), fi = compPart($('#cbFi').value); if (!eq || !fi || eq === fi) return toast('Pick two different base models');
-    const P = plan().filter(p => !p.clash && !p.self && !p.bad); let made = 0, upd = 0;
-    for (const p of P) {
-      let m = p.ex;
-      if (!m) { m = { id: uid(), name: p.nm, benchmark: eq.benchmark || 'SPY', rebalance: eq.rebalance || 'Q', holdings: [], notes: `Composite: ${p.ew}% ${eq.name}${p.fw ? ` + ${p.fw}% ${fi.name}` : ''}${p.c ? ` + ${p.c}% cash` : ''}.`, initial: eq.initial || 10000, fee: eq.fee || 0, feeFreq: eq.feeFreq || FEE_DEFAULT, feeAccrue: !!eq.feeAccrue }; WS.models.push(m); made++; } else upd++;
-      m.comp = p.comp; m.compBench = $('#cbAuto').checked ? true : false;
-      if ($('#cbReb').value) m.rebalance = $('#cbReb').value;
-      if ($('#cbFee').value !== '') m.fee = +$('#cbFee').value;
-    }
-    saveWS(); toast(`${made} created, ${upd} updated`); vCompositeBuilder();
+    const o = form(), miss = need(o); if (miss) return toast(miss);
+    const P = compositePlan(o, WS.models, ED && ED.ids), r = applyCompositePlan(P, o), skipped = P.length - r.made.length - r.upd.length;
+    if (!r.made.length && !r.upd.length) return toast('Nothing saved: cash is more than the fixed-income share');
+    saveWS(); CB.made = [...new Set([...CB.made, ...r.made.map(m => m.id), ...r.upd.map(m => m.id)])]; cbReset(); vCompositeBuilder(); scrollTo(0, 0);
+    toast([r.made.length ? `${r.made.length} created` : '', r.upd.length ? `${r.upd.length} changed` : '', skipped ? `${skipped} skipped` : ''].filter(Boolean).join(', '), 3500);
   };
   prev();
 }
@@ -9741,7 +9804,7 @@ async function vMechanics(tab) {
   main().innerHTML = `<h1>Market mechanics</h1>
     <p class="small muted" style="margin-top:-6px">Flows and positioning that move markets with no change in the investment case: volatility, dealer and fund hedging, trend followers, leveraged ETFs, options sentiment, breadth and calendar flows. Use it to pace cash in, not to change a thesis.</p>
     <div class="row" style="margin:6px 0 10px;flex-wrap:wrap">${segHTML('mxTab', MX_TABS, tab)}</div><div id="mxBody"><p class="muted small">Loading…</p></div>`;
-  wireSeg('mxTab', k => { LS.set('dmwp:mxtab', k); history.replaceState(null, '', '#/mechanics/' + k); mxDraw(k); });
+  wireSeg('mxTab', k => { LS.set('dmwp:mxtab', k); history.replaceState(history.state, '', '#/mechanics/' + k); mxDraw(k); });
   MX = await dataFile('data/market/mechanics.json');
   if (!$('#mxBody')) return;
   if (!MX) { $('#mxBody').innerHTML = '<div class="notice">Market mechanics data appears after the robot\'s first run (it runs every weekday evening after the close). Run "Market mechanics" from GitHub → Actions to get it now.</div>'; return; }
@@ -10097,7 +10160,7 @@ async function vCommittee(who) {
     <div class="row" style="margin:6px 0 10px;flex-wrap:wrap">${segHTML('aicTab', tabs, who)}</div>
     ${agree.length ? `<div class="card" style="margin-bottom:12px"><h2>Where they agree</h2><div class="row" style="flex-wrap:wrap;gap:8px">${agree.map(([s, v]) => `<span class="chip" style="cursor:default">${aicDots(v)} <b>${esc((AIC_SIGNALS[s] || {}).t || s)}</b></span>`).join('')}</div></div>` : ''}
     <div id="aicBody"></div>`;
-  wireSeg('aicTab', k => { history.replaceState(null, '', '#/committee' + (k === 'all' ? '' : '/' + k)); aicDraw(k, votes); });
+  wireSeg('aicTab', k => { history.replaceState(history.state, '', '#/committee' + (k === 'all' ? '' : '/' + k)); aicDraw(k, votes); });
   aicDraw(who, votes);
 }
 
@@ -10353,7 +10416,7 @@ async function vEvents(tab) {
     if (k === 'tickers') B.innerHTML = `<div class="grid g2"><div class="card"><h2>Ticker changes</h2>${tbl(['Date', '*Old', '*New', '*Company'], (E.symbolChanges || []).slice(0, 80).map(r => tr([esc(r.d || ''), L(esc(r.old) + star(r)), L(tk(r.new)), L(esc(r.name || ''))])), 'None.')}</div>
       <div class="card"><h2>Delistings</h2>${tbl(['Date', '*Ticker', '*Company', '*Exchange'], (E.delisted || []).slice(0, 80).map(r => tr([esc(r.d || ''), L(esc(r.t) + star(r)), L(esc(r.name || '')), L(esc(r.ex || ''))])), 'None.')}</div></div>`;
   };
-  wireSeg('evTab', k => { history.replaceState(null, '', '#/events/' + k); draw(k); });
+  wireSeg('evTab', k => { history.replaceState(history.state, '', '#/events/' + k); draw(k); });
   draw(tab);
 }
 
@@ -12037,7 +12100,7 @@ async function vAskReport(arg) {
       <p class="tiny muted" style="margin:8px 0 0">On iPhone: Print → pinch out on the preview (or Share) → Save to Files. Tables split between pages with their headers repeated.</p></div></div>
     <div class="report" id="arDoc"></div>`;
   build();
-  $('#arBack').onclick = e => { e.preventDefault(); history.length > 1 ? history.back() : (location.hash = '#/markets'); };
+  $('#arBack').onclick = e => { e.preventDefault(); NAVBACK.cur > 0 ? NAVBACK.back() : nav('#/markets'); };
   $('#arTitle').oninput = debounce(() => { title = $('#arTitle').value.trim() || title; build(); }, 300);
   $('#arPrep').oninput = debounce(() => { prepared = $('#arPrep').value.trim(); rcfg.prepared = prepared; LS.set('dmwp:report', rcfg); build(); }, 300);
   $$('.arC').forEach(b => b.onclick = () => { cfg[b.dataset.k] = !cfg[b.dataset.k]; b.classList.toggle('on', cfg[b.dataset.k]); LS.set('dmwp:askrep', cfg); build(); });
@@ -13017,6 +13080,104 @@ if (typeof document !== 'undefined' && document.documentElement && typeof Mutati
   if (document.body) scan(document.body);
 }
 
+/* Keeps the bottom bar and the header on the edges of what you can actually see.
+   iOS places position:fixed / sticky against the "layout viewport". After the keyboard closes, on a fold/rotate, or while zoomed,
+   that can stay out of step with the visible screen, so the bar floats mid-page over the data and the header is gone.
+   Hidden zero-height markers show where iOS really puts "top" and "bottom"; the bars are moved by the difference.
+   When the two agree (the normal case) nothing is touched. */
+const NAVPIN = {
+  /* pure: vv = visual viewport, top/bottom = where the markers landed, layH = layout height, typing = a text box has focus */
+  calc({ vv, top, bottom, layH, typing }) {
+    const s = vv.scale || 1, zoomed = Math.abs(s - 1) > 0.01;
+    if (!zoomed && typing && vv.height < layH - 120) return { kb: true, nav: null, hdr: null };   // keyboard is up: leave the bars alone
+    const dy = vv.offsetTop + vv.height - bottom, dt = vv.offsetTop - top, r = n => Math.round(n * 100) / 100;
+    if (zoomed) return { nav: { x: r(vv.offsetLeft), y: r(dy), k: 1 / s, w: vv.width * s }, hdr: null };
+    return { nav: Math.abs(dy) > 1 ? { x: 0, y: r(dy), k: 1, w: 0 } : null, hdr: Math.abs(dt) > 1 ? r(dt) : null };
+  },
+  typing() { const a = document.activeElement; return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range|color)$/.test(a.type))); },
+  init() {
+    const vv = window.visualViewport, nav = document.querySelector('nav.bottom'), hdr = document.querySelector('header.top');
+    if (!vv || !nav || !hdr) return;
+    const mk = edge => { const i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); i.className = 'noprint'; i.style.cssText = `position:fixed;left:0;${edge}:0;width:1px;height:0;visibility:hidden;pointer-events:none`; document.body.appendChild(i); return i; };
+    const mT = mk('top'), mB = mk('bottom');
+    let raf = 0, timers = [], on = false;
+    const pin = () => { raf = 0;
+      const root = document.documentElement;
+      const c = NAVPIN.calc({ vv, top: mT.getBoundingClientRect().top, bottom: mB.getBoundingClientRect().bottom, layH: root.clientHeight, typing: NAVPIN.typing() });
+      if (!c.nav && c.hdr == null && !on) return;
+      on = !!c.nav || c.hdr != null;
+      const n = c.nav;
+      nav.style.transformOrigin = n ? '0 100%' : ''; nav.style.transform = n ? `translate(${n.x}px, ${n.y}px) scale(${n.k})` : '';
+      nav.style.width = n && n.w ? n.w + 'px' : ''; nav.style.right = n && n.w ? 'auto' : '';
+      hdr.style.transform = c.hdr != null ? `translateY(${c.hdr}px)` : '';
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(pin); };
+    // iOS finishes keyboard, fold and rotate animations without a final event, so look again until it has settled
+    const settle = () => { timers.forEach(clearTimeout); timers = [60, 200, 400, 800, 1500].map(ms => setTimeout(pin, ms)); req(); };
+    vv.addEventListener('resize', settle); vv.addEventListener('scroll', req);
+    window.addEventListener('scroll', req, { passive: true }); document.addEventListener('touchend', settle, { passive: true });
+    ['resize', 'orientationchange', 'pageshow', 'hashchange'].forEach(ev => window.addEventListener(ev, settle));
+    ['focusin', 'focusout', 'visibilitychange'].forEach(ev => document.addEventListener(ev, settle));
+    settle();
+  },
+};
+if (typeof document !== 'undefined' && document.querySelector) NAVPIN.init();
+
+/* ‹ Back (header): the previous page, at the spot you had scrolled to. Uses the browser's own history, so swipe-back, Alt+← and
+   this button agree. Each history entry carries its position (state.bn); 0 = the first page of this visit, nothing to go back to.
+   Code that swaps the address without a new step must keep the entry's state: history.replaceState(history.state, …), or call
+   NAVBACK.replace(url) in place of location.replace(url). */
+const NAVBACK = {
+  cur: 0, moving: false, pages: {}, y: {}, swap: false, tok: 0,
+  name(h) {
+    const [v, a, b] = String(h || '').replace(/^#\/?/, '').split('/'), dec = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+    if (/^(chart|company|funds)$/.test(v) && a && a !== 'compare') return dec(a) + (v === 'chart' ? ' chart' : '');
+    if (v === 'models' && a) { const m = (typeof WS !== 'undefined' && WS.models || []).find(m => m.id === dec(b || a) || m.id === dec(a)); if (m) return m.name; }
+    const l = document.querySelector(`nav.side a[data-v="${/^[a-z]+$/.test(v) ? v : 'markets'}"]`);
+    return l ? [...l.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : 'the previous page';
+  },
+  put(n) { try { history.replaceState({ ...(history.state || {}), bn: n }, '', location.href); } catch (e) { } },
+  /* on every address change, before the page is drawn; returns the scroll position to restore, or null for a new page */
+  step() {
+    const N = NAVBACK, s = history.state, known = s && Number.isInteger(s.bn); let y = null;
+    if (N.swap) { N.swap = false; N.put(N.cur); }
+    else if (known) { N.cur = s.bn; y = N.y[N.cur] ?? null; }
+    else { N.cur++; N.put(N.cur); }
+    N.pages[N.cur] = location.hash; N.tok++;
+    N.draw(); return y;
+  },
+  draw() {
+    const b = document.getElementById('backBtn'); if (!b) return;
+    b.disabled = NAVBACK.cur <= 0;
+    const p = NAVBACK.pages[NAVBACK.cur - 1], t = b.disabled ? 'Nothing to go back to yet' : p === undefined ? 'Back' : 'Back to ' + NAVBACK.name(p);
+    b.title = t; b.setAttribute('aria-label', t);
+  },
+  back() { if (NAVBACK.cur > 0) history.back(); },
+  replace(url) { const h = location.hash; NAVBACK.swap = true; location.replace(url); if (location.hash === h) NAVBACK.swap = false; },
+  /* pages fill in as data arrives: keep trying until the page is tall enough, and stop the moment you touch it */
+  restore(y) {
+    if (!y) return;
+    const tok = NAVBACK.tok, end = Date.now() + 5000, evs = ['touchstart', 'wheel', 'keydown', 'mousedown']; let stop = false;
+    const off = () => { stop = true; evs.forEach(e => removeEventListener(e, off)); };
+    evs.forEach(e => addEventListener(e, off, { passive: true }));
+    const go = () => {
+      if (stop || tok !== NAVBACK.tok) return off();
+      if (document.documentElement.scrollHeight - window.innerHeight >= y - 2) { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) < 3 && Date.now() > end - 4400) return off(); }
+      if (Date.now() > end) { window.scrollTo(0, y); return off(); }
+      setTimeout(go, 100);
+    };
+    go();
+  },
+  init() {
+    const N = NAVBACK, s = history.state; try { history.scrollRestoration = 'manual'; } catch (e) { }
+    N.cur = s && Number.isInteger(s.bn) ? s.bn : 0; N.put(N.cur); N.pages[N.cur] = location.hash || '#/markets';
+    addEventListener('scroll', () => { if (!N.moving) N.y[N.cur] = window.scrollY; }, { passive: true });
+    const b = document.getElementById('backBtn'); if (b) b.onclick = N.back;
+    addEventListener('hashchange', async () => { N.moving = true; const y = N.step(), tok = N.tok; setTimeout(() => { if (tok === N.tok) N.moving = false; }, 150); N.restore(y); await route(); if (tok === N.tok) N.draw(); });
+    N.draw();
+  },
+};
+
 /* ===== BC Research — boot + router ===== */
 const VIEWS = { open: vOpen, dod: vDOD, overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, assets: vAssets, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
@@ -13031,7 +13192,7 @@ async function route() {
   editionNav();
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const blocked = EDITION === 'free' && !FMPX.on() && FREE_HIDE.includes(parts[0]);
-  if (blocked && parts[0] === 'company' && parts[1]) return location.replace(location.pathname + location.search + '#/chart/' + parts[1]);   // old links and Research buttons: open the chart, not Markets
+  if (blocked && parts[0] === 'company' && parts[1]) return NAVBACK.replace(location.pathname + location.search + '#/chart/' + parts[1]);   // old links and Research buttons: open the chart, not Markets
   const view = VIEWS[parts[0]] && !blocked ? parts[0] : 'markets';
   $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'report' ? 'models' : view === 'pulse' ? 'markets' : view)));
   QW.clear();
@@ -13135,7 +13296,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "fad9bf5134";
+const BUILD = "b373cb4263";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
@@ -13159,7 +13320,7 @@ const UPD = {
   },
 };
 // after an update, drop the ?v= from the address so bookmarks stay clean
-if (/[?&]v=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+if (/[?&]v=/.test(location.search)) try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { }
 
 (async function boot() {
   applyTheme();
@@ -13181,7 +13342,7 @@ if (/[?&]v=/.test(location.search)) try { history.replaceState(null, '', locatio
     const live = p => /Hyperliquid/.test(p) || (FMPX.on() && /Intraday quotes|Futures board|Market pulse/.test(p));
     const probs = h && !h.ok ? (h.problems || []).filter(p => !live(p)) : [];
     if (probs.length) { b.textContent = 'Check data'; b.classList.remove('live'); b.classList.add('warn'); b.style.cursor = 'pointer'; b.title = probs.join('\n'); b.onclick = () => nav('#/settings'); } }
-  window.addEventListener('hashchange', route);
+  NAVBACK.init();   // draws the page on every address change
   { const fb = $('#freshBtn'); if (fb) fb.onclick = freshData; }
   TK.start();
   route();
