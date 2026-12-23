@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:07:27.275Z",
+ "savedAt": "2026-12-23T03:08:46.903Z",
  "models": [
   {
    "id": "m1",
@@ -5141,12 +5141,153 @@
   {
    "id": "9j6f2zz",
    "name": "New model",
-   "benchmark": "SPY",
-   "rebalance": "Q",
-   "holdings": [],
+   "benchmark": "@Equity benchmark",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FELV",
+     "w": 15.33,
+     "proxy": "VONV"
+    },
+    {
+     "t": "SCHV",
+     "w": 15.33
+    },
+    {
+     "t": "FNDF",
+     "w": 13.67
+    },
+    {
+     "t": "FAGCX",
+     "w": 12.5
+    },
+    {
+     "t": "WINN",
+     "w": 7.5
+    },
+    {
+     "t": "DYNF",
+     "w": 6
+    },
+    {
+     "t": "FESM",
+     "w": 6,
+     "proxy": "IWM"
+    },
+    {
+     "t": "AVEM",
+     "w": 5.83
+    },
+    {
+     "t": "IMCG",
+     "w": 4.17
+    },
+    {
+     "t": "VOE",
+     "w": 4.17
+    },
+    {
+     "t": "SCHG",
+     "w": 3.5
+    },
+    {
+     "t": "BAI",
+     "w": 3,
+     "proxy": "XNTK"
+    },
+    {
+     "t": "SMH",
+     "w": 3
+    }
+   ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1797995242922
+   "u": 1797995322363,
+   "initial": 1000000,
+   "fee": 1,
+   "feeAccrue": false,
+   "log": [
+    {
+     "at": "2026-12-23T03:08:42.362Z",
+     "note": "Ishares proposal",
+     "changes": [
+      "Added FELV 15.33%",
+      "Added SCHV 15.33%",
+      "Added FNDF 13.67%",
+      "Added FAGCX 12.5%",
+      "Added WINN 7.5%",
+      "Added DYNF 6%",
+      "Added FESM 6%",
+      "Added AVEM 5.83%",
+      "Added IMCG 4.17%",
+      "Added VOE 4.17%",
+      "Added SCHG 3.5%",
+      "Added BAI 3%",
+      "Added SMH 3%",
+      "Benchmark: SPY → @Equity benchmark",
+      "Rebalancing: Q → A",
+      "Advisory fee: — → 1",
+      "Accrue unbilled fee: — → false"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 15.33,
+       "proxy": "VONV"
+      },
+      {
+       "t": "SCHV",
+       "w": 15.33
+      },
+      {
+       "t": "FNDF",
+       "w": 13.67
+      },
+      {
+       "t": "FAGCX",
+       "w": 12.5
+      },
+      {
+       "t": "WINN",
+       "w": 7.5
+      },
+      {
+       "t": "DYNF",
+       "w": 6
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "AVEM",
+       "w": 5.83
+      },
+      {
+       "t": "IMCG",
+       "w": 4.17
+      },
+      {
+       "t": "VOE",
+       "w": 4.17
+      },
+      {
+       "t": "SCHG",
+       "w": 3.5
+      },
+      {
+       "t": "BAI",
+       "w": 3,
+       "proxy": "XNTK"
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      }
+     ]
+    }
+   ]
   }
  ],
  "watchlists": [
