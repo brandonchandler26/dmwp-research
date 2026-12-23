@@ -202,7 +202,23 @@ def check_fred(by, notes):
                 if abs(hit["hi"] - v) > 0.001:
                     notes.append(f"FRED {d}: upper {v} vs file {hit['hi']} on {ann}")
         prev = v
-    return added
+    return added + holds_from_fred(by, dict(zip(hi["date"], (rnd(v) for v in hi["v"]))), notes)
+
+
+def holds_from_fred(by, hi, notes, sched=None):
+    """A scheduled meeting that nothing else reported and that left FRED's daily target range unchanged two days later was a
+    hold. Without an FMP key (free edition) this is the only source for no-change meetings."""
+    n = 0
+    last = max(hi) if hi else ""
+    for d, _ in (sched if sched is not None else SCHEDULE):
+        after = (dt.date.fromisoformat(d) + dt.timedelta(days=2)).isoformat()
+        if d in by or after > last:
+            continue
+        a, b = hi.get(d), hi.get(after)
+        if a is not None and b is not None and abs(a - b) < 0.001:
+            by[d] = {"d": d, "hi": a, "lo": 0.0 if a <= 0.25 else rnd(a - 0.25), "chg": 0, "src": "FRED"}
+            notes.append(f"FRED: target range unchanged after the {d} meeting, recorded as a hold"); n += 1
+    return n
 
 
 def main():

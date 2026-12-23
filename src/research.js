@@ -423,11 +423,11 @@ async function pulseSection() {   // renders into #puBody (Markets page); expect
     <div class="grid g2"><div class="card"><div class="row between"><h2>Movers</h2><div class="row">${segHTML('puMv', [['gainers', 'Gainers'], ['losers', 'Losers'], ['actives', 'Most active']], mS.mv)}<select class="in" id="puMin">${[[0, 'All prices'], [1, '≥ $1'], [5, '≥ $5'], [10, '≥ $10'], [20, '≥ $20']].map(([v, l]) => `<option value="${v}" ${+mS.min === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div id="puMvT"></div></div>
       <div class="card"><div class="row between"><h2>Sectors</h2>${segHTML('puPer', [['1D', '1D'], ['1W', '1W'], ['1M', '1M'], ['3M', '3M'], ['YTD', 'YTD'], ['1Y', '1Y']], mS.per)}</div><div id="puSec"></div></div></div>
     <div class="card chartcard"><h2>Sector ETFs, total return</h2><div class="chartbox" id="puSecCh" style="height:300px"></div></div>
-    <div class="card"><h2>Daily sector breadth <span class="tiny muted">average % move of each sector's stocks, last 10 sessions (FMP)</span></h2><div id="puHeat"></div></div>
+    <div class="card"><h2>Daily sector breadth <span class="tiny muted">average % move of each sector's stocks, last 10 sessions (FMP)</span></h2><div id="puHeat">${freeFeed() ? '<p class="muted small">Needs an FMP key.</p>' : ''}</div></div>
     <div class="card"><div class="row between"><h2>Industries <span class="tiny muted">${esc(SX.date || '')}</span></h2><input class="in" id="puInd" placeholder="Filter industries" style="width:200px"></div><div id="puIndT" style="max-height:420px;overflow:auto"></div></div>
     <div class="card"><h2>Commodities</h2><div id="puCom"></div></div>
     <div class="card"><h2>Currencies</h2>${qTable(P.fx, 4)}</div><div class="card"><h2>Crypto</h2>${qTable(P.crypto, 2)}</div>
-    <p class="tiny muted">Returns are price returns (indexes, commodities, currencies and crypto pay no dividends to reinvest), from FMP daily closes measured to the latest price; *3Y, 5Y and 10Y are annualized. Movers cover the whole U.S. market (FMP). Industry moves are FMP's average daily change across each industry's stocks.</p>`;
+    <p class="tiny muted">Returns are price returns (indexes, commodities, currencies and crypto pay no dividends to reinvest), from ${feed('FMP', 'Yahoo Finance')} daily closes measured to the latest price; *3Y, 5Y and 10Y are annualized. ${feed("Movers cover the whole U.S. market (FMP). Industry moves are FMP's average daily change across each industry's stocks.", "Movers are Yahoo Finance's day gainers, losers and most active lists as of the last daily run. Industry moves need an FMP key.")}</p>`;
     const drawIdx = r => { mS.reg = r; LS.set('dmwp:pulse', mS); $('#puIdx').innerHTML = qTable((P.indexes || []).filter(x => x.region === r && !US_IDX.has(x.symbol)), 2, true); };
     const drawMv = () => { const rows = (P[mS.mv] || []).filter(x => (x.price || 0) >= +mS.min).slice(0, 25); $('#puMvT').innerHTML = tbl(['Ticker', 'Price', 'Chg', '%'], rows.map(x => tr([`${coLink(x.symbol)}<div class="tiny muted" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name || '')}</div>`, fmt.p(x.price), `<span class="${cls(x.change)}">${fmt.pp(x.change)}</span>`, `<b class="${cls(x.changesPercentage)}">${pctS(x.changesPercentage)}</b>`]))); };
     const ETF = { 'Technology': 'XLK', 'Communication Services': 'XLC', 'Consumer Cyclical': 'XLY', 'Financial Services': 'XLF', 'Healthcare': 'XLV', 'Industrials': 'XLI', 'Consumer Defensive': 'XLP', 'Energy': 'XLE', 'Basic Materials': 'XLB', 'Utilities': 'XLU', 'Real Estate': 'XLRE' };
@@ -440,8 +440,8 @@ async function pulseSection() {   // renders into #puBody (Markets page); expect
       else rows = await Promise.all(names.map(async n => { const st = ETF[n] ? await tickerStats(ETF[n]) : null; return [n, st && isNum(st[PK[per]]) ? st[PK[per]] * 100 : null]; }));
       rows.sort((a, b) => (b[1] ?? -1e9) - (a[1] ?? -1e9));
       if (!$('#puSec')) return;
-      $('#puSec').innerHTML = hbars(rows.map(([n, v]) => [`${esc(n)}<div class="tiny muted">${per === '1D' ? '' : esc(ETF[n] || '') + ' · '}P/E ${fmt.x((SX.pe || {})[n], 0)}</div>`, v])) +
-        `<p class="tiny muted">${per === '1D' ? 'Average move of all U.S. stocks in each sector today (FMP, equal-weighted).' : 'Total return of the SPDR sector ETF (cap-weighted, the standard sector yardstick).'} P/E is FMP's sector average.</p>`;
+      $('#puSec').innerHTML = hbars(rows.map(([n, v]) => [`${esc(n)}<div class="tiny muted">${per === '1D' ? '' : esc(ETF[n] || '') + ' · '}${freeFeed() && !(SX.pe || {})[n] ? '' : 'P/E ' + fmt.x((SX.pe || {})[n], 0)}</div>`, v])) +
+        `<p class="tiny muted">${per === '1D' ? feed('Average move of all U.S. stocks in each sector today (FMP, equal-weighted).', `Day move of the SPDR sector ETF${P.sectorsDate ? ' on ' + esc(P.sectorsDate) : ''}.`) : 'Total return of the SPDR sector ETF (cap-weighted, the standard sector yardstick).'}${feed(" P/E is FMP's sector average.", '')}</p>`;
       const pick = per === '1D' || per === '1W' ? 5 : per === '1M' ? 21 : per === '3M' ? 63 : per === 'YTD' ? 'ytd' : 252;
       const ser = [];
       for (const [i, n] of names.entries()) {
@@ -522,7 +522,7 @@ async function vEconomy() {
     ${!yc && erp ? erpCard : ''}
     ${yhCardHTML()}
     <div class="card"><h2>Economic calendar <span class="tiny muted">U.S., high &amp; medium impact</span></h2>${econCal(ev)}<p class="small"><a href="#/calendar">All calendars →</a></p></div>
-    <p class="tiny muted">Source: FMP economic indicators (from the Fed, BLS, BEA and Census) · updated ${esc(new Date(E.at).toLocaleString())}.</p>`;
+    <p class="tiny muted">Source: ${feed('FMP economic indicators (from the Fed, BLS, BEA and Census)', 'FRED, Federal Reserve Bank of St. Louis (from the Fed, BLS, BEA and Census)')} · updated ${esc(new Date(E.at).toLocaleString())}.</p>`;
   let cur = LS.get('dmwp:eck', 'unemploymentRate'); if (!S[cur]) cur = Object.keys(S)[0];
   const drawE = () => {
     const s = S[cur]; if (!s) return; const yrs = +LS.get('dmwp:ecrng', '10'); const from = String(new Date().getFullYear() - yrs) + ymd(new Date()).slice(4);

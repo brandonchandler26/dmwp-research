@@ -106,13 +106,19 @@ def safe_name(ticker):
     return ticker.replace("^", "_").replace("/", "-")
 
 
-def universe():
-    """All tickers to pull = config defaults + every ticker in synced models/watchlists."""
+def is_free():
+    """True in a copy of the free edition (config/edition.json, written by tools/make_free.py)."""
+    return (load_json(CONFIG / "edition.json", {}) or {}).get("edition") == "free"
+
+
+def universe(skip=()):
+    """All tickers to pull = config defaults + every ticker in synced models/watchlists. skip: config groups to leave out."""
     cfg = load_json(CONFIG / "universe.json", {})
     ws = load_json(CONFIG / "workspace.json", {}) or {}
     tickers = []
     for k in ("markets", "sectors", "extra", "futures", "factors", "lowcost"):
-        tickers += cfg.get(k, [])
+        if k not in skip:
+            tickers += cfg.get(k, [])
     tickers += [t for t in cfg.get("holdings", {}) if not t.startswith("_")]
     for m in ws.get("models", []):
         tickers += [h.get("t") for h in m.get("holdings", [])]

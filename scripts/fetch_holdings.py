@@ -29,7 +29,7 @@ import datetime as dt
 
 import requests
 
-from common import DATA, CONFIG, load_json, save_json, safe_name, update_status
+from common import DATA, CONFIG, load_json, save_json, safe_name, update_status, is_free
 from holdings_diff import diff
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
@@ -373,6 +373,8 @@ def main():
         funds.setdefault(t.upper(), {"adapter": "auto"})
     # active ETFs for the active-manager flow tracker (daily full holdings; short snapshot history to keep the repo small)
     active = load_json(CONFIG / "active_etfs.json", {}) or {}
+    if is_free() and not FMP_KEY:
+        active = {}      # the active-manager tracker needs daily full holdings, which only FMP has for these funds
     act_set = {t.upper() for k, v in active.items() if not k.startswith("_") for t in v}
     for t in act_set:
         funds.setdefault(t, {"adapter": "fmp" if FMP_KEY else "auto", "keep": 5})

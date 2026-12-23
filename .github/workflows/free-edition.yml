@@ -1,0 +1,63 @@
+name: Free edition
+
+# Every code change to the main tool also goes to the free edition. Builds it with tools/make_free.py (which stops on any
+# personal name, data, key or model), runs the test suites against the free build, then publishes it to dmwp-research-free.
+# Publishing needs the FREE_REPO_TOKEN secret: a fine-grained GitHub token limited to dmwp-research-free with
+# "Contents" and "Workflows" read and write. Without it the job still builds and tests, and says whether the free edition is behind.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/**', 'tools/**', 'tests/**', 'vendor/**', 'build.py', 'requirements.txt', 'manifest.webmanifest', 'config/universe.json',
+            'config/fmp_research.json', 'config/active_etfs.json', 'config/jeeves_catalog.json', '.github/workflows/**']
+  workflow_dispatch:
+
+concurrency:
+  group: free-edition
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  FREE_REPO: brandonchandler26/dmwp-research-free
+
+jobs:
+  free:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install -r requirements.txt quadprog pytest pyyaml
+      - name: Build it with the tests and run them against the free build
+        run: |
+          python tools/make_free.py "$RUNNER_TEMP/check" --tests
+          cd "$RUNNER_TEMP/check"
+          for f in tests/*.js; do echo "== $f"; node "$f" || exit 1; done
+          python -m pytest -q
+      - name: Build what gets published
+        run: |
+          git clone -q --depth 1 "https://github.com/$FREE_REPO.git" "$RUNNER_TEMP/free"
+          python tools/make_free.py "$RUNNER_TEMP/free"
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.FREE_REPO_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/free"
+          git add -A
+          if git diff --cached --quiet; then echo "::notice::The free edition is up to date"; exit 0; fi
+          if [ -z "$TOKEN" ]; then echo "::warning::The free edition is behind and FREE_REPO_TOKEN is not set, so it was not published"; git diff --cached --stat | tail -5; exit 0; fi
+          git config user.name "free-edition"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -q -m "Sync with the main tool ($(date -u +%F))"
+          git push -q "https://x-access-token:${TOKEN}@github.com/$FREE_REPO.git" HEAD:main
+          echo "::notice::Free edition published"
+      - name: Alert on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/alert_failure.py

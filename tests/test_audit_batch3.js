@@ -8,7 +8,9 @@ const run=s=>vm.runInContext(s,ctx);
 const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('PASS',m)};
 (async()=>{
   // M11: a month whose year-earlier index was never published gets no 12-month rate (BLS published none for Oct 2026)
-  const cpi=JSON.parse(fs.readFileSync(__dirname+'/../data/macro/econ.json','utf8')).series.CPI;
+  const ef=__dirname+'/../data/macro/econ.json';
+  if(!fs.existsSync(ef)){console.log('SKIP: no data in this copy');return}
+  const cpi=JSON.parse(fs.readFileSync(ef,'utf8')).series.CPI;
   ctx.__c=cpi; const y=run("typeof cpiYoY==='function'?cpiYoY(__c.d,__c.v):null"); const at=d=>y&&y.v[y.d.indexOf(d)];
   ok(y && !y.d.includes('2026-10-01'), 'M11: no CPI 12-month rate for Oct 2026 (Oct 2025 index never published)');
   ok(y && Math.abs(at('2026-11-01')-3.733)<0.01 && Math.abs(at('2026-09-01')-3.717)<0.01, 'M11: Nov and Sep 2026 still match BLS 3.7%');

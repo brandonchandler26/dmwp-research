@@ -10,7 +10,7 @@ import time
 
 import requests
 
-from common import DATA, universe, save_json, safe_name, update_status, now_iso, load_json
+from common import DATA, universe, save_json, safe_name, update_status, now_iso, load_json, is_free
 import fmp
 
 FINNHUB = os.environ.get("FINNHUB_API_KEY", "").strip()
@@ -156,7 +156,9 @@ def fix_flat_futures(quotes, overnight=None):
 
 
 def main():
-    tickers = [t for t in universe()]
+    # free edition: the optimizer's low-cost and factor funds need daily prices only; hourly quotes for all of them would use
+    # up GitHub's free minutes (Finnhub's free plan answers one ticker a second)
+    tickers = universe(skip=("factors", "lowcost") if is_free() else ())
     quotes = {}
     done = set()
     if fmp.on():

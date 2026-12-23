@@ -4,6 +4,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const EDITION = /*EDITION*/'full';
+/* Free edition: name the feed the numbers really came from. feed(full, free) gives the second text unless that copy's
+   robot is running on an FMP key of its own; the full edition always gets the first. */
+const freeFeed = () => EDITION === 'free' && !((((D.status || {}).prices || {}).sources || {}).FMP > 0);
+const feed = (full, free) => freeFeed() ? free : full;
 /* Storage is per web address, and both editions are served from the same github.io address: the free edition keeps
    everything (keys, settings, models) under its own prefix so it never sees the full edition's keys or data. */
 const LSK = k => EDITION === 'free' && k.startsWith('dmwp:') ? 'rt:' + k.slice(5) : k;
@@ -553,7 +557,7 @@ const Q = {
         const b = await this.board(); const bq = b && b.q && b.q[t];
         if (bq) {
           // A board quote from an earlier session is still the latest price; compare to its own prior close
-          q = { p: bq.p, pc: bq.pc, src: '15-min delayed', ts: bq.ts };
+          q = { p: bq.p, pc: bq.pc, src: feed('15-min delayed', 'hourly robot quote'), ts: bq.ts };
         }
       }
       if (!q && s) q = { p: lastC, pc: prevC, src: tp === 'MUTUALFUND' ? 'NAV (end of day)' : 'last close', ts: Date.parse(s.d[s.d.length - 1]) / 1000 };

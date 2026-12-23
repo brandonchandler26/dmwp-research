@@ -1,7 +1,7 @@
 /* ===== BC Research — boot + router ===== */
 const VIEWS = { open: vOpen, dod: vDOD, overnight: vOvernight, report: vReport, bonds: vBonds, markets: vMarkets, watch: vWatch, chart: vChart, models: vModels, funds: vFunds, changes: vChanges, settings: vSettings, alerts: vAlerts, history: vHistory, assets: vAssets, company: vCompany, pulse: vPulse, economy: vEconomy, calendar: vCalendar, screener: vScreener, smart: vSmart, mechanics: vMechanics, committee: vCommittee, events: vEvents, jeeves: vJeeves, methodology: vMethodology, setup: vSetup, more: vMore };
 /* free edition: pages that have no free data source yet stay out of the menus (they return if this browser has an FMP key) */
-const FREE_HIDE = ['screener', 'smart', 'company', 'calendar'];
+const FREE_HIDE = ['screener', 'smart', 'company', 'calendar', 'events'];
 function editionNav() {
   if (EDITION !== 'free') return;
   const hide = FMPX.on() ? [] : FREE_HIDE;
@@ -12,6 +12,7 @@ async function route() {
   editionNav();
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const blocked = EDITION === 'free' && !FMPX.on() && FREE_HIDE.includes(parts[0]);
+  if (blocked && parts[0] === 'company' && parts[1]) return NAVBACK.replace(location.pathname + location.search + '#/chart/' + parts[1]);   // old links and Research buttons: open the chart, not Markets
   const view = VIEWS[parts[0]] && !blocked ? parts[0] : 'markets';
   $$('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'report' ? 'models' : view === 'pulse' ? 'markets' : view)));
   QW.clear();
@@ -20,8 +21,10 @@ async function route() {
     main().innerHTML = `<div class="card"><h2>Data key needed</h2><p>${esc(D.lockMsg || 'This data is sealed.')}.</p><p class="small muted">The market data and your models are encrypted in the public repo. Paste your data key once on this device and everything opens. The key is in your password manager, or under Settings › Data protection › Show this device's key on a device that already has it.</p><p><a class="btn pri" href="#/settings">Open Settings</a></p></div>`;
     return;
   }
+  const at = location.hash;
   try { await VIEWS[view](decodeURIComponent(parts.slice(1).join('/') || '')); }
-  catch (e) { console.error(e); main().innerHTML = `<div class="notice warn">Something went wrong drawing this page: ${esc(e.message)}</div>`; }
+  catch (e) { if (location.hash !== at) return;   // the page was left while it was still loading: don't draw its error over the new one
+    console.error(e); main().innerHTML = `<div class="notice warn">Something went wrong drawing this page: ${esc(e.message)}</div>`; }
   try { PX.sync(); } catch (e) { console.error(e); }
 }
 /* "Get fresh data" (header ↻): drop every quote, bar and robot file cached in this browser and redraw from live FMP;
@@ -166,6 +169,7 @@ if (/[?&]v=/.test(location.search)) try { history.replaceState(history.state, ''
   document.addEventListener('visibilitychange', () => { if (!document.hidden) QW.tick(); });
   // look for a newer deploy at launch, whenever the app comes back to the foreground, and every 20 minutes
   UPD.check(true);
+  if (EDITION === 'free') ROBOT.bar();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) UPD.check(); });
   window.addEventListener('pageshow', e => { if (e.persisted) UPD.check(); });
   setInterval(() => { if (!document.hidden) UPD.check(); }, 20 * 60e3);

@@ -113,7 +113,7 @@ async function vFundCompare(arg) {
   <div class="card"><h2>Top 10 holdings</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${list.map((t, k) => `<div><b><span style="color:${col(k)}">●</span> ${esc(t)}</b><span class="tiny muted"> · ${H[k] ? esc(H[k].source || '') : 'no holdings data'}</span>${H[k] && H[k].holdings ? H[k].holdings.slice(0, 10).map(h => `<div class="row between small" style="border-bottom:1px solid var(--line);padding:3px 0"><span>${h.tk ? coLink(h.tk) : ''} <span class="muted tiny">${esc(String(h.nm || '').slice(0, 22))}</span></span><span class="num">${(+h.w).toFixed(2)}%</span></div>`).join('') : ''}</div>`).join('')}</div></div>
   <div class="card"><h2>Sectors</h2><div id="fcSec"></div></div>
   <div class="card"><h2>Countries</h2><div id="fcCty"></div></div>
-  <p class="tiny muted">Prices, dividends, fund facts and holdings: FMP${list.some((t, k) => S[k] && S[k].src === 'FMP (live)') ? ' (live for funds the robot doesn\'t track)' : ''}. Fund P/E etc.: harmonic averages of the holdings. Past performance doesn't guarantee future results.</p>`;
+  <p class="tiny muted">Prices, dividends, fund facts and holdings: ${feed('FMP', 'Tiingo, Yahoo Finance and fund company files')}${list.some((t, k) => S[k] && S[k].src === 'FMP (live)') ? ' (live for funds the robot doesn\'t track)' : ''}. Fund P/E etc.: harmonic averages of the holdings. Past performance doesn't guarantee future results.</p>`;
   // growth chart
   const drawCh = rng => {
     LS.set('dmwp:fcrng', rng);

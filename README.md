@@ -76,6 +76,14 @@ Tests: `pip install -r requirements.txt quadprog pytest pyyaml`, then `python bu
 
 Accuracy audit: the Dec 2026 page-by-page check is recorded in `audit/` (headless ledger scripts) and the project's verification plan. `audit/ledger.py OUT.csv '#/route'` dumps every number a page shows, for comparing against an independent calculation.
 
+## Free edition
+
+`dmwp-research-free` is generated from this repo and is never edited by hand. **Every code change here goes to the free
+edition too:** `python tools/make_free.py DEST` rebuilds it with generic branding, free feeds and no data, and stops if a
+personal name, data file, key or undecided workflow would get through. `.github/workflows/free-edition.yml` does that,
+runs both test suites and publishes on each code push, once the `FREE_REPO_TOKEN` secret exists (a fine-grained token for
+`dmwp-research-free` only, Contents and Workflows: read and write).
+
 ## Honest gaps vs Koyfin (decision checklist)
 
 | Koyfin has | Here |

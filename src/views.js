@@ -9,6 +9,8 @@ const qspan = (t, f, extra = '') => `<span data-q="${esc(t)}" data-f="${f}" ${ex
    it up (meta file, on-demand file, screener snapshot, live FMP profile) and replaces the address, so Back skips it. */
 const FUNDISH = new Set(['ETF', 'MUTUALFUND', 'MONEYMARKET']);
 const chartOnly = t => /^[\^@]|=F$|=X$|-USD$/.test(t);
+const noResearch = () => EDITION === 'free' && !FMPX.on();   // company research needs an FMP key; the free edition opens the chart
+const stockRoute = t => (noResearch() ? '#/chart/' : '#/company/') + encodeURIComponent(t);
 function openRoute(t) {
   t = String(t || '').trim().toUpperCase(); const e = encodeURIComponent(t);
   if (t.startsWith('#')) return '#/assets/' + encodeURIComponent(t.slice(1));
@@ -16,7 +18,7 @@ function openRoute(t) {
   const tp = D.meta[t] && D.meta[t].type;
   if (FUNDISH.has(tp)) return '#/funds/' + e;
   if (tp === 'INDEX' || tp === 'FUTURE' || tp === 'CRYPTO' || tp === 'FX') return '#/chart/' + e;
-  if (tp) return '#/company/' + e;
+  if (tp) return stockRoute(t);
   return /^[A-Z]{4}X$/.test(t) ? '#/funds/' + e : null;   // type unknown: vOpen looks it up
 }
 const openHref = t => openRoute(t) || '#/open/' + encodeURIComponent(String(t).toUpperCase());
@@ -24,7 +26,7 @@ const openT = t => nav(openHref(t));
 async function vOpen(t) {
   t = (t || '').trim().toUpperCase(); if (!t) return nav('#/markets');
   let r = openRoute(t);
-  if (!r) { main().innerHTML = `<p class="muted small">Opening ${esc(t)}…</p>`; const h = location.hash; await metaFill([t]).catch(() => 0); if (location.hash !== h) return; r = openRoute(t) || '#/company/' + encodeURIComponent(t); }
+  if (!r) { main().innerHTML = `<p class="muted small">Opening ${esc(t)}…</p>`; const h = location.hash; await metaFill([t]).catch(() => 0); if (location.hash !== h) return; r = openRoute(t) || stockRoute(t); }
   NAVBACK.replace(location.pathname + location.search + r);
 }
 const tkLink = t => `<a class="tk" href="${openHref(t)}">${esc(t)}</a>`;
@@ -136,7 +138,7 @@ async function vMarkets() {
   <div id="puBody"><p class="muted small">Loading…</p></div>`;
   $$('#tiles .tile').forEach(el => el.onclick = () => openT(el.dataset.t));
   QW.watch(MKT_TILES.map(x => x[0]));
-  prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : '15-min delayed'} ${mi('mkt.tiles')} <a class="tiny" href="#/methodology">How numbers are calculated</a>`; });
+  prices('SPY').then(sp => { if ($('#fresh')) $('#fresh').innerHTML = D.mode === 'demo' ? 'Demo data — synthetic prices' : `Daily closes through ${esc(sp ? sp.d[sp.d.length - 1] : '—')} · quotes ${WS.settings.fmp ? 'real-time (FMP)' : WS.settings.finnhub ? 'real-time (Finnhub)' : feed('15-min delayed', 'delayed')} ${mi('mkt.tiles')} <a class="tiny" href="#/methodology">How numbers are calculated</a>`; });
   indexReturns($('#idxTbl'));
   dataFile('data/market/mechanics.json').then(M => { const el = $('#mxChip'), S = M && M.score; if (!el || !S) return; el.classList.remove('hide'); el.innerHTML = `<div class="notice" style="margin:0">⚡ <b>Market mechanics: <span class="${mxVerdictCls(S.verdict)}">${esc(S.verdict)}</span></b> <span class="small muted">(score ${S.total > 0 ? '+' : ''}${S.total} · ${S.parts.filter(p => p.s < 0).length} headwinds, ${S.parts.filter(p => p.s > 0).length} tailwinds${S.stretched ? ' · stretched setup' : ''})</span> <span class="small">Details →</span></div>`; });
   pulseSection();
@@ -330,7 +332,7 @@ async function drawMain(t, S) {
         if (inWin && z.rel > z.close) qts = tp1 === 'REG' ? Math.round(etInstant(z.close, z.key) / 1000) : qts; }
       if (q && qts > x[x.length - 1] + 60 && isNum(q.p) && inWin) { x.push(qts); o.push(c[c.length - 1]); h.push(Math.max(q.p, c[c.length - 1])); l.push(Math.min(q.p, c[c.length - 1])); c.push(q.p); v.push(0); }
       if (uniq.length < days) note = `Only ${uniq.length} sessions of intraday bars stored so far. `;
-      note += `5-minute bars${D.mode === 'demo' ? ' (demo)' : s.live ? ' live from FMP, chart refreshes every minute' : ', refreshed every 15 min'}.`;
+      note += `5-minute bars${D.mode === 'demo' ? ' (demo)' : s.live ? ' live from FMP, chart refreshes every minute' : ', refreshed ' + feed('every 15 min', 'hourly in market hours')}.`;
     } else if (days === 1) {   // never substitute a longer range for 1D
       const box = $('#chart'); box.classList.remove('chartbox');
       box.innerHTML = `<div class="notice warn">Intraday (5-minute) bars for ${esc(t)} aren't available right now. <button class="btn sm" id="chRetry">Try again</button></div>`;
@@ -1165,7 +1167,7 @@ async function reportAboutHTML(tickers, o = {}) {
     + (o.bench ? P('Benchmark', esc(o.bench)) : '')
     + (o.fee ? P('Advisory fee', esc(o.fee)) : '')
     + (o.standins ? P('Stand-in funds', esc(o.standins)) : '')
-    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (primarily Financial Modeling Prep) and can contain errors or lag the fund sponsor. Automatic checks correct the adjusted prices: a distribution the vendor put on the wrong day is moved to the day the price fell, one the price and payment records do not support is removed, a payout recorded twice is counted once, and mutual funds sourced from Tiingo are rebuilt from NAV plus their recorded distributions.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
+    + P('Data', 'Prices, dividends, fund holdings and fund data come from third-party feeds (' + feed('primarily Financial Modeling Prep', 'Tiingo and Yahoo Finance') + ') and can contain errors or lag the fund sponsor. Automatic checks correct the adjusted prices: a distribution the vendor put on the wrong day is moved to the day the price fell, one the price and payment records do not support is removed, a payout recorded twice is counted once, and mutual funds sourced from Tiingo are rebuilt from NAV plus their recorded distributions.' + (fixes.length ? ' Corrections applied to funds in this report: ' + esc(fixes.join(' · ')) + '.' : '') + ' Check important figures against the fund sponsor before relying on them.');
 }
 async function dataSourcesNote(tickers, withHoldings = true) {
   const ts = [...new Set(tickers.filter(t => t && !t.startsWith('@') && t !== 'CASH'))];
@@ -1181,7 +1183,7 @@ async function dataSourcesNote(tickers, withHoldings = true) {
     return `${label}: ` + ks.map(k => k === 'FMP' && ks.length === 1 ? 'FMP (all ' + n + ')' : `${k} (${o[k].length > 4 ? o[k].length + ' of ' + n : o[k].join(', ')})`).join('; '); };
   const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
   const bits = [part('daily prices and dividend-adjusted total returns', P), part('fund holdings', Hs), part('expense ratios and fund data', M), rf ? `risk-free rate: 13-week Treasury bill (^IRX, ${norm(rf.src)})` : ''].filter(Boolean).map(cap);
-  return 'Data sources: Financial Modeling Prep (FMP) is the primary source. ' + bits.join('. ') + '.';
+  return 'Data sources: ' + feed('Financial Modeling Prep (FMP) is the primary source. ', '') + bits.join('. ') + '.';
 }
 /* Print a report at full page width: lay it out at the printable width (Letter, 0.45 in margins), redraw its charts
    at that width, print, then restore. Also runs on the browser's own print command (beforeprint). */
@@ -1440,9 +1442,9 @@ const put = (sel, h) => { const el = $(sel); if (el) el.innerHTML = h; return !!
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
 async function vOvernight() {
   main().innerHTML = `<div class="row between"><h1>Overnight &amp; 24/7</h1><div class="row"><a class="btn sm" href="#/markets">← Markets</a><span class="tiny muted" id="ovAt"></span></div></div>
-  <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted" id="ovFutSrc">FMP continuous contracts · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
+  <div class="card"><div class="row between"><h2>Futures</h2><span class="tiny muted" id="ovFutSrc">${feed('FMP continuous contracts', 'Yahoo Finance')} · change vs prior settle</span></div><div id="ovImp" class="row" style="margin-bottom:10px"></div><div class="tiles" id="ovFut"><p class="muted small">Loading…</p></div></div>
   <div class="card"><div class="row between"><h2>International markets</h2><span class="tiny muted" id="ovIntSrc"></span></div><div id="ovInt"><p class="muted small">Loading…</p></div>
-    <p class="tiny muted">Index level and day move from FMP. The Nikkei has a CME future that trades nearly around the clock (change vs prior settle). For the other markets no local index future trades during U.S. hours on our feeds, so the U.S.-listed country ETF is shown instead — its pre-market or after-hours move vs the close when the U.S. market is shut, or its day move during the session. The ETF tracks the market in dollars, so currency moves are included.</p></div>
+    <p class="tiny muted">Index level and day move from ${feed('FMP', 'Yahoo Finance')}. The Nikkei has a CME future that trades nearly around the clock (change vs prior settle). For the other markets no local index future trades during U.S. hours on our feeds, so the U.S.-listed country ETF is shown instead — its pre-market or after-hours move vs the close when the U.S. market is shut, or its day move during the session. The ETF tracks the market in dollars, so currency moves are included.</p></div>
   <div class="card"><div class="row between"><h2>Pre-market, after-hours &amp; overnight movers</h2><div class="seg" id="ovScope">${[['mine', 'My lists & models'], ['all', 'Everything tracked']].map(([k, l]) => `<button data-k="${k}" class="${LS.get('dmwp:ovscope', 'mine') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="ovMov"></div></div>
   <div class="card"><div class="row between"><h2>24/7 stocks &amp; commodities — Hyperliquid</h2><span class="tiny muted">HIP-3 perpetuals · <span class="ovSrc">live</span></span></div><div id="ovHip"><p class="muted small">Loading…</p></div>
     <p class="tiny muted">Crypto-exchange perpetual contracts that track stocks, indexes and commodities around the clock — a read on weekend/overnight sentiment, not an official price. "vs last close" compares to the U.S. close or CME future.</p></div>
@@ -1465,7 +1467,7 @@ async function vOvernight() {
       o = { ...o, fut: o.fut.map(f => { const r = f.fmp && by[f.fmp]; if (!r || (!r.volume && r.dayHigh === r.dayLow && r.price === r.previousClose)) return f;   /* an expired continuous contract (no trades, flat) is not a live price */ live++; return { ...f, p: r.price, pc: r.previousClose ?? f.pc, ts: r.timestamp || f.ts, live: true }; }) };
     }
     FUTL = o.fut;
-    put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : 'FMP continuous contracts, refreshed every 15 min · change vs prior settle');
+    put('#ovFutSrc', live ? `FMP real-time · ${live} of ${o.fut.length} live, the rest every 15 min · change vs prior settle` : feed('FMP continuous contracts, refreshed every 15 min', 'Yahoo Finance, refreshed hourly in market hours') + ' · change vs prior settle');
     put('#ovAt', 'Futures updated ' + fmtTZ(o.at, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' ' + tzAbbr());
     const F = Object.fromEntries(o.fut.map(f => [f.t, f]));
     put('#ovFut', o.fut.map(f => { const ch = f.pc ? f.p / f.pc - 1 : null; const dec = f.p < 10 ? 4 : 2; return `<div class="tile" onclick="nav('#/chart/${encodeURIComponent(f.t)}')"><div class="row between"><b>${esc(f.t.replace('=F', ''))}</b><span class="tiny muted">${esc(f.grp)}</span></div><div class="tiny muted">${esc(f.name)}</div><div class="p">${fmt.p(f.p, dec)}</div>${rateFutKey(f.t) ? `<div>${futYieldHTML(futYield(f.t, f.p, f.pc, f.ts), true)}</div>` : ''}<div class="small"><span class="${cls(ch)}">${f.pc ? (f.p - f.pc > 0 ? '+' : '') + fmt.p(f.p - f.pc, dec) + ' (' + fmt.pct(ch) + ')' : '—'}</span></div><div>${sparkSVG(f.spark, 130, 26, ch)}</div><div class="tiny muted">${ago(f.ts)}</div></div>`; }).join(''));
@@ -1502,7 +1504,7 @@ async function vOvernight() {
       return `${lk} <b class="${cls(q.pct)}">${fmt.pct(q.pct)}</b> <span class="tiny muted">ETF ${marketOpen() ? 'today' : 'last session'}</span>`;
     };
     const regs = [['Americas', 'Americas ex-U.S.'], ['Europe', 'Europe'], ['Asia-Pacific', 'Asia-Pacific']];
-    put('#ovIntSrc', live ? 'FMP real-time' : 'FMP, robot snapshot ' + (P && P.at ? ago(Date.parse(P.at) / 1000) : ''));
+    put('#ovIntSrc', live ? 'FMP real-time' : feed('FMP', 'Yahoo Finance') + ', robot snapshot ' + (P && P.at ? ago(Date.parse(P.at) / 1000) : ''));
     put('#ovInt', `<div class="tbl-wrap"><table class="t"><tr><th class="l">Index</th><th>Last</th><th>Day</th><th class="l hide-sm">Futures / U.S. ETF</th><th class="hide-sm">Status</th></tr>${regs.map(([r, lab]) => { const rows = idx.filter(x => x.region === r); return rows.length ? `<tr><td class="txt l" colspan="5"><b class="small">${lab}</b></td></tr>` + rows.map(x => { const v = pc1(x); return `<tr><td class="txt l"><b>${esc(x.symbol)}</b> <span class="nm">${esc(String(x.name || '').slice(0, 28))}</span><div class="only-sm small">${futCell(x.symbol, 1)}</div></td><td>${fmt.p(x.price, 2)}</td><td class="${cls(v)}"><b>${fmt.pct(v)}</b></td><td class="txt l hide-sm">${futCell(x.symbol)}</td><td class="hide-sm">${state(x)}</td></tr>`; }).join('') : ''; }).join('')}</table></div>`);
   };
   const movers = async () => {
@@ -1523,7 +1525,7 @@ async function vOvernight() {
       if (rows.length) src = 'robot';
     }
     rows = rows.sort((a, c) => Math.abs(c.ch) - Math.abs(a.ch)).slice(0, 40);
-    const note = src === 'live' ? `FMP real-time extended-hours trades (pre-market ${etClock(240, false)}–${etClock(570)}, after-hours from the close; the last after-hours trade stays up overnight). Change is vs the official close. Thin trading — prices can jump on small volume.` : `FMP extended-hours trades saved by the data robot every 15 min from ${etClock(240, false)} to ${etClock(1200)} on weekdays. Add your FMP key in Settings for live updates. Thin trading — prices can jump on small volume.`;
+    const note = src === 'live' ? `FMP real-time extended-hours trades (pre-market ${etClock(240, false)}–${etClock(570)}, after-hours from the close; the last after-hours trade stays up overnight). Change is vs the official close. Thin trading — prices can jump on small volume.` : `${feed('FMP extended-hours trades saved by the data robot every 15 min', 'Yahoo Finance extended-hours prices saved by the data robot hourly')} from ${etClock(240, false)} to ${etClock(1200)} on weekdays. Add your FMP key in Settings for live updates. Thin trading — prices can jump on small volume.`;
     if (!box.isConnected) return;
     box.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="t"><tr><th class="l">Ticker</th><th class="l">Session</th><th>Close</th><th>Extended</th><th>Change</th><th class="hide-sm">As of</th></tr>${rows.map(x => `<tr class="click" onclick="nav('${openHref(x.t)}')"><td>${tkLink(x.t)}<span class="nm">${esc(nameOf(x.t))}</span></td><td class="txt l"><span class="badge ${x.kind === 'pre' ? 'b-ADD' : 'b-DRIFT'}">${extLabel(x.kind)}</span></td><td>${fmt.p(x.base)}</td><td><b>${fmt.p(x.p)}</b></td><td class="${cls(x.ch)}">${fmt.pct(x.ch)}</td><td class="hide-sm muted">${fmtTZ(x.ts * 1000, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`).join('')}</table></div><p class="tiny muted">${note}</p>` : `<p class="muted small">${!extKind() ? 'Regular session is open — pre-market and after-hours moves show here from the close until the next open.' : FMPX.on() ? 'None of the stocks or ETFs in this list have traded since the close yet.' : 'No pre-market or after-hours trades saved yet for this list. Add your FMP key in Settings for live extended-hours prices.'}</p>`;
   };
@@ -1713,7 +1715,7 @@ function vSettings() {
   const st = D.status || {};
   main().innerHTML = `<h1>Settings &amp; data</h1><div id="dsCard"></div>
   <div class="grid g2"><div>
-  <div class="card"><h2>Live data in this browser</h2><p class="small">Your <b>FMP</b> key here turns on real-time and pre/after-market quotes for everything (stocks, ETFs, fund NAVs, indexes, futures), symbol search across all US listings, and live company / fund research for <i>any</i> ticker — not just the ones the robot tracks. Without it, pages use the robot's files (quotes every 15 minutes, research nightly).</p>
+  <div class="card"><h2>Live data in this browser</h2><p class="small">Your <b>FMP</b> key here turns on real-time and pre/after-market quotes for everything (stocks, ETFs, fund NAVs, indexes, futures), symbol search across all US listings, and live company / fund research for <i>any</i> ticker — not just the ones the robot tracks. Without it, pages use the robot's files${feed(' (quotes every 15 minutes, research nightly)', ', and company research, the screener, calendars, smart money and filings stay hidden')}.</p>
     <div class="row"><input class="in" id="sFmp" type="password" placeholder="FMP API key" value="${esc(WS.settings.fmp || '')}" style="flex:1"><button class="btn pri" id="sFmpSave">Save</button><button class="btn" id="sFmpTest">Test</button></div>
     <p class="tiny muted" id="sFmpMsg">financialmodelingprep.com → Dashboard → API key. It's stored only in this browser's local storage — never synced to GitHub. Add it once on your phone and once on your work computer.</p>
     <p class="small" style="margin-top:12px"><b>Massive</b> options key (formerly Polygon.io) — dealer gamma, open interest and options flow on Market mechanics</p>
@@ -1722,14 +1724,14 @@ function vSettings() {
     <p class="small" style="margin-top:12px"><b>Tradytics</b> key — options flow (sweeps &amp; splits, bought vs sold, opening orders) and ready-made dealer gamma, walls and flip for about 2,500 tickers</p>
     <div class="row"><input class="in" id="sTy" type="password" placeholder="Tradytics API key (tdy_…)" value="${esc(WS.settings.tradytics || '')}" style="flex:1" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn pri" id="sTySave">Save</button><button class="btn" id="sTyTest">Test</button></div>
     <p class="tiny muted" id="sTyMsg">tradytics.com → Developer → <a href="https://tradytics.com/developer/keys" target="_blank" rel="noopener">API keys</a> (give the key the <i>options</i> scope). Free plan: 50 calls a day, 5 a minute, previous session's data — answers are kept 15 minutes (flow 5) so reloading doesn't spend calls; a Dealer gamma load uses 3–4. Shows on Market mechanics › Options flow, and as a source on Dealer gamma next to Massive. Stored only in this browser, never synced.</p>
-    <p class="small" style="margin-top:12px"><b>Finnhub</b> (backup, used only when there's no FMP key here)</p>
+    <p class="small" style="margin-top:12px"><b>Finnhub</b> ${feed("(backup, used only when there's no FMP key here)", "— real-time stock and ETF quotes and ticker search")}</p>
     <div class="row"><input class="in" id="sFh" type="password" placeholder="Finnhub API key" value="${esc(WS.settings.finnhub)}" style="flex:1"><button class="btn pri" id="sFhSave">Save</button></div>
     <p class="tiny muted"><b>Tiingo key:</b> not entered here — it lives in your GitHub repo as the secret <code>TIINGO_API_KEY</code>, where the data robot uses it for daily prices. ${D.status && D.status.prices ? 'Last price run: ' + esc(new Date(D.status.prices.at).toLocaleString()) + '.' : ''}</p></div>
-  <div class="card"><h2>GitHub connection</h2><p class="small">Turns on two things: <b>instant loading</b> of any ticker you type (the app asks your repo's data robot to fetch it, about a minute), and <b>syncing</b> your models and watchlists between your phone and work computer. Create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, limited to <i>only</i> the dmwp-research repo, with <i>Contents: read &amp; write</i>. It's stored only in this browser.</p>
+  <div class="card"><h2>GitHub connection</h2><p class="small">Turns on two things: <b>instant loading</b> of any ticker you type (the app asks your repo's data robot to fetch it, about a minute), and <b>syncing</b> your models and watchlists between your phone and work computer. Create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, limited to <i>only</i> ${EDITION === 'free' ? 'your private copy, with <i>Actions, Contents, Secrets and Workflows: read &amp; write</i>' : 'the dmwp-research repo, with <i>Contents: read &amp; write</i>'}. It's stored only in this browser.</p>
     <div class="grid g2"><input class="in" id="gOwner" placeholder="GitHub username" value="${esc(g.owner)}" autocapitalize="off" autocorrect="off" spellcheck="false"><input class="in" id="gRepo" placeholder="repo name" value="${esc(g.repo)}" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <div class="row" style="margin-top:8px"><input class="in" id="gTok" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" value="${esc(g.token)}" style="flex:1"><label class="small"><input type="checkbox" id="gAuto" ${g.auto ? 'checked' : ''}> auto-save</label></div>
     <div class="row" style="margin-top:8px"><button class="btn pri" id="gSave">Save</button><button class="btn" id="gPull">Sync now</button></div></div>
-  <div class="card"><h2>Data protection</h2>
+  <div class="card" ${EDITION === 'free' ? 'style="display:none"' : ''}><h2>Data protection</h2>
     <p class="small">Market data from FMP and other licensed sources, your models and Jeeves' memory are <b>sealed</b> (encrypted) in your GitHub repo, so the public repo and website show only scrambled files. This device opens them with your <b>data key</b>; the data robot has the same key as the <code>DATA_KEY</code> secret. Keep a copy of the key in your password manager — without it nobody, including you, can read the sealed files.</p>
     <p class="small" id="dkStat">Checking…</p>
     <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px"><input class="in" id="dkIn" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your data key (44 characters)" style="flex:1;min-width:220px"><button class="btn" id="dkSave">Use this key</button></div>
@@ -1751,17 +1753,17 @@ function vSettings() {
     <tr><td class="txt">Tickers loaded</td><td class="txt l">${D.universe.size}</td></tr><tr><td class="txt">Funds with holdings</td><td class="txt l">${Object.keys(D.hindex || {}).length}</td></tr></table></div>
     ${st.holdings && st.holdings.log ? `<details style="margin-top:8px"><summary class="small">Holdings run log</summary><table class="t small">${st.holdings.log.map(x => `<tr><td>${esc(x.t)}</td><td class="txt l ${x.ok ? 'up' : 'down'}">${x.ok ? `${esc(x.src)} · ${x.n} holdings · ${x.events} changes` : esc((x.err || []).join(' | '))}</td></tr>`).join('')}</table></details>` : ''}</div>
   <div class="card"><h2>Where the data comes from</h2><div class="tbl-wrap"><table class="t small wrapt" style="table-layout:auto;word-break:break-word">
-    <tr><td class="txt l">Daily prices, NAVs, total return, dividends, splits</td><td class="txt l">FMP (checked against history on file) · Tiingo, then Yahoo, only if FMP fails a ticker</td></tr>
+    ${feed(`<tr><td class="txt l">Daily prices, NAVs, total return, dividends, splits</td><td class="txt l">FMP (checked against history on file) · Tiingo, then Yahoo, only if FMP fails a ticker</td></tr>
     <tr><td class="txt l">Intraday 5-min bars, futures board</td><td class="txt l">FMP every 15 min · Yahoo backup (and yen futures)</td></tr>
     <tr><td class="txt l">Real-time + pre/after-market quotes</td><td class="txt l">FMP (robot every 15 min; live with the key above)</td></tr>
     <tr><td class="txt l">Fund holdings, sectors, countries, expense ratio, AUM, inception</td><td class="txt l">FMP · issuer files as backup</td></tr>
     <tr><td class="txt l">Fund category, asset mix, bond credit quality / duration</td><td class="txt l">Yahoo (FMP doesn't publish these)</td></tr>
     <tr><td class="txt l">Treasury yields</td><td class="txt l">FMP · FRED backup</td></tr>
-    <tr><td class="txt l">Company research, calendars, economy, screener, Congress / insiders / 13F</td><td class="txt l">FMP</td></tr>
+    <tr><td class="txt l">Company research, calendars, economy, screener, Congress / insiders / 13F</td><td class="txt l">FMP</td></tr>`, freeSourceRows())}
     <tr><td class="txt l">Bond / Treasury CUSIPs</td><td class="txt l">TreasuryDirect, OpenFIGI (FMP covers stock &amp; fund CUSIPs only)</td></tr>
     <tr><td class="txt l">Hyperliquid perps</td><td class="txt l">Hyperliquid's own API</td></tr>
     <tr><td class="txt l">Options: dealer gamma, options flow</td><td class="txt l">Massive and/or Tradytics, with your keys, live in this browser (never saved to the repo)</td></tr></table></div>
-    <p class="tiny muted">FMP is a licensed commercial feed. Even so, keep anything client-facing to approved data sources.</p></div>
+    <p class="tiny muted">${feed('FMP is a licensed commercial feed. Even so, keep anything client-facing to approved data sources.', 'Free feeds are for personal use, can be delayed and can break. Check important figures against the fund company or your broker, and follow your own firm\'s policies on approved data sources.')}</p></div>
   </div></div>`;
   $('#sMvSave').onclick = () => { WS.settings.massive = $('#sMv').value.trim(); saveWS(false); MV.host = null; toast('Saved'); };
   $('#sMvTest').onclick = async () => { WS.settings.massive = $('#sMv').value.trim(); MV.host = null; const m = $('#sMvMsg'); m.textContent = 'Testing…';
