@@ -24,7 +24,7 @@ if EDITION == "free":
                  ("""<div style="font-family:var(--serif);font-size:26px">BC Research</div>""",
                   """<div style="font-family:var(--serif);font-size:26px">Model portfolio report</div>"""),
                  ("keep anything client-facing to approved data sources", "follow your own firm's policies on approved data sources"),
-                 ("tpl: 'NQ {E}/{F}'", "tpl: '{E}/{F}'"), ("textContent || 'BC-Research'", "textContent || 'export'")]:
+                 ("textContent || 'BC-Research'", "textContent || 'export'")]:
         assert a in js, a[:60]
         js = js.replace(a, b)
     js = js.replace("BC Research —", "Research Terminal —")
