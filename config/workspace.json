@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T04:00:57.719Z",
+ "savedAt": "2026-12-23T04:01:19.559Z",
  "models": [
   {
    "id": "m1",
@@ -7410,6 +7410,262 @@
     }
    ],
    "u": 1797998453493
+  },
+  {
+   "id": "49rfs7l",
+   "name": "Reconciled ishares/fidelity/dmwp 12/2026 80/20",
+   "benchmark": "@EQUITY BENCHMARK 80, AGG 20",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "FELV",
+     "w": 10.4,
+     "proxy": "VONV"
+    },
+    {
+     "t": "FNDF",
+     "w": 10.4
+    },
+    {
+     "t": "SCHV",
+     "w": 10.4
+    },
+    {
+     "t": "QQQ",
+     "w": 8
+    },
+    {
+     "t": "SCHG",
+     "w": 8
+    },
+    {
+     "t": "DYNF",
+     "w": 4.8
+    },
+    {
+     "t": "FESM",
+     "w": 4.8,
+     "proxy": "IWM"
+    },
+    {
+     "t": "AVEM",
+     "w": 4
+    },
+    {
+     "t": "WINN",
+     "w": 4
+    },
+    {
+     "t": "IMCG",
+     "w": 4
+    },
+    {
+     "t": "VOE",
+     "w": 4
+    },
+    {
+     "t": "ESIIX",
+     "w": 2.925
+    },
+    {
+     "t": "FBND",
+     "w": 2.925
+    },
+    {
+     "t": "HABDX",
+     "w": 2.925
+    },
+    {
+     "t": "PSDYX",
+     "w": 2.925
+    },
+    {
+     "t": "ICSH",
+     "w": 2.925
+    },
+    {
+     "t": "SMH",
+     "w": 2.4
+    },
+    {
+     "t": "BAI",
+     "w": 2.4
+    },
+    {
+     "t": "IHAK",
+     "w": 2.4
+    },
+    {
+     "t": "IALT",
+     "w": 1.95,
+     "proxy": "BIMBX"
+    },
+    {
+     "t": "GGOV",
+     "w": 1.56,
+     "proxy": "BNDX"
+    },
+    {
+     "t": "JAAA",
+     "w": 1.365
+    },
+    {
+     "t": "CASH",
+     "w": 0.5
+    }
+   ],
+   "notes": "Composite: 80% Reconciled ishares/fidelity/dmwp 12/2026 + 19.5% Reconciled fixed income ishares/fidelity/dmwp 12/2026 + 0.5% cash.",
+   "initial": 1000000,
+   "fee": 1,
+   "feeFreq": "QA",
+   "feeAccrue": false,
+   "comp": [
+    {
+     "ref": "fc5xad2",
+     "w": 80
+    },
+    {
+     "ref": "evnqo5v",
+     "w": 19.5
+    },
+    {
+     "ref": "CASH",
+     "w": 0.5
+    }
+   ],
+   "compBench": true,
+   "versions": [],
+   "log": [
+    {
+     "at": "2026-12-23T04:01:15.257Z",
+     "note": "Created in the Composite builder: 80% Reconciled ishares/fidelity/dmwp 12/2026 + 19.5% Reconciled fixed income ishares/fidelity/dmwp 12/2026 + 0.5% cash",
+     "changes": [
+      "Added FELV 10.4%",
+      "Added FNDF 10.4%",
+      "Added SCHV 10.4%",
+      "Added QQQ 8%",
+      "Added SCHG 8%",
+      "Added DYNF 4.8%",
+      "Added FESM 4.8%",
+      "Added AVEM 4%",
+      "Added WINN 4%",
+      "Added IMCG 4%",
+      "Added VOE 4%",
+      "Added ESIIX 2.925%",
+      "Added FBND 2.925%",
+      "Added HABDX 2.925%",
+      "Added PSDYX 2.925%",
+      "Added ICSH 2.925%",
+      "Added SMH 2.4%",
+      "Added BAI 2.4%",
+      "Added IHAK 2.4%",
+      "Added IALT 1.95%",
+      "Added GGOV 1.56%",
+      "Added JAAA 1.365%",
+      "Added CASH 0.5%",
+      "Benchmark: @Equity benchmark → @EQUITY BENCHMARK 80, AGG 20"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 10.4,
+       "proxy": "VONV"
+      },
+      {
+       "t": "FNDF",
+       "w": 10.4
+      },
+      {
+       "t": "SCHV",
+       "w": 10.4
+      },
+      {
+       "t": "QQQ",
+       "w": 8
+      },
+      {
+       "t": "SCHG",
+       "w": 8
+      },
+      {
+       "t": "DYNF",
+       "w": 4.8
+      },
+      {
+       "t": "FESM",
+       "w": 4.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "AVEM",
+       "w": 4
+      },
+      {
+       "t": "WINN",
+       "w": 4
+      },
+      {
+       "t": "IMCG",
+       "w": 4
+      },
+      {
+       "t": "VOE",
+       "w": 4
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.925
+      },
+      {
+       "t": "FBND",
+       "w": 2.925
+      },
+      {
+       "t": "HABDX",
+       "w": 2.925
+      },
+      {
+       "t": "PSDYX",
+       "w": 2.925
+      },
+      {
+       "t": "ICSH",
+       "w": 2.925
+      },
+      {
+       "t": "SMH",
+       "w": 2.4
+      },
+      {
+       "t": "BAI",
+       "w": 2.4
+      },
+      {
+       "t": "IHAK",
+       "w": 2.4
+      },
+      {
+       "t": "IALT",
+       "w": 1.95,
+       "proxy": "BIMBX"
+      },
+      {
+       "t": "GGOV",
+       "w": 1.56,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "JAAA",
+       "w": 1.365
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    }
+   ],
+   "u": 1797998475258
   }
  ],
  "watchlists": [
