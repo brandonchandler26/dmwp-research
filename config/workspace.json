@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:32:08.947Z",
+ "savedAt": "2026-12-23T03:33:21.760Z",
  "models": [
   {
    "id": "m1",
@@ -1432,40 +1432,29 @@
    "rebalance": "A",
    "holdings": [
     {
-     "t": "FVAL",
-     "w": 9.6,
-     "proxy": "IVE"
-    },
-    {
-     "t": "SCHV",
-     "w": 9.6
-    },
-    {
-     "t": "SCHG",
-     "w": 9.6
-    },
-    {
-     "t": "QQQ",
-     "w": 9.6
+     "t": "FELV",
+     "w": 10.4,
+     "proxy": "VONV"
     },
     {
      "t": "FNDF",
-     "w": 9.6,
-     "proxy": "VEA"
+     "w": 10.4
     },
     {
-     "t": "AVEM",
-     "w": 6,
-     "proxy": "EEM"
+     "t": "SCHV",
+     "w": 10.4
     },
     {
-     "t": "ESIIX",
-     "w": 5.85
+     "t": "QQQ",
+     "w": 8
+    },
+    {
+     "t": "SCHG",
+     "w": 8
     },
     {
      "t": "DYNF",
-     "w": 4.8,
-     "proxy": "SPY"
+     "w": 4.8
     },
     {
      "t": "FESM",
@@ -1473,7 +1462,11 @@
      "proxy": "IWM"
     },
     {
-     "t": "VOE",
+     "t": "AVEM",
+     "w": 4
+    },
+    {
+     "t": "WINN",
      "w": 4
     },
     {
@@ -1481,17 +1474,12 @@
      "w": 4
     },
     {
-     "t": "ICSH",
-     "w": 3.9
+     "t": "VOE",
+     "w": 4
     },
     {
-     "t": "PSDYX",
-     "w": 3.9
-    },
-    {
-     "t": "WINN",
-     "w": 3.6,
-     "proxy": "SCHG"
+     "t": "ESIIX",
+     "w": 2.925
     },
     {
      "t": "FBND",
@@ -1502,13 +1490,38 @@
      "w": 2.925
     },
     {
+     "t": "PSDYX",
+     "w": 2.925
+    },
+    {
+     "t": "ICSH",
+     "w": 2.925
+    },
+    {
      "t": "SMH",
      "w": 2.4
     },
     {
      "t": "BAI",
-     "w": 2.4,
-     "proxy": "XLK"
+     "w": 2.4
+    },
+    {
+     "t": "IHAK",
+     "w": 2.4
+    },
+    {
+     "t": "IALT",
+     "w": 1.95,
+     "proxy": "BIMBX"
+    },
+    {
+     "t": "GGOV",
+     "w": 1.56,
+     "proxy": "BNDX"
+    },
+    {
+     "t": "JAAA",
+     "w": 1.365
     },
     {
      "t": "CASH",
@@ -1522,11 +1535,11 @@
    "feeAccrue": false,
    "comp": [
     {
-     "ref": "s5kxwzq",
+     "ref": "fc5xad2",
      "w": 80
     },
     {
-     "ref": "0zjaurx",
+     "ref": "evnqo5v",
      "w": 19.5
     },
     {
@@ -1537,6 +1550,125 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-23T03:33:17.218Z",
+     "note": "Auto-updated from Reconciled ishares/fidelity/dmwp 12/2026 + Reconciled fixed income ishares/fidelity/dmwp 12/2026 + CASH",
+     "changes": [
+      "Added FELV 10.4%",
+      "FNDF 9.6% → 10.4%",
+      "SCHV 9.6% → 10.4%",
+      "QQQ 9.6% → 8%",
+      "SCHG 9.6% → 8%",
+      "AVEM 6% → 4%",
+      "WINN 3.6% → 4%",
+      "ESIIX 5.85% → 2.925%",
+      "PSDYX 3.9% → 2.925%",
+      "ICSH 3.9% → 2.925%",
+      "Added IHAK 2.4%",
+      "Added IALT 1.95%",
+      "Added GGOV 1.56%",
+      "Added JAAA 1.365%",
+      "Removed FVAL (was 9.6%)"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 10.4,
+       "proxy": "VONV"
+      },
+      {
+       "t": "FNDF",
+       "w": 10.4
+      },
+      {
+       "t": "SCHV",
+       "w": 10.4
+      },
+      {
+       "t": "QQQ",
+       "w": 8
+      },
+      {
+       "t": "SCHG",
+       "w": 8
+      },
+      {
+       "t": "DYNF",
+       "w": 4.8
+      },
+      {
+       "t": "FESM",
+       "w": 4.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "AVEM",
+       "w": 4
+      },
+      {
+       "t": "WINN",
+       "w": 4
+      },
+      {
+       "t": "IMCG",
+       "w": 4
+      },
+      {
+       "t": "VOE",
+       "w": 4
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.925
+      },
+      {
+       "t": "FBND",
+       "w": 2.925
+      },
+      {
+       "t": "HABDX",
+       "w": 2.925
+      },
+      {
+       "t": "PSDYX",
+       "w": 2.925
+      },
+      {
+       "t": "ICSH",
+       "w": 2.925
+      },
+      {
+       "t": "SMH",
+       "w": 2.4
+      },
+      {
+       "t": "BAI",
+       "w": 2.4
+      },
+      {
+       "t": "IHAK",
+       "w": 2.4
+      },
+      {
+       "t": "IALT",
+       "w": 1.95,
+       "proxy": "BIMBX"
+      },
+      {
+       "t": "GGOV",
+       "w": 1.56,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "JAAA",
+       "w": 1.365
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-20T15:50:22.951Z",
      "note": "Fee collection set to the practice standard (quarterly in advance)",
@@ -1938,7 +2070,7 @@
      ]
     }
    ],
-   "u": 1797781822951
+   "u": 1797996797219
   },
   {
    "id": "07x9bll",
