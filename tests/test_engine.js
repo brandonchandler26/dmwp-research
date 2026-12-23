@@ -32,7 +32,15 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const r=await runModel(m,252), r0=await runModel({...m,fee:0},252);
     const s=r.contrib.reduce((x,y)=>x+y.ct,0); ok(Math.abs(s-r.sp.R)<1e-9 && r.contrib.some(x=>x.t==='FEE'),'fee row: contributions tie to net return');
     const sa=r.contrib.reduce((x,y)=>x+y.act,0); ok(Math.abs(sa-(r.sp.R-r.sb.R))<1e-9,'fee row: active contributions tie to net excess');
-    ok(Math.abs((1+r0.sp.R)*0.99-(1+r.sp.R))<0.002,`1% fee drag over 1y (${((r0.sp.R-r.sp.R)*100).toFixed(3)} pts)`); }
+// Quarterly in advance (the default): four bills of 0.25% in a calendar year, exactly. The end date is fixed: a window that
+    // starts on a billing day has that bill behind it, so "252 rows back from today" carried 3 or 4 bills depending on the day
+    // the test ran.
+    const y=await runModel(m,'y1','2026-06-30'), y0=await runModel({...m,fee:0},'y1','2026-06-30');
+    const bills=y.bt.dates.slice(1).filter((d,i)=>Math.abs(y.bt.feeDaily[i])>1e-9).join(' ');
+    ok(bills==='2025-07-01 2025-10-01 2026-01-01 2026-04-01','1Y carries four quarterly bills on the first close of each quarter: '+bills);
+    ok(Math.abs((1+y0.sp.R)*Math.pow(0.9975,4)-(1+y.sp.R))<1e-9,`1% fee over 1y, billed quarterly in advance (${((y0.sp.R-y.sp.R)*100).toFixed(3)} pts)`);
+    const yd=await runModel({...m,feeFreq:'D'},'y1','2026-06-30');
+    ok(Math.abs((1+y0.sp.R)*0.99-(1+yd.sp.R))<0.001,`1% fee over 1y, accrued daily (${((y0.sp.R-yd.sp.R)*100).toFixed(3)} pts)`); }
   // Allocation versions: switch from 100% SPY to 100% AGG on a date
   { const al=await ctx.API.alignSeries(['SPY','AGG']); const n=al.dates.length; const sw=al.dates[n-100];
     const bt=ctx.API.backtest([{from:'0000',tg:{SPY:100}},{from:sw,tg:{AGG:100}}],al,n-300,n-1,'Q');
