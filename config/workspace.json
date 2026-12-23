@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:13:50.412Z",
+ "savedAt": "2026-12-23T03:14:25.635Z",
  "models": [
   {
    "id": "m1",
@@ -5460,7 +5460,7 @@
   },
   {
    "id": "trphhwe",
-   "name": "Fidelity equity sleeve",
+   "name": "Fidelity equity sleeve qual proposal 12/2026",
    "benchmark": "@Equity benchmark",
    "rebalance": "A",
    "holdings": [
@@ -5518,11 +5518,71 @@
    ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1797995626189,
+   "u": 1797995661322,
    "initial": 1000000,
    "fee": 1,
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-23T03:14:21.320Z",
+     "note": "",
+     "changes": [
+      "Name: Fidelity equity sleeve → Fidelity equity sleeve qual proposal 12/2026"
+     ],
+     "holdings": [
+      {
+       "t": "FAGCX",
+       "w": 15
+      },
+      {
+       "t": "FELV",
+       "w": 13.5,
+       "proxy": "VONV"
+      },
+      {
+       "t": "BKDV",
+       "w": 13.5,
+       "proxy": "VONV"
+      },
+      {
+       "t": "FNDF",
+       "w": 12
+      },
+      {
+       "t": "WINN",
+       "w": 7.5
+      },
+      {
+       "t": "AVEM",
+       "w": 7.5
+      },
+      {
+       "t": "SCHG",
+       "w": 6
+      },
+      {
+       "t": "DYNF",
+       "w": 6
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "IMCG",
+       "w": 5
+      },
+      {
+       "t": "VOE",
+       "w": 5
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      }
+     ]
+    },
     {
      "at": "2026-12-23T03:13:46.188Z",
      "note": "",
