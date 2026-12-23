@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:20:13.681Z",
+ "savedAt": "2026-12-23T03:29:10.970Z",
  "models": [
   {
    "id": "m1",
@@ -5964,15 +5964,15 @@
    "holdings": [
     {
      "t": "ESIIX",
-     "w": 20
+     "w": 15
     },
     {
-     "t": "BIV",
-     "w": 17.5
+     "t": "FBND",
+     "w": 15
     },
     {
-     "t": "FGBPX",
-     "w": 17.5
+     "t": "HABDX",
+     "w": 15
     },
     {
      "t": "PSDYX",
@@ -5980,26 +5980,80 @@
     },
     {
      "t": "JAAA",
-     "w": 10
+     "w": 7
     },
     {
      "t": "GGOV",
-     "w": 10,
+     "w": 8,
      "proxy": "BNDX"
     },
     {
      "t": "IALT",
      "w": 10,
      "proxy": "BIMBX"
+    },
+    {
+     "t": "ICSH",
+     "w": 15
     }
    ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1797996009063,
+   "u": 1797996546398,
    "initial": 1000000,
    "fee": 1,
    "feeAccrue": false,
    "log": [
+    {
+     "at": "2026-12-23T03:29:06.397Z",
+     "note": "",
+     "changes": [
+      "ESIIX 20% → 15%",
+      "Added FBND 15%",
+      "Added HABDX 15%",
+      "JAAA 10% → 7%",
+      "GGOV 10% → 8%",
+      "Added ICSH 15%",
+      "Removed BIV (was 17.5%)",
+      "Removed FGBPX (was 17.5%)"
+     ],
+     "holdings": [
+      {
+       "t": "ESIIX",
+       "w": 15
+      },
+      {
+       "t": "FBND",
+       "w": 15
+      },
+      {
+       "t": "HABDX",
+       "w": 15
+      },
+      {
+       "t": "PSDYX",
+       "w": 15
+      },
+      {
+       "t": "JAAA",
+       "w": 7
+      },
+      {
+       "t": "GGOV",
+       "w": 8,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "IALT",
+       "w": 10,
+       "proxy": "BIMBX"
+      },
+      {
+       "t": "ICSH",
+       "w": 15
+      }
+     ]
+    },
     {
      "at": "2026-12-23T03:20:09.062Z",
      "note": "",
