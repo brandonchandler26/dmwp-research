@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:33:21.760Z",
+ "savedAt": "2026-12-23T03:33:52.162Z",
  "models": [
   {
    "id": "m1",
@@ -1433,24 +1433,24 @@
    "holdings": [
     {
      "t": "FELV",
-     "w": 10.4,
+     "w": 12.264,
      "proxy": "VONV"
     },
     {
-     "t": "FNDF",
-     "w": 10.4
-    },
-    {
      "t": "SCHV",
-     "w": 10.4
+     "w": 12.264
     },
     {
-     "t": "QQQ",
-     "w": 8
+     "t": "FNDF",
+     "w": 10.936
     },
     {
-     "t": "SCHG",
-     "w": 8
+     "t": "FAGCX",
+     "w": 10
+    },
+    {
+     "t": "WINN",
+     "w": 6
     },
     {
      "t": "DYNF",
@@ -1463,69 +1463,62 @@
     },
     {
      "t": "AVEM",
-     "w": 4
+     "w": 4.664
     },
     {
-     "t": "WINN",
-     "w": 4
+     "t": "BIV",
+     "w": 3.8668
+    },
+    {
+     "t": "FGBPX",
+     "w": 3.8668
     },
     {
      "t": "IMCG",
-     "w": 4
+     "w": 3.336
     },
     {
      "t": "VOE",
-     "w": 4
+     "w": 3.336
     },
     {
      "t": "ESIIX",
-     "w": 2.925
+     "w": 2.8685
     },
     {
-     "t": "FBND",
-     "w": 2.925
-    },
-    {
-     "t": "HABDX",
-     "w": 2.925
-    },
-    {
-     "t": "PSDYX",
-     "w": 2.925
+     "t": "SCHG",
+     "w": 2.8
     },
     {
      "t": "ICSH",
-     "w": 2.925
+     "w": 2.4005
+    },
+    {
+     "t": "PSDYX",
+     "w": 2.4005
+    },
+    {
+     "t": "BAI",
+     "w": 2.4,
+     "proxy": "XNTK"
     },
     {
      "t": "SMH",
      "w": 2.4
     },
     {
-     "t": "BAI",
-     "w": 2.4
-    },
-    {
-     "t": "IHAK",
-     "w": 2.4
-    },
-    {
-     "t": "IALT",
-     "w": 1.95,
-     "proxy": "BIMBX"
-    },
-    {
      "t": "GGOV",
-     "w": 1.56,
+     "w": 1.9266,
      "proxy": "BNDX"
     },
     {
-     "t": "JAAA",
-     "w": 1.365
+     "t": "IALT",
+     "w": 1.9266,
+     "proxy": "BIMBX"
     },
     {
      "t": "CASH",
-     "w": 0.5
+     "w": 0.7438
     }
    ],
    "notes": "Composite: 80% 100 equity nonual + 19.5% Fixed income + 0.5% cash.",
@@ -1535,11 +1528,11 @@
    "feeAccrue": false,
    "comp": [
     {
-     "ref": "fc5xad2",
+     "ref": "9j6f2zz",
      "w": 80
     },
     {
-     "ref": "evnqo5v",
+     "ref": "c1ie9to",
      "w": 19.5
     },
     {
@@ -1550,6 +1543,125 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-23T03:33:47.832Z",
+     "note": "Auto-updated from Ishares equity proposal 12/2026 + ishares fixed income proposal 12/2026 + CASH",
+     "changes": [
+      "FELV 10.4% → 12.264%",
+      "SCHV 10.4% → 12.264%",
+      "FNDF 10.4% → 10.936%",
+      "Added FAGCX 10%",
+      "WINN 4% → 6%",
+      "AVEM 4% → 4.664%",
+      "Added BIV 3.8668%",
+      "Added FGBPX 3.8668%",
+      "IMCG 4% → 3.336%",
+      "VOE 4% → 3.336%",
+      "ESIIX 2.925% → 2.8685%",
+      "SCHG 8% → 2.8%",
+      "ICSH 2.925% → 2.4005%",
+      "PSDYX 2.925% → 2.4005%",
+      "GGOV 1.56% → 1.9266%",
+      "IALT 1.95% → 1.9266%",
+      "CASH 0.5% → 0.7438%",
+      "Removed QQQ (was 8%)",
+      "Removed FBND (was 2.925%)",
+      "Removed HABDX (was 2.925%)",
+      "Removed IHAK (was 2.4%)",
+      "Removed JAAA (was 1.365%)"
+     ],
+     "holdings": [
+      {
+       "t": "FELV",
+       "w": 12.264,
+       "proxy": "VONV"
+      },
+      {
+       "t": "SCHV",
+       "w": 12.264
+      },
+      {
+       "t": "FNDF",
+       "w": 10.936
+      },
+      {
+       "t": "FAGCX",
+       "w": 10
+      },
+      {
+       "t": "WINN",
+       "w": 6
+      },
+      {
+       "t": "DYNF",
+       "w": 4.8
+      },
+      {
+       "t": "FESM",
+       "w": 4.8,
+       "proxy": "IWM"
+      },
+      {
+       "t": "AVEM",
+       "w": 4.664
+      },
+      {
+       "t": "BIV",
+       "w": 3.8668
+      },
+      {
+       "t": "FGBPX",
+       "w": 3.8668
+      },
+      {
+       "t": "IMCG",
+       "w": 3.336
+      },
+      {
+       "t": "VOE",
+       "w": 3.336
+      },
+      {
+       "t": "ESIIX",
+       "w": 2.8685
+      },
+      {
+       "t": "SCHG",
+       "w": 2.8
+      },
+      {
+       "t": "ICSH",
+       "w": 2.4005
+      },
+      {
+       "t": "PSDYX",
+       "w": 2.4005
+      },
+      {
+       "t": "BAI",
+       "w": 2.4,
+       "proxy": "XNTK"
+      },
+      {
+       "t": "SMH",
+       "w": 2.4
+      },
+      {
+       "t": "GGOV",
+       "w": 1.9266,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "IALT",
+       "w": 1.9266,
+       "proxy": "BIMBX"
+      },
+      {
+       "t": "CASH",
+       "w": 0.7438
+      }
+     ]
+    },
     {
      "at": "2026-12-23T03:33:17.218Z",
      "note": "Auto-updated from Reconciled ishares/fidelity/dmwp 12/2026 + Reconciled fixed income ishares/fidelity/dmwp 12/2026 + CASH",
@@ -2070,7 +2182,7 @@
      ]
     }
    ],
-   "u": 1797996797219
+   "u": 1797996827833
   },
   {
    "id": "07x9bll",
