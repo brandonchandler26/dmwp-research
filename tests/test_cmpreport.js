@@ -56,7 +56,7 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
 // ---- risk score, regression, tax switch, custom start ----
 (async () => {
   await new Promise(r => setTimeout(r, 6000));
-  const { riskScore, olsMulti, periodStart, weeklyOf } = vm.runInContext('({riskScore,olsMulti,periodStart,weeklyOf})', ctx);
+  const { riskVsSpx, olsMulti, periodStart, weeklyOf } = vm.runInContext('({riskVsSpx,olsMulti,periodStart,weeklyOf})', ctx);
   // regression recovers known coefficients
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
   const x1 = Array.from({ length: 400 }, rnd), x2 = Array.from({ length: 400 }, rnd), y = x1.map((v, i) => 0.002 + 1.2 * v - 0.4 * x2[i] + rnd() * 0.01);
@@ -66,11 +66,23 @@ const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
   const g = olsMulti(y, [x1]), mx = x1.reduce((a, b) => a + b, 0) / 400, my = y.reduce((a, b) => a + b, 0) / 400;
   const slope = x1.reduce((a, v, i) => a + (v - mx) * (y[i] - my), 0) / x1.reduce((a, v) => a + (v - mx) ** 2, 0);
   ok(near(g.beta[0], slope, 1e-9), 'one-factor OLS = cov/var');
-  // risk score: constant 1%/day alternating gives known vol
-  const val = [1]; const r = []; for (let i = 0; i < 252; i++) { const x = i % 2 ? 0.01 : -0.01; r.push(x); val.push(val[val.length - 1] * (1 + x)); }
-  const rs = riskScore({ r, val }); const vol = 0.01 * Math.sqrt(252 / 251 * 252) ;
-  ok(Math.abs(rs.vol - Math.sqrt(252) * Math.sqrt(252 * 0.0001 / 251)) < 1e-9 && rs.score === Math.round(1 + rs.vol / 0.3 * 98), `risk score from volatility (vol ${(rs.vol * 100).toFixed(2)}% → ${rs.score})`);
-  ok(near(rs.hi - rs.lo, 2 * 1.96 * Math.sqrt(0.0001 * 252 / 251) * Math.sqrt(126), 1e-9), '95% six-month range width = 2 × 1.96 × σ × √126');
+  // risk next to the S&P 500
+  { const N = 504, D0 = Date.UTC(2024, 0, 1), dates = Array.from({ length: N + 1 }, (_, i) => new Date(D0 + i * 864e5).toISOString().slice(0, 10));
+    const mk = rr => { const val = [1]; rr.forEach(x => val.push(val[val.length - 1] * (1 + x))); return { r: rr, val, dates }; };
+    const sr = Array.from({ length: N }, () => rnd() * 0.03 + 0.0004), own = Array.from({ length: N }, () => rnd() * 0.03), S = mk(sr), spx = Object.fromEntries(dates.map((d, i) => [d, 400 * S.val[i]]));
+    const self = riskVsSpx(S, spx, 0.04), half = riskVsSpx(mk(sr.map(x => x / 2)), spx, 0.04), indep = riskVsSpx(mk(own), spx, 0.04), inv = riskVsSpx(mk(sr.map(x => -x)), spx, 0.04);
+    ok(near(self.rel, 1, 1e-9) && near(self.beta, 1, 1e-9) && near(self.corr, 1, 1e-9), 'SPY against itself: 100% total risk, beta 1, correlation 1');
+    ok(near(half.rel, 0.5, 1e-9) && near(half.beta, 0.5, 1e-9), 'half the S&P 500, half cash: 50% and beta 0.50');
+    ok(indep.rel > 0.85 && indep.rel < 1.15 && Math.abs(indep.beta) < 0.15, `unrelated asset just as bumpy: total risk ~100% (${(indep.rel * 100).toFixed(0)}%) but beta ~0 (${indep.beta.toFixed(2)})`);
+    ok(near(inv.rel, 1, 1e-9) && near(inv.beta, -1, 1e-9), 'inverse: 100% total risk, beta −1');
+    ok([self, half, indep, inv].every(x => near(x.beta, x.rel * x.corr, 1e-12)), 'beta = total risk × correlation');
+    const o = olsMulti(own, [sr]); ok(near(o.beta[0], indep.beta, 1e-9), 'beta matches the regression slope');
+    const m = sr.reduce((a, b) => a + b, 0) / N, sd = Math.sqrt(sr.reduce((a, x) => a + (x - m) ** 2, 0) / (N - 1));
+    ok(near(self.vol, sd * Math.sqrt(252), 1e-12) && near((self.hi + self.lo) / 2, 0.02, 1e-12) && near(self.hi - self.lo, 2 * 1.96 * sd * Math.sqrt(126), 1e-9), '95% range: centered on T-bills (4% ÷ 2), width 2 × 1.96 × σ × √126');
+    const hot = riskVsSpx(mk(sr.map(x => x + 0.002)), spx, 0.04); ok(near(hot.lo, self.lo, 1e-9) && near(hot.rel, 1, 1e-9), 'a hot stretch does not make the range or the risk look safer');
+    const gap = { ...spx }; delete gap[dates[100]]; ok(riskVsSpx(S, gap, 0).nS === N - 2 && near(riskVsSpx(S, gap, 0).beta, 1, 1e-9), 'a date SPY lacks drops both days that need it');
+    const none = riskVsSpx(S, {}, 0); ok(none.rel === null && none.beta === null && none.vol > 0, 'no SPY prices: ratio blank, volatility still shown');
+    ok(riskVsSpx(mk(sr.slice(0, 30)), spx, 0) === null, 'under 40 days: nothing shown'); }
   ok(periodStart(['2026-01-02', '2026-01-05', '2026-01-06'], 'from:2026-01-05') === 1 && periodStart(['2026-01-02', '2026-01-05', '2026-01-06'], 'from:2026-01-04') === 0, 'custom start anchors on the close on/before the date');
   const w = weeklyOf(['2026-01-05', '2026-01-09', '2026-01-12', '2026-01-16'], [1, 1.1, 1.1, 1.21]);
   ok(Object.keys(w).join() === '2026-01-09,2026-01-16' && near(w['2026-01-09'], 0.1) && near(w['2026-01-16'], 0.1), 'weekly returns keyed by Friday');
