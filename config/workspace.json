@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T11:52:58.835Z",
+ "savedAt": "2026-12-23T11:53:35.557Z",
  "models": [
   {
    "id": "m1",
@@ -10105,13 +10105,152 @@
   },
   {
    "id": "u8uaygu",
-   "name": "New model",
-   "benchmark": "SPY",
+   "name": "Fidelity NQ proposal",
+   "benchmark": "@Equity benchmark",
    "rebalance": "Q",
-   "holdings": [],
+   "holdings": [
+    {
+     "t": "QQQ",
+     "w": 12
+    },
+    {
+     "t": "FVAL",
+     "w": 12
+    },
+    {
+     "t": "SCHG",
+     "w": 12
+    },
+    {
+     "t": "SCHV",
+     "w": 12
+    },
+    {
+     "t": "FNDF",
+     "w": 12
+    },
+    {
+     "t": "AVEM",
+     "w": 7.5
+    },
+    {
+     "t": "DYNF",
+     "w": 6
+    },
+    {
+     "t": "FESM",
+     "w": 6,
+     "proxy": "IWM"
+    },
+    {
+     "t": "IMCG",
+     "w": 5
+    },
+    {
+     "t": "VOE",
+     "w": 5
+    },
+    {
+     "t": "WINN",
+     "w": 4.5
+    },
+    {
+     "t": "BAI",
+     "w": 3,
+     "proxy": "XNTK"
+    },
+    {
+     "t": "SMH",
+     "w": 3
+    }
+   ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1798026774642
+   "u": 1798026811051,
+   "initial": 1000000,
+   "fee": 1,
+   "feeAccrue": false,
+   "log": [
+    {
+     "at": "2026-12-23T11:53:31.049Z",
+     "note": "",
+     "changes": [
+      "Added QQQ 12%",
+      "Added FVAL 12%",
+      "Added SCHG 12%",
+      "Added SCHV 12%",
+      "Added FNDF 12%",
+      "Added AVEM 7.5%",
+      "Added DYNF 6%",
+      "Added FESM 6%",
+      "Added IMCG 5%",
+      "Added VOE 5%",
+      "Added WINN 4.5%",
+      "Added BAI 3%",
+      "Added SMH 3%",
+      "Benchmark: SPY → @Equity benchmark",
+      "Advisory fee: — → 1",
+      "Accrue unbilled fee: — → false",
+      "Name: New model → Fidelity NQ proposal"
+     ],
+     "holdings": [
+      {
+       "t": "QQQ",
+       "w": 12
+      },
+      {
+       "t": "FVAL",
+       "w": 12
+      },
+      {
+       "t": "SCHG",
+       "w": 12
+      },
+      {
+       "t": "SCHV",
+       "w": 12
+      },
+      {
+       "t": "FNDF",
+       "w": 12
+      },
+      {
+       "t": "AVEM",
+       "w": 7.5
+      },
+      {
+       "t": "DYNF",
+       "w": 6
+      },
+      {
+       "t": "FESM",
+       "w": 6,
+       "proxy": "IWM"
+      },
+      {
+       "t": "IMCG",
+       "w": 5
+      },
+      {
+       "t": "VOE",
+       "w": 5
+      },
+      {
+       "t": "WINN",
+       "w": 4.5
+      },
+      {
+       "t": "BAI",
+       "w": 3,
+       "proxy": "XNTK"
+      },
+      {
+       "t": "SMH",
+       "w": 3
+      }
+     ]
+    }
+   ]
   }
  ],
  "watchlists": [
