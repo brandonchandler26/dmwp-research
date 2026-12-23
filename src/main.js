@@ -137,7 +137,7 @@ const UPD = {
   },
 };
 // after an update, drop the ?v= from the address so bookmarks stay clean
-if (/[?&]v=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+if (/[?&]v=/.test(location.search)) try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { }
 
 (async function boot() {
   applyTheme();
@@ -159,7 +159,7 @@ if (/[?&]v=/.test(location.search)) try { history.replaceState(null, '', locatio
     const live = p => /Hyperliquid/.test(p) || (FMPX.on() && /Intraday quotes|Futures board|Market pulse/.test(p));
     const probs = h && !h.ok ? (h.problems || []).filter(p => !live(p)) : [];
     if (probs.length) { b.textContent = 'Check data'; b.classList.remove('live'); b.classList.add('warn'); b.style.cursor = 'pointer'; b.title = probs.join('\n'); b.onclick = () => nav('#/settings'); } }
-  window.addEventListener('hashchange', route);
+  NAVBACK.init();   // draws the page on every address change
   { const fb = $('#freshBtn'); if (fb) fb.onclick = freshData; }
   TK.start();
   route();
