@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:10:22.331Z",
+ "savedAt": "2026-12-23T03:12:13.269Z",
  "models": [
   {
    "id": "m1",
@@ -5355,13 +5355,108 @@
   },
   {
    "id": "c1ie9to",
-   "name": "New model",
-   "benchmark": "SPY",
-   "rebalance": "Q",
-   "holdings": [],
+   "name": "ishares fixed income proposal 12/2026",
+   "benchmark": "AGG",
+   "rebalance": "A",
+   "holdings": [
+    {
+     "t": "BIV",
+     "w": 19.83
+    },
+    {
+     "t": "FGBPX",
+     "w": 19.83
+    },
+    {
+     "t": "ESIIX",
+     "w": 14.71
+    },
+    {
+     "t": "ICSH",
+     "w": 12.31
+    },
+    {
+     "t": "PSDYX",
+     "w": 12.31
+    },
+    {
+     "t": "GGOV",
+     "w": 9.88,
+     "proxy": "BNDX"
+    },
+    {
+     "t": "IALT",
+     "w": 9.88,
+     "proxy": "BIMBX"
+    },
+    {
+     "t": "CASH",
+     "w": 1.25
+    }
+   ],
    "notes": "",
    "feeFreq": "QA",
-   "u": 1797995418123
+   "u": 1797995528898,
+   "initial": 1000000,
+   "fee": 1,
+   "feeAccrue": false,
+   "log": [
+    {
+     "at": "2026-12-23T03:12:08.897Z",
+     "note": "",
+     "changes": [
+      "Added BIV 19.83%",
+      "Added FGBPX 19.83%",
+      "Added ESIIX 14.71%",
+      "Added ICSH 12.31%",
+      "Added PSDYX 12.31%",
+      "Added GGOV 9.88%",
+      "Added IALT 9.88%",
+      "Added CASH 1.25%",
+      "Benchmark: SPY → AGG",
+      "Rebalancing: Q → A",
+      "Advisory fee: — → 1",
+      "Accrue unbilled fee: — → false",
+      "Name: New model → ishares fixed income proposal 12/2026"
+     ],
+     "holdings": [
+      {
+       "t": "BIV",
+       "w": 19.83
+      },
+      {
+       "t": "FGBPX",
+       "w": 19.83
+      },
+      {
+       "t": "ESIIX",
+       "w": 14.71
+      },
+      {
+       "t": "ICSH",
+       "w": 12.31
+      },
+      {
+       "t": "PSDYX",
+       "w": 12.31
+      },
+      {
+       "t": "GGOV",
+       "w": 9.88,
+       "proxy": "BNDX"
+      },
+      {
+       "t": "IALT",
+       "w": 9.88,
+       "proxy": "BIMBX"
+      },
+      {
+       "t": "CASH",
+       "w": 1.25
+      }
+     ]
+    }
+   ]
   }
  ],
  "watchlists": [
