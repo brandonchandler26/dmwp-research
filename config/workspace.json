@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": "2026-12-23T03:33:52.162Z",
+ "savedAt": "2026-12-23T03:34:12.411Z",
  "models": [
   {
    "id": "m1",
@@ -1432,93 +1432,59 @@
    "rebalance": "A",
    "holdings": [
     {
+     "t": "FAGCX",
+     "w": 14.925
+    },
+    {
      "t": "FELV",
-     "w": 12.264,
+     "w": 13.4325,
      "proxy": "VONV"
     },
     {
-     "t": "SCHV",
-     "w": 12.264
+     "t": "BKDV",
+     "w": 13.4325,
+     "proxy": "VONV"
     },
     {
      "t": "FNDF",
-     "w": 10.936
-    },
-    {
-     "t": "FAGCX",
-     "w": 10
+     "w": 11.94
     },
     {
      "t": "WINN",
-     "w": 6
-    },
-    {
-     "t": "DYNF",
-     "w": 4.8
-    },
-    {
-     "t": "FESM",
-     "w": 4.8,
-     "proxy": "IWM"
+     "w": 7.4625
     },
     {
      "t": "AVEM",
-     "w": 4.664
-    },
-    {
-     "t": "BIV",
-     "w": 3.8668
-    },
-    {
-     "t": "FGBPX",
-     "w": 3.8668
-    },
-    {
-     "t": "IMCG",
-     "w": 3.336
-    },
-    {
-     "t": "VOE",
-     "w": 3.336
-    },
-    {
-     "t": "ESIIX",
-     "w": 2.8685
+     "w": 7.4625
     },
     {
      "t": "SCHG",
-     "w": 2.8
+     "w": 5.97
     },
     {
-     "t": "ICSH",
-     "w": 2.4005
+     "t": "DYNF",
+     "w": 5.97
     },
     {
-     "t": "PSDYX",
-     "w": 2.4005
+     "t": "FESM",
+     "w": 5.97,
+     "proxy": "IWM"
     },
     {
-     "t": "BAI",
-     "w": 2.4,
-     "proxy": "XNTK"
+     "t": "IMCG",
+     "w": 4.975
+    },
+    {
+     "t": "VOE",
+     "w": 4.975
     },
     {
      "t": "SMH",
-     "w": 2.4
-    },
-    {
-     "t": "GGOV",
-     "w": 1.9266,
-     "proxy": "BNDX"
-    },
-    {
-     "t": "IALT",
-     "w": 1.9266,
-     "proxy": "BIMBX"
+     "w": 2.985
     },
     {
      "t": "CASH",
-     "w": 0.7438
+     "w": 0.5
     }
    ],
    "notes": "Composite: 80% 100 equity nonual + 19.5% Fixed income + 0.5% cash.",
@@ -1528,11 +1494,11 @@
    "feeAccrue": false,
    "comp": [
     {
-     "ref": "9j6f2zz",
+     "ref": "trphhwe",
      "w": 80
     },
     {
-     "ref": "c1ie9to",
+     "ref": "goa0xds",
      "w": 19.5
     },
     {
@@ -1543,6 +1509,91 @@
    "compBench": true,
    "versions": [],
    "log": [
+    {
+     "at": "2026-12-23T03:34:08.128Z",
+     "note": "Auto-updated from Fidelity equity sleeve qual proposal 12/2026 + Fidelity fixed income proposal 12/2026 + CASH",
+     "changes": [
+      "FAGCX 10% → 14.925%",
+      "FELV 12.264% → 13.4325%",
+      "Added BKDV 13.4325%",
+      "FNDF 10.936% → 11.94%",
+      "WINN 6% → 7.4625%",
+      "AVEM 4.664% → 7.4625%",
+      "SCHG 2.8% → 5.97%",
+      "DYNF 4.8% → 5.97%",
+      "FESM 4.8% → 5.97%",
+      "IMCG 3.336% → 4.975%",
+      "VOE 3.336% → 4.975%",
+      "SMH 2.4% → 2.985%",
+      "CASH 0.7438% → 0.5%",
+      "Removed SCHV (was 12.264%)",
+      "Removed BIV (was 3.8668%)",
+      "Removed FGBPX (was 3.8668%)",
+      "Removed ESIIX (was 2.8685%)",
+      "Removed ICSH (was 2.4005%)",
+      "Removed PSDYX (was 2.4005%)",
+      "Removed BAI (was 2.4%)",
+      "Removed GGOV (was 1.9266%)",
+      "Removed IALT (was 1.9266%)"
+     ],
+     "holdings": [
+      {
+       "t": "FAGCX",
+       "w": 14.925
+      },
+      {
+       "t": "FELV",
+       "w": 13.4325,
+       "proxy": "VONV"
+      },
+      {
+       "t": "BKDV",
+       "w": 13.4325,
+       "proxy": "VONV"
+      },
+      {
+       "t": "FNDF",
+       "w": 11.94
+      },
+      {
+       "t": "WINN",
+       "w": 7.4625
+      },
+      {
+       "t": "AVEM",
+       "w": 7.4625
+      },
+      {
+       "t": "SCHG",
+       "w": 5.97
+      },
+      {
+       "t": "DYNF",
+       "w": 5.97
+      },
+      {
+       "t": "FESM",
+       "w": 5.97,
+       "proxy": "IWM"
+      },
+      {
+       "t": "IMCG",
+       "w": 4.975
+      },
+      {
+       "t": "VOE",
+       "w": 4.975
+      },
+      {
+       "t": "SMH",
+       "w": 2.985
+      },
+      {
+       "t": "CASH",
+       "w": 0.5
+      }
+     ]
+    },
     {
      "at": "2026-12-23T03:33:47.832Z",
      "note": "Auto-updated from Ishares equity proposal 12/2026 + ishares fixed income proposal 12/2026 + CASH",
@@ -2182,7 +2233,7 @@
      ]
     }
    ],
-   "u": 1797996827833
+   "u": 1797996848129
   },
   {
    "id": "07x9bll",
