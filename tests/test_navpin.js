@@ -1,15 +1,14 @@
-// node tests/test_navpin.js — where the bottom bar and header go when iOS misplaces them
+// node tests/test_navpin.js — the header and bottom bar are never moved by scrolling; no code bypasses SCROLL
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const calc = new Function(fs.readFileSync(path.join(__dirname, '../src/navpin.js'), 'utf8') + ';return NAVPIN;')().calc;
+const dir = path.join(__dirname, '../src'), read = f => fs.readFileSync(path.join(dir, f), 'utf8');
+const { calc } = new Function(read('navpin.js') + ';return NAVPIN;')();
 const vv = (o = {}) => ({ scale: 1, offsetTop: 0, offsetLeft: 0, height: 678, width: 466, ...o });
-let r = calc({ vv: vv(), top: 0, bottom: 678, layH: 678, typing: false });
-assert(r.nav === null && r.hdr === null, 'normal: untouched');
-r = calc({ vv: vv({ offsetTop: 211 }), top: 0, bottom: 678, layH: 678, typing: false });
-assert(r.nav.y === 211 && r.hdr === 211, 'stuck after keyboard: both follow');
-r = calc({ vv: vv(), top: 0, bottom: 467, layH: 467, typing: false });
-assert(r.nav.y === 211 && r.hdr === null, 'layout too short: bar moves down, header stays');
-r = calc({ vv: vv({ height: 340, offsetTop: 100 }), top: 0, bottom: 678, layH: 678, typing: true });
-assert(r.kb && r.nav === null && r.hdr === null, 'keyboard up: left alone');
-r = calc({ vv: vv({ scale: 2, height: 339, width: 233, offsetTop: 100, offsetLeft: 50 }), top: 0, bottom: 678, layH: 678, typing: false });
-assert(r.nav.k === 0.5 && r.nav.w === 466 && r.nav.x === 50 && r.nav.y === -239, 'zoomed: same size, bottom of the visible area');
-console.log('navpin: 5 passed');
+assert.strictEqual(calc({ vv: vv(), layH: 678 }), null, 'normal: untouched');
+assert.strictEqual(calc({ vv: vv({ offsetTop: 205 }), layH: 678 }), null, 'iOS reports the scroll distance as an offset: untouched');
+assert.strictEqual(calc({ vv: vv({ height: 340, offsetTop: 100 }), layH: 678 }), null, 'keyboard up: untouched');
+const r = calc({ vv: vv({ scale: 2, height: 339, width: 233, offsetTop: 100, offsetLeft: 50 }), layH: 678 });
+assert(r.k === 0.5 && r.w === 466 && r.x === 50 && r.y === -239, 'zoomed: same size, bottom of the visible area');
+assert(!/header\.top/.test(read('navpin.js')), 'nothing moves the header');
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'navpin.js'))
+  read(f).split('\n').forEach((l, i) => assert(!/window\.scroll(Y|To|By)|pageYOffset|(^|[^.\w])scrollTo\(|documentElement\.scroll|(window\.|[^.\w])addEventListener\('scroll'/.test(l), `${f}:${i + 1} must use SCROLL`));
+console.log('navpin: all passed');
