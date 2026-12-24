@@ -12,3 +12,5 @@
 2. `index.html` and `version.json` are built: edit `src/`, run `python build.py`, commit both.
 3. Before a push: `for f in tests/*.js; do node $f; done`, `pytest -q`, and open the changed pages in headless Chrome.
 4. The repo is public: no client names, no keys.
+5. On touch screens the page does not scroll; `#scroller` does. Read or set the scroll position only through `SCROLL` (src/navpin.js),
+   never `window.scrollY` / `window.scrollTo`, and never position the header from `visualViewport` (iOS misreports it).
