@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T06:05:54Z",
+ "at": "2026-12-25T13:50:09Z",
  "ok": 335,
  "missing": [
   "@EQUITY",
@@ -10,7 +10,7 @@
   "CLUSD: rejected new download: 1 invalid closes"
  ],
  "fmpRejected": [
-  "BTC=F: median close gap 0.377%, return gap 0.769%"
+  "BTC=F: median close gap 0.377%, return gap 0.768%"
  ],
  "bulkFilled": [],
  "sources": {
