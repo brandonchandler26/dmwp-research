@@ -1,9 +1,9 @@
 {
- "at": "2026-12-26T03:37:35Z",
+ "at": "2026-12-26T19:06:28Z",
  "ok": true,
  "mode": "full",
  "n": 5856,
- "secs": 782,
+ "secs": 745,
  "adjfix": {
   "ATCL": [
    "2026-07-14: removed 1.13% adjustment with no matching payment (close -0.40% that day)"
@@ -44,9 +44,6 @@
   "SCHH": [
    "2016-12-19: moved 1.20% adjustment to 2016-11-17, the day the price fell by it (close -0.97% that day)"
   ],
-  "VPL": [
-   "2018-12-24: removed 1.60% adjustment with no matching payment (close -2.35% that day)"
-  ],
   "AMLP": [
    "2016-05-11: moved 2.02% adjustment to 2016-05-18, the day the price fell by it (close -2.51% that day)",
    "2016-11-09: removed 2.01% adjustment with no matching payment (close +0.83% that day)",
@@ -54,6 +51,9 @@
    "2019-02-14: moved 1.98% adjustment to 2019-01-10, the day the price fell by it (close -1.61% that day)",
    "2021-08-12: moved 2.06% adjustment to 2021-08-19, the day the price fell by it (close -2.07% that day)",
    "2022-08-11: moved 1.90% adjustment to 2022-08-04, the day the price fell by it (close -3.07% that day)"
+  ],
+  "VPL": [
+   "2018-12-24: removed 1.60% adjustment with no matching payment (close -2.35% that day)"
   ],
   "VSS": [
    "2018-12-24: moved 1.64% adjustment to 2018-12-10, the day the price fell by it (close -1.26% that day)"
@@ -69,12 +69,12 @@
   "FNDE": [
    "2020-12-10: moved 2.01% adjustment to 2020-11-30, the day the price fell by it (close -2.68% that day)"
   ],
-  "FNDA": [
-   "2018-12-12: moved 1.16% adjustment to 2018-12-13, the day the price fell by it (close -1.13% that day)"
-  ],
   "FDL": [
    "2015-12-23: removed 1.04% adjustment with no matching payment (close +0.42% that day)",
    "2022-12-23: removed 1.05% adjustment with no matching payment (close +0.03% that day)"
+  ],
+  "FNDA": [
+   "2018-12-12: moved 1.16% adjustment to 2018-12-13, the day the price fell by it (close -1.13% that day)"
   ],
   "QYLD": [
    "2016-01-20: moved 1.11% adjustment to 2016-01-19, the day the price fell by it (close -1.06% that day)",
@@ -83,14 +83,14 @@
    "2021-07-19: removed 1.00% adjustment with no matching payment (close -1.61% that day)",
    "2022-12-29: removed 1.01% adjustment with no matching payment (close +0.95% that day)"
   ],
-  "DXJ": [
-   "2016-06-20: moved 1.09% adjustment to 2016-07-01, the day the price fell by it (close -1.08% that day)",
-   "2024-12-26: removed 2.60% adjustment with no matching payment (close -0.81% that day)"
-  ],
   "SPYD": [
    "2020-03-20: moved 1.70% adjustment to 2020-04-16, the day the price fell by it (close -1.88% that day)",
    "2024-12-20: moved 1.29% adjustment to 2025-01-22, the day the price fell by it (close -1.49% that day)",
    "2026-03-23: moved 1.02% adjustment to 2026-04-24, the day the price fell by it (close -0.78% that day)"
+  ],
+  "DXJ": [
+   "2016-06-20: moved 1.09% adjustment to 2016-07-01, the day the price fell by it (close -1.08% that day)",
+   "2024-12-26: removed 2.60% adjustment with no matching payment (close -0.81% that day)"
   ],
   "GDXJ": [
    "2020-12-21: moved 1.57% adjustment to 2021-01-07, the day the price fell by it (close -1.33% that day)",
@@ -126,19 +126,9 @@
    "2025-06-02: moved 1.44% adjustment to 2025-04-30, the day the price fell by it (close -1.29% that day)",
    "2026-06-01: moved 1.18% adjustment to 2026-06-24, the day the price fell by it (close -1.42% that day)"
   ],
-  "REET": [
-   "2019-06-17: moved 1.00% adjustment to 2019-06-26, the day the price fell by it (close -1.53% that day)",
-   "2020-03-25: moved 1.48% adjustment to 2020-02-19, the day the price fell by it (close -1.11% that day)",
-   "2021-12-13: removed 1.13% adjustment with no matching payment (close -0.81% that day)"
-  ],
   "IVLU": [
    "2015-12-21: moved 1.00% adjustment to 2015-11-27, the day the price fell by it (close -1.22% that day)",
    "2022-12-13: removed 1.29% adjustment with no matching payment (close +0.17% that day)"
-  ],
-  "COPX": [
-   "2017-12-28: moved 1.54% adjustment to 2017-11-30, the day the price fell by it (close -1.29% that day)",
-   "2020-12-30: moved 1.05% adjustment to 2021-02-02, the day the price fell by it (close -1.14% that day)",
-   "2025-12-30: moved 2.29% adjustment to 2026-01-22, the day the price fell by it (close -2.07% that day)"
   ],
   "EUFN": [
    "2018-12-18: moved 1.61% adjustment to 2018-12-06, the day the price fell by it (close -2.04% that day)"
@@ -148,6 +138,16 @@
    "2020-03-25: moved 1.22% adjustment to 2020-04-02, the day the price fell by it (close -0.94% that day)",
    "2022-12-13: moved 1.06% adjustment to 2022-11-14, the day the price fell by it (close -2.22% that day)"
   ],
+  "REET": [
+   "2019-06-17: moved 1.00% adjustment to 2019-06-26, the day the price fell by it (close -1.53% that day)",
+   "2020-03-25: moved 1.48% adjustment to 2020-02-19, the day the price fell by it (close -1.11% that day)",
+   "2021-12-13: removed 1.13% adjustment with no matching payment (close -0.81% that day)"
+  ],
+  "COPX": [
+   "2017-12-28: moved 1.54% adjustment to 2017-11-30, the day the price fell by it (close -1.29% that day)",
+   "2020-12-30: moved 1.05% adjustment to 2021-02-02, the day the price fell by it (close -1.14% that day)",
+   "2025-12-30: moved 2.29% adjustment to 2026-01-22, the day the price fell by it (close -2.07% that day)"
+  ],
   "KWEB": [
    "2024-12-17: moved 3.32% adjustment to 2024-11-12, the day the price fell by it (close -4.55% that day)"
   ],
@@ -155,13 +155,13 @@
    "2022-12-13: moved 1.63% adjustment to 2022-11-18, the day the price fell by it (close -1.38% that day)",
    "2025-06-16: moved 1.04% adjustment to 2025-05-15, the day the price fell by it (close -0.83% that day)"
   ],
+  "IYR": [
+   "2021-12-13: moved 1.03% adjustment to 2022-01-05, the day the price fell by it (close -2.96% that day)"
+  ],
   "EMLP": [
    "2015-12-23: moved 1.35% adjustment to 2016-01-12, the day the price fell by it (close -1.04% that day)",
    "2016-12-21: moved 1.02% adjustment to 2016-12-14, the day the price fell by it (close -1.94% that day)",
    "2023-03-24: moved 1.05% adjustment to 2023-03-23, the day the price fell by it (close -1.24% that day)"
-  ],
-  "IYR": [
-   "2021-12-13: moved 1.03% adjustment to 2022-01-05, the day the price fell by it (close -2.96% that day)"
   ],
   "MLPX": [
    "2016-02-05: moved 1.41% adjustment to 2016-02-01, the day the price fell by it (close -2.16% that day)",
@@ -202,17 +202,17 @@
   "IMTM": [
    "2022-12-13: removed 1.14% adjustment with no matching payment (close +0.19% that day)"
   ],
-  "IDMO": [
-   "2017-06-16: moved 1.13% adjustment to 2017-06-22, the day the price fell by it (close -1.53% that day)",
-   "2023-03-20: moved 1.31% adjustment to 2023-03-15, the day the price fell by it (close -3.02% that day)",
-   "2026-11-23: removed 3.27% adjustment with no matching payment (close +3.43% that day)"
-  ],
   "SIL": [
    "2016-12-28: moved 3.33% adjustment to 2016-12-09, the day the price fell by it (close -3.58% that day)",
    "2019-12-30: moved 1.25% adjustment to 2019-11-25, the day the price fell by it (close -1.10% that day)",
    "2020-12-30: moved 1.60% adjustment to 2020-11-24, the day the price fell by it (close -1.60% that day)",
    "2021-12-30: moved 1.13% adjustment to 2022-01-28, the day the price fell by it (close -1.08% that day)",
    "2025-12-30: moved 1.06% adjustment to 2025-12-03, the day the price fell by it (close -0.84% that day)"
+  ],
+  "IDMO": [
+   "2017-06-16: moved 1.13% adjustment to 2017-06-22, the day the price fell by it (close -1.53% that day)",
+   "2023-03-20: moved 1.31% adjustment to 2023-03-15, the day the price fell by it (close -3.02% that day)",
+   "2026-11-23: removed 3.27% adjustment with no matching payment (close +3.43% that day)"
   ],
   "XME": [
    "2015-12-18: moved 1.02% adjustment to 2015-12-15, the day the price fell by it (close -0.88% that day)"
@@ -234,11 +234,11 @@
   "FLJP": [
    "2018-12-20: moved 1.05% adjustment to 2019-01-11, the day the price fell by it (close -1.31% that day)"
   ],
-  "HACK": [
-   "2020-03-17: removed 1.92% adjustment with no matching payment (close +5.18% that day)"
-  ],
   "BOTZ": [
    "2018-12-28: moved 1.44% adjustment to 2018-12-11, the day the price fell by it (close -1.43% that day)"
+  ],
+  "HACK": [
+   "2020-03-17: removed 1.92% adjustment with no matching payment (close +5.18% that day)"
   ],
   "SPYX": [
    "2016-03-18: removed 1.46% adjustment with no matching payment (close -0.06% that day)",
@@ -280,10 +280,6 @@
   "FNCL": [
    "2020-03-20: moved 1.05% adjustment to 2020-04-16, the day the price fell by it (close -2.01% that day)"
   ],
-  "IXC": [
-   "2017-12-21: removed 1.61% adjustment with no matching payment (close -0.03% that day)",
-   "2023-06-07: moved 1.93% adjustment to 2023-05-25, the day the price fell by it (close -1.85% that day)"
-  ],
   "SOXS": [
    "2023-03-21: moved 1.01% adjustment to 2023-02-15, the day the price fell by it (close -1.15% that day)",
    "2023-06-21: moved 1.15% adjustment to 2023-06-22, the day the price fell by it (close -1.64% that day)",
@@ -293,14 +289,18 @@
    "2025-12-23: moved 1.32% adjustment to 2026-01-12, the day the price fell by it (close -1.69% that day)",
    "2026-06-23: moved 1.14% adjustment to 2026-06-01, the day the price fell by it (close -1.11% that day)"
   ],
-  "EPP": [
-   "2020-12-14: moved 1.17% adjustment to 2020-11-30, the day the price fell by it (close -2.70% that day)",
-   "2022-12-13: removed 1.61% adjustment with no matching payment (close +0.02% that day)"
+  "IXC": [
+   "2017-12-21: removed 1.61% adjustment with no matching payment (close -0.03% that day)",
+   "2023-06-07: moved 1.93% adjustment to 2023-05-25, the day the price fell by it (close -1.85% that day)"
   ],
   "IHDG": [
    "2016-06-20: moved 1.21% adjustment to 2016-06-24, the day the price fell by it (close -6.17% that day)",
    "2022-06-24: removed 1.79% adjustment with no matching payment (close +1.22% that day)",
    "2026-06-25: removed 1.32% adjustment with no matching payment (close -0.31% that day)"
+  ],
+  "EPP": [
+   "2020-12-14: moved 1.17% adjustment to 2020-11-30, the day the price fell by it (close -2.70% that day)",
+   "2022-12-13: removed 1.61% adjustment with no matching payment (close +0.02% that day)"
   ],
   "FENY": [
    "2020-03-20: moved 1.49% adjustment to 2020-02-26, the day the price fell by it (close -3.01% that day)",
@@ -335,11 +335,15 @@
   "FAS": [
    "2023-06-21: moved 1.00% adjustment to 2023-07-21, the day the price fell by it (close -1.04% that day)"
   ],
-  "FXU": [
-   "2015-12-23: moved 1.12% adjustment to 2016-01-12, the day the price fell by it (close -1.18% that day)"
+  "XCEM": [
+   "2015-12-29: moved 2.58% adjustment to 2015-12-21, the day the price fell by it (close -4.31% that day)",
+   "2016-12-23: moved 1.27% adjustment to 2017-01-18, the day the price fell by it (close -1.52% that day)"
   ],
   "HEDJ": [
    "2016-06-20: moved 2.11% adjustment to 2016-06-24, the day the price fell by it (close -8.78% that day)"
+  ],
+  "FXU": [
+   "2015-12-23: moved 1.12% adjustment to 2016-01-12, the day the price fell by it (close -1.18% that day)"
   ],
   "FBT": [
    "2021-12-30: moved 1.36% adjustment to 2021-12-27, the day the price fell by it (close -1.10% that day)"
@@ -357,10 +361,6 @@
    "2018-12-18: removed 1.62% adjustment with no matching payment (close -0.76% that day)",
    "2022-12-13: moved 1.21% adjustment to 2022-11-21, the day the price fell by it (close -1.63% that day)"
   ],
-  "XCEM": [
-   "2015-12-29: moved 2.58% adjustment to 2015-12-21, the day the price fell by it (close -4.31% that day)",
-   "2016-12-23: moved 1.27% adjustment to 2017-01-18, the day the price fell by it (close -1.52% that day)"
-  ],
   "IYE": [
    "2020-03-25: moved 1.76% adjustment to 2020-02-26, the day the price fell by it (close -3.02% that day)"
   ],
@@ -376,11 +376,14 @@
   "FCOM": [
    "2017-09-15: moved 1.05% adjustment to 2017-09-06, the day the price fell by it (close -1.38% that day)"
   ],
+  "EWG": [
+   "2020-12-14: moved 1.25% adjustment to 2020-12-31, the day the price fell by it (close -1.24% that day)"
+  ],
   "FALN": [
    "2017-12-01: removed 1.65% adjustment with no matching payment (close -0.69% that day)"
   ],
-  "EWG": [
-   "2020-12-14: moved 1.25% adjustment to 2020-12-31, the day the price fell by it (close -1.24% that day)"
+  "DGS": [
+   "2016-06-20: moved 1.13% adjustment to 2016-06-10, the day the price fell by it (close -2.35% that day)"
   ],
   "BIZD": [
    "2020-10-01: removed 3.01% adjustment with no matching payment (close -0.99% that day)",
@@ -388,20 +391,17 @@
    "2022-07-01: removed 2.70% adjustment with no matching payment (close +0.20% that day)",
    "2026-07-01: moved 1.85% adjustment to 2026-08-05, the day the price fell by it (close -1.85% that day)"
   ],
-  "DGS": [
-   "2016-06-20: moved 1.13% adjustment to 2016-06-10, the day the price fell by it (close -2.35% that day)"
-  ],
   "SDOG": [
    "2024-06-20: moved 1.01% adjustment to 2024-06-25, the day the price fell by it (close -1.15% that day)"
-  ],
-  "FREL": [
-   "2016-12-16: moved 1.13% adjustment to 2016-12-01, the day the price fell by it (close -1.54% that day)",
-   "2022-09-16: moved 1.06% adjustment to 2022-09-14, the day the price fell by it (close -1.12% that day)"
   ],
   "SQQQ": [
    "2023-06-21: moved 1.36% adjustment to 2023-06-09, the day the price fell by it (close -1.20% that day)",
    "2025-03-26: moved 1.44% adjustment to 2025-03-25, the day the price fell by it (close -1.79% that day)",
    "2026-06-24: moved 1.59% adjustment to 2026-06-01, the day the price fell by it (close -1.73% that day)"
+  ],
+  "FREL": [
+   "2016-12-16: moved 1.13% adjustment to 2016-12-01, the day the price fell by it (close -1.54% that day)",
+   "2022-09-16: moved 1.06% adjustment to 2022-09-14, the day the price fell by it (close -1.12% that day)"
   ],
   "EWW": [
    "2016-06-22: moved 1.16% adjustment to 2016-06-02, the day the price fell by it (close -0.88% that day)"
@@ -424,9 +424,8 @@
    "2025-09-02: moved 4.41% adjustment to 2025-08-25, the day the price fell by it (close -5.02% that day)",
    "2025-10-01: moved 3.85% adjustment to 2025-11-04, the day the price fell by it (close -5.62% that day)"
   ],
-  "RWO": [
-   "2016-12-16: moved 1.37% adjustment to 2016-11-10, the day the price fell by it (close -1.83% that day)",
-   "2025-06-23: moved 1.03% adjustment to 2025-07-28, the day the price fell by it (close -1.39% that day)"
+  "IVOV": [
+   "2021-12-21: removed 1.86% adjustment with no matching payment (close +0.71% that day)"
   ],
   "IMCV": [
    "2020-03-25: moved 1.44% adjustment to 2020-04-16, the day the price fell by it (close -1.24% that day)"
@@ -436,13 +435,14 @@
    "2019-12-13: removed 1.23% adjustment with no matching payment (close -0.24% that day)",
    "2024-09-26: removed 1.47% adjustment with no matching payment (close +0.49% that day)"
   ],
+  "RWO": [
+   "2016-12-16: moved 1.37% adjustment to 2016-11-10, the day the price fell by it (close -1.83% that day)",
+   "2025-06-23: moved 1.03% adjustment to 2025-07-28, the day the price fell by it (close -1.39% that day)"
+  ],
   "OIH": [
    "2017-12-18: moved 2.78% adjustment to 2017-11-14, the day the price fell by it (close -3.91% that day)",
    "2019-12-23: moved 2.19% adjustment to 2020-01-15, the day the price fell by it (close -2.16% that day)",
    "2022-12-19: moved 1.01% adjustment to 2022-11-18, the day the price fell by it (close -0.83% that day)"
-  ],
-  "IVOV": [
-   "2021-12-21: removed 1.86% adjustment with no matching payment (close +0.71% that day)"
   ],
   "FLSP": [
    "2022-12-12: moved 2.21% adjustment to 2022-12-13, the day the price fell by it (close -1.97% that day)"
@@ -482,11 +482,11 @@
    "2020-03-20: moved 1.13% adjustment to 2020-03-18, the day the price fell by it (close -6.18% that day)",
    "2023-09-15: removed 1.59% adjustment with no matching payment (close -1.75% that day)"
   ],
-  "CAIE": [
-   "2026-12-23: moved 1.35% adjustment to 2026-11-20, the day the price fell by it (close -5.48% that day)"
-  ],
   "DVYE": [
    "2020-03-25: moved 1.29% adjustment to 2020-02-28, the day the price fell by it (close -1.69% that day)"
+  ],
+  "CAIE": [
+   "2026-12-23: moved 1.35% adjustment to 2026-11-20, the day the price fell by it (close -5.48% that day)"
   ],
   "TPYP": [
    "2016-06-21: moved 1.09% adjustment to 2016-06-16, the day the price fell by it (close -1.02% that day)",
@@ -500,14 +500,14 @@
    "2023-09-20: moved 1.22% adjustment to 2023-09-06, the day the price fell by it (close -2.14% that day)",
    "2024-12-31: moved 1.02% adjustment to 2024-12-04, the day the price fell by it (close -0.89% that day)"
   ],
-  "TAN": [
-   "2015-12-24: moved 1.52% adjustment to 2015-12-29, the day the price fell by it (close -1.44% that day)"
-  ],
   "QEFA": [
    "2017-06-16: removed 1.43% adjustment with no matching payment (close -0.63% that day)",
    "2019-06-03: removed 1.82% adjustment with no matching payment (close -1.05% that day)",
    "2020-06-01: moved 1.25% adjustment to 2020-06-18, the day the price fell by it (close -1.09% that day)",
    "2026-12-02: moved 1.30% adjustment to 2026-11-06, the day the price fell by it (close -1.33% that day)"
+  ],
+  "TAN": [
+   "2015-12-24: moved 1.52% adjustment to 2015-12-29, the day the price fell by it (close -1.44% that day)"
   ],
   "GII": [
    "2015-12-18: removed 1.96% adjustment with no matching payment (close -2.03% that day)",
@@ -526,16 +526,6 @@
   "EWH": [
    "2022-12-13: moved 1.34% adjustment to 2022-11-18, the day the price fell by it (close -1.62% that day)"
   ],
-  "URNM": [
-   "2020-12-28: moved 2.58% adjustment to 2021-01-19, the day the price fell by it (close -2.50% that day)",
-   "2023-12-14: moved 3.62% adjustment to 2024-01-22, the day the price fell by it (close -3.80% that day)",
-   "2025-12-18: moved 3.27% adjustment to 2026-01-26, the day the price fell by it (close -2.98% that day)"
-  ],
-  "GWX": [
-   "2015-12-18: removed 2.42% adjustment with no matching payment (close -2.37% that day)",
-   "2020-06-22: removed 1.17% adjustment with no matching payment (close +0.11% that day)",
-   "2024-06-24: moved 1.39% adjustment to 2024-06-11, the day the price fell by it (close -1.20% that day)"
-  ],
   "PID": [
    "2015-12-18: moved 1.50% adjustment to 2015-12-07, the day the price fell by it (close -2.69% that day)",
    "2016-06-17: moved 1.63% adjustment to 2016-06-09, the day the price fell by it (close -1.82% that day)",
@@ -548,27 +538,27 @@
   "JHEM": [
    "2022-12-27: removed 2.00% adjustment with no matching payment (close -0.76% that day)"
   ],
-  "KORU": [
-   "2017-12-13: moved 3.14% adjustment to 2018-01-22, the day the price fell by it (close -3.18% that day)",
-   "2024-12-23: moved 2.62% adjustment to 2025-01-23, the day the price fell by it (close -2.20% that day)"
+  "GWX": [
+   "2015-12-18: removed 2.42% adjustment with no matching payment (close -2.37% that day)",
+   "2020-06-22: removed 1.17% adjustment with no matching payment (close +0.11% that day)",
+   "2024-06-24: moved 1.39% adjustment to 2024-06-11, the day the price fell by it (close -1.20% that day)"
   ],
-  "SPHB": [
-   "2020-03-23: moved 1.73% adjustment to 2020-03-06, the day the price fell by it (close -3.87% that day)"
+  "URNM": [
+   "2020-12-28: moved 2.58% adjustment to 2021-01-19, the day the price fell by it (close -2.50% that day)",
+   "2023-12-14: moved 3.62% adjustment to 2024-01-22, the day the price fell by it (close -3.80% that day)",
+   "2025-12-18: moved 3.27% adjustment to 2026-01-26, the day the price fell by it (close -2.98% that day)"
   ],
   "FLCA": [
    "2018-12-20: moved 2.14% adjustment to 2018-12-06, the day the price fell by it (close -2.66% that day)"
   ],
-  "DBEU": [
-   "2022-06-24: moved 1.65% adjustment to 2022-07-05, the day the price fell by it (close -1.46% that day)"
-  ],
   "FDT": [
    "2025-06-26: moved 1.43% adjustment to 2025-07-28, the day the price fell by it (close -1.63% that day)"
   ],
-  "RSPN": [
-   "2016-03-18: removed 2.63% adjustment with no matching payment (close -0.06% that day)"
-  ],
   "AVES": [
    "2025-06-24: removed 1.41% adjustment with no matching payment (close +0.97% that day)"
+  ],
+  "RSPN": [
+   "2016-03-18: removed 2.63% adjustment with no matching payment (close -0.06% that day)"
   ],
   "DOL": [
    "2016-06-20: moved 1.88% adjustment to 2016-06-24, the day the price fell by it (close -9.28% that day)"
@@ -577,6 +567,9 @@
    "2020-03-23: moved 1.06% adjustment to 2020-02-28, the day the price fell by it (close -1.88% that day)",
    "2023-03-20: moved 1.09% adjustment to 2023-03-15, the day the price fell by it (close -3.14% that day)",
    "2026-11-24: removed 1.21% adjustment with no matching payment (close +0.48% that day)"
+  ],
+  "DBEU": [
+   "2022-06-24: moved 1.65% adjustment to 2022-07-05, the day the price fell by it (close -1.46% that day)"
   ],
   "EIS": [
    "2023-06-07: moved 1.03% adjustment to 2023-06-01, the day the price fell by it (close -0.91% that day)"
@@ -598,12 +591,12 @@
    "2021-12-16: moved 1.09% adjustment to 2021-11-24, the day the price fell by it (close -0.87% that day)",
    "2024-06-24: removed 2.10% adjustment with no matching payment (close -1.23% that day)"
   ],
-  "QAI": [
-   "2016-12-28: removed 1.79% adjustment with no matching payment (close -0.24% that day)"
-  ],
   "NANR": [
    "2020-06-01: moved 1.20% adjustment to 2020-07-01, the day the price fell by it (close -1.20% that day)",
    "2023-06-01: moved 1.42% adjustment to 2023-05-10, the day the price fell by it (close -1.10% that day)"
+  ],
+  "QAI": [
+   "2016-12-28: removed 1.79% adjustment with no matching payment (close -0.24% that day)"
   ],
   "CHPY": [
    "2026-09-16: moved 1.15% adjustment to 2026-10-15, the day the price fell by it (close -0.97% that day)"
@@ -620,13 +613,13 @@
    "2019-06-17: moved 1.90% adjustment to 2019-07-18, the day the price fell by it (close -1.87% that day)",
    "2022-12-13: moved 1.06% adjustment to 2023-01-04, the day the price fell by it (close -1.06% that day)"
   ],
+  "BLOK": [
+   "2023-12-27: moved 1.11% adjustment to 2023-11-30, the day the price fell by it (close -1.11% that day)"
+  ],
   "SPEU": [
    "2016-06-17: moved 1.92% adjustment to 2016-06-10, the day the price fell by it (close -3.02% that day)",
    "2017-06-16: removed 1.70% adjustment with no matching payment (close -0.64% that day)",
    "2024-06-24: moved 1.78% adjustment to 2024-06-13, the day the price fell by it (close -1.58% that day)"
-  ],
-  "BLOK": [
-   "2023-12-27: moved 1.11% adjustment to 2023-11-30, the day the price fell by it (close -1.11% that day)"
   ],
   "FNGO": [
    "2018-12-21: moved 7.20% adjustment to 2018-11-28, the day the price fell by it (close -6.83% that day)",
@@ -638,18 +631,23 @@
   "ISCV": [
    "2020-03-25: moved 1.10% adjustment to 2020-04-16, the day the price fell by it (close -1.19% that day)"
   ],
+  "LVHD": [
+   "2023-11-02: moved 1.15% adjustment to 2023-10-27, the day the price fell by it (close -1.66% that day)"
+  ],
   "DGT": [
    "2016-06-17: moved 1.04% adjustment to 2016-05-19, the day the price fell by it (close -1.59% that day)",
    "2024-06-24: moved 1.04% adjustment to 2024-06-11, the day the price fell by it (close -1.07% that day)"
   ],
-  "LVHD": [
-   "2023-11-02: moved 1.15% adjustment to 2023-10-27, the day the price fell by it (close -1.66% that day)"
+  "ONEY": [
+   "2016-12-16: moved 3.87% adjustment to 2016-12-20, the day the price fell by it (close -4.11% that day)"
   ],
   "PIZ": [
    "2016-06-17: moved 1.05% adjustment to 2016-06-14, the day the price fell by it (close -1.87% that day)"
   ],
-  "ONEY": [
-   "2016-12-16: moved 3.87% adjustment to 2016-12-20, the day the price fell by it (close -4.11% that day)"
+  "EPOL": [
+   "2015-12-21: moved 1.39% adjustment to 2016-01-19, the day the price fell by it (close -1.48% that day)",
+   "2018-12-18: moved 1.35% adjustment to 2018-12-11, the day the price fell by it (close -1.44% that day)",
+   "2022-12-13: moved 1.81% adjustment to 2023-01-17, the day the price fell by it (close -2.01% that day)"
   ],
   "DWM": [
    "2016-06-20: moved 1.84% adjustment to 2016-06-10, the day the price fell by it (close -2.76% that day)"
@@ -657,21 +655,16 @@
   "TLTD": [
    "2016-06-20: moved 1.36% adjustment to 2016-06-14, the day the price fell by it (close -1.65% that day)"
   ],
-  "EPOL": [
-   "2015-12-21: moved 1.39% adjustment to 2016-01-19, the day the price fell by it (close -1.48% that day)",
-   "2018-12-18: moved 1.35% adjustment to 2018-12-11, the day the price fell by it (close -1.44% that day)",
-   "2022-12-13: moved 1.81% adjustment to 2023-01-17, the day the price fell by it (close -2.01% that day)"
-  ],
-  "SEIS": [
-   "2026-12-16: removed 7.06% adjustment with no matching payment (close +1.36% that day)"
+  "YINN": [
+   "2023-12-21: moved 2.08% adjustment to 2024-01-05, the day the price fell by it (close -2.03% that day)",
+   "2024-12-23: moved 1.11% adjustment to 2025-01-08, the day the price fell by it (close -1.44% that day)"
   ],
   "DTH": [
    "2016-06-20: moved 2.13% adjustment to 2016-06-10, the day the price fell by it (close -3.01% that day)",
    "2023-03-27: moved 1.18% adjustment to 2023-03-15, the day the price fell by it (close -3.37% that day)"
   ],
-  "YINN": [
-   "2023-12-21: moved 2.08% adjustment to 2024-01-05, the day the price fell by it (close -2.03% that day)",
-   "2024-12-23: moved 1.11% adjustment to 2025-01-08, the day the price fell by it (close -1.44% that day)"
+  "SEIS": [
+   "2026-12-16: removed 7.06% adjustment with no matching payment (close +1.36% that day)"
   ],
   "REMX": [
    "2017-12-18: moved 3.13% adjustment to 2017-12-05, the day the price fell by it (close -3.71% that day)",
@@ -687,14 +680,14 @@
   "FEPI": [
    "2025-04-23: removed 2.11% adjustment with no matching payment (close +0.87% that day)"
   ],
+  "GXUS": [
+   "2024-09-24: moved 1.03% adjustment to 2024-10-08, the day the price fell by it (close -0.87% that day)",
+   "2025-06-24: moved 1.04% adjustment to 2025-06-30, the day the price fell by it (close -1.25% that day)"
+  ],
   "PSQ": [
    "2023-06-21: moved 1.34% adjustment to 2023-06-22, the day the price fell by it (close -1.12% that day)",
    "2023-06-22: moved 1.34% adjustment to 2023-07-12, the day the price fell by it (close -1.13% that day)",
    "2023-07-12: moved 1.34% adjustment to 2023-06-22, the day the price fell by it (close -1.12% that day)"
-  ],
-  "GXUS": [
-   "2024-09-24: moved 1.03% adjustment to 2024-10-08, the day the price fell by it (close -0.87% that day)",
-   "2025-06-24: moved 1.04% adjustment to 2025-06-30, the day the price fell by it (close -1.25% that day)"
   ],
   "SGDM": [
    "2015-12-23: moved 1.50% adjustment to 2016-01-28, the day the price fell by it (close -1.39% that day)",
@@ -728,12 +721,12 @@
    "2024-09-26: moved 1.37% adjustment to 2024-10-03, the day the price fell by it (close -2.40% that day)",
    "2025-06-26: removed 1.36% adjustment with no matching payment (close -0.20% that day)"
   ],
-  "IXP": [
-   "2019-06-17: moved 1.56% adjustment to 2019-06-03, the day the price fell by it (close -1.81% that day)"
-  ],
   "IPKW": [
    "2016-06-17: moved 1.57% adjustment to 2016-06-10, the day the price fell by it (close -2.69% that day)",
    "2026-03-23: moved 1.03% adjustment to 2026-03-02, the day the price fell by it (close -1.43% that day)"
+  ],
+  "IXP": [
+   "2019-06-17: moved 1.56% adjustment to 2019-06-03, the day the price fell by it (close -1.81% that day)"
   ],
   "IAK": [
    "2020-03-25: moved 1.09% adjustment to 2020-04-23, the day the price fell by it (close -1.20% that day)"
@@ -760,6 +753,11 @@
   "DNL": [
    "2016-06-20: moved 1.07% adjustment to 2016-06-14, the day the price fell by it (close -1.42% that day)"
   ],
+  "EFAX": [
+   "2017-06-16: removed 1.34% adjustment with no matching payment (close -0.47% that day)",
+   "2020-06-01: moved 1.03% adjustment to 2020-04-30, the day the price fell by it (close -1.83% that day)",
+   "2022-12-16: removed 1.87% adjustment with no matching payment (close -1.71% that day)"
+  ],
   "SVOL": [
    "2022-10-26: removed 1.52% adjustment with no matching payment (close -0.52% that day)",
    "2023-02-23: removed 1.45% adjustment with no matching payment (close -0.36% that day)",
@@ -767,10 +765,8 @@
    "2025-05-27: moved 1.66% adjustment to 2025-05-30, the day the price fell by it (close -2.12% that day)",
    "2026-11-24: moved 1.88% adjustment to 2026-11-02, the day the price fell by it (close -3.05% that day)"
   ],
-  "EFAX": [
-   "2017-06-16: removed 1.34% adjustment with no matching payment (close -0.47% that day)",
-   "2020-06-01: moved 1.03% adjustment to 2020-04-30, the day the price fell by it (close -1.83% that day)",
-   "2022-12-16: removed 1.87% adjustment with no matching payment (close -1.71% that day)"
+  "DFEN": [
+   "2017-12-13: moved 1.49% adjustment to 2017-11-13, the day the price fell by it (close -1.48% that day)"
   ],
   "ENFR": [
    "2019-02-14: moved 1.24% adjustment to 2019-01-23, the day the price fell by it (close -1.03% that day)",
@@ -780,8 +776,10 @@
    "2026-02-11: moved 1.12% adjustment to 2026-03-09, the day the price fell by it (close -1.06% that day)",
    "2026-11-12: moved 1.03% adjustment to 2026-10-19, the day the price fell by it (close -1.09% that day)"
   ],
-  "DFEN": [
-   "2017-12-13: moved 1.49% adjustment to 2017-11-13, the day the price fell by it (close -1.48% that day)"
+  "DBJP": [
+   "2015-12-16: moved 2.31% adjustment to 2016-01-20, the day the price fell by it (close -4.38% that day)",
+   "2016-06-21: moved 1.24% adjustment to 2016-07-01, the day the price fell by it (close -1.23% that day)",
+   "2026-06-18: moved 1.21% adjustment to 2026-07-16, the day the price fell by it (close -1.79% that day)"
   ],
   "AMZA": [
    "2019-03-20: moved 1.29% adjustment to 2019-02-21, the day the price fell by it (close -1.65% that day)",
@@ -800,18 +798,6 @@
   "GQRE": [
    "2022-09-16: moved 1.01% adjustment to 2022-09-14, the day the price fell by it (close -1.08% that day)"
   ],
-  "DBJP": [
-   "2015-12-16: moved 2.31% adjustment to 2016-01-20, the day the price fell by it (close -4.38% that day)",
-   "2016-06-21: moved 1.24% adjustment to 2016-07-01, the day the price fell by it (close -1.23% that day)",
-   "2026-06-18: moved 1.21% adjustment to 2026-07-16, the day the price fell by it (close -1.79% that day)"
-  ],
-  "UAE": [
-   "2021-12-13: moved 1.62% adjustment to 2021-12-22, the day the price fell by it (close -1.71% that day)",
-   "2026-06-15: moved 3.35% adjustment to 2026-06-25, the day the price fell by it (close -3.63% that day)"
-  ],
-  "OMAH": [
-   "2026-07-27: moved 1.22% adjustment to 2026-08-05, the day the price fell by it (close -1.63% that day)"
-  ],
   "KSA": [
    "2016-06-22: moved 2.10% adjustment to 2016-07-07, the day the price fell by it (close -3.19% that day)",
    "2016-12-21: moved 1.08% adjustment to 2016-11-21, the day the price fell by it (close -1.06% that day)",
@@ -819,6 +805,13 @@
    "2022-12-13: moved 1.07% adjustment to 2022-11-15, the day the price fell by it (close -0.94% that day)",
    "2023-06-07: moved 1.18% adjustment to 2023-06-20, the day the price fell by it (close -1.74% that day)",
    "2025-06-16: moved 1.70% adjustment to 2025-05-27, the day the price fell by it (close -2.45% that day)"
+  ],
+  "OMAH": [
+   "2026-07-27: moved 1.22% adjustment to 2026-08-05, the day the price fell by it (close -1.63% that day)"
+  ],
+  "UAE": [
+   "2021-12-13: moved 1.62% adjustment to 2021-12-22, the day the price fell by it (close -1.71% that day)",
+   "2026-06-15: moved 3.35% adjustment to 2026-06-25, the day the price fell by it (close -3.63% that day)"
   ],
   "TSLY": [
    "2023-02-08: moved 5.32% adjustment to 2023-03-02, the day the price fell by it (close -5.73% that day)",
@@ -840,22 +833,22 @@
   "FEP": [
    "2026-06-25: removed 1.40% adjustment with no matching payment (close -0.33% that day)"
   ],
-  "EPU": [
-   "2017-12-19: moved 1.93% adjustment to 2017-12-15, the day the price fell by it (close -2.06% that day)"
-  ],
   "BITW": [
    "2021-02-11: moved 3.40% adjustment to 2021-02-04, the day the price fell by it (close -2.59% that day)",
    "2022-01-04: moved 1.39% adjustment to 2021-12-07, the day the price fell by it (close -1.08% that day)",
    "2022-01-27: moved 1.91% adjustment to 2022-02-02, the day the price fell by it (close -2.19% that day)",
    "2022-04-22: moved 2.90% adjustment to 2022-04-25, the day the price fell by it (close -4.61% that day)"
   ],
+  "EPU": [
+   "2017-12-19: moved 1.93% adjustment to 2017-12-15, the day the price fell by it (close -2.06% that day)"
+  ],
+  "AIPI": [
+   "2025-02-26: removed 2.97% adjustment with no matching payment (close -1.27% that day)"
+  ],
   "GXC": [
    "2015-12-18: moved 2.03% adjustment to 2015-11-27, the day the price fell by it (close -2.20% that day)",
    "2018-12-24: moved 1.37% adjustment to 2018-12-06, the day the price fell by it (close -1.79% that day)",
    "2025-06-23: moved 1.17% adjustment to 2025-05-27, the day the price fell by it (close -1.15% that day)"
-  ],
-  "AIPI": [
-   "2025-02-26: removed 2.97% adjustment with no matching payment (close -1.27% that day)"
   ],
   "FLV": [
    "2021-12-16: removed 2.68% adjustment with no matching payment (close -1.64% that day)"
@@ -870,15 +863,6 @@
   ],
   "UIVM": [
    "2019-06-03: removed 1.61% adjustment with no matching payment (close -0.92% that day)"
-  ],
-  "HAWX": [
-   "2015-12-02: moved 1.37% adjustment to 2015-12-10, the day the price fell by it (close -1.20% that day)",
-   "2018-07-03: removed 1.45% adjustment with no matching payment (close -0.69% that day)",
-   "2020-07-02: moved 1.24% adjustment to 2020-07-31, the day the price fell by it (close -1.45% that day)"
-  ],
-  "GMF": [
-   "2015-12-18: removed 3.22% adjustment with no matching payment (close -3.19% that day)",
-   "2018-12-24: removed 1.66% adjustment with no matching payment (close -2.33% that day)"
   ],
   "MSTY": [
    "2026-01-02: moved 1.43% adjustment to 2026-01-26, the day the price fell by it (close -1.14% that day)",
@@ -902,6 +886,18 @@
    "2026-11-05: moved 1.09% adjustment to 2026-11-09, the day the price fell by it (close -2.05% that day)",
    "2026-12-17: moved 1.61% adjustment to 2026-11-30, the day the price fell by it (close -2.13% that day)",
    "2026-12-24: moved 1.51% adjustment to 2026-12-15, the day the price fell by it (close -3.75% that day)"
+  ],
+  "HAWX": [
+   "2015-12-02: moved 1.37% adjustment to 2015-12-10, the day the price fell by it (close -1.20% that day)",
+   "2018-07-03: removed 1.45% adjustment with no matching payment (close -0.69% that day)",
+   "2020-07-02: moved 1.24% adjustment to 2020-07-31, the day the price fell by it (close -1.45% that day)"
+  ],
+  "GMF": [
+   "2015-12-18: removed 3.22% adjustment with no matching payment (close -3.19% that day)",
+   "2018-12-24: removed 1.66% adjustment with no matching payment (close -2.33% that day)"
+  ],
+  "FIVA": [
+   "2020-03-20: moved 1.13% adjustment to 2020-02-28, the day the price fell by it (close -1.90% that day)"
   ],
   "YMAX": [
    "2024-10-24: moved 1.25% adjustment to 2024-11-26, the day the price fell by it (close -1.14% that day)",
@@ -934,9 +930,6 @@
    "2026-09-03: moved 2.03% adjustment to 2026-09-01, the day the price fell by it (close -2.93% that day)",
    "2026-12-10: moved 1.09% adjustment to 2026-12-03, the day the price fell by it (close -2.48% that day)"
   ],
-  "FIVA": [
-   "2020-03-20: moved 1.13% adjustment to 2020-02-28, the day the price fell by it (close -1.90% that day)"
-  ],
   "IDLV": [
    "2015-12-18: removed 1.76% adjustment with no matching payment (close -2.02% that day)",
    "2016-06-17: moved 1.14% adjustment to 2016-06-10, the day the price fell by it (close -2.24% that day)",
@@ -960,15 +953,6 @@
    "2022-07-01: moved 2.32% adjustment to 2022-08-02, the day the price fell by it (close -3.38% that day)",
    "2025-07-01: removed 2.50% adjustment with no matching payment (close -1.14% that day)"
   ],
-  "JXI": [
-   "2021-12-13: removed 1.56% adjustment with no matching payment (close -1.05% that day)"
-  ],
-  "JNUG": [
-   "2025-03-25: moved 1.41% adjustment to 2025-03-24, the day the price fell by it (close -1.12% that day)"
-  ],
-  "ISMD": [
-   "2017-12-15: removed 1.60% adjustment with no matching payment (close -0.08% that day)"
-  ],
   "TZA": [
    "2024-03-19: moved 1.20% adjustment to 2024-04-05, the day the price fell by it (close -1.03% that day)",
    "2024-04-05: moved 1.20% adjustment to 2024-02-29, the day the price fell by it (close -1.62% that day)",
@@ -980,6 +964,9 @@
    "2022-12-16: removed 1.33% adjustment with no matching payment (close -0.91% that day)",
    "2023-09-15: moved 1.16% adjustment to 2023-08-11, the day the price fell by it (close -1.14% that day)"
   ],
+  "ISMD": [
+   "2017-12-15: removed 1.60% adjustment with no matching payment (close -0.08% that day)"
+  ],
   "MFUS": [
    "2018-12-28: removed 1.05% adjustment with no matching payment (close -0.55% that day)"
   ],
@@ -989,20 +976,20 @@
    "2022-01-04: moved 1.74% adjustment to 2021-12-06, the day the price fell by it (close -2.87% that day)",
    "2022-03-23: moved 1.02% adjustment to 2022-03-18, the day the price fell by it (close -2.50% that day)"
   ],
+  "SGDJ": [
+   "2020-12-16: moved 2.03% adjustment to 2021-01-13, the day the price fell by it (close -1.78% that day)"
+  ],
   "MRSK": [
    "2022-12-15: removed 1.09% adjustment with no matching payment (close -0.54% that day)"
+  ],
+  "HEQT": [
+   "2022-12-27: moved 3.60% adjustment to 2022-12-26, the day the price fell by it (close -3.44% that day)"
   ],
   "RFG": [
    "2022-12-19: moved 1.22% adjustment to 2023-01-03, the day the price fell by it (close -1.79% that day)"
   ],
-  "SGDJ": [
-   "2020-12-16: moved 2.03% adjustment to 2021-01-13, the day the price fell by it (close -1.78% that day)"
-  ],
   "FMF": [
    "2019-12-13: removed 1.05% adjustment with no matching payment (close +0.09% that day)"
-  ],
-  "HEQT": [
-   "2022-12-27: moved 3.60% adjustment to 2022-12-26, the day the price fell by it (close -3.44% that day)"
   ],
   "EEMS": [
    "2018-12-18: removed 1.87% adjustment with no matching payment (close -0.92% that day)",
@@ -1093,6 +1080,12 @@
   "LCTD": [
    "2022-12-13: removed 1.48% adjustment with no matching payment (close -0.03% that day)"
   ],
+  "DBAW": [
+   "2022-06-24: moved 1.24% adjustment to 2022-06-22, the day the price fell by it (close -1.38% that day)"
+  ],
+  "XES": [
+   "2020-03-23: moved 1.21% adjustment to 2020-04-14, the day the price fell by it (close -1.11% that day)"
+  ],
   "FLCH": [
    "2018-12-20: moved 1.44% adjustment to 2018-12-06, the day the price fell by it (close -2.52% that day)",
    "2019-12-11: removed 1.98% adjustment with no matching payment (close -0.38% that day)",
@@ -1100,12 +1093,6 @@
   ],
   "ESPO": [
    "2026-12-21: moved 1.15% adjustment to 2026-12-03, the day the price fell by it (close -1.93% that day)"
-  ],
-  "XES": [
-   "2020-03-23: moved 1.21% adjustment to 2020-04-14, the day the price fell by it (close -1.11% that day)"
-  ],
-  "DBAW": [
-   "2022-06-24: moved 1.24% adjustment to 2022-06-22, the day the price fell by it (close -1.38% that day)"
   ],
   "SNSR": [
    "2018-12-28: moved 1.27% adjustment to 2019-01-03, the day the price fell by it (close -3.84% that day)"
@@ -1133,20 +1120,20 @@
    "2026-08-06: moved 1.07% adjustment to 2026-09-03, the day the price fell by it (close -1.26% that day)",
    "2026-11-05: moved 1.34% adjustment to 2026-10-09, the day the price fell by it (close -1.03% that day)"
   ],
+  "WTMF": [
+   "2024-10-28: moved 2.32% adjustment to 2024-11-22, the day the price fell by it (close -3.35% that day)"
+  ],
   "CLOU": [
    "2021-12-30: moved 1.74% adjustment to 2021-11-23, the day the price fell by it (close -1.79% that day)"
   ],
-  "WTMF": [
-   "2024-10-28: moved 2.32% adjustment to 2024-11-22, the day the price fell by it (close -3.35% that day)"
+  "FRI": [
+   "2018-12-18: moved 1.35% adjustment to 2018-11-15, the day the price fell by it (close -1.15% that day)",
+   "2023-03-24: moved 1.00% adjustment to 2023-04-14, the day the price fell by it (close -1.42% that day)"
   ],
   "FIDI": [
    "2020-03-20: moved 1.87% adjustment to 2020-04-03, the day the price fell by it (close -3.82% that day)",
    "2023-09-15: moved 1.00% adjustment to 2023-10-02, the day the price fell by it (close -1.67% that day)",
    "2024-03-15: moved 1.12% adjustment to 2024-04-16, the day the price fell by it (close -1.32% that day)"
-  ],
-  "FRI": [
-   "2018-12-18: moved 1.35% adjustment to 2018-11-15, the day the price fell by it (close -1.15% that day)",
-   "2023-03-24: moved 1.00% adjustment to 2023-04-14, the day the price fell by it (close -1.42% that day)"
   ],
   "THD": [
    "2021-12-13: moved 1.49% adjustment to 2021-11-29, the day the price fell by it (close -1.62% that day)"
@@ -1159,9 +1146,6 @@
    "2024-06-26: moved 1.44% adjustment to 2024-07-02, the day the price fell by it (close -1.46% that day)",
    "2024-09-25: moved 1.39% adjustment to 2024-09-10, the day the price fell by it (close -1.38% that day)",
    "2024-12-23: moved 1.23% adjustment to 2024-11-19, the day the price fell by it (close -1.11% that day)"
-  ],
-  "PBW": [
-   "2024-12-23: moved 1.02% adjustment to 2025-01-21, the day the price fell by it (close -0.78% that day)"
   ],
   "YMAG": [
    "2024-11-07: moved 1.01% adjustment to 2024-11-21, the day the price fell by it (close -0.97% that day)",
@@ -1177,6 +1161,9 @@
    "2016-12-30: moved 1.72% adjustment to 2016-12-20, the day the price fell by it (close -2.43% that day)",
    "2024-12-17: moved 2.18% adjustment to 2025-01-02, the day the price fell by it (close -2.90% that day)",
    "2025-12-22: moved 1.60% adjustment to 2025-11-14, the day the price fell by it (close -1.63% that day)"
+  ],
+  "PBW": [
+   "2024-12-23: moved 1.02% adjustment to 2025-01-21, the day the price fell by it (close -0.78% that day)"
   ],
   "HSCZ": [
    "2016-07-06: moved 1.29% adjustment to 2016-06-16, the day the price fell by it (close -1.18% that day)",
@@ -1216,12 +1203,12 @@
    "2025-04-11: moved 1.72% adjustment to 2025-05-05, the day the price fell by it (close -2.31% that day)",
    "2026-01-13: moved 1.69% adjustment to 2026-01-06, the day the price fell by it (close -1.45% that day)"
   ],
-  "AVSE": [
-   "2025-06-24: moved 1.08% adjustment to 2025-05-30, the day the price fell by it (close -1.09% that day)"
-  ],
   "IVAL": [
    "2023-09-28: moved 2.77% adjustment to 2023-09-27, the day the price fell by it (close -2.79% that day)",
    "2026-12-24: moved 1.05% adjustment to 2026-11-18, the day the price fell by it (close -1.99% that day)"
+  ],
+  "AVSE": [
+   "2025-06-24: moved 1.08% adjustment to 2025-05-30, the day the price fell by it (close -1.09% that day)"
   ],
   "FLBR": [
    "2018-12-20: moved 2.21% adjustment to 2018-12-10, the day the price fell by it (close -2.65% that day)",
@@ -1234,11 +1221,11 @@
    "2025-03-26: moved 1.06% adjustment to 2025-03-25, the day the price fell by it (close -1.19% that day)",
    "2026-06-24: moved 1.00% adjustment to 2026-06-02, the day the price fell by it (close -0.95% that day)"
   ],
-  "GUSH": [
-   "2023-03-21: moved 1.04% adjustment to 2023-02-13, the day the price fell by it (close -1.36% that day)"
-  ],
   "FLJH": [
    "2018-12-20: moved 5.41% adjustment to 2018-12-21, the day the price fell by it (close -11.19% that day)"
+  ],
+  "GUSH": [
+   "2023-03-21: moved 1.04% adjustment to 2023-02-13, the day the price fell by it (close -1.36% that day)"
   ],
   "SRET": [
    "2015-12-29: moved 1.18% adjustment to 2015-12-14, the day the price fell by it (close -1.66% that day)",
@@ -1247,11 +1234,11 @@
   "FTXO": [
    "2020-06-25: moved 1.16% adjustment to 2020-07-20, the day the price fell by it (close -1.38% that day)"
   ],
-  "SBIO": [
-   "2017-12-21: moved 1.81% adjustment to 2018-01-16, the day the price fell by it (close -2.56% that day)"
-  ],
   "TMV": [
    "2023-03-21: moved 1.10% adjustment to 2023-04-18, the day the price fell by it (close -1.08% that day)"
+  ],
+  "SBIO": [
+   "2017-12-21: moved 1.81% adjustment to 2018-01-16, the day the price fell by it (close -2.56% that day)"
   ],
   "DAX": [
    "2016-12-21: removed 1.28% adjustment with no matching payment (close -0.88% that day)",
@@ -1261,9 +1248,6 @@
   "PFIX": [
    "2025-07-28: moved 1.01% adjustment to 2025-08-19, the day the price fell by it (close -1.58% that day)",
    "2025-08-26: moved 1.10% adjustment to 2025-09-12, the day the price fell by it (close -1.21% that day)"
-  ],
-  "COM": [
-   "2024-09-24: removed 1.14% adjustment with no matching payment (close -0.52% that day)"
   ],
   "CONY": [
    "2024-03-06: moved 6.41% adjustment to 2024-03-14, the day the price fell by it (close -7.06% that day)",
@@ -1290,13 +1274,16 @@
    "2026-12-17: moved 1.20% adjustment to 2026-12-02, the day the price fell by it (close -1.32% that day)",
    "2026-12-24: moved 1.21% adjustment to 2026-12-14, the day the price fell by it (close -2.40% that day)"
   ],
+  "COM": [
+   "2024-09-24: removed 1.14% adjustment with no matching payment (close -0.52% that day)"
+  ],
+  "SCJ": [
+   "2022-06-09: moved 1.19% adjustment to 2022-06-17, the day the price fell by it (close -1.41% that day)"
+  ],
   "FICS": [
    "2022-06-24: moved 1.04% adjustment to 2022-06-17, the day the price fell by it (close -0.86% that day)",
    "2025-06-26: moved 1.20% adjustment to 2025-06-03, the day the price fell by it (close -0.95% that day)",
    "2026-06-25: moved 1.08% adjustment to 2026-07-20, the day the price fell by it (close -1.31% that day)"
-  ],
-  "SCJ": [
-   "2022-06-09: moved 1.19% adjustment to 2022-06-17, the day the price fell by it (close -1.41% that day)"
   ],
   "DBP": [
    "2018-12-24: removed 1.27% adjustment with no matching payment (close -0.08% that day)",
@@ -1338,9 +1325,6 @@
   "GOAU": [
    "2021-12-23: moved 1.24% adjustment to 2021-12-02, the day the price fell by it (close -1.08% that day)"
   ],
-  "LOUP": [
-   "2020-05-08: removed 2.21% adjustment with no matching payment (close +3.61% that day)"
-  ],
   "GOOY": [
    "2023-12-07: moved 2.04% adjustment to 2023-11-30, the day the price fell by it (close -2.02% that day)",
    "2025-10-16: moved 1.20% adjustment to 2025-09-22, the day the price fell by it (close -0.95% that day)",
@@ -1348,9 +1332,8 @@
    "2025-11-06: moved 1.81% adjustment to 2025-11-07, the day the price fell by it (close -1.93% that day)",
    "2026-04-30: moved 1.55% adjustment to 2026-05-29, the day the price fell by it (close -1.90% that day)"
   ],
-  "EMXF": [
-   "2022-12-13: moved 1.80% adjustment to 2022-11-10, the day the price fell by it (close -2.14% that day)",
-   "2025-06-16: removed 1.27% adjustment with no matching payment (close +0.21% that day)"
+  "LOUP": [
+   "2020-05-08: removed 2.21% adjustment with no matching payment (close +3.61% that day)"
   ],
   "TUR": [
    "2019-06-17: moved 2.62% adjustment to 2019-07-12, the day the price fell by it (close -2.20% that day)",
@@ -1362,26 +1345,30 @@
    "2019-12-13: removed 1.47% adjustment with no matching payment (close -0.22% that day)",
    "2021-12-23: moved 1.44% adjustment to 2022-01-12, the day the price fell by it (close -6.10% that day)"
   ],
+  "EMXF": [
+   "2022-12-13: moved 1.80% adjustment to 2022-11-10, the day the price fell by it (close -2.14% that day)",
+   "2025-06-16: removed 1.27% adjustment with no matching payment (close +0.21% that day)"
+  ],
   "AVDS": [
    "2024-06-24: moved 1.57% adjustment to 2024-06-13, the day the price fell by it (close -1.77% that day)"
   ],
   "EWK": [
    "2017-12-19: removed 1.26% adjustment with no matching payment (close -0.67% that day)"
   ],
-  "DIM": [
-   "2016-06-20: moved 1.57% adjustment to 2016-07-05, the day the price fell by it (close -2.83% that day)"
-  ],
   "VEGI": [
    "2018-12-18: moved 1.11% adjustment to 2018-12-10, the day the price fell by it (close -1.20% that day)",
    "2023-06-07: moved 1.08% adjustment to 2023-05-30, the day the price fell by it (close -1.55% that day)"
   ],
-  "DFE": [
-   "2016-06-20: moved 2.74% adjustment to 2016-07-05, the day the price fell by it (close -4.69% that day)"
+  "DIM": [
+   "2016-06-20: moved 1.57% adjustment to 2016-07-05, the day the price fell by it (close -2.83% that day)"
   ],
   "IEUS": [
    "2017-12-19: moved 1.03% adjustment to 2017-11-13, the day the price fell by it (close -1.33% that day)",
    "2019-12-16: removed 1.03% adjustment with no matching payment (close +0.36% that day)",
    "2023-12-20: moved 1.10% adjustment to 2023-11-30, the day the price fell by it (close -1.10% that day)"
+  ],
+  "DFE": [
+   "2016-06-20: moved 2.74% adjustment to 2016-07-05, the day the price fell by it (close -4.69% that day)"
   ],
   "AFDM": [
    "2024-09-26: moved 1.11% adjustment to 2024-09-10, the day the price fell by it (close -0.90% that day)",
@@ -1402,12 +1389,6 @@
   "URNJ": [
    "2023-12-14: moved 3.99% adjustment to 2023-12-19, the day the price fell by it (close -3.76% that day)"
   ],
-  "IFV": [
-   "2025-06-26: moved 1.19% adjustment to 2025-06-03, the day the price fell by it (close -0.99% that day)"
-  ],
-  "POWR": [
-   "2023-06-07: moved 1.72% adjustment to 2023-05-25, the day the price fell by it (close -1.51% that day)"
-  ],
   "ECOW": [
    "2019-06-25: removed 1.44% adjustment with no matching payment (close +0.00% that day)",
    "2021-12-23: moved 1.04% adjustment to 2021-11-18, the day the price fell by it (close -0.95% that day)",
@@ -1417,10 +1398,6 @@
    "2018-12-18: moved 1.33% adjustment to 2018-12-06, the day the price fell by it (close -1.58% that day)",
    "2020-12-14: moved 1.00% adjustment to 2020-12-31, the day the price fell by it (close -1.25% that day)",
    "2026-06-15: removed 2.00% adjustment with no matching payment (close +1.43% that day)"
-  ],
-  "CWEB": [
-   "2017-12-13: moved 3.21% adjustment to 2017-11-14, the day the price fell by it (close -3.43% that day)",
-   "2023-12-21: moved 1.48% adjustment to 2024-01-25, the day the price fell by it (close -1.89% that day)"
   ],
   "SLVO": [
    "2016-09-19: moved 1.19% adjustment to 2016-08-17, the day the price fell by it (close -1.10% that day)",
@@ -1453,11 +1430,12 @@
   "DGRE": [
    "2018-09-25: moved 1.04% adjustment to 2018-09-10, the day the price fell by it (close -0.97% that day)"
   ],
+  "CWEB": [
+   "2017-12-13: moved 3.21% adjustment to 2017-11-14, the day the price fell by it (close -3.43% that day)",
+   "2023-12-21: moved 1.48% adjustment to 2024-01-25, the day the price fell by it (close -1.89% that day)"
+  ],
   "PY": [
    "2020-10-01: moved 1.59% adjustment to 2020-10-27, the day the price fell by it (close -2.65% that day)"
-  ],
-  "JPXN": [
-   "2022-06-09: moved 1.04% adjustment to 2022-06-17, the day the price fell by it (close -1.04% that day)"
   ],
   "NFTY": [
    "2016-09-21: moved 3.03% adjustment to 2016-09-27, the day the price fell by it (close -3.21% that day)",
@@ -1465,15 +1443,18 @@
    "2024-12-13: moved 1.29% adjustment to 2024-11-26, the day the price fell by it (close -0.98% that day)",
    "2026-12-11: removed 2.65% adjustment with no matching payment (close -0.83% that day)"
   ],
-  "CHIQ": [
-   "2016-12-28: moved 1.56% adjustment to 2017-01-06, the day the price fell by it (close -1.20% that day)",
-   "2023-12-28: moved 2.14% adjustment to 2024-02-02, the day the price fell by it (close -1.78% that day)"
+  "JPXN": [
+   "2022-06-09: moved 1.04% adjustment to 2022-06-17, the day the price fell by it (close -1.04% that day)"
+  ],
+  "MFEM": [
+   "2023-07-03: removed 1.41% adjustment with no matching payment (close -0.21% that day)"
   ],
   "EJAN": [
    "2020-04-07: removed 3.30% adjustment with no matching payment (close +0.66% that day)"
   ],
-  "MFEM": [
-   "2023-07-03: removed 1.41% adjustment with no matching payment (close -0.21% that day)"
+  "CHIQ": [
+   "2016-12-28: moved 1.56% adjustment to 2017-01-06, the day the price fell by it (close -1.20% that day)",
+   "2023-12-28: moved 2.14% adjustment to 2024-02-02, the day the price fell by it (close -1.78% that day)"
   ],
   "PIE": [
    "2018-12-24: removed 1.19% adjustment with no matching payment (close -2.11% that day)",
@@ -1510,15 +1491,15 @@
   "ALAI": [
    "2025-12-18: moved 1.51% adjustment to 2026-01-14, the day the price fell by it (close -2.04% that day)"
   ],
+  "COLO": [
+   "2019-12-30: moved 1.49% adjustment to 2019-11-26, the day the price fell by it (close -1.76% that day)",
+   "2020-12-30: moved 1.78% adjustment to 2020-12-21, the day the price fell by it (close -4.68% that day)"
+  ],
   "FITE": [
    "2020-03-23: moved 1.18% adjustment to 2020-04-07, the day the price fell by it (close -1.25% that day)"
   ],
   "SMOG": [
    "2017-12-18: moved 1.24% adjustment to 2017-11-14, the day the price fell by it (close -1.51% that day)"
-  ],
-  "COLO": [
-   "2019-12-30: moved 1.49% adjustment to 2019-11-26, the day the price fell by it (close -1.76% that day)",
-   "2020-12-30: moved 1.78% adjustment to 2020-12-21, the day the price fell by it (close -4.68% that day)"
   ],
   "BITU": [
    "2025-03-03: moved 2.12% adjustment to 2025-02-13, the day the price fell by it (close -1.61% that day)"
@@ -1560,12 +1541,12 @@
   "EEMX": [
    "2022-12-16: removed 3.51% adjustment with no matching payment (close -1.55% that day)"
   ],
+  "KRBN": [
+   "2023-12-18: moved 3.33% adjustment to 2024-01-08, the day the price fell by it (close -3.65% that day)"
+  ],
   "CVY": [
    "2016-06-24: moved 1.11% adjustment to 2016-06-27, the day the price fell by it (close -2.97% that day)",
    "2024-06-24: moved 1.28% adjustment to 2024-06-04, the day the price fell by it (close -1.09% that day)"
-  ],
-  "KRBN": [
-   "2023-12-18: moved 3.33% adjustment to 2024-01-08, the day the price fell by it (close -3.65% that day)"
   ],
   "AGIX": [
    "2025-12-22: moved 1.19% adjustment to 2025-12-15, the day the price fell by it (close -1.43% that day)"
@@ -1619,10 +1600,6 @@
    "2025-10-30: moved 1.03% adjustment to 2025-12-05, the day the price fell by it (close -0.94% that day)",
    "2026-05-28: moved 1.02% adjustment to 2026-06-12, the day the price fell by it (close -1.00% that day)"
   ],
-  "ROAM": [
-   "2018-12-20: removed 1.53% adjustment with no matching payment (close -0.23% that day)",
-   "2020-12-23: removed 1.88% adjustment with no matching payment (close -0.80% that day)"
-  ],
   "IQDY": [
    "2016-06-20: moved 1.98% adjustment to 2016-06-13, the day the price fell by it (close -5.01% that day)",
    "2016-09-19: moved 1.18% adjustment to 2016-10-13, the day the price fell by it (close -1.50% that day)",
@@ -1631,23 +1608,27 @@
   "AGNG": [
    "2016-12-28: moved 1.10% adjustment to 2016-12-07, the day the price fell by it (close -0.85% that day)"
   ],
+  "EDC": [
+   "2023-03-21: moved 1.24% adjustment to 2023-03-27, the day the price fell by it (close -1.59% that day)"
+  ],
   "YANG": [
    "2024-06-25: moved 1.43% adjustment to 2024-07-01, the day the price fell by it (close -1.26% that day)",
    "2025-12-23: moved 1.19% adjustment to 2026-01-22, the day the price fell by it (close -0.92% that day)",
    "2026-01-22: moved 1.17% adjustment to 2026-02-09, the day the price fell by it (close -1.14% that day)",
    "2026-02-09: moved 1.19% adjustment to 2026-01-22, the day the price fell by it (close -0.92% that day)"
   ],
-  "EDC": [
-   "2023-03-21: moved 1.24% adjustment to 2023-03-27, the day the price fell by it (close -1.59% that day)"
-  ],
-  "AGEM": [
-   "2026-09-22: moved 1.09% adjustment to 2026-10-06, the day the price fell by it (close -1.17% that day)"
+  "ROAM": [
+   "2018-12-20: removed 1.53% adjustment with no matching payment (close -0.23% that day)",
+   "2020-12-23: removed 1.88% adjustment with no matching payment (close -0.80% that day)"
   ],
   "RWM": [
    "2024-09-25: moved 1.48% adjustment to 2024-08-21, the day the price fell by it (close -1.21% that day)",
    "2024-12-23: moved 1.58% adjustment to 2024-11-25, the day the price fell by it (close -1.42% that day)",
    "2025-06-25: moved 1.07% adjustment to 2025-07-03, the day the price fell by it (close -0.82% that day)",
    "2025-07-03: moved 1.09% adjustment to 2025-07-16, the day the price fell by it (close -0.97% that day)"
+  ],
+  "AGEM": [
+   "2026-09-22: moved 1.09% adjustment to 2026-10-06, the day the price fell by it (close -1.17% that day)"
   ],
   "KEMX": [
    "2020-12-29: moved 1.66% adjustment to 2021-01-15, the day the price fell by it (close -2.28% that day)"
@@ -1674,17 +1655,20 @@
    "2023-06-07: moved 1.23% adjustment to 2023-05-25, the day the price fell by it (close -0.99% that day)",
    "2026-06-15: moved 1.93% adjustment to 2026-06-30, the day the price fell by it (close -1.99% that day)"
   ],
+  "VEGA": [
+   "2026-12-22: removed 2.18% adjustment with no matching payment (close -1.22% that day)"
+  ],
   "RIET": [
    "2026-10-20: moved 1.02% adjustment to 2026-10-01, the day the price fell by it (close -0.94% that day)"
-  ],
-  "RSPR": [
-   "2016-12-16: moved 1.11% adjustment to 2016-11-15, the day the price fell by it (close -0.94% that day)"
   ],
   "EINC": [
    "2018-02-12: removed 3.25% adjustment with no matching payment (close +0.04% that day)",
    "2020-08-10: moved 1.68% adjustment to 2020-07-06, the day the price fell by it (close -1.42% that day)",
    "2020-11-09: moved 1.92% adjustment to 2020-12-14, the day the price fell by it (close -2.56% that day)",
    "2021-05-17: moved 1.37% adjustment to 2021-06-22, the day the price fell by it (close -1.08% that day)"
+  ],
+  "RSPR": [
+   "2016-12-16: moved 1.11% adjustment to 2016-11-15, the day the price fell by it (close -0.94% that day)"
   ],
   "FAZ": [
    "2024-06-25: moved 1.39% adjustment to 2024-07-10, the day the price fell by it (close -1.27% that day)",
@@ -1709,9 +1693,6 @@
    "2025-06-26: moved 1.67% adjustment to 2025-07-28, the day the price fell by it (close -2.39% that day)",
    "2026-06-25: removed 1.63% adjustment with no matching payment (close -0.63% that day)"
   ],
-  "SPUC": [
-   "2026-08-26: removed 1.20% adjustment with no matching payment (close -0.38% that day)"
-  ],
   "FBY": [
    "2023-10-06: moved 2.21% adjustment to 2023-10-26, the day the price fell by it (close -3.88% that day)",
    "2024-07-05: moved 3.63% adjustment to 2024-07-17, the day the price fell by it (close -5.47% that day)",
@@ -1729,8 +1710,8 @@
   "IFGL": [
    "2020-03-25: moved 1.08% adjustment to 2020-04-02, the day the price fell by it (close -1.10% that day)"
   ],
-  "PXE": [
-   "2017-06-16: moved 1.03% adjustment to 2017-05-30, the day the price fell by it (close -1.30% that day)"
+  "SPUC": [
+   "2026-08-26: removed 1.20% adjustment with no matching payment (close -0.38% that day)"
   ],
   "MSFO": [
    "2023-10-06: moved 1.30% adjustment to 2023-09-20, the day the price fell by it (close -2.27% that day)",
@@ -1743,6 +1724,9 @@
    "2026-08-06: moved 1.64% adjustment to 2026-08-12, the day the price fell by it (close -1.40% that day)",
    "2026-08-20: moved 1.14% adjustment to 2026-09-02, the day the price fell by it (close -0.97% that day)",
    "2026-08-27: moved 1.19% adjustment to 2026-09-04, the day the price fell by it (close -1.93% that day)"
+  ],
+  "PXE": [
+   "2017-06-16: moved 1.03% adjustment to 2017-05-30, the day the price fell by it (close -1.30% that day)"
   ],
   "FLMX": [
    "2018-12-20: moved 1.83% adjustment to 2018-12-10, the day the price fell by it (close -2.16% that day)",
@@ -1762,12 +1746,12 @@
    "2022-06-24: moved 1.57% adjustment to 2022-07-01, the day the price fell by it (close -1.22% that day)",
    "2023-09-22: moved 1.07% adjustment to 2023-08-31, the day the price fell by it (close -1.36% that day)"
   ],
-  "KNGZ": [
-   "2019-12-13: removed 1.18% adjustment with no matching payment (close +0.72% that day)"
-  ],
   "FLAX": [
    "2018-12-20: removed 1.90% adjustment with no matching payment (close -1.66% that day)",
    "2019-12-11: removed 1.76% adjustment with no matching payment (close -0.51% that day)"
+  ],
+  "KNGZ": [
+   "2019-12-13: removed 1.18% adjustment with no matching payment (close +0.72% that day)"
   ],
   "EIRL": [
    "2022-06-09: moved 1.14% adjustment to 2022-06-14, the day the price fell by it (close -1.51% that day)"
@@ -1821,14 +1805,14 @@
    "2024-03-26: moved 1.46% adjustment to 2024-03-19, the day the price fell by it (close -1.10% that day)",
    "2025-12-30: moved 1.98% adjustment to 2026-01-27, the day the price fell by it (close -2.29% that day)"
   ],
+  "IWMY": [
+   "2024-11-27: moved 1.13% adjustment to 2024-11-12, the day the price fell by it (close -1.49% that day)",
+   "2025-06-18: moved 1.03% adjustment to 2025-06-25, the day the price fell by it (close -0.99% that day)"
+  ],
   "ENZL": [
    "2018-12-18: removed 1.81% adjustment with no matching payment (close -0.41% that day)",
    "2024-12-17: moved 1.33% adjustment to 2024-12-06, the day the price fell by it (close -1.81% that day)",
    "2026-12-15: moved 1.05% adjustment to 2026-11-23, the day the price fell by it (close -0.90% that day)"
-  ],
-  "IWMY": [
-   "2024-11-27: moved 1.13% adjustment to 2024-11-12, the day the price fell by it (close -1.49% that day)",
-   "2025-06-18: moved 1.03% adjustment to 2025-06-25, the day the price fell by it (close -0.99% that day)"
   ],
   "SARK": [
    "2025-12-23: moved 2.89% adjustment to 2025-12-19, the day the price fell by it (close -2.26% that day)"
@@ -1836,42 +1820,12 @@
   "HIBL": [
    "2025-12-10: moved 2.03% adjustment to 2025-11-11, the day the price fell by it (close -2.64% that day)"
   ],
-  "DUST": [
-   "2023-03-21: moved 1.33% adjustment to 2023-02-27, the day the price fell by it (close -1.30% that day)",
-   "2023-09-19: moved 1.12% adjustment to 2023-09-28, the day the price fell by it (close -0.89% that day)",
-   "2023-09-28: moved 1.12% adjustment to 2023-11-02, the day the price fell by it (close -1.20% that day)",
-   "2023-11-02: moved 1.12% adjustment to 2023-11-30, the day the price fell by it (close -0.85% that day)",
-   "2023-11-30: moved 1.12% adjustment to 2023-11-02, the day the price fell by it (close -1.20% that day)",
-   "2024-03-19: moved 1.41% adjustment to 2024-02-14, the day the price fell by it (close -1.32% that day)",
-   "2024-06-25: moved 1.26% adjustment to 2024-07-02, the day the price fell by it (close -1.04% that day)",
-   "2024-07-02: moved 1.26% adjustment to 2024-06-12, the day the price fell by it (close -1.28% that day)"
-  ],
-  "DVYA": [
-   "2017-12-21: removed 1.12% adjustment with no matching payment (close +0.22% that day)",
-   "2018-12-18: moved 1.31% adjustment to 2018-12-10, the day the price fell by it (close -1.13% that day)",
-   "2022-12-13: removed 1.39% adjustment with no matching payment (close +0.45% that day)"
-  ],
-  "XUDV": [
-   "2025-06-20: removed 1.07% adjustment with no matching payment (close -0.56% that day)"
-  ],
-  "TECS": [
-   "2023-03-21: moved 1.07% adjustment to 2023-04-17, the day the price fell by it (close -1.19% that day)",
-   "2023-04-17: moved 1.07% adjustment to 2023-04-06, the day the price fell by it (close -1.58% that day)",
-   "2023-06-21: moved 1.37% adjustment to 2023-06-09, the day the price fell by it (close -1.23% that day)",
-   "2025-12-23: moved 1.12% adjustment to 2025-12-03, the day the price fell by it (close -0.86% that day)"
-  ],
-  "SURI": [
-   "2026-06-25: removed 3.94% adjustment with no matching payment (close -1.92% that day)"
-  ],
   "DMXU": [
    "2020-06-26: moved 1.03% adjustment to 2020-07-30, the day the price fell by it (close -1.40% that day)"
   ],
   "CHAU": [
    "2021-12-09: moved 1.65% adjustment to 2021-12-15, the day the price fell by it (close -1.40% that day)",
    "2023-12-21: moved 1.78% adjustment to 2023-11-29, the day the price fell by it (close -1.93% that day)"
-  ],
-  "PSR": [
-   "2015-12-24: moved 1.13% adjustment to 2016-01-12, the day the price fell by it (close -0.93% that day)"
   ],
   "LFGY": [
    "2025-01-30: moved 1.29% adjustment to 2025-02-19, the day the price fell by it (close -1.12% that day)",
@@ -1901,10 +1855,11 @@
    "2026-05-27: moved 1.07% adjustment to 2026-05-12, the day the price fell by it (close -1.45% that day)",
    "2026-07-08: moved 1.01% adjustment to 2026-07-10, the day the price fell by it (close -1.40% that day)"
   ],
-  "WBIY": [
-   "2021-09-27: moved 1.09% adjustment to 2021-10-21, the day the price fell by it (close -1.22% that day)",
-   "2022-09-28: moved 1.21% adjustment to 2022-09-01, the day the price fell by it (close -0.93% that day)",
-   "2024-09-27: moved 1.31% adjustment to 2024-09-11, the day the price fell by it (close -1.04% that day)"
+  "SURI": [
+   "2026-06-25: removed 3.94% adjustment with no matching payment (close -1.92% that day)"
+  ],
+  "PSR": [
+   "2015-12-24: moved 1.13% adjustment to 2016-01-12, the day the price fell by it (close -0.93% that day)"
   ],
   "BOAT": [
    "2023-03-28: moved 1.10% adjustment to 2023-03-24, the day the price fell by it (close -0.94% that day)",
@@ -1914,20 +1869,25 @@
   "SETM": [
    "2023-12-14: moved 2.59% adjustment to 2023-12-11, the day the price fell by it (close -2.30% that day)"
   ],
+  "WBIY": [
+   "2021-09-27: moved 1.09% adjustment to 2021-10-21, the day the price fell by it (close -1.22% that day)",
+   "2022-09-28: moved 1.21% adjustment to 2022-09-01, the day the price fell by it (close -0.93% that day)",
+   "2024-09-27: moved 1.31% adjustment to 2024-09-11, the day the price fell by it (close -1.04% that day)"
+  ],
   "SURE": [
    "2022-12-23: removed 1.70% adjustment with no matching payment (close -0.28% that day)"
   ],
   "HECO": [
    "2024-12-27: moved 2.36% adjustment to 2024-11-21, the day the price fell by it (close -2.61% that day)"
   ],
-  "WOMN": [
-   "2023-12-26: removed 1.08% adjustment with no matching payment (close +0.03% that day)"
-  ],
   "CRPT": [
    "2021-12-23: moved 1.14% adjustment to 2021-11-17, the day the price fell by it (close -1.70% that day)"
   ],
-  "AAPD": [
-   "2023-12-21: moved 1.32% adjustment to 2023-11-20, the day the price fell by it (close -1.02% that day)"
+  "WOMN": [
+   "2023-12-26: removed 1.08% adjustment with no matching payment (close +0.03% that day)"
+  ],
+  "AIVI": [
+   "2016-06-20: moved 1.93% adjustment to 2016-06-10, the day the price fell by it (close -2.87% that day)"
   ],
   "SOXY": [
    "2025-03-05: moved 1.09% adjustment to 2025-03-27, the day the price fell by it (close -1.61% that day)",
@@ -1937,36 +1897,21 @@
    "2025-12-31: moved 1.01% adjustment to 2026-01-08, the day the price fell by it (close -1.60% that day)",
    "2026-07-08: moved 1.05% adjustment to 2026-06-04, the day the price fell by it (close -0.85% that day)"
   ],
-  "AIVI": [
-   "2016-06-20: moved 1.93% adjustment to 2016-06-10, the day the price fell by it (close -2.87% that day)"
-  ],
   "QEMM": [
    "2015-12-18: moved 1.17% adjustment to 2015-11-27, the day the price fell by it (close -2.12% that day)",
    "2026-06-01: moved 1.28% adjustment to 2026-07-01, the day the price fell by it (close -1.50% that day)"
   ],
+  "HRTS": [
+   "2025-12-10: moved 1.36% adjustment to 2026-01-15, the day the price fell by it (close -1.10% that day)"
+  ],
   "NDIA": [
    "2025-12-30: moved 1.11% adjustment to 2026-01-09, the day the price fell by it (close -0.94% that day)"
   ],
+  "AAPD": [
+   "2023-12-21: moved 1.32% adjustment to 2023-11-20, the day the price fell by it (close -1.02% that day)"
+  ],
   "RBLD": [
    "2020-03-26: moved 1.91% adjustment to 2020-04-15, the day the price fell by it (close -4.25% that day)"
-  ],
-  "ECNS": [
-   "2015-12-21: moved 1.81% adjustment to 2016-01-28, the day the price fell by it (close -1.48% that day)",
-   "2019-12-16: moved 1.55% adjustment to 2020-01-23, the day the price fell by it (close -2.81% that day)",
-   "2020-12-14: removed 2.48% adjustment with no matching payment (close -1.58% that day)",
-   "2025-06-16: moved 1.87% adjustment to 2025-06-17, the day the price fell by it (close -2.62% that day)"
-  ],
-  "DEEF": [
-   "2016-06-21: moved 1.01% adjustment to 2016-07-19, the day the price fell by it (close -1.11% that day)",
-   "2016-09-21: removed 1.86% adjustment with no matching payment (close +0.00% that day)",
-   "2023-09-15: moved 1.64% adjustment to 2023-10-02, the day the price fell by it (close -1.62% that day)"
-  ],
-  "FTHF": [
-   "2024-12-13: moved 1.01% adjustment to 2024-12-16, the day the price fell by it (close -0.80% that day)"
-  ],
-  "UBT": [
-   "2023-09-20: moved 1.01% adjustment to 2023-09-27, the day the price fell by it (close -0.98% that day)",
-   "2025-12-24: moved 1.04% adjustment to 2025-12-19, the day the price fell by it (close -1.06% that day)"
   ],
   "SRTY": [
    "2024-06-26: moved 1.70% adjustment to 2024-07-31, the day the price fell by it (close -1.88% that day)",
@@ -1979,6 +1924,17 @@
    "2026-09-23: moved 1.09% adjustment to 2026-08-27, the day the price fell by it (close -0.83% that day)",
    "2026-12-23: moved 1.33% adjustment to 2026-12-24, the day the price fell by it (close -1.33% that day)",
    "2026-12-24: moved 1.33% adjustment to 2026-12-02, the day the price fell by it (close -1.50% that day)"
+  ],
+  "ECNS": [
+   "2015-12-21: moved 1.81% adjustment to 2016-01-28, the day the price fell by it (close -1.48% that day)",
+   "2019-12-16: moved 1.55% adjustment to 2020-01-23, the day the price fell by it (close -2.81% that day)",
+   "2020-12-14: removed 2.48% adjustment with no matching payment (close -1.58% that day)",
+   "2025-06-16: moved 1.87% adjustment to 2025-06-17, the day the price fell by it (close -2.62% that day)"
+  ],
+  "DEEF": [
+   "2016-06-21: moved 1.01% adjustment to 2016-07-19, the day the price fell by it (close -1.11% that day)",
+   "2016-09-21: removed 1.86% adjustment with no matching payment (close +0.00% that day)",
+   "2023-09-15: moved 1.64% adjustment to 2023-10-02, the day the price fell by it (close -1.62% that day)"
   ],
   "HOOY": [
    "2025-10-23: moved 1.16% adjustment to 2025-10-01, the day the price fell by it (close -1.47% that day)",
@@ -2006,9 +1962,16 @@
    "2026-12-10: moved 1.38% adjustment to 2026-11-24, the day the price fell by it (close -2.40% that day)",
    "2026-12-17: moved 1.34% adjustment to 2026-11-12, the day the price fell by it (close -3.53% that day)"
   ],
+  "FTHF": [
+   "2024-12-13: moved 1.01% adjustment to 2024-12-16, the day the price fell by it (close -0.80% that day)"
+  ],
   "CEFA": [
    "2021-06-29: moved 1.02% adjustment to 2021-07-07, the day the price fell by it (close -1.59% that day)",
    "2021-12-30: moved 2.40% adjustment to 2022-01-24, the day the price fell by it (close -3.72% that day)"
+  ],
+  "UBT": [
+   "2023-09-20: moved 1.01% adjustment to 2023-09-27, the day the price fell by it (close -0.98% that day)",
+   "2025-12-24: moved 1.04% adjustment to 2025-12-19, the day the price fell by it (close -1.06% that day)"
   ],
   "EMCR": [
    "2022-12-16: removed 1.72% adjustment with no matching payment (close -1.54% that day)"
@@ -2019,12 +1982,12 @@
   "IBLC": [
    "2023-12-20: moved 1.17% adjustment to 2024-01-24, the day the price fell by it (close -1.29% that day)"
   ],
+  "THTA": [
+   "2024-10-15: removed 1.03% adjustment with no matching payment (close -0.89% that day)"
+  ],
   "DBE": [
    "2025-12-22: removed 3.78% adjustment with no matching payment (close -2.12% that day)",
    "2026-12-21: removed 5.64% adjustment with no matching payment (close -1.97% that day)"
-  ],
-  "THTA": [
-   "2024-10-15: removed 1.03% adjustment with no matching payment (close -0.89% that day)"
   ],
   "XITK": [
    "2018-12-24: moved 1.58% adjustment to 2018-12-21, the day the price fell by it (close -3.90% that day)"
@@ -2033,19 +1996,11 @@
    "2016-12-23: moved 1.66% adjustment to 2016-12-27, the day the price fell by it (close -1.54% that day)",
    "2025-06-24: moved 1.29% adjustment to 2025-07-28, the day the price fell by it (close -1.71% that day)"
   ],
-  "PUI": [
-   "2016-12-16: moved 1.66% adjustment to 2016-11-10, the day the price fell by it (close -2.13% that day)"
-  ],
   "OARK": [
    "2024-03-06: removed 3.51% adjustment with no matching payment (close -1.00% that day)",
    "2025-10-02: removed 3.72% adjustment with no matching payment (close -1.63% that day)",
    "2025-12-04: moved 1.65% adjustment to 2025-10-30, the day the price fell by it (close -4.77% that day)",
    "2026-04-30: moved 1.36% adjustment to 2026-04-09, the day the price fell by it (close -2.09% that day)"
-  ],
-  "BDRY": [
-   "2018-12-17: moved 3.14% adjustment to 2018-12-26, the day the price fell by it (close -2.63% that day)",
-   "2019-01-02: moved 1.12% adjustment to 2018-12-26, the day the price fell by it (close -2.63% that day)",
-   "2019-01-18: moved 2.29% adjustment to 2018-12-26, the day the price fell by it (close -2.63% that day)"
   ],
   "AMUB": [
    "2015-11-25: removed 3.01% adjustment with no matching payment (close +1.73% that day)",
@@ -2067,12 +2022,23 @@
    "2024-11-29: moved 1.40% adjustment to 2024-12-26, the day the price fell by it (close -1.45% that day)",
    "2026-03-02: moved 1.49% adjustment to 2026-03-31, the day the price fell by it (close -1.36% that day)"
   ],
+  "PUI": [
+   "2016-12-16: moved 1.66% adjustment to 2016-11-10, the day the price fell by it (close -2.13% that day)"
+  ],
+  "BDRY": [
+   "2018-12-17: moved 3.14% adjustment to 2018-12-26, the day the price fell by it (close -2.63% that day)",
+   "2019-01-02: moved 1.12% adjustment to 2018-12-26, the day the price fell by it (close -2.63% that day)",
+   "2019-01-18: moved 2.29% adjustment to 2018-12-26, the day the price fell by it (close -2.63% that day)"
+  ],
   "DSTX": [
    "2026-06-25: moved 1.17% adjustment to 2026-05-22, the day the price fell by it (close -0.88% that day)"
   ],
   "NETL": [
    "2019-12-30: moved 1.12% adjustment to 2019-12-11, the day the price fell by it (close -1.72% that day)",
    "2020-09-28: moved 1.23% adjustment to 2020-08-26, the day the price fell by it (close -0.97% that day)"
+  ],
+  "SIOO": [
+   "2026-11-23: removed 1.31% adjustment with no matching payment (close +4.16% that day)"
   ],
   "MOOD": [
    "2023-12-20: removed 1.34% adjustment with no matching payment (close -1.19% that day)"
@@ -2084,9 +2050,6 @@
    "2026-02-26: moved 1.63% adjustment to 2026-04-02, the day the price fell by it (close -1.65% that day)",
    "2026-05-28: moved 2.14% adjustment to 2026-06-29, the day the price fell by it (close -3.46% that day)",
    "2026-11-27: moved 1.78% adjustment to 2026-11-11, the day the price fell by it (close -1.43% that day)"
-  ],
-  "SIOO": [
-   "2026-11-23: removed 1.31% adjustment with no matching payment (close +4.16% that day)"
   ],
   "MEMX": [
    "2023-12-14: moved 1.16% adjustment to 2024-01-16, the day the price fell by it (close -1.68% that day)",
@@ -2107,14 +2070,14 @@
    "2024-09-26: moved 2.78% adjustment to 2024-09-09, the day the price fell by it (close -2.60% that day)",
    "2026-06-25: moved 1.43% adjustment to 2026-05-28, the day the price fell by it (close -1.60% that day)"
   ],
-  "FFIU": [
-   "2024-12-30: moved 1.03% adjustment to 2024-12-16, the day the price fell by it (close -1.10% that day)"
-  ],
   "DRIP": [
    "2024-09-24: moved 1.14% adjustment to 2024-10-04, the day the price fell by it (close -1.39% that day)",
    "2024-10-04: moved 1.14% adjustment to 2024-10-16, the day the price fell by it (close -1.46% that day)",
    "2025-03-25: moved 1.06% adjustment to 2025-04-25, the day the price fell by it (close -0.95% that day)",
    "2025-04-25: moved 1.06% adjustment to 2025-03-25, the day the price fell by it (close -0.95% that day)"
+  ],
+  "FFIU": [
+   "2024-12-30: moved 1.03% adjustment to 2024-12-16, the day the price fell by it (close -1.10% that day)"
   ],
   "ETHT": [
    "2025-09-02: moved 1.55% adjustment to 2025-08-27, the day the price fell by it (close -1.51% that day)"
@@ -2143,12 +2106,12 @@
   "ALTY": [
    "2015-12-29: moved 1.24% adjustment to 2016-01-20, the day the price fell by it (close -3.73% that day)"
   ],
+  "TSLS": [
+   "2025-12-23: moved 1.03% adjustment to 2025-11-19, the day the price fell by it (close -0.86% that day)"
+  ],
   "DXD": [
    "2024-09-25: moved 1.48% adjustment to 2024-09-26, the day the price fell by it (close -1.15% that day)",
    "2024-09-26: moved 1.49% adjustment to 2024-09-13, the day the price fell by it (close -1.30% that day)"
-  ],
-  "TSLS": [
-   "2025-12-23: moved 1.03% adjustment to 2025-11-19, the day the price fell by it (close -0.86% that day)"
   ],
   "CARZ": [
    "2021-12-23: moved 1.75% adjustment to 2022-01-24, the day the price fell by it (close -2.33% that day)"
@@ -2212,6 +2175,16 @@
    "2026-03-12: moved 1.25% adjustment to 2026-04-02, the day the price fell by it (close -2.31% that day)",
    "2026-09-03: moved 1.30% adjustment to 2026-10-07, the day the price fell by it (close -1.74% that day)"
   ],
+  "FXED": [
+   "2025-12-30: removed 1.82% adjustment with no matching payment (close -0.88% that day)"
+  ],
+  "EETH": [
+   "2024-07-01: moved 1.46% adjustment to 2024-05-24, the day the price fell by it (close -1.33% that day)",
+   "2025-10-01: moved 4.75% adjustment to 2025-09-04, the day the price fell by it (close -4.55% that day)"
+  ],
+  "DUSL": [
+   "2020-03-24: moved 1.07% adjustment to 2020-02-18, the day the price fell by it (close -1.65% that day)"
+  ],
   "PSCC": [
    "2015-12-18: removed 3.26% adjustment with no matching payment (close -2.16% that day)",
    "2016-12-16: removed 3.30% adjustment with no matching payment (close -0.52% that day)",
@@ -2225,18 +2198,11 @@
    "2022-12-19: moved 1.02% adjustment to 2022-11-11, the day the price fell by it (close -1.28% that day)",
    "2023-03-20: moved 1.36% adjustment to 2023-03-06, the day the price fell by it (close -2.46% that day)"
   ],
-  "FXED": [
-   "2025-12-30: removed 1.82% adjustment with no matching payment (close -0.88% that day)"
-  ],
-  "EETH": [
-   "2024-07-01: moved 1.46% adjustment to 2024-05-24, the day the price fell by it (close -1.33% that day)",
-   "2025-10-01: moved 4.75% adjustment to 2025-09-04, the day the price fell by it (close -4.55% that day)"
-  ],
-  "DUSL": [
-   "2020-03-24: moved 1.07% adjustment to 2020-02-18, the day the price fell by it (close -1.65% that day)"
-  ],
   "SDEM": [
    "2017-12-28: moved 1.03% adjustment to 2017-12-07, the day the price fell by it (close -0.97% that day)"
+  ],
+  "FSZ": [
+   "2022-06-24: moved 2.49% adjustment to 2022-05-31, the day the price fell by it (close -4.65% that day)"
   ],
   "WNTR": [
    "2025-10-30: moved 1.92% adjustment to 2025-10-27, the day the price fell by it (close -1.74% that day)",
@@ -2275,9 +2241,6 @@
    "2026-11-27: moved 3.71% adjustment to 2026-12-22, the day the price fell by it (close -4.69% that day)",
    "2026-12-03: moved 1.88% adjustment to 2026-11-03, the day the price fell by it (close -3.15% that day)",
    "2026-12-10: moved 2.10% adjustment to 2026-11-27, the day the price fell by it (close -3.37% that day)"
-  ],
-  "FSZ": [
-   "2022-06-24: moved 2.49% adjustment to 2022-05-31, the day the price fell by it (close -4.65% that day)"
   ],
   "NTSE": [
    "2025-12-26: moved 1.04% adjustment to 2026-01-30, the day the price fell by it (close -2.12% that day)"
@@ -2339,18 +2302,6 @@
    "2026-12-03: moved 1.91% adjustment to 2026-12-24, the day the price fell by it (close -3.77% that day)",
    "2026-12-10: moved 2.14% adjustment to 2026-12-21, the day the price fell by it (close -3.16% that day)"
   ],
-  "TWM": [
-   "2024-06-26: moved 1.18% adjustment to 2024-07-31, the day the price fell by it (close -1.18% that day)",
-   "2024-07-31: moved 1.18% adjustment to 2024-08-30, the day the price fell by it (close -1.05% that day)",
-   "2024-08-30: moved 1.16% adjustment to 2024-09-26, the day the price fell by it (close -1.06% that day)",
-   "2024-09-25: moved 1.81% adjustment to 2024-10-14, the day the price fell by it (close -1.54% that day)",
-   "2024-09-26: moved 1.17% adjustment to 2024-08-30, the day the price fell by it (close -1.05% that day)",
-   "2024-10-14: moved 1.81% adjustment to 2024-09-12, the day the price fell by it (close -2.39% that day)",
-   "2024-12-23: moved 1.75% adjustment to 2024-11-19, the day the price fell by it (close -1.54% that day)",
-   "2025-06-25: moved 1.14% adjustment to 2025-07-10, the day the price fell by it (close -1.02% that day)",
-   "2025-07-10: moved 1.16% adjustment to 2025-06-10, the day the price fell by it (close -1.25% that day)",
-   "2025-09-24: moved 1.25% adjustment to 2025-09-22, the day the price fell by it (close -1.15% that day)"
-  ],
   "SNOY": [
    "2024-10-03: moved 3.10% adjustment to 2024-10-16, the day the price fell by it (close -2.67% that day)",
    "2025-10-02: moved 2.72% adjustment to 2025-09-04, the day the price fell by it (close -9.73% that day)",
@@ -2366,12 +2317,24 @@
    "2026-09-03: moved 1.38% adjustment to 2026-10-06, the day the price fell by it (close -1.41% that day)",
    "2026-10-01: moved 1.02% adjustment to 2026-09-18, the day the price fell by it (close -0.97% that day)"
   ],
-  "NVDS": [
-   "2022-12-27: moved 5.60% adjustment to 2023-02-02, the day the price fell by it (close -4.55% that day)",
-   "2023-02-02: moved 5.60% adjustment to 2022-12-29, the day the price fell by it (close -5.17% that day)"
+  "TWM": [
+   "2024-06-26: moved 1.18% adjustment to 2024-07-31, the day the price fell by it (close -1.18% that day)",
+   "2024-07-31: moved 1.18% adjustment to 2024-08-30, the day the price fell by it (close -1.05% that day)",
+   "2024-08-30: moved 1.16% adjustment to 2024-09-26, the day the price fell by it (close -1.06% that day)",
+   "2024-09-25: moved 1.81% adjustment to 2024-10-14, the day the price fell by it (close -1.54% that day)",
+   "2024-09-26: moved 1.17% adjustment to 2024-08-30, the day the price fell by it (close -1.05% that day)",
+   "2024-10-14: moved 1.81% adjustment to 2024-09-12, the day the price fell by it (close -2.39% that day)",
+   "2024-12-23: moved 1.75% adjustment to 2024-11-19, the day the price fell by it (close -1.54% that day)",
+   "2025-06-25: moved 1.14% adjustment to 2025-07-10, the day the price fell by it (close -1.02% that day)",
+   "2025-07-10: moved 1.16% adjustment to 2025-06-10, the day the price fell by it (close -1.25% that day)",
+   "2025-09-24: moved 1.25% adjustment to 2025-09-22, the day the price fell by it (close -1.15% that day)"
   ],
   "TCHI": [
    "2024-12-17: moved 2.07% adjustment to 2024-11-22, the day the price fell by it (close -2.25% that day)"
+  ],
+  "NVDS": [
+   "2022-12-27: moved 5.60% adjustment to 2023-02-02, the day the price fell by it (close -4.55% that day)",
+   "2023-02-02: moved 5.60% adjustment to 2022-12-29, the day the price fell by it (close -5.17% that day)"
   ],
   "OEFA": [
    "2020-12-29: removed 1.56% adjustment with no matching payment (close -0.44% that day)"
@@ -2395,27 +2358,14 @@
   "TEK": [
    "2025-12-16: moved 1.61% adjustment to 2026-01-08, the day the price fell by it (close -1.63% that day)"
   ],
-  "IDX": [
-   "2015-12-21: removed 2.48% adjustment with no matching payment (close +0.06% that day)",
-   "2018-12-20: removed 2.15% adjustment with no matching payment (close -0.73% that day)",
-   "2024-12-23: removed 3.95% adjustment with no matching payment (close -0.99% that day)"
-  ],
   "TYD": [
    "2015-12-10: moved 1.58% adjustment to 2015-12-16, the day the price fell by it (close -1.27% that day)",
    "2024-06-25: moved 1.01% adjustment to 2024-07-15, the day the price fell by it (close -1.04% that day)"
   ],
-  "QIS": [
-   "2025-03-26: moved 1.23% adjustment to 2025-03-24, the day the price fell by it (close -0.99% that day)"
-  ],
-  "DIVY": [
-   "2022-12-23: moved 1.52% adjustment to 2023-01-27, the day the price fell by it (close -1.88% that day)"
-  ],
-  "LDEM": [
-   "2025-06-16: moved 1.16% adjustment to 2025-05-30, the day the price fell by it (close -1.36% that day)"
-  ],
-  "EURL": [
-   "2018-09-25: moved 1.10% adjustment to 2018-09-27, the day the price fell by it (close -1.31% that day)",
-   "2023-09-19: moved 1.09% adjustment to 2023-10-09, the day the price fell by it (close -0.86% that day)"
+  "IDX": [
+   "2015-12-21: removed 2.48% adjustment with no matching payment (close +0.06% that day)",
+   "2018-12-20: removed 2.15% adjustment with no matching payment (close -0.73% that day)",
+   "2024-12-23: removed 3.95% adjustment with no matching payment (close -0.99% that day)"
   ],
   "JDST": [
    "2023-03-21: moved 1.58% adjustment to 2023-02-27, the day the price fell by it (close -1.33% that day)",
@@ -2425,18 +2375,22 @@
    "2024-03-19: moved 1.57% adjustment to 2024-02-14, the day the price fell by it (close -2.41% that day)",
    "2024-06-25: moved 1.47% adjustment to 2024-06-14, the day the price fell by it (close -1.74% that day)"
   ],
-  "NBET": [
-   "2023-12-19: moved 1.24% adjustment to 2024-01-16, the day the price fell by it (close -2.27% that day)"
-  ],
   "RNRG": [
    "2018-11-08: moved 1.24% adjustment to 2018-11-13, the day the price fell by it (close -1.78% that day)",
    "2025-12-30: moved 1.11% adjustment to 2025-12-05, the day the price fell by it (close -1.39% that day)"
   ],
+  "DIVY": [
+   "2022-12-23: moved 1.52% adjustment to 2023-01-27, the day the price fell by it (close -1.88% that day)"
+  ],
+  "EURL": [
+   "2018-09-25: moved 1.10% adjustment to 2018-09-27, the day the price fell by it (close -1.31% that day)",
+   "2023-09-19: moved 1.09% adjustment to 2023-10-09, the day the price fell by it (close -0.86% that day)"
+  ],
   "KVLE": [
    "2022-12-28: removed 3.92% adjustment with no matching payment (close -2.74% that day)"
   ],
-  "JPSV": [
-   "2023-12-19: moved 1.09% adjustment to 2023-11-16, the day the price fell by it (close -1.17% that day)"
+  "NBET": [
+   "2023-12-19: moved 1.24% adjustment to 2024-01-16, the day the price fell by it (close -2.27% that day)"
   ],
   "FPA": [
    "2022-12-23: moved 1.30% adjustment to 2022-12-29, the day the price fell by it (close -0.98% that day)",
@@ -2471,6 +2425,9 @@
    "2022-09-22: moved 1.61% adjustment to 2022-10-24, the day the price fell by it (close -1.30% that day)",
    "2026-03-19: moved 1.27% adjustment to 2026-03-02, the day the price fell by it (close -1.85% that day)"
   ],
+  "JPSV": [
+   "2023-12-19: moved 1.09% adjustment to 2023-11-16, the day the price fell by it (close -1.17% that day)"
+  ],
   "NFLY": [
    "2023-10-06: moved 3.12% adjustment to 2023-10-10, the day the price fell by it (close -2.66% that day)",
    "2025-04-03: moved 3.54% adjustment to 2025-03-06, the day the price fell by it (close -9.72% that day)",
@@ -2482,6 +2439,10 @@
    "2017-12-20: moved 1.09% adjustment to 2018-01-24, the day the price fell by it (close -1.24% that day)",
    "2025-12-22: moved 1.65% adjustment to 2026-01-26, the day the price fell by it (close -1.57% that day)"
   ],
+  "FDNI": [
+   "2019-12-13: moved 1.32% adjustment to 2020-01-21, the day the price fell by it (close -1.79% that day)",
+   "2025-12-12: moved 1.09% adjustment to 2026-01-15, the day the price fell by it (close -1.08% that day)"
+  ],
   "YGLD": [
    "2026-10-27: moved 1.23% adjustment to 2026-10-19, the day the price fell by it (close -1.28% that day)"
   ],
@@ -2490,6 +2451,9 @@
    "2024-05-16: moved 1.03% adjustment to 2024-04-11, the day the price fell by it (close -2.57% that day)",
    "2024-09-16: moved 1.00% adjustment to 2024-08-16, the day the price fell by it (close -2.04% that day)"
   ],
+  "RETL": [
+   "2016-12-20: moved 5.52% adjustment to 2017-01-05, the day the price fell by it (close -7.25% that day)"
+  ],
   "PYPY": [
    "2024-01-05: moved 2.96% adjustment to 2024-01-16, the day the price fell by it (close -3.53% that day)",
    "2025-07-24: moved 2.12% adjustment to 2025-07-30, the day the price fell by it (close -2.35% that day)",
@@ -2497,9 +2461,6 @@
    "2026-07-23: moved 1.93% adjustment to 2026-07-30, the day the price fell by it (close -2.50% that day)",
    "2026-08-06: moved 1.92% adjustment to 2026-07-21, the day the price fell by it (close -1.56% that day)",
    "2026-11-05: moved 1.06% adjustment to 2026-12-03, the day the price fell by it (close -2.02% that day)"
-  ],
-  "RETL": [
-   "2016-12-20: moved 5.52% adjustment to 2017-01-05, the day the price fell by it (close -7.25% that day)"
   ],
   "COAL": [
    "2024-12-30: moved 1.82% adjustment to 2024-12-16, the day the price fell by it (close -1.72% that day)"
@@ -2517,15 +2478,15 @@
   "ISTM": [
    "2026-12-15: moved 2.92% adjustment to 2026-11-24, the day the price fell by it (close -3.56% that day)"
   ],
-  "SMST": [
-   "2024-11-18: removed 79.96% adjustment with no matching payment (close -25.64% that day)"
-  ],
   "NVDD": [
    "2024-03-19: moved 1.01% adjustment to 2024-03-21, the day the price fell by it (close -0.96% that day)",
    "2024-03-21: moved 1.01% adjustment to 2024-03-20, the day the price fell by it (close -1.12% that day)"
   ],
   "TSDD": [
    "2025-12-29: moved 8.56% adjustment to 2026-01-22, the day the price fell by it (close -8.24% that day)"
+  ],
+  "SMST": [
+   "2024-11-18: removed 79.96% adjustment with no matching payment (close -25.64% that day)"
   ],
   "KQQQ": [
    "2025-04-23: moved 1.16% adjustment to 2025-04-17, the day the price fell by it (close -1.18% that day)",
@@ -2541,12 +2502,12 @@
   "QQQS": [
    "2025-09-22: moved 1.20% adjustment to 2025-09-10, the day the price fell by it (close -0.98% that day)"
   ],
-  "QUSA": [
-   "2026-11-23: moved 1.32% adjustment to 2026-10-22, the day the price fell by it (close -2.97% that day)"
-  ],
   "URAA": [
    "2024-12-23: moved 1.05% adjustment to 2024-12-20, the day the price fell by it (close -1.11% that day)",
    "2026-03-24: moved 1.21% adjustment to 2026-04-09, the day the price fell by it (close -1.25% that day)"
+  ],
+  "QUSA": [
+   "2026-11-23: moved 1.32% adjustment to 2026-10-22, the day the price fell by it (close -2.97% that day)"
   ],
   "CVNY": [
    "2025-10-23: moved 1.13% adjustment to 2025-09-18, the day the price fell by it (close -5.13% that day)",
@@ -2571,6 +2532,23 @@
   "MCH": [
    "2025-12-17: moved 1.74% adjustment to 2025-11-14, the day the price fell by it (close -1.78% that day)"
   ],
+  "EDZ": [
+   "2024-03-19: moved 1.69% adjustment to 2024-02-15, the day the price fell by it (close -1.30% that day)",
+   "2024-06-25: moved 1.38% adjustment to 2024-05-17, the day the price fell by it (close -1.36% that day)",
+   "2025-03-25: moved 1.37% adjustment to 2025-03-24, the day the price fell by it (close -1.18% that day)",
+   "2026-06-23: moved 1.65% adjustment to 2026-07-27, the day the price fell by it (close -1.68% that day)"
+  ],
+  "KEMQ": [
+   "2020-12-29: moved 2.34% adjustment to 2021-01-06, the day the price fell by it (close -2.42% that day)"
+  ],
+  "VRAI": [
+   "2020-03-20: moved 1.02% adjustment to 2020-02-28, the day the price fell by it (close -1.65% that day)"
+  ],
+  "MSFD": [
+   "2023-06-21: moved 1.07% adjustment to 2023-05-17, the day the price fell by it (close -0.84% that day)",
+   "2024-12-23: moved 1.07% adjustment to 2024-12-24, the day the price fell by it (close -0.90% that day)",
+   "2024-12-24: moved 1.10% adjustment to 2024-12-16, the day the price fell by it (close -0.92% that day)"
+  ],
   "EGGY": [
    "2025-07-30: moved 2.09% adjustment to 2025-07-01, the day the price fell by it (close -2.55% that day)",
    "2025-11-26: moved 2.43% adjustment to 2025-11-11, the day the price fell by it (close -2.49% that day)",
@@ -2585,23 +2563,6 @@
    "2026-04-29: moved 1.67% adjustment to 2026-03-30, the day the price fell by it (close -3.92% that day)",
    "2026-07-30: moved 2.09% adjustment to 2026-08-10, the day the price fell by it (close -2.76% that day)",
    "2026-09-29: moved 1.92% adjustment to 2026-09-28, the day the price fell by it (close -2.95% that day)"
-  ],
-  "EDZ": [
-   "2024-03-19: moved 1.69% adjustment to 2024-02-15, the day the price fell by it (close -1.30% that day)",
-   "2024-06-25: moved 1.38% adjustment to 2024-05-17, the day the price fell by it (close -1.36% that day)",
-   "2025-03-25: moved 1.37% adjustment to 2025-03-24, the day the price fell by it (close -1.18% that day)",
-   "2026-06-23: moved 1.65% adjustment to 2026-07-27, the day the price fell by it (close -1.68% that day)"
-  ],
-  "KEMQ": [
-   "2020-12-29: moved 2.34% adjustment to 2021-01-06, the day the price fell by it (close -2.42% that day)"
-  ],
-  "MSFD": [
-   "2023-06-21: moved 1.07% adjustment to 2023-05-17, the day the price fell by it (close -0.84% that day)",
-   "2024-12-23: moved 1.07% adjustment to 2024-12-24, the day the price fell by it (close -0.90% that day)",
-   "2024-12-24: moved 1.10% adjustment to 2024-12-16, the day the price fell by it (close -0.92% that day)"
-  ],
-  "VRAI": [
-   "2020-03-20: moved 1.02% adjustment to 2020-02-28, the day the price fell by it (close -1.65% that day)"
   ],
   "YOLO": [
    "2020-03-26: moved 1.56% adjustment to 2020-02-26, the day the price fell by it (close -2.02% that day)"
@@ -2618,22 +2579,19 @@
    "2019-06-11: moved 1.66% adjustment to 2019-06-13, the day the price fell by it (close -1.35% that day)",
    "2020-06-11: moved 1.64% adjustment to 2020-06-30, the day the price fell by it (close -1.52% that day)"
   ],
-  "TTT": [
-   "2024-12-23: moved 4.39% adjustment to 2025-01-15, the day the price fell by it (close -5.32% that day)"
-  ],
-  "AIBU": [
-   "2024-12-12: moved 1.12% adjustment to 2025-01-13, the day the price fell by it (close -1.53% that day)"
-  ],
   "DUG": [
    "2023-12-20: moved 1.44% adjustment to 2023-11-30, the day the price fell by it (close -1.30% that day)",
    "2024-06-26: moved 2.18% adjustment to 2024-07-15, the day the price fell by it (close -2.99% that day)",
    "2024-09-25: moved 1.50% adjustment to 2024-09-30, the day the price fell by it (close -1.37% that day)"
   ],
+  "AIBU": [
+   "2024-12-12: moved 1.12% adjustment to 2025-01-13, the day the price fell by it (close -1.53% that day)"
+  ],
+  "TTT": [
+   "2024-12-23: moved 4.39% adjustment to 2025-01-15, the day the price fell by it (close -5.32% that day)"
+  ],
   "MEXX": [
    "2025-06-24: moved 1.34% adjustment to 2025-06-23, the day the price fell by it (close -1.02% that day)"
-  ],
-  "LTTI": [
-   "2025-04-01: moved 1.12% adjustment to 2025-05-01, the day the price fell by it (close -1.59% that day)"
   ],
   "LITP": [
    "2023-12-14: moved 3.05% adjustment to 2023-11-10, the day the price fell by it (close -2.43% that day)"
@@ -2644,6 +2602,9 @@
    "2026-03-23: moved 1.35% adjustment to 2026-02-20, the day the price fell by it (close -1.10% that day)",
    "2026-06-01: moved 2.16% adjustment to 2026-05-01, the day the price fell by it (close -3.11% that day)",
    "2026-08-03: moved 4.10% adjustment to 2026-08-21, the day the price fell by it (close -3.82% that day)"
+  ],
+  "LTTI": [
+   "2025-04-01: moved 1.12% adjustment to 2025-05-01, the day the price fell by it (close -1.59% that day)"
   ],
   "RNEM": [
    "2018-09-14: moved 1.64% adjustment to 2018-08-30, the day the price fell by it (close -2.37% that day)",
@@ -2670,6 +2631,9 @@
    "2016-09-16: moved 1.19% adjustment to 2016-08-15, the day the price fell by it (close -1.02% that day)",
    "2021-12-20: moved 1.28% adjustment to 2021-11-23, the day the price fell by it (close -1.01% that day)"
   ],
+  "GGLS": [
+   "2023-06-21: moved 1.37% adjustment to 2023-06-15, the day the price fell by it (close -1.09% that day)"
+  ],
   "COYY": [
    "2025-08-22: moved 3.40% adjustment to 2025-08-19, the day the price fell by it (close -4.50% that day)",
    "2025-10-24: moved 2.82% adjustment to 2025-11-03, the day the price fell by it (close -2.63% that day)",
@@ -2689,8 +2653,8 @@
    "2022-12-22: moved 1.39% adjustment to 2022-12-28, the day the price fell by it (close -2.66% that day)",
    "2024-03-21: moved 1.54% adjustment to 2024-03-22, the day the price fell by it (close -1.95% that day)"
   ],
-  "GGLS": [
-   "2023-06-21: moved 1.37% adjustment to 2023-06-15, the day the price fell by it (close -1.09% that day)"
+  "CAIQ": [
+   "2026-12-23: moved 1.73% adjustment to 2026-12-22, the day the price fell by it (close -2.13% that day)"
   ],
   "DTRE": [
    "2018-12-18: moved 1.48% adjustment to 2019-01-02, the day the price fell by it (close -1.43% that day)"
@@ -2700,9 +2664,6 @@
    "2025-06-26: moved 1.23% adjustment to 2025-07-09, the day the price fell by it (close -1.07% that day)",
    "2025-07-09: moved 1.19% adjustment to 2025-06-26, the day the price fell by it (close -0.94% that day)"
   ],
-  "CAIQ": [
-   "2026-12-23: moved 1.73% adjustment to 2026-12-22, the day the price fell by it (close -2.13% that day)"
-  ],
   "WTRE": [
    "2016-06-20: moved 1.17% adjustment to 2016-06-24, the day the price fell by it (close -5.57% that day)",
    "2023-06-26: moved 1.27% adjustment to 2023-06-22, the day the price fell by it (close -1.43% that day)"
@@ -2711,6 +2672,12 @@
    "2024-06-26: moved 1.55% adjustment to 2024-07-16, the day the price fell by it (close -1.24% that day)",
    "2024-09-25: moved 1.01% adjustment to 2024-10-09, the day the price fell by it (close -0.92% that day)",
    "2024-10-09: moved 1.02% adjustment to 2024-11-05, the day the price fell by it (close -0.91% that day)"
+  ],
+  "MAXI": [
+   "2024-07-26: moved 3.77% adjustment to 2024-08-15, the day the price fell by it (close -3.61% that day)",
+   "2024-10-28: moved 4.24% adjustment to 2024-11-26, the day the price fell by it (close -5.08% that day)",
+   "2025-04-25: moved 1.15% adjustment to 2025-03-31, the day the price fell by it (close -1.77% that day)",
+   "2025-06-25: moved 1.22% adjustment to 2025-07-31, the day the price fell by it (close -1.73% that day)"
   ],
   "GCAD": [
    "2024-12-27: removed 1.78% adjustment with no matching payment (close -1.28% that day)"
@@ -2723,12 +2690,6 @@
    "2025-12-23: moved 1.19% adjustment to 2026-01-09, the day the price fell by it (close -1.55% that day)",
    "2026-01-09: moved 1.20% adjustment to 2026-02-09, the day the price fell by it (close -1.30% that day)",
    "2026-02-09: moved 1.17% adjustment to 2026-01-27, the day the price fell by it (close -1.57% that day)"
-  ],
-  "MAXI": [
-   "2024-07-26: moved 3.77% adjustment to 2024-08-15, the day the price fell by it (close -3.61% that day)",
-   "2024-10-28: moved 4.24% adjustment to 2024-11-26, the day the price fell by it (close -5.08% that day)",
-   "2025-04-25: moved 1.15% adjustment to 2025-03-31, the day the price fell by it (close -1.77% that day)",
-   "2025-06-25: moved 1.22% adjustment to 2025-07-31, the day the price fell by it (close -1.73% that day)"
   ],
   "LTL": [
    "2016-03-23: moved 1.17% adjustment to 2016-03-28, the day the price fell by it (close -1.24% that day)",
@@ -2795,49 +2756,12 @@
    "2022-12-19: removed 1.29% adjustment with no matching payment (close -0.65% that day)",
    "2024-09-23: moved 1.07% adjustment to 2024-09-30, the day the price fell by it (close -1.55% that day)"
   ],
-  "MPDY": [
-   "2026-09-21: moved 1.40% adjustment to 2026-09-23, the day the price fell by it (close -2.16% that day)"
-  ],
-  "TYLG": [
-   "2026-11-23: moved 1.00% adjustment to 2026-12-22, the day the price fell by it (close -1.45% that day)"
-  ],
-  "AIYY": [
-   "2024-07-05: moved 3.37% adjustment to 2024-06-20, the day the price fell by it (close -3.72% that day)",
-   "2024-09-06: moved 4.04% adjustment to 2024-10-01, the day the price fell by it (close -5.84% that day)",
-   "2025-04-10: removed 4.78% adjustment with no matching payment (close -7.10% that day)",
-   "2025-10-30: moved 1.42% adjustment to 2025-10-28, the day the price fell by it (close -1.16% that day)",
-   "2025-12-04: moved 1.93% adjustment to 2025-12-18, the day the price fell by it (close -3.23% that day)",
-   "2026-01-02: moved 1.05% adjustment to 2026-02-02, the day the price fell by it (close -0.86% that day)",
-   "2026-01-08: moved 1.09% adjustment to 2025-12-05, the day the price fell by it (close -1.65% that day)",
-   "2026-02-12: moved 1.20% adjustment to 2026-01-27, the day the price fell by it (close -1.73% that day)",
-   "2026-02-19: moved 1.06% adjustment to 2026-01-15, the day the price fell by it (close -2.90% that day)",
-   "2026-03-05: moved 1.51% adjustment to 2026-04-09, the day the price fell by it (close -2.20% that day)",
-   "2026-03-26: moved 1.10% adjustment to 2026-04-17, the day the price fell by it (close -1.27% that day)",
-   "2026-05-14: moved 1.67% adjustment to 2026-04-10, the day the price fell by it (close -1.84% that day)",
-   "2026-05-28: moved 1.56% adjustment to 2026-05-13, the day the price fell by it (close -1.21% that day)",
-   "2026-06-11: moved 1.50% adjustment to 2026-07-20, the day the price fell by it (close -2.29% that day)",
-   "2026-08-27: moved 1.32% adjustment to 2026-10-02, the day the price fell by it (close -1.20% that day)",
-   "2026-09-03: moved 1.16% adjustment to 2026-08-07, the day the price fell by it (close -0.88% that day)",
-   "2026-09-10: moved 1.54% adjustment to 2026-08-26, the day the price fell by it (close -1.61% that day)",
-   "2026-10-01: moved 1.21% adjustment to 2026-10-29, the day the price fell by it (close -2.86% that day)",
-   "2026-10-15: moved 1.09% adjustment to 2026-11-03, the day the price fell by it (close -0.84% that day)",
-   "2026-10-22: moved 1.07% adjustment to 2026-11-02, the day the price fell by it (close -1.66% that day)",
-   "2026-11-05: moved 1.07% adjustment to 2026-11-13, the day the price fell by it (close -1.80% that day)",
-   "2026-11-12: moved 1.11% adjustment to 2026-12-18, the day the price fell by it (close -1.10% that day)",
-   "2026-11-19: moved 1.15% adjustment to 2026-12-18, the day the price fell by it (close -1.10% that day)",
-   "2026-12-17: moved 1.21% adjustment to 2026-12-22, the day the price fell by it (close -2.17% that day)"
-  ],
   "EUM": [
    "2024-09-25: moved 1.05% adjustment to 2024-10-04, the day the price fell by it (close -0.90% that day)",
    "2024-10-04: moved 1.06% adjustment to 2024-09-12, the day the price fell by it (close -1.02% that day)"
   ],
-  "SKF": [
-   "2023-12-20: moved 1.18% adjustment to 2024-01-25, the day the price fell by it (close -0.91% that day)",
-   "2024-01-25: moved 1.18% adjustment to 2024-02-02, the day the price fell by it (close -1.20% that day)",
-   "2024-02-02: moved 1.18% adjustment to 2024-01-25, the day the price fell by it (close -0.91% that day)",
-   "2024-06-26: moved 2.17% adjustment to 2024-07-02, the day the price fell by it (close -2.03% that day)",
-   "2024-09-25: moved 1.43% adjustment to 2024-08-23, the day the price fell by it (close -1.65% that day)",
-   "2025-06-25: moved 1.25% adjustment to 2025-05-29, the day the price fell by it (close -1.05% that day)"
+  "MPDY": [
+   "2026-09-21: moved 1.40% adjustment to 2026-09-23, the day the price fell by it (close -2.16% that day)"
   ],
   "INDE": [
    "2025-12-17: moved 1.75% adjustment to 2025-11-21, the day the price fell by it (close -1.42% that day)"
@@ -2852,8 +2776,10 @@
    "2023-11-10: moved 2.39% adjustment to 2023-10-16, the day the price fell by it (close -2.18% that day)",
    "2025-09-23: moved 1.12% adjustment to 2025-09-09, the day the price fell by it (close -0.99% that day)"
   ],
-  "PSWD": [
-   "2024-12-06: moved 1.07% adjustment to 2025-01-13, the day the price fell by it (close -1.23% that day)"
+  "FDTS": [
+   "2019-12-13: moved 1.28% adjustment to 2020-01-21, the day the price fell by it (close -1.46% that day)",
+   "2021-12-23: moved 1.56% adjustment to 2022-01-28, the day the price fell by it (close -1.63% that day)",
+   "2025-12-12: removed 1.09% adjustment with no matching payment (close -1.46% that day)"
   ],
   "CRSH": [
    "2025-10-02: moved 4.09% adjustment to 2025-10-27, the day the price fell by it (close -3.69% that day)",
@@ -2874,11 +2800,6 @@
    "2026-07-30: moved 1.48% adjustment to 2026-07-21, the day the price fell by it (close -1.59% that day)",
    "2026-12-17: moved 1.06% adjustment to 2026-11-12, the day the price fell by it (close -3.22% that day)"
   ],
-  "FDTS": [
-   "2019-12-13: moved 1.28% adjustment to 2020-01-21, the day the price fell by it (close -1.46% that day)",
-   "2021-12-23: moved 1.56% adjustment to 2022-01-28, the day the price fell by it (close -1.63% that day)",
-   "2025-12-12: removed 1.09% adjustment with no matching payment (close -1.46% that day)"
-  ],
   "ERET": [
    "2023-06-07: moved 1.70% adjustment to 2023-06-22, the day the price fell by it (close -1.48% that day)"
   ],
@@ -2890,6 +2811,9 @@
    "2025-09-24: moved 1.10% adjustment to 2025-10-08, the day the price fell by it (close -0.83% that day)",
    "2025-10-08: moved 1.10% adjustment to 2025-09-03, the day the price fell by it (close -0.87% that day)",
    "2026-09-23: moved 1.28% adjustment to 2026-09-11, the day the price fell by it (close -1.11% that day)"
+  ],
+  "PSWD": [
+   "2024-12-06: moved 1.07% adjustment to 2025-01-13, the day the price fell by it (close -1.23% that day)"
   ],
   "RDTY": [
    "2025-05-08: moved 1.07% adjustment to 2025-04-03, the day the price fell by it (close -7.27% that day)",
@@ -2938,15 +2862,15 @@
    "2025-05-01: moved 1.26% adjustment to 2025-04-02, the day the price fell by it (close -0.98% that day)",
    "2025-12-24: moved 1.58% adjustment to 2025-12-05, the day the price fell by it (close -1.41% that day)"
   ],
-  "XLKI": [
-   "2025-12-01: moved 1.29% adjustment to 2025-12-17, the day the price fell by it (close -2.25% that day)"
+  "GXDW": [
+   "2021-12-30: moved 1.31% adjustment to 2021-12-10, the day the price fell by it (close -1.18% that day)",
+   "2023-12-28: moved 1.55% adjustment to 2023-12-18, the day the price fell by it (close -1.23% that day)"
   ],
   "ARMH": [
    "2026-12-16: moved 4.55% adjustment to 2026-12-22, the day the price fell by it (close -4.99% that day)"
   ],
-  "GXDW": [
-   "2021-12-30: moved 1.31% adjustment to 2021-12-10, the day the price fell by it (close -1.18% that day)",
-   "2023-12-28: moved 1.55% adjustment to 2023-12-18, the day the price fell by it (close -1.23% that day)"
+  "XLKI": [
+   "2025-12-01: moved 1.29% adjustment to 2025-12-17, the day the price fell by it (close -2.25% that day)"
   ],
   "TSXU": [
    "2026-12-10: moved 5.63% adjustment to 2026-12-22, the day the price fell by it (close -6.07% that day)"
@@ -2982,13 +2906,13 @@
    "2024-09-09: moved 1.37% adjustment to 2024-08-15, the day the price fell by it (close -1.16% that day)",
    "2026-09-23: moved 1.03% adjustment to 2026-10-20, the day the price fell by it (close -0.77% that day)"
   ],
-  "EMIF": [
-   "2019-06-17: moved 1.47% adjustment to 2019-05-16, the day the price fell by it (close -1.18% that day)",
-   "2026-06-15: moved 1.07% adjustment to 2026-05-21, the day the price fell by it (close -0.93% that day)"
-  ],
   "QVOL": [
    "2026-07-30: moved 1.13% adjustment to 2026-07-28, the day the price fell by it (close -1.27% that day)",
    "2026-09-29: moved 1.08% adjustment to 2026-08-24, the day the price fell by it (close -1.38% that day)"
+  ],
+  "EMIF": [
+   "2019-06-17: moved 1.47% adjustment to 2019-05-16, the day the price fell by it (close -1.18% that day)",
+   "2026-06-15: moved 1.07% adjustment to 2026-05-21, the day the price fell by it (close -0.93% that day)"
   ],
   "SIJ": [
    "2024-12-23: moved 1.73% adjustment to 2025-01-15, the day the price fell by it (close -1.48% that day)",
@@ -3018,16 +2942,6 @@
    "2026-12-23: moved 1.16% adjustment to 2026-12-24, the day the price fell by it (close -0.96% that day)",
    "2026-12-24: moved 1.16% adjustment to 2026-12-11, the day the price fell by it (close -1.56% that day)"
   ],
-  "BTCC": [
-   "2025-09-29: moved 2.84% adjustment to 2025-09-22, the day the price fell by it (close -2.63% that day)",
-   "2026-01-14: moved 1.82% adjustment to 2026-01-26, the day the price fell by it (close -1.55% that day)",
-   "2026-02-12: moved 2.24% adjustment to 2026-02-04, the day the price fell by it (close -3.90% that day)",
-   "2026-03-12: moved 2.14% adjustment to 2026-02-23, the day the price fell by it (close -3.15% that day)",
-   "2026-05-14: moved 2.01% adjustment to 2026-06-01, the day the price fell by it (close -1.99% that day)",
-   "2026-07-14: moved 1.45% adjustment to 2026-06-30, the day the price fell by it (close -1.11% that day)",
-   "2026-09-14: moved 1.73% adjustment to 2026-09-15, the day the price fell by it (close -2.25% that day)",
-   "2026-12-14: moved 1.32% adjustment to 2026-11-27, the day the price fell by it (close -0.99% that day)"
-  ],
   "DFII": [
    "2025-05-01: moved 1.42% adjustment to 2025-05-12, the day the price fell by it (close -1.08% that day)",
    "2025-09-02: moved 1.61% adjustment to 2025-09-04, the day the price fell by it (close -1.73% that day)",
@@ -3038,6 +2952,16 @@
    "2026-07-01: moved 1.55% adjustment to 2026-06-18, the day the price fell by it (close -1.83% that day)",
    "2026-10-01: moved 1.50% adjustment to 2026-10-26, the day the price fell by it (close -1.52% that day)",
    "2026-12-01: moved 1.52% adjustment to 2026-12-11, the day the price fell by it (close -1.64% that day)"
+  ],
+  "BTCC": [
+   "2025-09-29: moved 2.84% adjustment to 2025-09-22, the day the price fell by it (close -2.63% that day)",
+   "2026-01-14: moved 1.82% adjustment to 2026-01-26, the day the price fell by it (close -1.55% that day)",
+   "2026-02-12: moved 2.24% adjustment to 2026-02-04, the day the price fell by it (close -3.90% that day)",
+   "2026-03-12: moved 2.14% adjustment to 2026-02-23, the day the price fell by it (close -3.15% that day)",
+   "2026-05-14: moved 2.01% adjustment to 2026-06-01, the day the price fell by it (close -1.99% that day)",
+   "2026-07-14: moved 1.45% adjustment to 2026-06-30, the day the price fell by it (close -1.11% that day)",
+   "2026-09-14: moved 1.73% adjustment to 2026-09-15, the day the price fell by it (close -2.25% that day)",
+   "2026-12-14: moved 1.32% adjustment to 2026-11-27, the day the price fell by it (close -0.99% that day)"
   ],
   "EWV": [
    "2025-12-24: moved 1.05% adjustment to 2026-01-15, the day the price fell by it (close -0.83% that day)",
@@ -3057,16 +2981,19 @@
    "2025-07-02: removed 2.09% adjustment with no matching payment (close -0.96% that day)",
    "2026-01-02: moved 1.97% adjustment to 2026-01-27, the day the price fell by it (close -1.73% that day)"
   ],
-  "IPOS": [
-   "2016-06-17: moved 1.04% adjustment to 2016-06-29, the day the price fell by it (close -1.79% that day)"
-  ],
   "VCLN": [
    "2025-06-20: moved 1.01% adjustment to 2025-05-29, the day the price fell by it (close -0.87% that day)",
    "2025-12-22: moved 1.24% adjustment to 2026-01-29, the day the price fell by it (close -1.44% that day)"
   ],
+  "IPOS": [
+   "2016-06-17: moved 1.04% adjustment to 2016-06-29, the day the price fell by it (close -1.79% that day)"
+  ],
   "MUY": [
    "2026-11-27: moved 1.01% adjustment to 2026-12-24, the day the price fell by it (close -2.75% that day)",
    "2026-12-10: moved 1.16% adjustment to 2026-12-08, the day the price fell by it (close -1.43% that day)"
+  ],
+  "SHEH": [
+   "2026-03-16: moved 1.08% adjustment to 2026-04-09, the day the price fell by it (close -1.22% that day)"
   ],
   "REW": [
    "2023-06-21: moved 1.29% adjustment to 2023-06-13, the day the price fell by it (close -1.02% that day)",
@@ -3076,9 +3003,6 @@
    "2023-11-22: moved 1.15% adjustment to 2023-11-06, the day the price fell by it (close -1.02% that day)",
    "2024-06-26: moved 1.30% adjustment to 2024-06-18, the day the price fell by it (close -1.25% that day)",
    "2026-06-24: moved 1.65% adjustment to 2026-05-21, the day the price fell by it (close -1.44% that day)"
-  ],
-  "SHEH": [
-   "2026-03-16: moved 1.08% adjustment to 2026-04-09, the day the price fell by it (close -1.22% that day)"
   ],
   "SDP": [
    "2023-12-20: moved 1.15% adjustment to 2023-11-30, the day the price fell by it (close -0.87% that day)",
@@ -3128,21 +3052,21 @@
   "SKRE": [
    "2024-12-24: moved 3.07% adjustment to 2024-11-21, the day the price fell by it (close -2.81% that day)"
   ],
-  "TSMZ": [
-   "2025-03-25: moved 1.07% adjustment to 2025-04-02, the day the price fell by it (close -1.08% that day)",
-   "2025-04-02: moved 1.06% adjustment to 2025-03-25, the day the price fell by it (close -0.84% that day)"
-  ],
   "PYPU": [
    "2026-09-22: moved 1.04% adjustment to 2026-08-27, the day the price fell by it (close -0.80% that day)"
   ],
   "ARVR": [
    "2026-12-11: moved 1.06% adjustment to 2026-11-17, the day the price fell by it (close -2.28% that day)"
   ],
-  "ACYQ": [
-   "2026-12-01: moved 2.22% adjustment to 2026-11-02, the day the price fell by it (close -5.19% that day)"
+  "TSMZ": [
+   "2025-03-25: moved 1.07% adjustment to 2025-04-02, the day the price fell by it (close -1.08% that day)",
+   "2025-04-02: moved 1.06% adjustment to 2025-03-25, the day the price fell by it (close -0.84% that day)"
   ],
   "DDDD": [
    "2026-07-02: removed 1.59% adjustment with no matching payment (close -0.28% that day)"
+  ],
+  "MCHS": [
+   "2025-12-17: removed 3.48% adjustment with no matching payment (close -2.65% that day)"
   ],
   "BZQ": [
    "2023-12-20: moved 1.19% adjustment to 2023-11-30, the day the price fell by it (close -0.94% that day)",
@@ -3157,8 +3081,8 @@
    "2026-06-24: moved 1.34% adjustment to 2026-06-12, the day the price fell by it (close -1.33% that day)",
    "2026-09-23: moved 1.62% adjustment to 2026-09-10, the day the price fell by it (close -2.68% that day)"
   ],
-  "MCHS": [
-   "2025-12-17: removed 3.48% adjustment with no matching payment (close -2.65% that day)"
+  "VEM": [
+   "2026-06-22: moved 1.88% adjustment to 2026-07-28, the day the price fell by it (close -1.75% that day)"
   ],
   "SMDD": [
    "2024-12-23: moved 1.73% adjustment to 2024-12-11, the day the price fell by it (close -1.80% that day)",
@@ -3167,6 +3091,10 @@
    "2025-09-24: moved 1.50% adjustment to 2025-08-26, the day the price fell by it (close -1.31% that day)",
    "2025-12-24: moved 1.21% adjustment to 2025-11-28, the day the price fell by it (close -1.11% that day)"
   ],
+  "ACEI": [
+   "2026-07-31: moved 1.15% adjustment to 2026-07-23, the day the price fell by it (close -2.54% that day)",
+   "2026-08-31: removed 1.07% adjustment with no matching payment (close -0.59% that day)"
+  ],
   "HAKY": [
    "2026-02-26: moved 1.41% adjustment to 2026-02-17, the day the price fell by it (close -1.50% that day)",
    "2026-04-29: moved 1.50% adjustment to 2026-04-30, the day the price fell by it (close -1.16% that day)",
@@ -3174,19 +3102,16 @@
    "2026-06-29: moved 1.62% adjustment to 2026-07-21, the day the price fell by it (close -2.00% that day)",
    "2026-11-27: moved 1.24% adjustment to 2026-10-28, the day the price fell by it (close -1.73% that day)"
   ],
-  "ACEI": [
-   "2026-07-31: moved 1.15% adjustment to 2026-07-23, the day the price fell by it (close -2.54% that day)",
-   "2026-08-31: removed 1.07% adjustment with no matching payment (close -0.59% that day)"
-  ],
   "PLA": [
    "2026-08-12: moved 1.63% adjustment to 2026-07-28, the day the price fell by it (close -1.59% that day)"
-  ],
-  "VEM": [
-   "2026-06-22: moved 1.88% adjustment to 2026-07-28, the day the price fell by it (close -1.75% that day)"
   ],
   "BPI": [
    "2025-06-25: moved 1.59% adjustment to 2025-06-12, the day the price fell by it (close -1.62% that day)",
    "2026-03-30: moved 1.05% adjustment to 2026-03-24, the day the price fell by it (close -1.59% that day)"
+  ],
+  "FSTB": [
+   "2025-01-22: moved 1.90% adjustment to 2025-02-02, the day the price fell by it (close -1.73% that day)",
+   "2025-02-03: moved 1.21% adjustment to 2025-02-19, the day the price fell by it (close -1.16% that day)"
   ],
   "DGZ": [
    "2019-03-28: removed 1.33% adjustment with no matching payment (close +1.00% that day)"
@@ -3207,22 +3132,19 @@
   "AALG": [
    "2025-12-30: moved 1.59% adjustment to 2026-01-26, the day the price fell by it (close -1.32% that day)"
   ],
-  "HFMF": [
-   "2026-11-27: moved 5.79% adjustment to 2026-12-24, the day the price fell by it (close -7.57% that day)"
-  ],
-  "TTXD": [
-   "2026-06-23: moved 1.10% adjustment to 2026-05-27, the day the price fell by it (close -1.61% that day)"
-  ],
   "VGTX": [
    "2026-11-10: moved 1.19% adjustment to 2026-11-13, the day the price fell by it (close -1.94% that day)",
    "2026-12-08: moved 1.28% adjustment to 2026-12-22, the day the price fell by it (close -2.23% that day)"
   ],
-  "BIS": [
-   "2024-09-25: moved 1.00% adjustment to 2024-08-21, the day the price fell by it (close -0.89% that day)",
-   "2026-09-23: moved 1.23% adjustment to 2026-09-14, the day the price fell by it (close -1.67% that day)"
+  "TTXD": [
+   "2026-06-23: moved 1.10% adjustment to 2026-05-27, the day the price fell by it (close -1.61% that day)"
   ],
   "UPLT": [
    "2026-12-23: moved 1.29% adjustment to 2026-12-18, the day the price fell by it (close -1.34% that day)"
+  ],
+  "BIS": [
+   "2024-09-25: moved 1.00% adjustment to 2024-08-21, the day the price fell by it (close -0.89% that day)",
+   "2026-09-23: moved 1.23% adjustment to 2026-09-14, the day the price fell by it (close -1.67% that day)"
   ],
   "SDD": [
    "2024-09-25: moved 1.25% adjustment to 2024-10-14, the day the price fell by it (close -1.28% that day)",
@@ -3258,26 +3180,26 @@
   "PALD": [
    "2025-12-23: moved 1.67% adjustment to 2025-11-25, the day the price fell by it (close -1.28% that day)"
   ],
-  "JETD": [
-   "2023-06-28: moved 8.71% adjustment to 2023-06-27, the day the price fell by it (close -8.59% that day)"
-  ],
   "ETCO": [
    "2026-01-14: moved 3.07% adjustment to 2026-02-18, the day the price fell by it (close -2.79% that day)",
    "2026-03-12: moved 3.57% adjustment to 2026-02-04, the day the price fell by it (close -5.14% that day)",
    "2026-03-30: moved 3.40% adjustment to 2026-03-26, the day the price fell by it (close -5.16% that day)",
    "2026-07-14: moved 2.34% adjustment to 2026-07-31, the day the price fell by it (close -2.60% that day)"
   ],
-  "FTKI": [
-   "2025-07-22: removed 1.02% adjustment with no matching payment (close -0.32% that day)",
-   "2025-11-21: moved 1.04% adjustment to 2025-10-29, the day the price fell by it (close -1.03% that day)",
-   "2026-08-21: removed 1.03% adjustment with no matching payment (close -0.15% that day)"
+  "JETD": [
+   "2023-06-28: moved 8.71% adjustment to 2023-06-27, the day the price fell by it (close -8.59% that day)"
   ],
   "SCA": [
    "2026-08-12: moved 3.53% adjustment to 2026-08-05, the day the price fell by it (close -3.72% that day)",
    "2026-12-09: moved 2.30% adjustment to 2026-12-08, the day the price fell by it (close -2.25% that day)"
   ],
-  "TPRY": [
-   "2026-11-23: moved 1.33% adjustment to 2026-10-29, the day the price fell by it (close -2.10% that day)"
+  "FTKI": [
+   "2025-07-22: removed 1.02% adjustment with no matching payment (close -0.32% that day)",
+   "2025-11-21: moved 1.04% adjustment to 2025-10-29, the day the price fell by it (close -1.03% that day)",
+   "2026-08-21: removed 1.03% adjustment with no matching payment (close -0.15% that day)"
+  ],
+  "AHD": [
+   "2026-12-09: removed 2.90% adjustment with no matching payment (close +0.85% that day)"
   ],
   "ANV": [
    "2026-05-06: removed 1.39% adjustment with no matching payment (close +0.00% that day)",
@@ -3291,8 +3213,8 @@
    "2024-09-25: moved 2.03% adjustment to 2024-09-26, the day the price fell by it (close -1.69% that day)",
    "2024-09-26: moved 2.00% adjustment to 2024-09-12, the day the price fell by it (close -1.52% that day)"
   ],
-  "AHD": [
-   "2026-12-09: removed 2.90% adjustment with no matching payment (close +0.85% that day)"
+  "TPRY": [
+   "2026-11-23: moved 1.33% adjustment to 2026-10-29, the day the price fell by it (close -2.10% that day)"
   ],
   "RXD": [
    "2024-03-20: moved 1.14% adjustment to 2024-03-12, the day the price fell by it (close -1.14% that day)",
@@ -3305,12 +3227,12 @@
    "2024-12-23: moved 1.90% adjustment to 2025-01-17, the day the price fell by it (close -1.50% that day)",
    "2025-01-17: moved 1.91% adjustment to 2024-12-23, the day the price fell by it (close -1.64% that day)"
   ],
-  "ATC": [
-   "2026-07-01: moved 2.86% adjustment to 2026-06-30, the day the price fell by it (close -2.15% that day)"
-  ],
   "SZK": [
    "2023-12-20: moved 1.15% adjustment to 2023-12-07, the day the price fell by it (close -0.91% that day)",
    "2024-12-23: moved 1.47% adjustment to 2024-11-18, the day the price fell by it (close -1.19% that day)"
+  ],
+  "ATC": [
+   "2026-07-01: moved 2.86% adjustment to 2026-06-30, the day the price fell by it (close -2.15% that day)"
   ],
   "RDYY": [
    "2025-10-23: moved 1.50% adjustment to 2025-10-17, the day the price fell by it (close -1.64% that day)",
@@ -3421,12 +3343,12 @@
    "2026-12-10: moved 1.39% adjustment to 2026-12-16, the day the price fell by it (close -1.28% that day)",
    "2026-12-17: moved 1.29% adjustment to 2026-11-18, the day the price fell by it (close -2.75% that day)"
   ],
+  "SKHL": [
+   "2026-12-10: moved 7.49% adjustment to 2026-12-18, the day the price fell by it (close -6.60% that day)"
+  ],
   "YANT": [
    "2026-12-10: moved 1.70% adjustment to 2026-12-21, the day the price fell by it (close -4.19% that day)",
    "2026-12-24: moved 1.78% adjustment to 2026-12-21, the day the price fell by it (close -4.19% that day)"
-  ],
-  "SKHL": [
-   "2026-12-10: moved 7.49% adjustment to 2026-12-18, the day the price fell by it (close -6.60% that day)"
   ],
   "YSKH": [
    "2026-11-27: moved 1.07% adjustment to 2026-10-29, the day the price fell by it (close -1.59% that day)",
@@ -3439,30 +3361,27 @@
   "BBJP": [
    "2022-12-20: removed 1.51% adjustment with no matching payment (close -0.15% that day)"
   ],
-  "BBEU": [
-   "2020-03-24: moved 1.05% adjustment to 2020-04-15, the day the price fell by it (close -3.76% that day)"
-  ],
-  "IDV": [
-   "2019-12-16: removed 1.18% adjustment with no matching payment (close +0.21% that day)",
-   "2020-03-25: removed 3.76% adjustment with no matching payment (close +1.12% that day)"
+  "DECP": [
+   "2025-05-19: removed 2.01% adjustment with no matching payment (close +0.07% that day)",
+   "2026-05-19: removed 2.02% adjustment with no matching payment (close -0.44% that day)"
   ],
   "HEFA": [
    "2016-12-28: moved 1.02% adjustment to 2017-01-17, the day the price fell by it (close -1.54% that day)",
    "2020-07-02: moved 1.34% adjustment to 2020-07-31, the day the price fell by it (close -1.62% that day)",
    "2026-07-02: removed 1.48% adjustment with no matching payment (close -0.66% that day)"
   ],
-  "DECP": [
-   "2025-05-19: removed 2.01% adjustment with no matching payment (close +0.07% that day)",
-   "2026-05-19: removed 2.02% adjustment with no matching payment (close -0.44% that day)"
+  "IDV": [
+   "2019-12-16: removed 1.18% adjustment with no matching payment (close +0.21% that day)",
+   "2020-03-25: removed 3.76% adjustment with no matching payment (close +1.12% that day)"
+  ],
+  "BBIN": [
+   "2025-06-24: moved 1.43% adjustment to 2025-07-28, the day the price fell by it (close -1.60% that day)"
   ],
   "BBAX": [
    "2020-03-24: moved 1.31% adjustment to 2020-04-03, the day the price fell by it (close -3.24% that day)",
    "2021-09-21: moved 1.68% adjustment to 2021-09-24, the day the price fell by it (close -1.37% that day)",
    "2023-12-19: moved 1.30% adjustment to 2024-01-16, the day the price fell by it (close -2.51% that day)",
    "2024-09-24: moved 1.32% adjustment to 2024-10-21, the day the price fell by it (close -1.59% that day)"
-  ],
-  "BBIN": [
-   "2025-06-24: moved 1.43% adjustment to 2025-07-28, the day the price fell by it (close -1.60% that day)"
   ],
   "ICVT": [
    "2018-12-03: removed 1.90% adjustment with no matching payment (close +0.67% that day)"
@@ -3471,14 +3390,25 @@
    "2016-12-23: moved 1.52% adjustment to 2016-12-15, the day the price fell by it (close -1.47% that day)",
    "2019-06-06: removed 1.20% adjustment with no matching payment (close -0.08% that day)"
   ],
+  "BBEU": [
+   "2020-03-24: moved 1.05% adjustment to 2020-04-15, the day the price fell by it (close -3.76% that day)"
+  ],
   "GCOW": [
    "2022-09-22: moved 1.61% adjustment to 2022-09-01, the day the price fell by it (close -1.41% that day)"
   ],
-  "PICK": [
-   "2026-12-15: moved 1.44% adjustment to 2026-11-10, the day the price fell by it (close -1.90% that day)"
+  "ACWV": [
+   "2021-12-13: removed 1.05% adjustment with no matching payment (close -0.77% that day)"
+  ],
+  "KNG": [
+   "2018-06-27: moved 1.02% adjustment to 2018-06-28, the day the price fell by it (close -0.92% that day)",
+   "2020-03-25: moved 1.21% adjustment to 2020-04-13, the day the price fell by it (close -2.46% that day)",
+   "2023-03-24: removed 1.03% adjustment with no matching payment (close +0.10% that day)"
   ],
   "EMGF": [
    "2025-06-16: moved 1.23% adjustment to 2025-05-30, the day the price fell by it (close -1.32% that day)"
+  ],
+  "PICK": [
+   "2026-12-15: moved 1.44% adjustment to 2026-11-10, the day the price fell by it (close -1.90% that day)"
   ],
   "ICOW": [
    "2026-09-03: removed 2.09% adjustment with no matching payment (close -0.49% that day)"
@@ -3496,12 +3426,12 @@
    "2020-12-22: moved 1.25% adjustment to 2020-12-18, the day the price fell by it (close -2.23% that day)",
    "2026-12-22: moved 1.03% adjustment to 2026-11-30, the day the price fell by it (close -1.16% that day)"
   ],
-  "NUSC": [
-   "2023-12-14: moved 1.12% adjustment to 2023-12-05, the day the price fell by it (close -1.31% that day)"
-  ],
   "FAUG": [
    "2020-04-15: removed 1.62% adjustment with no matching payment (close -1.62% that day)",
    "2020-05-01: removed 2.14% adjustment with no matching payment (close -2.14% that day)"
+  ],
+  "NUSC": [
+   "2023-12-14: moved 1.12% adjustment to 2023-12-05, the day the price fell by it (close -1.31% that day)"
   ],
   "GSID": [
    "2024-06-24: moved 1.24% adjustment to 2024-07-15, the day the price fell by it (close -1.03% that day)"
@@ -3532,6 +3462,13 @@
   "SLVP": [
    "2025-12-16: moved 1.71% adjustment to 2026-01-07, the day the price fell by it (close -2.79% that day)"
   ],
+  "FYLD": [
+   "2020-12-23: moved 1.12% adjustment to 2020-12-21, the day the price fell by it (close -1.63% that day)",
+   "2022-09-22: moved 2.30% adjustment to 2022-09-01, the day the price fell by it (close -1.80% that day)"
+  ],
+  "IQDG": [
+   "2026-06-25: removed 1.42% adjustment with no matching payment (close -0.28% that day)"
+  ],
   "ATMP": [
    "2016-02-29: moved 1.84% adjustment to 2016-03-21, the day the price fell by it (close -2.12% that day)",
    "2016-08-26: moved 1.47% adjustment to 2016-08-22, the day the price fell by it (close -1.58% that day)",
@@ -3542,13 +3479,6 @@
    "2024-11-29: moved 1.16% adjustment to 2024-12-04, the day the price fell by it (close -1.28% that day)",
    "2025-08-28: moved 1.32% adjustment to 2025-09-29, the day the price fell by it (close -1.24% that day)",
    "2026-03-02: moved 1.16% adjustment to 2026-02-02, the day the price fell by it (close -1.36% that day)"
-  ],
-  "FYLD": [
-   "2020-12-23: moved 1.12% adjustment to 2020-12-21, the day the price fell by it (close -1.63% that day)",
-   "2022-09-22: moved 2.30% adjustment to 2022-09-01, the day the price fell by it (close -1.80% that day)"
-  ],
-  "IQDG": [
-   "2026-06-25: removed 1.42% adjustment with no matching payment (close -0.28% that day)"
   ],
   "FFLG": [
    "2022-12-27: removed 1.51% adjustment with no matching payment (close -0.95% that day)"
@@ -3581,14 +3511,14 @@
   "NUMV": [
    "2023-12-14: removed 2.20% adjustment with no matching payment (close +0.32% that day)"
   ],
-  "DDLS": [
-   "2016-06-20: moved 1.81% adjustment to 2016-07-05, the day the price fell by it (close -4.61% that day)"
-  ],
   "REM": [
    "2020-03-25: moved 5.16% adjustment to 2020-03-31, the day the price fell by it (close -6.69% that day)",
    "2021-03-25: moved 1.67% adjustment to 2021-02-18, the day the price fell by it (close -1.95% that day)",
    "2022-06-09: moved 2.15% adjustment to 2022-07-06, the day the price fell by it (close -1.81% that day)",
    "2023-06-07: moved 2.38% adjustment to 2023-05-25, the day the price fell by it (close -2.23% that day)"
+  ],
+  "DDLS": [
+   "2016-06-20: moved 1.81% adjustment to 2016-07-05, the day the price fell by it (close -4.61% that day)"
   ],
   "CEFS": [
    "2020-03-20: moved 1.10% adjustment to 2020-04-16, the day the price fell by it (close -0.91% that day)",
@@ -3614,13 +3544,13 @@
    "2016-12-28: moved 1.01% adjustment to 2016-12-12, the day the price fell by it (close -1.06% that day)",
    "2018-12-28: removed 1.52% adjustment with no matching payment (close -0.77% that day)"
   ],
-  "FDEM": [
-   "2023-09-15: removed 1.84% adjustment with no matching payment (close -1.69% that day)",
-   "2026-06-18: moved 1.12% adjustment to 2026-07-24, the day the price fell by it (close -1.75% that day)"
-  ],
   "BFEB": [
    "2020-03-31: moved 1.22% adjustment to 2020-02-28, the day the price fell by it (close -1.55% that day)",
    "2020-05-01: removed 2.23% adjustment with no matching payment (close -2.23% that day)"
+  ],
+  "FDEM": [
+   "2023-09-15: removed 1.84% adjustment with no matching payment (close -1.69% that day)",
+   "2026-06-18: moved 1.12% adjustment to 2026-07-24, the day the price fell by it (close -1.75% that day)"
   ],
   "INTL": [
    "2023-12-21: moved 1.52% adjustment to 2024-01-16, the day the price fell by it (close -2.14% that day)",
@@ -3645,6 +3575,9 @@
   "CNYA": [
    "2016-12-21: moved 1.33% adjustment to 2017-01-06, the day the price fell by it (close -1.00% that day)",
    "2024-12-17: moved 2.20% adjustment to 2025-01-02, the day the price fell by it (close -3.05% that day)"
+  ],
+  "RSBT": [
+   "2023-12-27: removed 2.30% adjustment with no matching payment (close -0.62% that day)"
   ],
   "PLTW": [
    "2025-03-24: moved 1.42% adjustment to 2025-03-27, the day the price fell by it (close -2.84% that day)",
@@ -3677,9 +3610,6 @@
    "2026-11-23: moved 1.58% adjustment to 2026-12-03, the day the price fell by it (close -1.75% that day)",
    "2026-12-07: moved 1.49% adjustment to 2026-11-03, the day the price fell by it (close -2.28% that day)"
   ],
-  "RSBT": [
-   "2023-12-27: removed 2.30% adjustment with no matching payment (close -0.62% that day)"
-  ],
   "TRTY": [
    "2018-12-28: moved 1.08% adjustment to 2018-12-27, the day the price fell by it (close -0.89% that day)",
    "2023-06-23: removed 1.18% adjustment with no matching payment (close -0.77% that day)"
@@ -3699,6 +3629,9 @@
   "SNDQ": [
    "2026-12-17: moved 4.14% adjustment to 2026-12-09, the day the price fell by it (close -8.36% that day)"
   ],
+  "GOLY": [
+   "2025-06-12: moved 1.01% adjustment to 2025-05-13, the day the price fell by it (close -0.90% that day)"
+  ],
   "YBTC": [
    "2024-02-27: moved 3.33% adjustment to 2024-03-27, the day the price fell by it (close -2.84% that day)",
    "2024-11-27: moved 3.39% adjustment to 2024-10-25, the day the price fell by it (close -3.73% that day)",
@@ -3709,9 +3642,6 @@
    "2025-08-20: moved 1.04% adjustment to 2025-09-19, the day the price fell by it (close -1.03% that day)",
    "2025-08-27: moved 1.09% adjustment to 2025-07-25, the day the price fell by it (close -1.49% that day)",
    "2026-12-09: moved 1.51% adjustment to 2026-12-18, the day the price fell by it (close -1.17% that day)"
-  ],
-  "GOLY": [
-   "2025-06-12: moved 1.01% adjustment to 2025-05-13, the day the price fell by it (close -0.90% that day)"
   ],
   "GAA": [
    "2020-06-26: moved 1.03% adjustment to 2020-07-31, the day the price fell by it (close -0.83% that day)",
@@ -3815,11 +3745,11 @@
    "2026-07-22: moved 2.44% adjustment to 2026-07-28, the day the price fell by it (close -2.22% that day)",
    "2026-08-19: moved 2.25% adjustment to 2026-07-31, the day the price fell by it (close -2.48% that day)"
   ],
-  "LKOR": [
-   "2016-12-22: moved 2.04% adjustment to 2016-12-20, the day the price fell by it (close -1.70% that day)"
-  ],
   "OVF": [
    "2024-07-03: removed 1.65% adjustment with no matching payment (close -0.40% that day)"
+  ],
+  "LKOR": [
+   "2016-12-22: moved 2.04% adjustment to 2016-12-20, the day the price fell by it (close -1.70% that day)"
   ],
   "AVGW": [
    "2025-08-25: moved 1.08% adjustment to 2025-08-13, the day the price fell by it (close -1.28% that day)",
@@ -3902,6 +3832,9 @@
    "2025-07-21: moved 1.42% adjustment to 2025-06-30, the day the price fell by it (close -2.32% that day)",
    "2025-09-29: moved 1.22% adjustment to 2025-09-17, the day the price fell by it (close -1.49% that day)"
   ],
+  "PTEU": [
+   "2025-12-30: removed 1.89% adjustment with no matching payment (close -0.83% that day)"
+  ],
   "NURE": [
    "2018-12-26: moved 1.54% adjustment to 2018-12-12, the day the price fell by it (close -1.61% that day)",
    "2020-03-27: moved 1.05% adjustment to 2020-05-04, the day the price fell by it (close -0.97% that day)",
@@ -3927,9 +3860,6 @@
    "2026-09-21: moved 1.27% adjustment to 2026-08-27, the day the price fell by it (close -1.09% that day)",
    "2026-10-13: moved 1.12% adjustment to 2026-10-05, the day the price fell by it (close -1.98% that day)",
    "2026-11-09: moved 1.17% adjustment to 2026-10-20, the day the price fell by it (close -0.88% that day)"
-  ],
-  "PTEU": [
-   "2025-12-30: removed 1.89% adjustment with no matching payment (close -0.83% that day)"
   ],
   "NVII": [
    "2025-09-30: moved 1.46% adjustment to 2025-10-06, the day the price fell by it (close -1.36% that day)",
@@ -4010,14 +3940,6 @@
    "2026-04-20: removed 1.41% adjustment with no matching payment (close -0.47% that day)",
    "2026-06-22: moved 1.45% adjustment to 2026-07-01, the day the price fell by it (close -1.71% that day)"
   ],
-  "GDXW": [
-   "2025-11-24: moved 1.18% adjustment to 2025-11-03, the day the price fell by it (close -1.22% that day)",
-   "2025-12-22: moved 1.09% adjustment to 2025-11-14, the day the price fell by it (close -1.15% that day)",
-   "2026-01-05: moved 1.25% adjustment to 2026-01-21, the day the price fell by it (close -1.83% that day)",
-   "2026-01-20: moved 1.09% adjustment to 2026-01-21, the day the price fell by it (close -1.83% that day)",
-   "2026-02-23: moved 1.11% adjustment to 2026-03-02, the day the price fell by it (close -2.22% that day)",
-   "2026-08-17: moved 1.12% adjustment to 2026-07-15, the day the price fell by it (close -1.16% that day)"
-  ],
   "COIW": [
    "2025-03-17: moved 1.77% adjustment to 2025-04-14, the day the price fell by it (close -1.83% that day)",
    "2025-04-21: moved 1.47% adjustment to 2025-04-07, the day the price fell by it (close -3.11% that day)",
@@ -4047,6 +3969,14 @@
    "2026-12-07: moved 2.36% adjustment to 2026-11-13, the day the price fell by it (close -2.98% that day)",
    "2026-12-21: moved 2.10% adjustment to 2026-11-30, the day the price fell by it (close -3.92% that day)"
   ],
+  "GDXW": [
+   "2025-11-24: moved 1.18% adjustment to 2025-11-03, the day the price fell by it (close -1.22% that day)",
+   "2025-12-22: moved 1.09% adjustment to 2025-11-14, the day the price fell by it (close -1.15% that day)",
+   "2026-01-05: moved 1.25% adjustment to 2026-01-21, the day the price fell by it (close -1.83% that day)",
+   "2026-01-20: moved 1.09% adjustment to 2026-01-21, the day the price fell by it (close -1.83% that day)",
+   "2026-02-23: moved 1.11% adjustment to 2026-03-02, the day the price fell by it (close -2.22% that day)",
+   "2026-08-17: moved 1.12% adjustment to 2026-07-15, the day the price fell by it (close -1.16% that day)"
+  ],
   "AMZP": [
    "2023-11-22: moved 1.19% adjustment to 2023-11-15, the day the price fell by it (close -0.90% that day)",
    "2023-12-20: moved 1.27% adjustment to 2024-01-04, the day the price fell by it (close -2.20% that day)",
@@ -4074,6 +4004,9 @@
    "2026-11-17: moved 1.44% adjustment to 2026-10-16, the day the price fell by it (close -2.53% that day)",
    "2026-12-15: moved 1.49% adjustment to 2026-11-20, the day the price fell by it (close -5.38% that day)"
   ],
+  "EUDV": [
+   "2026-06-24: removed 1.38% adjustment with no matching payment (close -0.38% that day)"
+  ],
   "GOOP": [
    "2023-12-20: moved 1.05% adjustment to 2023-12-11, the day the price fell by it (close -0.79% that day)",
    "2024-01-24: moved 1.03% adjustment to 2024-01-04, the day the price fell by it (close -1.45% that day)",
@@ -4086,14 +4019,6 @@
    "2026-04-22: moved 1.14% adjustment to 2026-04-20, the day the price fell by it (close -1.34% that day)",
    "2026-11-18: moved 1.60% adjustment to 2026-10-21, the day the price fell by it (close -2.42% that day)"
   ],
-  "EUDV": [
-   "2026-06-24: removed 1.38% adjustment with no matching payment (close -0.38% that day)"
-  ],
-  "BITY": [
-   "2025-09-29: moved 2.01% adjustment to 2025-10-17, the day the price fell by it (close -1.53% that day)",
-   "2025-11-26: moved 2.01% adjustment to 2025-11-21, the day the price fell by it (close -2.28% that day)",
-   "2026-03-30: moved 2.33% adjustment to 2026-03-18, the day the price fell by it (close -4.23% that day)"
-  ],
   "ZVOL": [
    "2024-02-26: moved 1.93% adjustment to 2024-02-12, the day the price fell by it (close -1.78% that day)",
    "2024-03-26: removed 2.09% adjustment with no matching payment (close -1.22% that day)",
@@ -4103,19 +4028,37 @@
    "2025-10-20: moved 1.12% adjustment to 2025-09-15, the day the price fell by it (close -1.64% that day)",
    "2025-12-08: moved 1.01% adjustment to 2025-12-18, the day the price fell by it (close -1.11% that day)"
   ],
+  "BITY": [
+   "2025-09-29: moved 2.01% adjustment to 2025-10-17, the day the price fell by it (close -1.53% that day)",
+   "2025-11-26: moved 2.01% adjustment to 2025-11-21, the day the price fell by it (close -2.28% that day)",
+   "2026-03-30: moved 2.33% adjustment to 2026-03-18, the day the price fell by it (close -4.23% that day)"
+  ],
   "SPCI": [
    "2026-06-26: moved 1.14% adjustment to 2026-06-18, the day the price fell by it (close -2.00% that day)"
-  ],
-  "CRWU": [
-   "2026-12-23: moved 1.06% adjustment to 2026-12-08, the day the price fell by it (close -1.78% that day)"
   ],
   "AAPY": [
    "2026-04-22: moved 1.10% adjustment to 2026-04-24, the day the price fell by it (close -1.02% that day)",
    "2026-05-20: moved 1.11% adjustment to 2026-04-16, the day the price fell by it (close -1.03% that day)",
    "2026-11-18: moved 1.04% adjustment to 2026-12-16, the day the price fell by it (close -1.39% that day)"
   ],
+  "CRWU": [
+   "2026-12-23: moved 1.06% adjustment to 2026-12-08, the day the price fell by it (close -1.78% that day)"
+  ],
   "XSHP": [
    "2026-12-02: moved 2.42% adjustment to 2026-10-28, the day the price fell by it (close -2.26% that day)"
+  ],
+  "NFLP": [
+   "2024-01-24: moved 1.51% adjustment to 2024-01-02, the day the price fell by it (close -3.30% that day)",
+   "2024-07-24: moved 1.60% adjustment to 2024-07-11, the day the price fell by it (close -2.91% that day)",
+   "2025-01-23: moved 2.35% adjustment to 2025-01-10, the day the price fell by it (close -4.03% that day)",
+   "2026-02-25: moved 1.32% adjustment to 2026-03-17, the day the price fell by it (close -1.24% that day)",
+   "2026-03-25: moved 1.18% adjustment to 2026-04-27, the day the price fell by it (close -1.24% that day)",
+   "2026-07-29: moved 1.42% adjustment to 2026-08-12, the day the price fell by it (close -1.15% that day)",
+   "2026-11-24: moved 1.48% adjustment to 2026-10-28, the day the price fell by it (close -2.93% that day)",
+   "2026-12-23: moved 1.44% adjustment to 2026-12-02, the day the price fell by it (close -1.79% that day)"
+  ],
+  "BAGY": [
+   "2025-09-29: moved 2.83% adjustment to 2025-09-22, the day the price fell by it (close -2.60% that day)"
   ],
   "MSTW": [
    "2025-08-04: moved 1.97% adjustment to 2025-08-08, the day the price fell by it (close -1.83% that day)",
@@ -4149,19 +4092,6 @@
    "2026-11-02: moved 2.13% adjustment to 2026-12-08, the day the price fell by it (close -2.74% that day)",
    "2026-12-07: moved 2.78% adjustment to 2026-11-30, the day the price fell by it (close -3.52% that day)",
    "2026-12-14: moved 1.49% adjustment to 2026-12-21, the day the price fell by it (close -3.17% that day)"
-  ],
-  "NFLP": [
-   "2024-01-24: moved 1.51% adjustment to 2024-01-02, the day the price fell by it (close -3.30% that day)",
-   "2024-07-24: moved 1.60% adjustment to 2024-07-11, the day the price fell by it (close -2.91% that day)",
-   "2025-01-23: moved 2.35% adjustment to 2025-01-10, the day the price fell by it (close -4.03% that day)",
-   "2026-02-25: moved 1.32% adjustment to 2026-03-17, the day the price fell by it (close -1.24% that day)",
-   "2026-03-25: moved 1.18% adjustment to 2026-04-27, the day the price fell by it (close -1.24% that day)",
-   "2026-07-29: moved 1.42% adjustment to 2026-08-12, the day the price fell by it (close -1.15% that day)",
-   "2026-11-24: moved 1.48% adjustment to 2026-10-28, the day the price fell by it (close -2.93% that day)",
-   "2026-12-23: moved 1.44% adjustment to 2026-12-02, the day the price fell by it (close -1.79% that day)"
-  ],
-  "BAGY": [
-   "2025-09-29: moved 2.83% adjustment to 2025-09-22, the day the price fell by it (close -2.60% that day)"
   ],
   "BEZ": [
    "2026-12-11: moved 7.27% adjustment to 2026-11-06, the day the price fell by it (close -6.93% that day)"
