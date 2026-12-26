@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T02:04:46Z",
+ "at": "2026-12-26T05:59:27Z",
  "ok": 335,
  "missing": [
   "@EQUITY",
@@ -7,10 +7,11 @@
  ],
  "guarded": [
   "CL=F: download truncated (starts 2000-08-23); spliced onto saved history from 1983-03-30",
-  "CLUSD: rejected new download: 1 invalid closes"
+  "CLUSD: rejected new download: 1 invalid closes",
+  "BTC=F: new download older than saved data (2026-12-24 < 2026-12-25); kept saved"
  ],
  "fmpRejected": [
-  "BTC=F: median close gap 0.377%, return gap 0.768%"
+  "BTC=F: median close gap 0.373%, return gap 0.768%"
  ],
  "bulkFilled": [],
  "sources": {
