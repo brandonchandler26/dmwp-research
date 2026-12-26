@@ -1,237 +1,6 @@
 {
- "at": "2026-12-25T13:59:47Z",
+ "at": "2026-12-26T02:17:45Z",
  "earnings": [
-  {
-   "symbol": "AJG",
-   "date": "2027-01-28",
-   "epsEstimated": 2.71,
-   "revenueEstimated": 3771250000,
-   "mine": false,
-   "via": [
-    "BLCV 1.8%",
-    "TCAF 1.2%",
-    "VOE 1.2%",
-    "TCAL 1.1%"
-   ]
-  },
-  {
-   "symbol": "AON",
-   "date": "2027-01-29",
-   "epsEstimated": 4.74,
-   "revenueEstimated": 4659378000,
-   "mine": false,
-   "via": [
-    "JGLO 1.5%",
-    "BKDV 1.3%",
-    "VOE 1.1%",
-    "JAVA 0.9%"
-   ]
-  },
-  {
-   "symbol": "AXP",
-   "date": "2027-01-29",
-   "epsEstimated": 4.31,
-   "revenueEstimated": 20818360000,
-   "mine": false,
-   "via": [
-    "BPAY 2.3%",
-    "XLF 2.0%",
-    "TDVG 1.4%",
-    "ROCY 0.9%"
-   ]
-  },
-  {
-   "symbol": "CHD",
-   "date": "2027-01-29",
-   "epsEstimated": 1.01,
-   "revenueEstimated": 1644885000,
-   "mine": false,
-   "via": [
-    "XLP 1.5%",
-    "USMV 0.6%",
-    "VOT 0.6%",
-    "TCAL 0.6%"
-   ]
-  },
-  {
-   "symbol": "CHTR",
-   "date": "2027-01-29",
-   "epsEstimated": 9.95,
-   "revenueEstimated": 16489750000,
-   "mine": false,
-   "via": [
-    "XLC 2.1%",
-    "CGVV 1.7%",
-    "CGBL 0.3%",
-    "VBR 0.2%"
-   ]
-  },
-  {
-   "symbol": "LYB",
-   "date": "2027-01-29",
-   "epsEstimated": 1.03,
-   "revenueEstimated": 7833636000,
-   "mine": false,
-   "via": [
-    "XLB 2.2%",
-    "JAVA 0.2%",
-    "RSP 0.2%",
-    "VBR 0.1%"
-   ]
-  },
-  {
-   "symbol": "REGN",
-   "date": "2027-01-29",
-   "epsEstimated": 25.7,
-   "revenueEstimated": 5859900000,
-   "mine": true,
-   "via": [
-    "XLV 1.6%",
-    "CGGO 1.1%",
-    "JEPI 1.1%",
-    "VOE 0.9%"
-   ]
-  },
-  {
-   "symbol": "6861.T",
-   "date": "2027-01-29",
-   "epsEstimated": 123.44,
-   "revenueEstimated": 380359300000,
-   "mine": false,
-   "via": [
-    "FBOT 2.8%",
-    "BIDD 1.6%",
-    "JGLO 1.5%",
-    "CGIE 1.4%"
-   ]
-  },
-  {
-   "symbol": "8002.T",
-   "date": "2027-01-29",
-   "epsEstimated": 100.74,
-   "revenueEstimated": 2033207000000,
-   "mine": false,
-   "via": [
-    "CGIE 1.5%",
-    "CGDG 1.1%",
-    "CGXU 0.8%",
-    "EFV 0.4%"
-   ]
-  },
-  {
-   "symbol": "8308.T",
-   "date": "2027-01-29",
-   "epsEstimated": 40.3,
-   "revenueEstimated": 243043200000,
-   "mine": false,
-   "via": [
-    "CGIE 1.6%",
-    "CGIC 0.4%",
-    "TOUS 0.4%",
-    "JIRE 0.4%"
-   ]
-  },
-  {
-   "symbol": "AAF.L",
-   "date": "2027-01-29",
-   "epsEstimated": 0.04706,
-   "revenueEstimated": 1611350000,
-   "mine": false,
-   "via": [
-    "BIDD 1.8%",
-    "CGNG 0.1%",
-    "FENI 0.0%",
-    "SCHF 0.0%"
-   ]
-  },
-  {
-   "symbol": "APD",
-   "date": "2027-01-29",
-   "epsEstimated": 3.44,
-   "revenueEstimated": 3315792000,
-   "mine": false,
-   "via": [
-    "XLB 4.5%",
-    "BLCR 1.9%",
-    "CGVV 1.9%",
-    "VOE 1.1%"
-   ]
-  },
-  {
-   "symbol": "CL",
-   "date": "2027-01-29",
-   "epsEstimated": 0.977,
-   "revenueEstimated": 5351327000,
-   "mine": false,
-   "via": [
-    "XLP 4.4%",
-    "BKDV 1.8%",
-    "TEQI 1.7%",
-    "TVAL 1.4%"
-   ]
-  },
-  {
-   "symbol": "CVX",
-   "date": "2027-01-29",
-   "epsEstimated": 5.43,
-   "revenueEstimated": 66298230000,
-   "mine": true,
-   "via": [
-    "XLE 17.8%",
-    "BLCV 4.8%",
-    "SCHD 4.0%",
-    "TURF 3.3%"
-   ]
-  },
-  {
-   "symbol": "KMTUY",
-   "date": "2027-01-29",
-   "epsEstimated": 0.72,
-   "revenueEstimated": 6943421000,
-   "mine": false,
-   "via": [
-    "ARKQ 1.8%"
-   ]
-  },
-  {
-   "symbol": "SOFI",
-   "date": "2027-01-29",
-   "epsEstimated": 0.2,
-   "revenueEstimated": 1394076000,
-   "mine": false,
-   "via": [
-    "ARKF 2.1%",
-    "ARKK 0.6%",
-    "VBK 0.5%",
-    "IMCG 0.2%"
-   ]
-  },
-  {
-   "symbol": "VZ",
-   "date": "2027-01-29",
-   "epsEstimated": 1.15,
-   "revenueEstimated": 37137380000,
-   "mine": true,
-   "via": [
-    "XLC 4.5%",
-    "SCHD 4.4%",
-    "VLUE 2.9%",
-    "USMV 1.5%"
-   ]
-  },
-  {
-   "symbol": "XOM",
-   "date": "2027-01-29",
-   "epsEstimated": 3.94,
-   "revenueEstimated": 120601200000,
-   "mine": true,
-   "via": [
-    "XLE 22.6%",
-    "TURF 4.8%",
-    "MTUM 4.4%",
-    "FBCV 3.9%"
-   ]
-  },
   {
    "symbol": "NXPI",
    "date": "2027-02-01",
@@ -405,7 +174,7 @@
    "via": [
     "SOXX 8.8%",
     "TTEQ 6.8%",
-    "BAI 5.7%",
+    "BAI 5.6%",
     "SMH 5.3%"
    ]
   },
@@ -553,8 +322,8 @@
   {
    "symbol": "MPC",
    "date": "2027-02-02",
-   "epsEstimated": 19.25,
-   "revenueEstimated": 47364390000,
+   "epsEstimated": 19.27,
+   "revenueEstimated": 47185330000,
    "mine": true,
    "via": [
     "XLE 4.5%",
@@ -637,7 +406,7 @@
    "via": [
     "BIDD 1.7%",
     "CGIE 0.8%",
-    "JIRE 0.6%",
+    "JIRE 0.5%",
     "TIER 0.3%"
    ]
   },
@@ -857,7 +626,7 @@
    "mine": true,
    "via": [
     "IWP 1.8%",
-    "BAI 1.7%",
+    "BAI 1.6%",
     "VOT 1.3%",
     "TEK 1.1%"
    ]
@@ -1189,7 +958,7 @@
     "EFV 1.3%",
     "JIRE 0.9%",
     "FENI 0.6%",
-    "IEFA 0.5%"
+    "IEFA 0.6%"
    ]
   },
   {
@@ -1318,8 +1087,8 @@
    "via": [
     "BLCV 1.3%",
     "FBCV 0.7%",
-    "SPMD 0.4%",
-    "IJH 0.4%"
+    "JMEE 0.4%",
+    "SPMD 0.4%"
    ]
   },
   {
@@ -1498,7 +1267,7 @@
    "revenueEstimated": 20713460000,
    "mine": false,
    "via": [
-    "TEQI 2.2%",
+    "TEQI 2.1%",
     "TVAL 1.0%",
     "VOE 0.8%",
     "IALT 0.8%"
@@ -1566,7 +1335,7 @@
     "IHAK 3.8%",
     "IJT 0.6%",
     "SPSM 0.4%",
-    "IJR 0.3%"
+    "IJR 0.4%"
    ]
   },
   {
@@ -1845,7 +1614,7 @@
    "mine": true,
    "via": [
     "FEMR 6.6%",
-    "EEM 6.0%",
+    "EEM 6.1%",
     "IEMG 5.3%",
     "DFEM 3.8%"
    ]
@@ -1880,7 +1649,7 @@
    "symbol": "6758.T",
    "date": "2027-02-04",
    "epsEstimated": 66.49,
-   "revenueEstimated": 3916239000000,
+   "revenueEstimated": 3927628000000,
    "mine": false,
    "via": [
     "TOUS 1.6%",
@@ -1911,8 +1680,8 @@
    "via": [
     "CGIE 1.9%",
     "FENI 1.0%",
-    "EFV 0.9%",
-    "CGDG 0.9%"
+    "CGDG 0.9%",
+    "EFV 0.9%"
    ]
   },
   {
@@ -2009,7 +1778,7 @@
    "symbol": "SHEL.L",
    "date": "2027-02-04",
    "epsEstimated": 1.47,
-   "revenueEstimated": 81359990000,
+   "revenueEstimated": 81130900000,
    "mine": true,
    "via": [
     "FNDF 2.8%",
@@ -2711,8 +2480,8 @@
   {
    "symbol": "PGY",
    "date": "2027-02-08",
-   "epsEstimated": 0.4989,
-   "revenueEstimated": 374929900,
+   "epsEstimated": 0.978,
+   "revenueEstimated": 373957100,
    "mine": false,
    "via": [
     "BPAY 2.5%",
@@ -2745,6 +2514,533 @@
     "BGRO 1.5%",
     "TCAL 1.3%",
     "VOT 1.1%"
+   ]
+  },
+  {
+   "symbol": "AIZ",
+   "date": "2027-02-09",
+   "epsEstimated": 5.76,
+   "revenueEstimated": 3618785000,
+   "mine": false,
+   "via": [
+    "BKDV 2.2%",
+    "BLCR 1.8%",
+    "CGVV 1.8%",
+    "FMDE 0.6%"
+   ]
+  },
+  {
+   "symbol": "FM.TO",
+   "date": "2027-02-09",
+   "epsEstimated": 0.2609,
+   "revenueEstimated": 2676810000,
+   "mine": false,
+   "via": [
+    "CGXU 3.9%",
+    "TURF 0.9%",
+    "CGNG 0.9%",
+    "CGBL 0.4%"
+   ]
+  },
+  {
+   "symbol": "639.DE",
+   "date": "2027-02-09",
+   "epsEstimated": 3.23,
+   "revenueEstimated": 5230757000,
+   "mine": false,
+   "via": [
+    "FDCF 5.4%",
+    "TGRT 0.8%",
+    "TOUS 0.8%",
+    "CGIE 0.6%"
+   ]
+  },
+  {
+   "symbol": "SPGI",
+   "date": "2027-02-09",
+   "epsEstimated": 3.98,
+   "revenueEstimated": 3609547000,
+   "mine": false,
+   "via": [
+    "XLF 1.8%",
+    "TCAL 1.4%",
+    "FBCV 1.2%",
+    "CGVV 0.9%"
+   ]
+  },
+  {
+   "symbol": "SPOT",
+   "date": "2027-02-09",
+   "epsEstimated": 3.45,
+   "revenueEstimated": 5596962000,
+   "mine": false,
+   "via": [
+    "ARKF 2.0%",
+    "WINN 1.2%",
+    "TGRW 1.0%",
+    "ARKW 0.9%"
+   ]
+  },
+  {
+   "symbol": "TRMB",
+   "date": "2027-02-09",
+   "epsEstimated": 1.17,
+   "revenueEstimated": 1042319000,
+   "mine": false,
+   "via": [
+    "ARKX 3.6%",
+    "ARKQ 2.3%",
+    "VBR 0.3%",
+    "SCHM 0.3%"
+   ]
+  },
+  {
+   "symbol": "XYL",
+   "date": "2027-02-09",
+   "epsEstimated": 1.41,
+   "revenueEstimated": 2309550000,
+   "mine": true,
+   "via": []
+  },
+  {
+   "symbol": "105560.KS",
+   "date": "2027-02-09",
+   "epsEstimated": 2629.81,
+   "revenueEstimated": 4379716000000,
+   "mine": false,
+   "via": [
+    "CGXU 1.5%",
+    "CGIC 0.7%",
+    "CGNG 0.5%",
+    "EEM 0.3%"
+   ]
+  },
+  {
+   "symbol": "6273.T",
+   "date": "2027-02-09",
+   "epsEstimated": 956.16,
+   "revenueEstimated": 279752200000,
+   "mine": false,
+   "via": [
+    "FBOT 2.4%",
+    "EFV 0.2%",
+    "CGIC 0.2%",
+    "IEFA 0.1%"
+   ]
+  },
+  {
+   "symbol": "9984.T",
+   "date": "2027-02-09",
+   "epsEstimated": 0.888,
+   "revenueEstimated": 2170073000000,
+   "mine": false,
+   "via": [
+    "CGXU 6.4%",
+    "JIRE 0.4%",
+    "IEFA 0.4%",
+    "SCHF 0.4%"
+   ]
+  },
+  {
+   "symbol": "AZN",
+   "date": "2027-02-09",
+   "epsEstimated": 2.31,
+   "revenueEstimated": 16632980000,
+   "mine": false,
+   "via": [
+    "TOUS 1.8%",
+    "TIER 1.1%",
+    "TVAL 0.7%"
+   ]
+  },
+  {
+   "symbol": "AZN.L",
+   "date": "2027-02-09",
+   "epsEstimated": 1.81,
+   "revenueEstimated": 13009760000,
+   "mine": false,
+   "via": [
+    "CGDG 2.2%",
+    "JIRE 1.9%",
+    "FBCV 1.7%",
+    "BIDD 1.4%"
+   ]
+  },
+  {
+   "symbol": "BARC.L",
+   "date": "2027-02-09",
+   "epsEstimated": 0.0867,
+   "revenueEstimated": 7338832000,
+   "mine": false,
+   "via": [
+    "TOUS 1.2%",
+    "JIRE 0.9%",
+    "EFV 0.7%",
+    "JIVE 0.6%"
+   ]
+  },
+  {
+   "symbol": "BP.L",
+   "date": "2027-02-09",
+   "epsEstimated": 0.271,
+   "revenueEstimated": 48706700000,
+   "mine": false,
+   "via": [
+    "EFV 1.1%",
+    "JIVE 0.8%",
+    "FENI 0.8%",
+    "TOUS 0.6%"
+   ]
+  },
+  {
+   "symbol": "RSW.L",
+   "date": "2027-02-09",
+   "epsEstimated": 1.44,
+   "revenueEstimated": 522649700,
+   "mine": false,
+   "via": [
+    "FBOT 2.3%",
+    "IEFA 0.0%",
+    "IXUS 0.0%",
+    "VEA 0.0%"
+   ]
+  },
+  {
+   "symbol": "SAF.PA",
+   "date": "2027-02-09",
+   "epsEstimated": 5.61,
+   "revenueEstimated": 18921510000,
+   "mine": false,
+   "via": [
+    "CGIE 1.9%",
+    "JGLO 1.6%",
+    "CGGE 1.5%",
+    "JIRE 1.2%"
+   ]
+  },
+  {
+   "symbol": "UCG.MI",
+   "date": "2027-02-09",
+   "epsEstimated": 1.54,
+   "revenueEstimated": 6491302000,
+   "mine": false,
+   "via": [
+    "CGIE 2.1%",
+    "CGIC 1.7%",
+    "TOUS 1.4%",
+    "EFV 1.3%"
+   ]
+  },
+  {
+   "symbol": "AIG",
+   "date": "2027-02-09",
+   "epsEstimated": 2.04,
+   "revenueEstimated": 7356802000,
+   "mine": true,
+   "via": [
+    "CGMM 1.0%",
+    "CGVV 0.8%",
+    "VOE 0.7%",
+    "FVAL 0.7%"
+   ]
+  },
+  {
+   "symbol": "ALAB",
+   "date": "2027-02-09",
+   "epsEstimated": 1.64,
+   "revenueEstimated": 744073200,
+   "mine": false,
+   "via": [
+    "SOXX 1.9%",
+    "IWP 1.0%",
+    "SMH 1.0%",
+    "VOT 0.8%"
+   ]
+  },
+  {
+   "symbol": "CVS",
+   "date": "2027-02-09",
+   "epsEstimated": 1.03,
+   "revenueEstimated": 107634700000,
+   "mine": false,
+   "via": [
+    "XLV 1.6%",
+    "VLUE 1.3%",
+    "TEQI 1.2%",
+    "CGCV 0.8%"
+   ]
+  },
+  {
+   "symbol": "DDOG",
+   "date": "2027-02-09",
+   "epsEstimated": 0.69,
+   "revenueEstimated": 1202393000,
+   "mine": true,
+   "via": [
+    "FDTX 3.5%",
+    "ARKW 1.8%",
+    "VOT 1.5%",
+    "BGRO 1.4%"
+   ]
+  },
+  {
+   "symbol": "DGX",
+   "date": "2027-02-09",
+   "epsEstimated": 2.68,
+   "revenueEstimated": 3048047000,
+   "mine": false,
+   "via": [
+    "TDVG 1.3%",
+    "TMSL 0.6%",
+    "VOE 0.5%",
+    "XLV 0.5%"
+   ]
+  },
+  {
+   "symbol": "DUK",
+   "date": "2027-02-09",
+   "epsEstimated": 1.43,
+   "revenueEstimated": 8086955000,
+   "mine": false,
+   "via": [
+    "XLU 7.3%",
+    "USMV 1.4%",
+    "TCAL 1.1%",
+    "DYNF 1.0%"
+   ]
+  },
+  {
+   "symbol": "ECL",
+   "date": "2027-02-09",
+   "epsEstimated": 2.19,
+   "revenueEstimated": 4745465000,
+   "mine": true,
+   "via": [
+    "XLB 4.6%",
+    "JPEF 2.6%",
+    "JEPI 1.1%",
+    "JGLO 1.0%"
+   ]
+  },
+  {
+   "symbol": "ENTG",
+   "date": "2027-02-09",
+   "epsEstimated": 1.36,
+   "revenueEstimated": 1043589000,
+   "mine": false,
+   "via": [
+    "SOXX 1.4%",
+    "TGRT 1.1%",
+    "CGUS 1.1%",
+    "BAI 1.0%"
+   ]
+  },
+  {
+   "symbol": "EW",
+   "date": "2027-02-09",
+   "epsEstimated": 0.66,
+   "revenueEstimated": 1709198000,
+   "mine": false,
+   "via": [
+    "BMED 4.2%",
+    "BLCR 2.0%",
+    "VOT 1.4%",
+    "JGLO 1.0%"
+   ]
+  },
+  {
+   "symbol": "F",
+   "date": "2027-02-09",
+   "epsEstimated": 0.34,
+   "revenueEstimated": 50673840000,
+   "mine": false,
+   "via": [
+    "VLUE 2.1%",
+    "XLY 1.3%",
+    "SCHD 1.2%",
+    "VOE 0.8%"
+   ]
+  },
+  {
+   "symbol": "FISV",
+   "date": "2027-02-09",
+   "epsEstimated": 1.91,
+   "revenueEstimated": 5035779000,
+   "mine": false,
+   "via": [
+    "BPAY 2.5%",
+    "VOE 0.4%",
+    "XLF 0.3%",
+    "VLUE 0.3%"
+   ]
+  },
+  {
+   "symbol": "GILD",
+   "date": "2027-02-09",
+   "epsEstimated": 1.14,
+   "revenueEstimated": 8349417000,
+   "mine": true,
+   "via": [
+    "BMED 5.5%",
+    "XLV 3.1%",
+    "JPEF 2.9%",
+    "FBCV 2.0%"
+   ]
+  },
+  {
+   "symbol": "HAS",
+   "date": "2027-02-09",
+   "epsEstimated": 1.47,
+   "revenueEstimated": 1418881000,
+   "mine": false,
+   "via": [
+    "BLCR 2.6%",
+    "XLY 0.4%",
+    "VBR 0.3%",
+    "FMDE 0.3%"
+   ]
+  },
+  {
+   "symbol": "HOOD",
+   "date": "2027-02-09",
+   "epsEstimated": 0.558,
+   "revenueEstimated": 1498367000,
+   "mine": false,
+   "via": [
+    "ARKF 4.8%",
+    "BPAY 3.9%",
+    "ARKW 3.3%",
+    "ARKK 2.7%"
+   ]
+  },
+  {
+   "symbol": "KO",
+   "date": "2027-02-09",
+   "epsEstimated": 0.6,
+   "revenueEstimated": 11287570000,
+   "mine": true,
+   "via": [
+    "XLP 7.2%",
+    "SCHD 4.0%",
+    "MTUM 2.8%",
+    "CGCV 1.8%"
+   ]
+  },
+  {
+   "symbol": "LSCC",
+   "date": "2027-02-09",
+   "epsEstimated": 0.84,
+   "revenueEstimated": 335174100,
+   "mine": false,
+   "via": [
+    "TTEQ 1.2%",
+    "TGRT 0.9%",
+    "IWP 0.8%",
+    "SPMD 0.8%"
+   ]
+  },
+  {
+   "symbol": "LYFT",
+   "date": "2027-02-09",
+   "epsEstimated": 0.45,
+   "revenueEstimated": 1916948000,
+   "mine": false,
+   "via": [
+    "AVUV 1.0%",
+    "IJT 0.7%",
+    "FMDE 0.4%",
+    "IJR 0.4%"
+   ]
+  },
+  {
+   "symbol": "MAR",
+   "date": "2027-02-09",
+   "epsEstimated": 3.21,
+   "revenueEstimated": 7231976000,
+   "mine": false,
+   "via": [
+    "XLY 2.2%",
+    "FMAG 1.6%",
+    "MTUM 0.5%",
+    "TDVG 0.5%"
+   ]
+  },
+  {
+   "symbol": "NET",
+   "date": "2027-02-09",
+   "epsEstimated": 0.4915,
+   "revenueEstimated": 873077200,
+   "mine": true,
+   "via": [
+    "FDTX 3.7%",
+    "CGGR 3.2%",
+    "JTEK 3.0%",
+    "VOT 3.0%"
+   ]
+  },
+  {
+   "symbol": "OIG",
+   "date": "2027-02-09",
+   "epsEstimated": 0.17,
+   "revenueEstimated": 48917660,
+   "mine": false,
+   "via": [
+    "BPAY 1.0%",
+    "SCHA 0.0%",
+    "SCHB 0.0%",
+    "VTI 0.0%"
+   ]
+  },
+  {
+   "symbol": "WCC",
+   "date": "2027-02-09",
+   "epsEstimated": 4.71,
+   "revenueEstimated": 6921259000,
+   "mine": false,
+   "via": [
+    "BLCR 2.4%",
+    "CGVV 0.7%",
+    "FMDE 0.6%",
+    "SPMD 0.5%"
+   ]
+  },
+  {
+   "symbol": "WELL",
+   "date": "2027-02-09",
+   "epsEstimated": 0.712,
+   "revenueEstimated": 3850430000,
+   "mine": false,
+   "via": [
+    "XLRE 13.6%",
+    "BGRO 2.9%",
+    "CGDG 2.5%",
+    "CGGR 2.0%"
+   ]
+  },
+  {
+   "symbol": "WMB",
+   "date": "2027-02-09",
+   "epsEstimated": 0.62,
+   "revenueEstimated": 3400424000,
+   "mine": false,
+   "via": [
+    "XLE 4.6%",
+    "IMCG 1.2%",
+    "VOE 0.7%",
+    "TDVG 0.7%"
+   ]
+  },
+  {
+   "symbol": "Z",
+   "date": "2027-02-09",
+   "epsEstimated": 0.2782,
+   "revenueEstimated": 648735000,
+   "mine": false,
+   "via": [
+    "CGMM 1.1%",
+    "FMDE 0.2%",
+    "VBK 0.1%",
+    "SCHM 0.1%"
    ]
   }
  ],
@@ -2952,27 +3248,47 @@
  ],
  "economic": [
   {
-   "date": "2026-12-22 15:00:00",
-   "event": "CB Consumer Confidence (Dec)",
-   "impact": "Medium",
-   "previous": 102.4,
-   "estimate": 101.6,
-   "actual": 92.2
-  },
-  {
-   "date": "2026-12-22 23:00:00",
-   "event": "API Crude Oil Stock Change (Dec/18)",
-   "impact": "Medium",
-   "previous": -1.432,
-   "actual": 2.484,
-   "unit": "M"
-  },
-  {
    "date": "2026-12-23 12:00:00",
    "event": "MBA 30-Year Mortgage Rate (Dec/18)",
    "impact": "Medium",
    "previous": 7.32,
    "actual": 7.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Core PCE Price Index MoM (Nov)",
+   "impact": "High",
+   "previous": 0.3,
+   "estimate": 0.2,
+   "actual": 0.2,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders MoM (Nov)",
+   "impact": "High",
+   "previous": 0.1,
+   "estimate": -0.6,
+   "actual": -1.6,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Jobless Claims 4-Week Average (Dec/19)",
+   "impact": "High",
+   "previous": 187,
+   "estimate": 186,
+   "actual": 184.5,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Personal Income MoM (Nov)",
+   "impact": "High",
+   "previous": 0.8,
+   "estimate": 0.3,
+   "actual": 0.3,
    "unit": "%"
   },
   {
@@ -2986,11 +3302,65 @@
   },
   {
    "date": "2026-12-23 13:30:00",
+   "event": "Core PCE Price Index YoY (Nov)",
+   "impact": "High",
+   "previous": 3.3,
+   "estimate": 3.4,
+   "actual": 3.4,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
    "event": "Personal Spending MoM (Nov)",
    "impact": "High",
    "previous": 0.2,
    "estimate": 0.3,
    "actual": 0.4,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "PCE Price Index MoM (Nov)",
+   "impact": "Medium",
+   "previous": 0.3,
+   "estimate": 0.1,
+   "actual": 0.1,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Initial Jobless Claims (Dec/19)",
+   "impact": "High",
+   "previous": 181,
+   "estimate": 190,
+   "actual": 181,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "GDP Growth Rate QoQ (Q3)",
+   "impact": "High",
+   "previous": 2.2,
+   "estimate": 4.3,
+   "actual": 4.3,
+   "unit": "%"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Continuing Jobless Claims (Dec/12)",
+   "impact": "High",
+   "previous": 1671,
+   "estimate": 1695,
+   "actual": 1652,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-23 13:30:00",
+   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
+   "impact": "High",
+   "previous": 0.4,
+   "estimate": 0.2,
+   "actual": -2.1,
    "unit": "%"
   },
   {
@@ -3012,93 +3382,12 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders MoM (Nov)",
+   "date": "2026-12-23 15:00:00",
+   "event": "New Home Sales MoM (Nov)",
    "impact": "High",
-   "previous": 0.1,
-   "estimate": -0.6,
-   "actual": -1.6,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index YoY (Nov)",
-   "impact": "High",
-   "previous": 3.3,
-   "estimate": 3.4,
-   "actual": 3.4,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Personal Income MoM (Nov)",
-   "impact": "High",
-   "previous": 0.8,
-   "estimate": 0.3,
-   "actual": 0.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Initial Jobless Claims (Dec/19)",
-   "impact": "High",
-   "previous": 181,
-   "estimate": 190,
-   "actual": 181,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Jobless Claims 4-Week Average (Dec/19)",
-   "impact": "High",
-   "previous": 187,
-   "estimate": 186,
-   "actual": 184.5,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "GDP Growth Rate QoQ (Q3)",
-   "impact": "High",
-   "previous": 2.2,
-   "estimate": 4.3,
-   "actual": 4.3,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Durable Goods Orders Ex Defense MoM (Nov)",
-   "impact": "High",
-   "previous": 0.4,
-   "estimate": 0.2,
-   "actual": -2.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "PCE Price Index MoM (Nov)",
-   "impact": "Medium",
-   "previous": 0.3,
-   "estimate": 0.1,
-   "actual": 0.1,
-   "unit": "%"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/12)",
-   "impact": "High",
-   "previous": 1671,
-   "estimate": 1695,
-   "actual": 1652,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-23 13:30:00",
-   "event": "Core PCE Price Index MoM (Nov)",
-   "impact": "High",
-   "previous": 0.3,
-   "estimate": 0.2,
-   "actual": 0.2,
+   "previous": 2.8,
+   "estimate": -5.8,
+   "actual": -11.1,
    "unit": "%"
   },
   {
@@ -3111,13 +3400,13 @@
    "unit": "M"
   },
   {
-   "date": "2026-12-23 15:00:00",
-   "event": "New Home Sales MoM (Nov)",
-   "impact": "High",
-   "previous": 2.8,
-   "estimate": -5.8,
-   "actual": -11.1,
-   "unit": "%"
+   "date": "2026-12-23 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/18)",
+   "impact": "Medium",
+   "previous": 3.109,
+   "estimate": 1.8,
+   "actual": 0.877,
+   "unit": "M"
   },
   {
    "date": "2026-12-23 15:30:00",
@@ -3129,24 +3418,15 @@
    "unit": "M"
   },
   {
-   "date": "2026-12-23 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/18)",
-   "impact": "Medium",
-   "previous": 3.109,
-   "estimate": 1.8,
-   "actual": 0.877,
-   "unit": "M"
-  },
-  {
    "date": "2026-12-24 14:30:00",
    "event": "Fed Cook Speech",
    "impact": "Medium"
   },
   {
    "date": "2026-12-25 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 22.3,
+   "previous": -46.2,
    "unit": "K"
   },
   {
@@ -3158,9 +3438,9 @@
   },
   {
    "date": "2026-12-25 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": -46.2,
+   "previous": 22.3,
    "unit": "K"
   },
   {
@@ -3172,10 +3452,10 @@
   },
   {
    "date": "2026-12-28 13:30:00",
-   "event": "Retail Inventories Ex Autos MoM (Nov)",
+   "event": "Wholesale Inventories MoM (Nov)",
    "impact": "Medium",
-   "previous": 0.6,
-   "estimate": 0.4,
+   "previous": 1,
+   "estimate": 0.5,
    "unit": "%"
   },
   {
@@ -3188,10 +3468,10 @@
   },
   {
    "date": "2026-12-28 13:30:00",
-   "event": "Wholesale Inventories MoM (Nov)",
+   "event": "Retail Inventories Ex Autos MoM (Nov)",
    "impact": "Medium",
-   "previous": 1,
-   "estimate": 0.5,
+   "previous": 0.6,
+   "estimate": 0.4,
    "unit": "%"
   },
   {
@@ -3200,20 +3480,6 @@
    "impact": "Medium",
    "previous": 6.8,
    "estimate": 6.5
-  },
-  {
-   "date": "2026-12-28 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
-   "impact": "Medium",
-   "previous": -46.2,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-28 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
-   "impact": "Medium",
-   "previous": 168.6,
-   "unit": "K"
   },
   {
    "date": "2026-12-28 20:30:00",
@@ -3227,6 +3493,20 @@
    "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
    "previous": 22.3,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-28 20:30:00",
+   "event": "CFTC S&P 500 speculative net positions",
+   "impact": "Medium",
+   "previous": -46.2,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-28 20:30:00",
+   "event": "CFTC Gold Speculative net positions",
+   "impact": "Medium",
+   "previous": 168.6,
    "unit": "K"
   },
   {
@@ -3276,10 +3556,11 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/19)",
+   "event": "Initial Jobless Claims (Dec/26)",
    "impact": "High",
-   "previous": 1652,
-   "estimate": 1698
+   "previous": 181,
+   "estimate": 185,
+   "unit": "K"
   },
   {
    "date": "2026-12-31 13:30:00",
@@ -3291,18 +3572,38 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Initial Jobless Claims (Dec/26)",
+   "event": "Continuing Jobless Claims (Dec/19)",
    "impact": "High",
-   "previous": 181,
-   "estimate": 185,
+   "previous": 1652,
+   "estimate": 1698
+  },
+  {
+   "date": "2027-01-04 20:30:00",
+   "event": "CFTC Nasdaq 100 speculative net positions",
+   "impact": "Medium",
+   "previous": 41.2,
    "unit": "K"
   },
   {
-   "date": "2027-01-05 15:00:00",
-   "event": "ISM Manufacturing PMI (Dec)",
-   "impact": "High",
-   "previous": 55.4,
-   "estimate": 55.5
+   "date": "2027-01-04 20:30:00",
+   "event": "CFTC Gold Speculative net positions",
+   "impact": "Medium",
+   "previous": 169.8,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-04 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 30,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-04 20:30:00",
+   "event": "CFTC S&P 500 speculative net positions",
+   "impact": "Medium",
+   "previous": -112.2,
+   "unit": "K"
   },
   {
    "date": "2027-01-05 15:00:00",
@@ -3310,6 +3611,13 @@
    "impact": "Medium",
    "previous": 54.2,
    "estimate": 54.2
+  },
+  {
+   "date": "2027-01-05 15:00:00",
+   "event": "ISM Manufacturing PMI (Dec)",
+   "impact": "High",
+   "previous": 55.4,
+   "estimate": 55.5
   },
   {
    "date": "2027-01-05 15:00:00",
@@ -3350,24 +3658,9 @@
   },
   {
    "date": "2027-01-07 13:30:00",
-   "event": "Imports (Nov)",
-   "impact": "Medium",
-   "previous": 451.6,
-   "unit": "B"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Balance of Trade (Nov)",
-   "impact": "Medium",
-   "previous": -120.3,
-   "unit": "B"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Initial Jobless Claims (Jan/02)",
+   "event": "Continuing Jobless Claims (Dec/26)",
    "impact": "High",
-   "estimate": 193,
-   "unit": "K"
+   "estimate": 1702
   },
   {
    "date": "2027-01-07 13:30:00",
@@ -3385,16 +3678,24 @@
   },
   {
    "date": "2027-01-07 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/26)",
+   "event": "Initial Jobless Claims (Jan/02)",
    "impact": "High",
-   "estimate": 1702
+   "estimate": 193,
+   "unit": "K"
   },
   {
-   "date": "2027-01-07 15:00:00",
-   "event": "ISM Services PMI (Dec)",
-   "impact": "High",
-   "previous": 55.8,
-   "estimate": 55.1
+   "date": "2027-01-07 13:30:00",
+   "event": "Balance of Trade (Nov)",
+   "impact": "Medium",
+   "previous": -120.3,
+   "unit": "B"
+  },
+  {
+   "date": "2027-01-07 13:30:00",
+   "event": "Imports (Nov)",
+   "impact": "Medium",
+   "previous": 451.6,
+   "unit": "B"
   },
   {
    "date": "2027-01-07 15:00:00",
@@ -3405,17 +3706,34 @@
    "unit": "%"
   },
   {
-   "date": "2027-01-08 13:30:00",
-   "event": "Average Hourly Earnings MoM (Dec)",
+   "date": "2027-01-07 15:00:00",
+   "event": "ISM Services PMI (Dec)",
    "impact": "High",
-   "previous": 0.2,
+   "previous": 55.8,
+   "estimate": 55.1
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Non Farm Payrolls (Dec)",
+   "impact": "High",
+   "previous": -6,
+   "estimate": 25,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Unemployment Rate (Dec)",
+   "impact": "High",
+   "previous": 4,
+   "estimate": 4.1,
    "unit": "%"
   },
   {
    "date": "2027-01-08 13:30:00",
-   "event": "Participation Rate (Dec)",
-   "impact": "Medium",
-   "previous": 61.8,
+   "event": "U-6 Unemployment Rate (Dec)",
+   "impact": "High",
+   "previous": 7.5,
+   "estimate": 7.6,
    "unit": "%"
   },
   {
@@ -3423,34 +3741,31 @@
    "event": "Average Hourly Earnings YoY (Dec)",
    "impact": "Medium",
    "previous": 3,
+   "estimate": 3,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Participation Rate (Dec)",
+   "impact": "Medium",
+   "previous": 61.8,
+   "estimate": 61.8,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Average Hourly Earnings MoM (Dec)",
+   "impact": "Medium",
+   "previous": 0.2,
+   "estimate": 0.2,
    "unit": "%"
   },
   {
    "date": "2027-01-08 13:30:00",
    "event": "Nonfarm Payrolls Private (Dec)",
-   "impact": "Medium",
+   "impact": "High",
    "previous": 6,
-   "unit": "K"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "U-6 Unemployment Rate (Dec)",
-   "impact": "Medium",
-   "previous": 7.5,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Unemployment Rate (Dec)",
-   "impact": "High",
-   "previous": 4,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Non Farm Payrolls (Dec)",
-   "impact": "High",
-   "previous": -6,
+   "estimate": 22,
    "unit": "K"
   },
   {
@@ -3459,51 +3774,16 @@
    "impact": "Medium",
    "previous": 3.5,
    "unit": "%"
-  },
-  {
-   "date": "2027-01-08 20:00:00",
-   "event": "Consumer Credit Change (Nov)",
-   "impact": "Medium",
-   "previous": 6.15,
-   "unit": "B"
   }
  ],
  "ipos": [
   {
-   "symbol": "DIRT",
-   "date": "2026-12-11",
-   "company": "Northern Trust Rare Earth & Critical Metals ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "JBAI",
-   "date": "2026-12-11",
-   "company": "Bitwise Janus Henderson AI Infrastructure Credit ETF",
-   "exchange": "NYSE",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "GWTT",
-   "date": "2026-12-11",
-   "company": "Northern Trust US Gigawatt ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
-   "symbol": "AASE",
+   "symbol": "FBLLW",
    "date": "2026-12-14",
-   "company": "Agassi Sports Entertainment Corp.",
+   "company": "Football Manager SPAC Inc. Wt.",
    "exchange": "NASDAQ",
    "actions": "Priced",
-   "marketCap": 59209062
-  },
-  {
-   "symbol": "BSML",
-   "date": "2026-12-14",
-   "company": "BNY Mellon Small Cap ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
+   "marketCap": 1040000
   },
   {
    "symbol": "FBLL",
@@ -3514,18 +3794,25 @@
    "marketCap": 79199200
   },
   {
-   "symbol": "FBLLW",
+   "symbol": "AASE",
    "date": "2026-12-14",
-   "company": "Football Manager SPAC Inc. Wt.",
+   "company": "Agassi Sports Entertainment Corp.",
    "exchange": "NASDAQ",
    "actions": "Priced",
-   "marketCap": 1040000
+   "marketCap": 59209062
   },
   {
    "symbol": "TACK",
    "date": "2026-12-14",
    "company": "Fairlead Tactical Sector ETF",
    "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "BSML",
+   "date": "2026-12-14",
+   "company": "BNY Mellon Small Cap ETF",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
@@ -3536,6 +3823,14 @@
    "actions": "Priced"
   },
   {
+   "symbol": "LIS",
+   "date": "2026-12-16",
+   "company": "LIS Technologies Inc.",
+   "exchange": "NASDAQ",
+   "actions": "Priced",
+   "shares": 3100000
+  },
+  {
    "symbol": "KACQU",
    "date": "2026-12-16",
    "company": "Kartoon Studios Acquisition Corp",
@@ -3544,12 +3839,11 @@
    "shares": 11500000
   },
   {
-   "symbol": "LIS",
-   "date": "2026-12-16",
-   "company": "LIS Technologies Inc.",
+   "symbol": "JUSE",
+   "date": "2026-12-17",
+   "company": "JPMorgan U.S. Analyst ETF",
    "exchange": "NASDAQ",
-   "actions": "Priced",
-   "shares": 3100000
+   "actions": "Priced"
   },
   {
    "symbol": "CNTM",
@@ -3566,9 +3860,9 @@
    "actions": "Expected"
   },
   {
-   "symbol": "JUSE",
-   "date": "2026-12-17",
-   "company": "JPMorgan U.S. Analyst ETF",
+   "symbol": "BELW",
+   "date": "2026-12-18",
+   "company": "Airo Bellwether ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -3589,16 +3883,23 @@
    "shares": 7500000
   },
   {
-   "symbol": "BELW",
-   "date": "2026-12-18",
-   "company": "Airo Bellwether ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
    "symbol": "RW",
    "date": "2026-12-18",
    "company": "Rainwater Equity ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "SEPQ",
+   "date": "2026-12-21",
+   "company": "STF Tactical Growth & Income ETF",
+   "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "ANGV",
+   "date": "2026-12-21",
+   "company": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -3617,30 +3918,9 @@
    "actions": "Expected"
   },
   {
-   "symbol": "ANGV",
-   "date": "2026-12-21",
-   "company": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "SEPQ",
-   "date": "2026-12-21",
-   "company": "STF Tactical Growth & Income ETF",
-   "exchange": "NYSE",
-   "actions": "Expected"
-  },
-  {
    "symbol": "EGGZ",
    "date": "2026-12-22",
    "company": "NestYield Active Treasury Income ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "QNDP",
-   "date": "2026-12-23",
-   "company": "State Street Nasdaq Equity Premium Yield ETF",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -3652,10 +3932,17 @@
    "actions": "Expected"
   },
   {
-   "symbol": "POLS",
+   "symbol": "SPYB",
    "date": "2026-12-23",
-   "company": "Tidal Trust II",
+   "company": "SPDR S&P 500 Buyback ETF",
    "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "QNDP",
+   "date": "2026-12-23",
+   "company": "State Street Nasdaq Equity Premium Yield ETF",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
@@ -3666,23 +3953,23 @@
    "actions": "Expected"
   },
   {
-   "symbol": "SPYB",
+   "symbol": "POLS",
    "date": "2026-12-23",
-   "company": "SPDR S&P 500 Buyback ETF",
+   "company": "Tidal Trust II",
    "exchange": "NYSE",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "FLEXV",
-   "date": "2026-12-28",
-   "company": "Flex Ltd. Ex Distribution When Issued Ordinary Shares",
-   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
    "symbol": "AXMVV",
    "date": "2026-12-28",
    "company": "Axiom Solutions International, Inc. Common Stock When Issued",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "FLEXV",
+   "date": "2026-12-28",
+   "company": "Flex Ltd. Ex Distribution When Issued Ordinary Shares",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -3695,62 +3982,6 @@
   }
  ],
  "splits": [
-  {
-   "symbol": "BLNK",
-   "date": "2026-12-11",
-   "numerator": 1,
-   "denominator": 30,
-   "splitType": "stock-split",
-   "mine": false
-  },
-  {
-   "symbol": "CETX",
-   "date": "2026-12-11",
-   "numerator": 1,
-   "denominator": 6,
-   "splitType": "stock-split",
-   "mine": false
-  },
-  {
-   "symbol": "CYPH",
-   "date": "2026-12-11",
-   "numerator": 1,
-   "denominator": 10,
-   "splitType": "stock-split",
-   "mine": false
-  },
-  {
-   "symbol": "HPAI",
-   "date": "2026-12-11",
-   "numerator": 1,
-   "denominator": 20,
-   "splitType": "stock-split",
-   "mine": false
-  },
-  {
-   "symbol": "JDZG",
-   "date": "2026-12-11",
-   "numerator": 1,
-   "denominator": 20,
-   "splitType": "stock-split",
-   "mine": false
-  },
-  {
-   "symbol": "MONGF",
-   "date": "2026-12-11",
-   "numerator": 1,
-   "denominator": 5,
-   "splitType": "stock-split",
-   "mine": false
-  },
-  {
-   "symbol": "MYSZ",
-   "date": "2026-12-11",
-   "numerator": 20,
-   "denominator": 53,
-   "splitType": "stock-split",
-   "mine": false
-  },
   {
    "symbol": "AVRX",
    "date": "2026-12-14",
@@ -4765,7 +4996,7 @@
    "date": "2027-01-06",
    "epsEstimated": 2.74,
    "revenueEstimated": 2178645000,
-   "mcap": 22657431753
+   "mcap": 22657432556
   },
   {
    "symbol": "SNX",

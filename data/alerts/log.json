@@ -1,6 +1,14 @@
 {
  "items": [
   {
+   "at": "2026-12-26T02:21:04Z",
+   "id": "a6dt54oe",
+   "msg": "BAI holdings changed 2026-12-26: EXIT BLK CSH FND TREASURY (-0.31 pts)",
+   "via": [
+    "github"
+   ]
+  },
+  {
    "at": "2026-12-21T09:20:58Z",
    "id": "a6dt54oe",
    "msg": "BAI holdings changed 2026-12-21: NEW JPY CASH (-0.51 pts), NEW JPY/USD (-0.00 pts), EXIT ONTO (-0.00 pts), EXIT TWD/USD (+0.00 pts), ADD 6857.T (+0.53 pts)",
