@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T01:47:22Z",
+ "at": "2026-12-27T16:11:37Z",
  "ok": 335,
  "missing": [
   "@EQUITY",
@@ -12,7 +12,7 @@
   "TMBFX: download truncated (starts 2017-03-28); spliced onto saved history from 2012-08-03"
  ],
  "fmpRejected": [
-  "BTC=F: median close gap 0.373%, return gap 0.768%"
+  "BTC=F: median close gap 0.377%, return gap 0.768%"
  ],
  "bulkFilled": [],
  "sources": {

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T01:59:31Z",
+ "at": "2026-12-27T16:20:23Z",
  "earnings": [
   {
    "symbol": "ALGN",
@@ -1392,8 +1392,8 @@
   {
    "symbol": "SPGI",
    "date": "2027-02-09",
-   "epsEstimated": 3.98,
-   "revenueEstimated": 3609547000,
+   "epsEstimated": 3.97,
+   "revenueEstimated": 3606389000,
    "mine": false,
    "via": [
     "XLF 1.8%",
@@ -2680,10 +2680,10 @@
   },
   {
    "date": "2026-12-28 13:30:00",
-   "event": "Retail Inventories Ex Autos MoM (Nov)",
+   "event": "Wholesale Inventories MoM (Nov)",
    "impact": "Medium",
-   "previous": 0.6,
-   "estimate": 0.4,
+   "previous": 1,
+   "estimate": 0.5,
    "unit": "%"
   },
   {
@@ -2696,10 +2696,10 @@
   },
   {
    "date": "2026-12-28 13:30:00",
-   "event": "Wholesale Inventories MoM (Nov)",
+   "event": "Retail Inventories Ex Autos MoM (Nov)",
    "impact": "Medium",
-   "previous": 1,
-   "estimate": 0.5,
+   "previous": 0.6,
+   "estimate": 0.4,
    "unit": "%"
   },
   {
@@ -2708,6 +2708,20 @@
    "impact": "Medium",
    "previous": 6.8,
    "estimate": 6.5
+  },
+  {
+   "date": "2026-12-28 20:30:00",
+   "event": "CFTC Gold Speculative net positions",
+   "impact": "Medium",
+   "previous": 168.6,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-28 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 28.8,
+   "unit": "K"
   },
   {
    "date": "2026-12-28 20:30:00",
@@ -2721,20 +2735,6 @@
    "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
    "previous": 22.3,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-28 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 28.8,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-28 20:30:00",
-   "event": "CFTC Gold Speculative net positions",
-   "impact": "Medium",
-   "previous": 168.6,
    "unit": "K"
   },
   {
@@ -2767,15 +2767,15 @@
   },
   {
    "date": "2026-12-30 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/25)",
-   "impact": "Medium",
-   "previous": 0.877
-  },
-  {
-   "date": "2026-12-30 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Dec/25)",
    "impact": "Medium",
    "previous": 0.828
+  },
+  {
+   "date": "2026-12-30 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/25)",
+   "impact": "Medium",
+   "previous": 0.877
   },
   {
    "date": "2026-12-30 19:00:00",
@@ -2807,16 +2807,16 @@
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": -112.2,
+   "previous": 41.2,
    "unit": "K"
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 41.2,
+   "previous": -112.2,
    "unit": "K"
   },
   {
@@ -2835,11 +2835,10 @@
   },
   {
    "date": "2027-01-05 15:00:00",
-   "event": "JOLTs Job Openings (Nov)",
+   "event": "ISM Manufacturing PMI (Dec)",
    "impact": "High",
-   "previous": 7.739,
-   "estimate": 7.3,
-   "unit": "M"
+   "previous": 55.4,
+   "estimate": 55.5
   },
   {
    "date": "2027-01-05 15:00:00",
@@ -2850,10 +2849,11 @@
   },
   {
    "date": "2027-01-05 15:00:00",
-   "event": "ISM Manufacturing PMI (Dec)",
+   "event": "JOLTs Job Openings (Nov)",
    "impact": "High",
-   "previous": 55.4,
-   "estimate": 55.5
+   "previous": 7.739,
+   "estimate": 7.3,
+   "unit": "M"
   },
   {
    "date": "2027-01-05 21:30:00",
@@ -2876,12 +2876,12 @@
   },
   {
    "date": "2027-01-06 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Jan/01)",
+   "event": "EIA Crude Oil Stocks Change (Jan/01)",
    "impact": "Medium"
   },
   {
    "date": "2027-01-06 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Jan/01)",
+   "event": "EIA Gasoline Stocks Change (Jan/01)",
    "impact": "Medium"
   },
   {
@@ -2889,20 +2889,6 @@
    "event": "Balance of Trade (Nov)",
    "impact": "Medium",
    "previous": -120.3,
-   "unit": "B"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Imports (Nov)",
-   "impact": "Medium",
-   "previous": 451.6,
-   "unit": "B"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Exports (Nov)",
-   "impact": "Medium",
-   "previous": 331.4,
    "unit": "B"
   },
   {
@@ -2926,6 +2912,20 @@
    "unit": "K"
   },
   {
+   "date": "2027-01-07 13:30:00",
+   "event": "Exports (Nov)",
+   "impact": "Medium",
+   "previous": 331.4,
+   "unit": "B"
+  },
+  {
+   "date": "2027-01-07 13:30:00",
+   "event": "Imports (Nov)",
+   "impact": "Medium",
+   "previous": 451.6,
+   "unit": "B"
+  },
+  {
    "date": "2027-01-07 15:00:00",
    "event": "ISM Services PMI (Dec)",
    "impact": "High",
@@ -2942,14 +2942,6 @@
   },
   {
    "date": "2027-01-08 13:30:00",
-   "event": "Average Hourly Earnings YoY (Dec)",
-   "impact": "Medium",
-   "previous": 3,
-   "estimate": 3,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
    "event": "Nonfarm Payrolls Private (Dec)",
    "impact": "High",
    "previous": 6,
@@ -2958,10 +2950,25 @@
   },
   {
    "date": "2027-01-08 13:30:00",
-   "event": "U-6 Unemployment Rate (Dec)",
+   "event": "Non Farm Payrolls (Dec)",
    "impact": "High",
+   "previous": -6,
+   "estimate": 25,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Average Hourly Earnings YoY (Dec)",
+   "impact": "Medium",
+   "previous": 3,
+   "estimate": 3,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "U-6 Unemployment Rate (Dec)",
+   "impact": "Medium",
    "previous": 7.5,
-   "estimate": 7.6,
    "unit": "%"
   },
   {
@@ -2974,11 +2981,11 @@
   },
   {
    "date": "2027-01-08 13:30:00",
-   "event": "Non Farm Payrolls (Dec)",
-   "impact": "High",
-   "previous": -6,
-   "estimate": 25,
-   "unit": "K"
+   "event": "Participation Rate (Dec)",
+   "impact": "Medium",
+   "previous": 61.8,
+   "estimate": 61.8,
+   "unit": "%"
   },
   {
    "date": "2027-01-08 13:30:00",
@@ -2989,38 +2996,13 @@
    "unit": "%"
   },
   {
-   "date": "2027-01-08 13:30:00",
-   "event": "Participation Rate (Dec)",
-   "impact": "Medium",
-   "previous": 61.8,
-   "estimate": 61.8,
-   "unit": "%"
-  },
-  {
    "date": "2027-01-08 15:00:00",
    "event": "Michigan Consumer Sentiment (Jan)",
-   "impact": "High",
-   "previous": 56.4,
-   "estimate": 55.4
+   "impact": "Medium",
+   "previous": 56.4
   }
  ],
  "ipos": [
-  {
-   "symbol": "FBLLW",
-   "date": "2026-12-14",
-   "company": "Football Manager SPAC Inc. Wt.",
-   "exchange": "NASDAQ",
-   "actions": "Priced",
-   "marketCap": 1040000
-  },
-  {
-   "symbol": "AASE",
-   "date": "2026-12-14",
-   "company": "Agassi Sports Entertainment Corp.",
-   "exchange": "NASDAQ",
-   "actions": "Priced",
-   "marketCap": 59209062
-  },
   {
    "symbol": "FBLL",
    "date": "2026-12-14",
@@ -3035,6 +3017,22 @@
    "company": "Fairlead Tactical Sector ETF",
    "exchange": "NYSE",
    "actions": "Expected"
+  },
+  {
+   "symbol": "AASE",
+   "date": "2026-12-14",
+   "company": "Agassi Sports Entertainment Corp.",
+   "exchange": "NASDAQ",
+   "actions": "Priced",
+   "marketCap": 59209062
+  },
+  {
+   "symbol": "FBLLW",
+   "date": "2026-12-14",
+   "company": "Football Manager SPAC Inc. Wt.",
+   "exchange": "NASDAQ",
+   "actions": "Priced",
+   "marketCap": 1040000
   },
   {
    "symbol": "BSML",
@@ -3088,13 +3086,6 @@
    "actions": "Expected"
   },
   {
-   "symbol": "RW",
-   "date": "2026-12-18",
-   "company": "Rainwater Equity ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
    "symbol": "LARSU",
    "date": "2026-12-18",
    "company": "Laris Growth Acquisition Corp. Unit",
@@ -3116,6 +3107,13 @@
    "exchange": "NASDAQ",
    "actions": "Priced",
    "shares": 7500000
+  },
+  {
+   "symbol": "RW",
+   "date": "2026-12-18",
+   "company": "Rainwater Equity ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
   },
   {
    "symbol": "ANGG",
@@ -3153,13 +3151,6 @@
    "actions": "Expected"
   },
   {
-   "symbol": "QNDB",
-   "date": "2026-12-23",
-   "company": "State Street Nasdaq 100 Laddered 10% Buffer ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
    "symbol": "QNDP",
    "date": "2026-12-23",
    "company": "State Street Nasdaq Equity Premium Yield ETF",
@@ -3174,13 +3165,6 @@
    "actions": "Expected"
   },
   {
-   "symbol": "SPYB",
-   "date": "2026-12-23",
-   "company": "SPDR S&P 500 Buyback ETF",
-   "exchange": "NYSE",
-   "actions": "Expected"
-  },
-  {
    "symbol": "POLS",
    "date": "2026-12-23",
    "company": "Tidal Trust II",
@@ -3188,16 +3172,30 @@
    "actions": "Expected"
   },
   {
-   "symbol": "FLEXV",
-   "date": "2026-12-28",
-   "company": "Flex Ltd. Ex Distribution When Issued Ordinary Shares",
+   "symbol": "QNDB",
+   "date": "2026-12-23",
+   "company": "State Street Nasdaq 100 Laddered 10% Buffer ETF",
    "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "SPYB",
+   "date": "2026-12-23",
+   "company": "SPDR S&P 500 Buyback ETF",
+   "exchange": "NYSE",
    "actions": "Expected"
   },
   {
    "symbol": "AXMVV",
    "date": "2026-12-28",
    "company": "Axiom Solutions International, Inc. Common Stock When Issued",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "FLEXV",
+   "date": "2026-12-28",
+   "company": "Flex Ltd. Ex Distribution When Issued Ordinary Shares",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
