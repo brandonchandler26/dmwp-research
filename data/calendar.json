@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T16:20:23Z",
+ "at": "2026-12-27T20:48:22Z",
  "earnings": [
   {
    "symbol": "ALGN",
@@ -1672,7 +1672,7 @@
   {
    "symbol": "EW",
    "date": "2027-02-09",
-   "epsEstimated": 0.66,
+   "epsEstimated": 0.665,
    "revenueEstimated": 1709198000,
    "mine": false,
    "via": [
@@ -2652,6 +2652,13 @@
   },
   {
    "date": "2026-12-25 20:30:00",
+   "event": "CFTC S&P 500 speculative net positions",
+   "impact": "Medium",
+   "previous": -46.2,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-25 20:30:00",
    "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
    "previous": 28.8,
@@ -2666,25 +2673,10 @@
   },
   {
    "date": "2026-12-25 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
-   "impact": "Medium",
-   "previous": -46.2,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-25 20:30:00",
    "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
    "previous": 22.3,
    "unit": "K"
-  },
-  {
-   "date": "2026-12-28 13:30:00",
-   "event": "Wholesale Inventories MoM (Nov)",
-   "impact": "Medium",
-   "previous": 1,
-   "estimate": 0.5,
-   "unit": "%"
   },
   {
    "date": "2026-12-28 13:30:00",
@@ -2693,6 +2685,14 @@
    "previous": -149.7,
    "estimate": -145.8,
    "unit": "B"
+  },
+  {
+   "date": "2026-12-28 13:30:00",
+   "event": "Wholesale Inventories MoM (Nov)",
+   "impact": "Medium",
+   "previous": 1,
+   "estimate": 0.5,
+   "unit": "%"
   },
   {
    "date": "2026-12-28 13:30:00",
@@ -2807,16 +2807,16 @@
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC S&P 500 speculative net positions",
    "impact": "Medium",
-   "previous": 41.2,
+   "previous": -112.2,
    "unit": "K"
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC S&P 500 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": -112.2,
+   "previous": 30,
    "unit": "K"
   },
   {
@@ -2828,9 +2828,9 @@
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": 30,
+   "previous": 41.2,
    "unit": "K"
   },
   {
@@ -2876,19 +2876,33 @@
   },
   {
    "date": "2027-01-06 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Jan/01)",
+   "event": "EIA Gasoline Stocks Change (Jan/01)",
    "impact": "Medium"
   },
   {
    "date": "2027-01-06 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Jan/01)",
+   "event": "EIA Crude Oil Stocks Change (Jan/01)",
    "impact": "Medium"
+  },
+  {
+   "date": "2027-01-07 13:30:00",
+   "event": "Exports (Nov)",
+   "impact": "Medium",
+   "previous": 331.4,
+   "unit": "B"
   },
   {
    "date": "2027-01-07 13:30:00",
    "event": "Balance of Trade (Nov)",
    "impact": "Medium",
    "previous": -120.3,
+   "unit": "B"
+  },
+  {
+   "date": "2027-01-07 13:30:00",
+   "event": "Imports (Nov)",
+   "impact": "Medium",
+   "previous": 451.6,
    "unit": "B"
   },
   {
@@ -2912,20 +2926,6 @@
    "unit": "K"
   },
   {
-   "date": "2027-01-07 13:30:00",
-   "event": "Exports (Nov)",
-   "impact": "Medium",
-   "previous": 331.4,
-   "unit": "B"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Imports (Nov)",
-   "impact": "Medium",
-   "previous": 451.6,
-   "unit": "B"
-  },
-  {
    "date": "2027-01-07 15:00:00",
    "event": "ISM Services PMI (Dec)",
    "impact": "High",
@@ -2938,37 +2938,6 @@
    "impact": "Medium",
    "previous": 1,
    "estimate": -0.9,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Nonfarm Payrolls Private (Dec)",
-   "impact": "High",
-   "previous": 6,
-   "estimate": 22,
-   "unit": "K"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Non Farm Payrolls (Dec)",
-   "impact": "High",
-   "previous": -6,
-   "estimate": 25,
-   "unit": "K"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Average Hourly Earnings YoY (Dec)",
-   "impact": "Medium",
-   "previous": 3,
-   "estimate": 3,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "U-6 Unemployment Rate (Dec)",
-   "impact": "Medium",
-   "previous": 7.5,
    "unit": "%"
   },
   {
@@ -2996,13 +2965,66 @@
    "unit": "%"
   },
   {
-   "date": "2027-01-08 15:00:00",
-   "event": "Michigan Consumer Sentiment (Jan)",
+   "date": "2027-01-08 13:30:00",
+   "event": "Average Hourly Earnings YoY (Dec)",
    "impact": "Medium",
-   "previous": 56.4
+   "previous": 3,
+   "estimate": 3,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Non Farm Payrolls (Dec)",
+   "impact": "High",
+   "previous": -6,
+   "estimate": 25,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "U-6 Unemployment Rate (Dec)",
+   "impact": "Medium",
+   "previous": 7.5,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Nonfarm Payrolls Private (Dec)",
+   "impact": "High",
+   "previous": 6,
+   "estimate": 22,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-08 16:00:00",
+   "event": "Consumer Inflation Expectation (Dec)",
+   "impact": "Medium",
+   "previous": 3.5,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 20:00:00",
+   "event": "Consumer Credit Change (Nov)",
+   "impact": "Medium",
+   "previous": 6.15,
+   "unit": "B"
   }
  ],
  "ipos": [
+  {
+   "symbol": "TACK",
+   "date": "2026-12-14",
+   "company": "Fairlead Tactical Sector ETF",
+   "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "BSML",
+   "date": "2026-12-14",
+   "company": "BNY Mellon Small Cap ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
   {
    "symbol": "FBLL",
    "date": "2026-12-14",
@@ -3010,13 +3032,6 @@
    "exchange": "NASDAQ",
    "actions": "Priced",
    "marketCap": 79199200
-  },
-  {
-   "symbol": "TACK",
-   "date": "2026-12-14",
-   "company": "Fairlead Tactical Sector ETF",
-   "exchange": "NYSE",
-   "actions": "Expected"
   },
   {
    "symbol": "AASE",
@@ -3033,13 +3048,6 @@
    "exchange": "NASDAQ",
    "actions": "Priced",
    "marketCap": 1040000
-  },
-  {
-   "symbol": "BSML",
-   "date": "2026-12-14",
-   "company": "BNY Mellon Small Cap ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
   },
   {
    "symbol": "WNTN",
@@ -3072,6 +3080,13 @@
    "actions": "Priced"
   },
   {
+   "symbol": "CNTM",
+   "date": "2026-12-17",
+   "company": "ConnectM Technology Solutions, Inc.",
+   "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
    "symbol": "KATX",
    "date": "2026-12-17",
    "company": "KAT Exploration Inc.",
@@ -3079,10 +3094,17 @@
    "actions": "Expected"
   },
   {
-   "symbol": "CNTM",
-   "date": "2026-12-17",
-   "company": "ConnectM Technology Solutions, Inc.",
-   "exchange": "NYSE",
+   "symbol": "BELW",
+   "date": "2026-12-18",
+   "company": "Airo Bellwether ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "RW",
+   "date": "2026-12-18",
+   "company": "Rainwater Equity ETF",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
@@ -3094,13 +3116,6 @@
    "shares": 15000000
   },
   {
-   "symbol": "BELW",
-   "date": "2026-12-18",
-   "company": "Airo Bellwether ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
    "symbol": "FFM",
    "date": "2026-12-18",
    "company": "Fairmount Biotech Opportunities Cor",
@@ -3109,31 +3124,10 @@
    "shares": 7500000
   },
   {
-   "symbol": "RW",
-   "date": "2026-12-18",
-   "company": "Rainwater Equity ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "ANGG",
-   "date": "2026-12-21",
-   "company": "SEI Ang Research Enhanced U.S. Large Cap Growth ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
    "symbol": "ANGV",
    "date": "2026-12-21",
    "company": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
    "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "DIVZ",
-   "date": "2026-12-21",
-   "company": "Polen Dividend Income ETF",
-   "exchange": "NYSE",
    "actions": "Expected"
   },
   {
@@ -3144,24 +3138,24 @@
    "actions": "Expected"
   },
   {
+   "symbol": "DIVZ",
+   "date": "2026-12-21",
+   "company": "Polen Dividend Income ETF",
+   "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "ANGG",
+   "date": "2026-12-21",
+   "company": "SEI Ang Research Enhanced U.S. Large Cap Growth ETF",
+   "exchange": "NASDAQ",
+   "actions": "Expected"
+  },
+  {
    "symbol": "EGGZ",
    "date": "2026-12-22",
    "company": "NestYield Active Treasury Income ETF",
    "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "QNDP",
-   "date": "2026-12-23",
-   "company": "State Street Nasdaq Equity Premium Yield ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "SPYP",
-   "date": "2026-12-23",
-   "company": "Select Sector SPDR Trust",
-   "exchange": "NYSE",
    "actions": "Expected"
   },
   {
@@ -3179,10 +3173,24 @@
    "actions": "Expected"
   },
   {
+   "symbol": "SPYP",
+   "date": "2026-12-23",
+   "company": "Select Sector SPDR Trust",
+   "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
    "symbol": "SPYB",
    "date": "2026-12-23",
    "company": "SPDR S&P 500 Buyback ETF",
    "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "QNDP",
+   "date": "2026-12-23",
+   "company": "State Street Nasdaq Equity Premium Yield ETF",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
