@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T20:42:26Z",
+ "at": "2026-12-28T01:09:37Z",
  "ok": 335,
  "missing": [
   "@EQUITY",
@@ -16,8 +16,8 @@
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 318,
+  "FMP": 317,
   "Tiingo": 0,
-  "Yahoo": 17
+  "Yahoo": 18
  }
 }
