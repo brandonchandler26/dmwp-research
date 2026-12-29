@@ -49,38 +49,31 @@ def f(v):
 
 def universe():
     U = {}
-    for part in range(12):
-        rows = bulk("profile-bulk", part=part)
-        if not rows:
-            break
-        if part == 0:
-            note("profile fields", list(rows[0])[:45])
-        for r in rows:
-            ex = (r.get("exchange") or r.get("exchangeShortName") or "").upper()
-            if ex == "NYSE":
-                t = lambda k: str(r.get(k)).lower() == "true"
-                U[r["symbol"]] = {"etf": t("isEtf"), "fund": t("isFund"), "act": t("isActivelyTrading"), "nm": r.get("companyName") or ""}
-    note("NYSE in profile-bulk", len(U), "active", sum(u["act"] for u in U.values()), "etf", sum(u["etf"] for u in U.values()), "fund", sum(u["fund"] for u in U.values()))
+    q = fmp.get("batch-exchange-quote", exchange="NYSE", short="false") or []
+    note("NYSE exchange list", len(q), "fields", sorted(q[0]) if q else None)
+    for r in q:
+        U[r["symbol"]] = {"etf": False, "fund": False, "act": True, "nm": r.get("name") or ""}
+    for flag in ("etf", "fund"):
+        try:
+            rows = fmp.get("company-screener", exchange="NYSE", limit=10000, **{"isEtf" if flag == "etf" else "isFund": "true"}) or []
+            hit = [r["symbol"] for r in rows if r["symbol"] in U]
+            note("screener", flag, len(rows), "in list", len(hit))
+            for t in hit:
+                U[t][flag] = True
+        except Exception as e:  # noqa
+            note("screener", flag, e)
+    n = 0
     try:
-        q = fmp.get("batch-exchange-quote", exchange="NYSE") or []
-        new = [r["symbol"] for r in q if r["symbol"] not in U]
-        note("NYSE exchange list", len(q), "not in profiles", len(new))
-        for s in new:
-            U[s] = {"etf": False, "fund": False, "act": True, "nm": ""}
-    except Exception as e:  # noqa
-        note("exchange list", e)
-    try:
-        n = 0
         for pg in range(60):
             rows = fmp.get("delisted-companies", page=pg, limit=100) or []
-            if not rows:
+            if not rows or max((r.get("delistedDate") or "") for r in rows) < "2024-01-01":
                 break
             for r in rows:
                 if (r.get("exchange") or "").upper() == "NYSE" and r["symbol"] not in U:
-                    U[r["symbol"]] = {"etf": False, "fund": False, "act": False, "nm": r.get("companyName") or "", "off": (r.get("delistedDate") or "")[:10]}; n += 1
-        note("delisted NYSE added", n)
+                    U[r["symbol"]] = {"etf": False, "fund": False, "act": False, "nm": r.get("companyName") or ""}; n += 1
     except Exception as e:  # noqa
         note("delisted", e)
+    note("delisted NYSE added", n)
     for s, u in U.items():
         nm = u["nm"].lower()
         u["pref"] = bool(re.search(r"-P", s)) or "preferred" in nm or "% " in nm
@@ -121,26 +114,36 @@ def main():
     U = universe()
     P = {}
 
-    def load(d):
-        rows = bulk("eod-bulk", date=d)
-        P[d] = {r["symbol"]: (f(r.get("close")), f(r.get("adjClose"))) for r in rows if r.get("symbol") in U and (f(r.get("volume")) or 0) > 0}
-        if len(P) % 50 == 0:
-            note(len(P), "days loaded")
+    bad = []
+
+    def load(t):
+        try:
+            r = fmp.get("historical-price-eod/light", symbol=t, **{"from": "2023-12-20"}) or []
+            q = {x["date"][:10]: f(x.get("adjClose")) for x in fmp.get("historical-price-eod/dividend-adjusted", symbol=t, **{"from": "2023-12-20"}) or []}
+            return t, [(x["date"][:10], f(x.get("price")), q.get(x["date"][:10])) for x in r if (f(x.get("volume")) or 0) > 0]
+        except Exception as e:  # noqa
+            bad.append(t)
+            if len(bad) <= 3:
+                note("history", t, e)
+            return t, []
+    t0 = time.time()
+    with ThreadPoolExecutor(12) as ex:
+        for t, rows in ex.map(load, list(U)):
+            for d, c, ac in rows:
+                P.setdefault(d, {})[t] = (c, ac)
+    note("histories", len(U), "failed", len(bad), f"{time.time() - t0:.0f}s")
 
     def save(stage):
         res = {}
-        for a, b in zip(days, days[1:]):
-            if len(P.get(a) or {}) > 500 and len(P.get(b) or {}) > 500:
-                res[b] = count(P[a], P[b], U)
+        last = {}
+        for d in sorted(P):
+            if last and d >= "2024-01-03" and d in days:
+                res[d] = count(last, P[d], U)
+            last.update(P[d])
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps({"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "stage": stage, "notes": NOTES,
                                    "traded": {d: len(P[d]) for d in sorted(P)}, "days": res}, separators=(",", ":")) + "\n")
-    first = [d for d in days if "2024-05-15" <= d <= "2024-08-20" or "2025-02-20" <= d <= "2025-05-10" or d >= "2026-10-01"]
-    import sys
-    want = first if sys.argv[1:] == ["first"] else days
-    with ThreadPoolExecutor(4) as ex:
-        list(ex.map(load, want))
-    save(sys.argv[1] if len(sys.argv) > 1 else "all")
+    save("all")
 
 
 if __name__ == "__main__":
