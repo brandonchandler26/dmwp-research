@@ -1,0 +1,31 @@
+name: NYSE breadth test (branch only)
+on:
+  push:
+    branches: [nyse-breadth-test]
+    paths: ["scripts/nyse_breadth_test.py", ".github/workflows/nyse_breadth_test.yml"]
+concurrency:
+  group: nyse-breadth-test
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Key windows first
+        env: { FMP_API_KEY: "${{ secrets.FMP_API_KEY }}" }
+        run: python scripts/nyse_breadth_test.py first
+      - name: Save
+        if: always()
+        run: bash scripts/commit_push.sh "test: NYSE breadth, key windows" audit/results/nyse_breadth.json
+      - name: Every session since 2024
+        env: { FMP_API_KEY: "${{ secrets.FMP_API_KEY }}" }
+        run: python scripts/nyse_breadth_test.py all
+      - name: Save
+        if: always()
+        run: bash scripts/commit_push.sh "test: NYSE breadth, all sessions" audit/results/nyse_breadth.json
