@@ -129,3 +129,30 @@ def test_member_snapshot():
     r = dict(zip(snap["cols"], snap["rows"][0]))
     assert r["nm"] == "Aaa Inc" and r["sec"] == "Tech" and r["nh"] == 1 and r["nl"] == 0
     assert r["d50"] > 0 and r["offHi"] == 0 and r["chg"] > 0 and r["dv"] == round(10 * 359.0)
+
+
+def test_sp500_breadth_is_never_a_zweig_thrust(monkeypatch):
+    """The Zweig Breadth Thrust uses NYSE advancing/declining issues. S&P 500 members going from washed out to
+    surging must not produce a thrust, and an old file that still carries one must not add to the score."""
+    days = [(dt.date(2026, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(120)]
+
+    def bars(k):
+        c, out = 100.0, []
+        for i, d in enumerate(days):
+            up = i % 2 == k % 2 if i < 95 else (k % 10 == 0 if i < 108 else k % 10 != 0)      # mixed, 10% up, then 90% up
+            c *= 1.01 if up else 0.99
+            out.append({"d": d, "o": c, "h": c, "l": c, "c": c, "v": 1000, "ac": c})
+        return out
+    H = {f"S{k}": bars(k) for k in range(40)}
+
+    class Feed:
+        get = staticmethod(lambda path, **kw: [{"symbol": t, "name": t, "sector": "X"} for t in H] if path == "sp500-constituent" else [])
+        pmap = staticmethod(lambda f, xs, workers=1: {x: f(x) for x in xs})
+    monkeypatch.setattr(fm, "fmp", Feed)
+    monkeypatch.setattr(fm, "eod", lambda t, start: H.get(t, []))
+    b = fm.build_breadth(dt.date(2026, 5, 1))
+    assert min(x for x in b["s"]["adv10"][-20:]) < 0.40 and b["adv10"] > 0.615          # the pattern the old code fired on
+    assert not [k for k in b if "thrust" in k.lower() or "zweig" in k.lower()]
+    old = {"pct50": 51.7, "thrustRecent": "2026-12-24"}
+    p = [x for x in fm.score_parts({"breadth": old}) if x["k"] == "Breadth"][0]
+    assert p["s"] == 0 and "thrust" not in p["why"].lower()
