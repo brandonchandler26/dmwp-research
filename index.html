@@ -7249,8 +7249,9 @@ async function histDOD(out) {
     <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
       <label class="small muted">Estate / label (optional)<br><input class="in" id="ddL" value="${esc(st.label)}" placeholder="e.g. Estate of J. Smith" style="width:220px"></label>
       <label class="small muted">Date of death<br><input class="in" type="date" id="ddD" value="${esc(st.dod)}"></label>
+      <label class="small muted">Cash $ (optional)<br><input class="in" id="ddC" inputmode="decimal" value="${esc(st.cash || '')}" placeholder="0.00" style="width:130px"></label>
       <label class="small"><input type="checkbox" id="ddA" ${st.avd ? 'checked' : ''}> Also value the alternate valuation date (6 months later, §2032)</label></div>
-    <label class="small muted" style="display:block;margin-top:10px">Holdings — one per line: <b>ticker, shares</b>; cash as <b>CASH, dollars</b> (paste straight from Excel or a statement; shares as of the date of death)
+    <label class="small muted" style="display:block;margin-top:10px">Holdings — one per line: <b>ticker, shares</b> (paste straight from Excel or a statement; shares as of the date of death)
       <textarea class="in" id="ddH" style="width:100%;min-height:150px;font-family:var(--mono);text-transform:uppercase" placeholder="AAPL 150&#10;VTI, 420.5&#10;FXAIX	1203.112">${esc(st.lines)}</textarea></label>
     <div class="row" style="margin-top:8px;gap:8px"><button class="btn pri" id="ddGo">Value holdings</button><span class="spacer"></span><button class="btn sm" id="ddCsv">⤓ CSV</button><button class="btn sm" onclick="window.print()">🖨 Print</button></div>
     <p class="tiny muted">🔒 This worksheet stays on this device only — it is never synced to GitHub.</p></div><div id="ddRes"></div>`;
@@ -7259,10 +7260,14 @@ async function histDOD(out) {
   const okey = t => `${st.dod}|${t}`;
   const go = async () => {
     if (!$('#ddL')) return;
-    Object.assign(st, { label: $('#ddL').value.trim(), dod: $('#ddD').value, avd: $('#ddA').checked, lines: $('#ddH').value }); LS.set('dmwp:dod', st);
+    Object.assign(st, { label: $('#ddL').value.trim(), dod: $('#ddD').value, avd: $('#ddA').checked, cash: $('#ddC').value.trim(), lines: $('#ddH').value }); LS.set('dmwp:dod', st);
     const res = $('#ddRes'); if (!res) return;
     if (!st.dod) { res.innerHTML = '<p class="muted small">Enter the date of death.</p>'; return; }
     const H = st.lines.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = /^([\^A-Za-z0-9.\-]{1,12})[\s,;\t]+\$?([\d,]*\.?\d+)/.exec(l); return m ? { t: m[1].toUpperCase(), sh: +m[2].replace(/,/g, '') } : (/^[\^A-Za-z0-9.\-]{1,12}$/.test(l) ? { t: l.toUpperCase(), sh: null } : null); }).filter(Boolean);
+    // cash: the Cash box, or a CASH line in the list; if both are filled only the box counts, and the report says so
+    const cashBox = st.cash ? +st.cash.replace(/[$,\s]/g, '') : 0, cashLine = H.some(h => h.t === 'CASH');
+    if (!isNum(cashBox) || cashBox < 0) { res.innerHTML = '<p class="down small">The Cash box needs a dollar amount, like 4,654.73.</p>'; return; }
+    if (cashBox > 0) { for (let i = H.length - 1; i >= 0; i--) if (H[i].t === 'CASH') H.splice(i, 1); H.push({ t: 'CASH', sh: cashBox, dup: cashLine }); }
     if (!H.length) { res.innerHTML = '<p class="muted small">Enter holdings as “ticker, shares”, one per line.</p>'; return; }
     if (!(await ensureLoaded([...new Set(H.map(h => h.t).filter(t => t !== 'CASH')), 'SPY'], res, go))) return;
     const cal = (await prices('SPY')).d, avd = st.avd ? avdDate(st.dod) : null, FL = await fixLog();
@@ -7306,7 +7311,7 @@ async function histDOD(out) {
           ${r.staleAcc ? `<div class="tiny down">The accrual typed for ${esc(String(r.ov.sh))} shares isn't used: the share count changed. Enter it again.</div>` : ''}
           ${r.accr && !isNum(r.offAcc) ? `<div class="tiny"><b>Daily dividend accrual to confirm:</b> this fund pays monthly at month-end. If it accrues income daily (most bond funds do), about $${r.accr.amt.toFixed(4)}/share${isNum(r.sh) ? ` ≈ <b>${usd(r.accr.amt * r.sh)}</b>` : ''} was earned from the 1st through the date of death (${r.accr.days} days, estimated from the ${esc(r.accr.from)} payout). Not in the total; type the official figure to add it.</div>` : ''}
           ${r.v.official ? `<div class="tiny muted">Our feed: ${r.v.feed.used && r.v.feed.used.length === 1 && r.kind !== 'nav' ? `high ${p2(r.v.feed.used[0].h)}, low ${p2(r.v.feed.used[0].l)}, ` : ''}${isNum(r.v.feed.fmv) ? `${p2(r.v.feed.fmv)} per share${isNum(r.sh) ? `, ${usd(cents(r.v.feed.fmv * r.sh))}` : ''}` : 'no price'}.</div>` : ''}
-          ${r.v.warn ? `<div class="tiny down">${esc(r.v.warn)}</div>` : ''}
+          ${r.v.warn ? `<div class="tiny down">${esc(r.v.warn)}</div>` : ''}${r.dup ? '<div class="tiny down">Cash is in both the Cash box and the holdings list. Only the Cash box is counted.</div>' : ''}
           <div class="tiny down" data-stray="${i}"></div>${r.kind === 'cash' ? '' : `<div class="dodof"><button class="btn sm ghost" data-of="${i}">✎ ${r.ov ? 'Edit' : 'Enter'} official figures</button><div data-ofb="${i}"></div></div>`}
           ${r.fixes.length ? `<div class="tiny down"><b>⚠ Robot-corrected price used:</b> ${r.fixes.map(esc).join('; ')}. The vendor's bar for that day was judged bad data and replaced; confirm this value against the custodian.</div>` : ''}</div></td></tr>`; }).join('')}
       <tr class="tot"><td class="txt">Total</td><td></td><td></td><td></td><td></td><td></td><td></td><td><b>${usd(tot)}</b></td>${avd ? `<td></td><td><b>${avdTxt ? '—' : usd(totA)}</b></td>` : ''}</tr>${recv ? `<tr><td colspan="${avd ? 10 : 8}" class="txt l small">Plus dividends and accruals not yet paid at death: <b>${usd(recv)}</b> → total gross estate value of these holdings <b>${usd(tot + recv)}</b>.</td></tr>` : ''}${recvChk ? `<tr><td colspan="${avd ? 10 : 8}" class="txt l small">Possible further receivables to confirm (no payment date on file): ≈ <b>${usd(recvChk)}</b>.</td></tr>` : ''}</table></div>
@@ -7339,7 +7344,8 @@ async function histDOD(out) {
   };
   $('#ddGo').onclick = go;
   $('#ddCsv').onclick = () => dlCsv(`${st.label || 'date of death'} valuation ${st.dod}.csv`, [['Ticker', 'Name', 'Type', 'Shares', 'FMV per share (DOD)', 'Value (DOD)', 'Alt date FMV', 'Alt date value', 'Method', 'Price dates used', 'Splits after death', 'Ex-dividends before death', 'Price source', 'Dividends and accruals added']].concat(lastRows.map(r => [r.t, nameOf(r.t) || '', r.kind === 'nav' ? 'Mutual fund' : r.kind === 'cash' ? 'Cash' : r.tp, r.sh, isNum(r.v.fmv) ? r.v.fmv.toFixed(4) : r.v.err, isNum(r.val) ? r.val.toFixed(2) : '', r.va && isNum(r.va.fmv) ? r.va.fmv.toFixed(4) : '', isNum(r.vala) ? r.vala.toFixed(2) : '', r.v.method || '', (r.v.used || []).map(u => `${u.d} H ${p2(u.h)} L ${p2(u.l)} mean ${p2(u.mean)} w ${(u.w * 100).toFixed(1)}%`).join(' | '), r.later.map(([d, x]) => `${d} ${x}:1`).join('; '), r.divs.map(d => `${d.d} $${d.amt.toFixed(4)}`).join('; '), r.kind === 'cash' ? 'Face value' : r.v.official ? 'Official, typed in' : 'Our feed', r.recv ? r.recv.toFixed(2) : ''])));
-  if (st.dod && st.lines.trim()) go();
+  $('#ddC').onkeydown = e => { if (e.key === 'Enter') go(); };
+  if (st.dod && (st.lines.trim() || st.cash)) go();
 }
 
 /* ===== Research dashboards (FMP): Company, Market pulse, Economy, Calendars, Screener, Insiders & Congress, More ===== */
@@ -13697,7 +13703,7 @@ function setupSearch() {
    A home-screen (Add to Home Screen) copy of the site keeps its own cached page and has no pull-to-refresh, so after a
    deploy it can keep showing the old version. build.py stamps BUILD into the page and writes version.json; when they
    differ the bar offers a reload with ?v=<build>, which forces a fresh copy of the page. */
-const BUILD = "15c3f04902";
+const BUILD = "ec4e3df39a";
 const UPD = {
   shown: false, last: 0, latest: null,
   async check(force) {
