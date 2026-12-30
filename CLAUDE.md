@@ -14,3 +14,5 @@
 4. The repo is public: no client names, no keys.
 5. On touch screens the page does not scroll; `#scroller` does. Read or set the scroll position only through `SCROLL` (src/navpin.js),
    never `window.scrollY` / `window.scrollTo`, and never position the header from `visualViewport` (iOS misreports it).
+6. Watchlist rows and the overnight movers list open a page only from the underlined ticker, never the whole row (sideways scrolling
+   kept opening pages; owner's rule, Dec 29, 2026). Tiles open from anywhere on the tile; he prefers that.
