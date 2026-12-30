@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T08:20:45Z",
+ "at": "2026-12-30T16:22:19Z",
  "earnings": [
   {
    "symbol": "L",
@@ -137,7 +137,7 @@
    "mine": false,
    "via": [
     "BKDV 2.2%",
-    "BLCR 1.9%",
+    "BLCR 1.8%",
     "CGVV 1.8%",
     "FMDE 0.6%"
    ]
@@ -300,9 +300,9 @@
    "mine": false,
    "via": [
     "EFV 1.1%",
-    "JIVE 0.8%",
+    "JIVE 0.9%",
     "FENI 0.7%",
-    "TOUS 0.6%"
+    "IALT 0.6%"
    ]
   },
   {
@@ -481,7 +481,7 @@
    "revenueEstimated": 5034490000,
    "mine": false,
    "via": [
-    "BPAY 2.6%",
+    "BPAY 2.5%",
     "VOE 0.4%",
     "XLF 0.3%",
     "VLUE 0.3%"
@@ -517,7 +517,7 @@
    "symbol": "HOOD",
    "date": "2027-02-09",
    "epsEstimated": 0.558,
-   "revenueEstimated": 1498367000,
+   "revenueEstimated": 1495883000,
    "mine": false,
    "via": [
     "ARKF 4.6%",
@@ -712,7 +712,7 @@
    "symbol": "SHOP.TO",
    "date": "2027-02-10",
    "epsEstimated": 0.871,
-   "revenueEstimated": 6820504000,
+   "revenueEstimated": 6824229000,
    "mine": false,
    "via": [
     "FDTX 4.7%",
@@ -793,7 +793,7 @@
    "revenueEstimated": 1752197000,
    "mine": false,
    "via": [
-    "BIDD 2.0%",
+    "BIDD 1.9%",
     "CGIE 1.3%",
     "JIRE 0.3%",
     "CGGE 0.3%"
@@ -825,8 +825,8 @@
   {
    "symbol": "MOWI.OL",
    "date": "2027-02-10",
-   "epsEstimated": 3.67,
-   "revenueEstimated": 17983010000,
+   "epsEstimated": 3.68,
+   "revenueEstimated": 18015930000,
    "mine": false,
    "via": [
     "TURF 2.1%",
@@ -838,7 +838,7 @@
   {
    "symbol": "TTE.PA",
    "date": "2027-02-10",
-   "epsEstimated": 3.61,
+   "epsEstimated": 3.54,
    "revenueEstimated": 57884370000,
    "mine": true,
    "via": [
@@ -904,7 +904,7 @@
    "symbol": "ASND",
    "date": "2027-02-10",
    "epsEstimated": 1.51,
-   "revenueEstimated": 487535800,
+   "revenueEstimated": 485561500,
    "mine": false,
    "via": [
     "TCAF 2.2%",
@@ -1185,7 +1185,7 @@
    "symbol": "WCN",
    "date": "2027-02-10",
    "epsEstimated": 1.4,
-   "revenueEstimated": 2491438000,
+   "revenueEstimated": 2481777000,
    "mine": false,
    "via": [
     "TCAL 1.5%",
@@ -1292,7 +1292,7 @@
    "mine": false,
    "via": [
     "BAI 1.6%",
-    "TEK 1.2%",
+    "TEK 1.3%",
     "JEMA 0.9%",
     "FEMR 0.8%"
    ]
@@ -1320,7 +1320,7 @@
     "CGIE 1.2%",
     "FENI 1.0%",
     "BIDD 0.8%",
-    "JIRE 0.8%"
+    "CGDG 0.8%"
    ]
   },
   {
@@ -1330,7 +1330,7 @@
    "revenueEstimated": 1573574000,
    "mine": false,
    "via": [
-    "BPAY 1.5%",
+    "BPAY 1.6%",
     "TOUS 0.4%",
     "CGGO 0.3%",
     "TIER 0.2%"
@@ -1430,8 +1430,8 @@
   {
    "symbol": "ULVR.L",
    "date": "2027-02-11",
-   "epsEstimated": 1.37,
-   "revenueEstimated": 22286470000,
+   "epsEstimated": 1.36,
+   "revenueEstimated": 22274700000,
    "mine": false,
    "via": [
     "TOUS 1.8%",
@@ -1952,23 +1952,13 @@
  ],
  "dividends": [
   {
-   "symbol": "005930.KS",
-   "date": "2026-12-29",
-   "recordDate": "2026-12-31",
-   "paymentDate": "",
-   "declarationDate": "",
-   "dividend": 566,
-   "yield": 3.265047,
-   "frequency": "Quarterly"
-  },
-  {
    "symbol": "TTE.PA",
    "date": "2026-12-31",
    "recordDate": "2027-01-04",
    "paymentDate": "2027-01-05",
    "declarationDate": "",
    "dividend": 0.9,
-   "yield": 4.348366,
+   "yield": 4.338664,
    "frequency": "Quarterly"
   },
   {
@@ -1978,7 +1968,7 @@
    "paymentDate": "2027-01-15",
    "declarationDate": "2026-12-10",
    "dividend": 2,
-   "yield": 0.560986,
+   "yield": 0.564137,
    "frequency": "Quarterly"
   },
   {
@@ -1988,7 +1978,7 @@
    "paymentDate": "2027-01-20",
    "declarationDate": "2026-11-12",
    "dividend": 0.42,
-   "yield": 1.244906,
+   "yield": 1.209155,
    "frequency": "Quarterly"
   },
   {
@@ -1998,7 +1988,7 @@
    "paymentDate": "2027-01-20",
    "declarationDate": "2026-12-15",
    "dividend": 0.14,
-   "yield": 0.07812,
+   "yield": 0.077654,
    "frequency": "Semi-Annual"
   },
   {
@@ -2008,7 +1998,7 @@
    "paymentDate": "2027-01-26",
    "declarationDate": "2026-12-23",
    "dividend": 0.45,
-   "yield": 4.936917,
+   "yield": 4.964011,
    "frequency": "Quarterly"
   },
   {
@@ -2018,7 +2008,7 @@
    "paymentDate": "2027-01-31",
    "declarationDate": "2026-12-08",
    "dividend": 1.65,
-   "yield": 2.024487,
+   "yield": 2.027735,
    "frequency": "Quarterly"
   },
   {
@@ -2028,7 +2018,7 @@
    "paymentDate": "2027-01-15",
    "declarationDate": "2026-11-17",
    "dividend": 1.38,
-   "yield": 1.857117,
+   "yield": 1.850189,
    "frequency": "Quarterly"
   },
   {
@@ -2038,7 +2028,7 @@
    "paymentDate": "2027-02-09",
    "declarationDate": "2026-12-01",
    "dividend": 1,
-   "yield": 0.528411,
+   "yield": 0.528341,
    "frequency": "Quarterly"
   },
   {
@@ -2048,7 +2038,7 @@
    "paymentDate": "2027-01-28",
    "declarationDate": "2026-12-10",
    "dividend": 0.06,
-   "yield": 0.150357,
+   "yield": 0.150127,
    "frequency": "Quarterly"
   },
   {
@@ -2058,7 +2048,7 @@
    "paymentDate": "2027-01-25",
    "declarationDate": "2026-12-11",
    "dividend": 0.5,
-   "yield": 1.738828,
+   "yield": 1.741099,
    "frequency": "Quarterly"
   },
   {
@@ -2068,7 +2058,7 @@
    "paymentDate": "2027-01-29",
    "declarationDate": "2026-11-13",
    "dividend": 0.55,
-   "yield": 2.755064,
+   "yield": 2.765675,
    "frequency": "Quarterly"
   },
   {
@@ -2078,7 +2068,7 @@
    "paymentDate": "2027-02-01",
    "declarationDate": "2026-12-03",
    "dividend": 0.7075,
-   "yield": 5.500486,
+   "yield": 5.498787,
    "frequency": "Quarterly"
   },
   {
@@ -2088,7 +2078,7 @@
    "paymentDate": "2027-02-01",
    "declarationDate": "2026-12-14",
    "dividend": 0.2775,
-   "yield": 4.547317,
+   "yield": 4.556912,
    "frequency": "Quarterly"
   },
   {
@@ -2098,7 +2088,7 @@
    "paymentDate": "2027-02-12",
    "declarationDate": "",
    "dividend": 1.71,
-   "yield": 2.911817,
+   "yield": 2.897168,
    "frequency": "Quarterly"
   },
   {
@@ -2108,7 +2098,7 @@
    "paymentDate": "2027-02-16",
    "declarationDate": "2026-10-29",
    "dividend": 1.82,
-   "yield": 2.375949,
+   "yield": 2.377561,
    "frequency": "Quarterly"
   },
   {
@@ -2118,7 +2108,7 @@
    "paymentDate": "2027-03-02",
    "declarationDate": "2026-12-10",
    "dividend": 0.55,
-   "yield": 2.589545,
+   "yield": 2.572663,
    "frequency": "Quarterly"
   },
   {
@@ -2128,7 +2118,7 @@
    "paymentDate": "2027-02-19",
    "declarationDate": "2026-12-09",
    "dividend": 1.63,
-   "yield": 1.09589,
+   "yield": 1.105354,
    "frequency": "Quarterly"
   },
   {
@@ -2138,7 +2128,7 @@
    "paymentDate": "2027-03-05",
    "declarationDate": "2026-12-10",
    "dividend": 0.43,
-   "yield": 6.449194,
+   "yield": 6.437222,
    "frequency": "Quarterly"
   },
   {
@@ -2147,8 +2137,8 @@
    "recordDate": "2027-01-26",
    "paymentDate": "2027-02-24",
    "declarationDate": "2026-12-03",
-   "dividend": 1.32367,
-   "yield": 2.740601,
+   "dividend": 1.31593,
+   "yield": 2.733695,
    "frequency": "Quarterly"
   },
   {
@@ -2158,7 +2148,7 @@
    "paymentDate": "2027-03-05",
    "declarationDate": "2026-12-08",
    "dividend": 2.64,
-   "yield": 2.140204,
+   "yield": 2.146149,
    "frequency": "Quarterly"
   },
   {
@@ -2168,11 +2158,20 @@
    "paymentDate": "2027-03-10",
    "declarationDate": "2026-12-07",
    "dividend": 1.99,
-   "yield": 0.531698,
+   "yield": 0.531734,
    "frequency": "Quarterly"
   }
  ],
  "economic": [
+  {
+   "date": "2026-12-28 13:30:00",
+   "event": "Goods Trade Balance (Nov)",
+   "impact": "High",
+   "previous": -149.68,
+   "estimate": -146,
+   "actual": -162.7,
+   "unit": "B"
+  },
   {
    "date": "2026-12-28 13:30:00",
    "event": "Retail Inventories Ex Autos MoM (Nov)",
@@ -2192,15 +2191,6 @@
    "unit": "%"
   },
   {
-   "date": "2026-12-28 13:30:00",
-   "event": "Goods Trade Balance (Nov)",
-   "impact": "High",
-   "previous": -149.68,
-   "estimate": -146,
-   "actual": -162.7,
-   "unit": "B"
-  },
-  {
    "date": "2026-12-28 15:30:00",
    "event": "Dallas Fed Manufacturing Index (Dec)",
    "impact": "Medium",
@@ -2218,6 +2208,14 @@
   },
   {
    "date": "2026-12-28 20:30:00",
+   "event": "CFTC Crude Oil speculative net positions",
+   "impact": "Medium",
+   "previous": 28.8,
+   "actual": 30,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-28 20:30:00",
    "event": "CFTC Gold Speculative net positions",
    "impact": "Medium",
    "previous": 168.6,
@@ -2230,14 +2228,6 @@
    "impact": "Medium",
    "previous": -46.2,
    "actual": -112.2,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-28 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
-   "impact": "Medium",
-   "previous": 28.8,
-   "actual": 30,
    "unit": "K"
   },
   {
@@ -2270,22 +2260,25 @@
    "event": "Chicago PMI (Dec)",
    "impact": "Medium",
    "previous": 57.4,
-   "estimate": 56.6
-  },
-  {
-   "date": "2026-12-30 15:30:00",
-   "event": "EIA Gasoline Stocks Change (Dec/25)",
-   "impact": "Medium",
-   "previous": 0.877,
-   "estimate": 4.2,
-   "unit": "M"
+   "estimate": 56.6,
+   "actual": 53.9
   },
   {
    "date": "2026-12-30 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Dec/25)",
    "impact": "Medium",
    "previous": 0.828,
-   "estimate": -2.1,
+   "estimate": -0.5,
+   "actual": 4.96,
+   "unit": "M"
+  },
+  {
+   "date": "2026-12-30 15:30:00",
+   "event": "EIA Gasoline Stocks Change (Dec/25)",
+   "impact": "Medium",
+   "previous": 0.877,
+   "estimate": 3.3,
+   "actual": -0.463,
    "unit": "M"
   },
   {
@@ -2303,18 +2296,18 @@
   },
   {
    "date": "2026-12-31 13:30:00",
-   "event": "Initial Jobless Claims (Dec/26)",
-   "impact": "High",
-   "previous": 181,
-   "estimate": 185,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-31 13:30:00",
    "event": "Continuing Jobless Claims (Dec/19)",
    "impact": "High",
    "previous": 1652,
    "estimate": 1658,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-31 13:30:00",
+   "event": "Initial Jobless Claims (Dec/26)",
+   "impact": "High",
+   "previous": 181,
+   "estimate": 185,
    "unit": "K"
   },
   {
@@ -2347,11 +2340,10 @@
   },
   {
    "date": "2027-01-05 15:00:00",
-   "event": "JOLTs Job Openings (Nov)",
-   "impact": "High",
-   "previous": 7.739,
-   "estimate": 7.3,
-   "unit": "M"
+   "event": "ISM Manufacturing Employment (Dec)",
+   "impact": "Medium",
+   "previous": 54.2,
+   "estimate": 54.2
   },
   {
    "date": "2027-01-05 15:00:00",
@@ -2362,10 +2354,11 @@
   },
   {
    "date": "2027-01-05 15:00:00",
-   "event": "ISM Manufacturing Employment (Dec)",
-   "impact": "Medium",
-   "previous": 54.2,
-   "estimate": 54.2
+   "event": "JOLTs Job Openings (Nov)",
+   "impact": "High",
+   "previous": 7.739,
+   "estimate": 7.3,
+   "unit": "M"
   },
   {
    "date": "2027-01-05 21:30:00",
@@ -2398,25 +2391,14 @@
   {
    "date": "2027-01-06 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Jan/01)",
-   "impact": "Medium"
+   "impact": "Medium",
+   "previous": 4.96
   },
   {
    "date": "2027-01-06 15:30:00",
    "event": "EIA Gasoline Stocks Change (Jan/01)",
-   "impact": "Medium"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/26)",
-   "impact": "High",
-   "estimate": 1702
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Initial Jobless Claims (Jan/02)",
-   "impact": "High",
-   "estimate": 193,
-   "unit": "K"
+   "impact": "Medium",
+   "previous": -0.463
   },
   {
    "date": "2027-01-07 13:30:00",
@@ -2424,14 +2406,6 @@
    "impact": "Medium",
    "previous": 331.4,
    "estimate": 325,
-   "unit": "B"
-  },
-  {
-   "date": "2027-01-07 13:30:00",
-   "event": "Imports (Nov)",
-   "impact": "Medium",
-   "previous": 451.6,
-   "estimate": 458.3,
    "unit": "B"
   },
   {
@@ -2444,17 +2418,31 @@
   },
   {
    "date": "2027-01-07 13:30:00",
+   "event": "Initial Jobless Claims (Jan/02)",
+   "impact": "High",
+   "estimate": 193,
+   "unit": "K"
+  },
+  {
+   "date": "2027-01-07 13:30:00",
    "event": "Jobless Claims 4-Week Average (Jan/02)",
    "impact": "High",
    "estimate": 189,
    "unit": "K"
   },
   {
-   "date": "2027-01-07 15:00:00",
-   "event": "ISM Services PMI (Dec)",
+   "date": "2027-01-07 13:30:00",
+   "event": "Continuing Jobless Claims (Dec/26)",
    "impact": "High",
-   "previous": 55.8,
-   "estimate": 55.1
+   "estimate": 1702
+  },
+  {
+   "date": "2027-01-07 13:30:00",
+   "event": "Imports (Nov)",
+   "impact": "Medium",
+   "previous": 451.6,
+   "estimate": 458.3,
+   "unit": "B"
   },
   {
    "date": "2027-01-07 15:00:00",
@@ -2465,33 +2453,11 @@
    "unit": "%"
   },
   {
-   "date": "2027-01-08 13:30:00",
-   "event": "U-6 Unemployment Rate (Dec)",
-   "impact": "Medium",
-   "previous": 7.5,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Nonfarm Payrolls Private (Dec)",
+   "date": "2027-01-07 15:00:00",
+   "event": "ISM Services PMI (Dec)",
    "impact": "High",
-   "previous": 6,
-   "estimate": 22,
-   "unit": "K"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Participation Rate (Dec)",
-   "impact": "Medium",
-   "previous": 61.8,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Average Hourly Earnings MoM (Dec)",
-   "impact": "High",
-   "previous": 0.2,
-   "unit": "%"
+   "previous": 55.8,
+   "estimate": 55.1
   },
   {
    "date": "2027-01-08 13:30:00",
@@ -2503,13 +2469,6 @@
   },
   {
    "date": "2027-01-08 13:30:00",
-   "event": "Average Hourly Earnings YoY (Dec)",
-   "impact": "Medium",
-   "previous": 3,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
    "event": "Unemployment Rate (Dec)",
    "impact": "High",
    "previous": 4,
@@ -2517,10 +2476,26 @@
    "unit": "%"
   },
   {
-   "date": "2027-01-12 15:00:00",
-   "event": "Existing Home Sales MoM (Dec)",
-   "impact": "High",
-   "previous": -6.2,
+   "date": "2027-01-08 13:30:00",
+   "event": "Average Hourly Earnings YoY (Dec)",
+   "impact": "Medium",
+   "previous": 3,
+   "estimate": 3,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Participation Rate (Dec)",
+   "impact": "Medium",
+   "previous": 61.8,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Average Hourly Earnings MoM (Dec)",
+   "impact": "Medium",
+   "previous": 0.2,
+   "estimate": 0.2,
    "unit": "%"
   },
   {
@@ -2529,6 +2504,13 @@
    "impact": "High",
    "previous": 3.49,
    "unit": "M"
+  },
+  {
+   "date": "2027-01-12 15:00:00",
+   "event": "Existing Home Sales MoM (Dec)",
+   "impact": "High",
+   "previous": -6.2,
+   "unit": "%"
   },
   {
    "date": "2027-01-12 21:30:00",
@@ -2543,16 +2525,9 @@
   },
   {
    "date": "2027-01-13 13:30:00",
-   "event": "Inflation Rate YoY (Dec)",
-   "impact": "High",
-   "previous": 3.7,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-13 13:30:00",
-   "event": "Inflation Rate MoM (Dec)",
-   "impact": "High",
-   "previous": -0.1,
+   "event": "Core Inflation Rate YoY (Dec)",
+   "impact": "Medium",
+   "previous": 2.9,
    "unit": "%"
   },
   {
@@ -2563,9 +2538,16 @@
   },
   {
    "date": "2027-01-13 13:30:00",
-   "event": "Core Inflation Rate YoY (Dec)",
-   "impact": "Medium",
-   "previous": 2.9,
+   "event": "Inflation Rate MoM (Dec)",
+   "impact": "High",
+   "previous": -0.1,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-13 13:30:00",
+   "event": "Inflation Rate YoY (Dec)",
+   "impact": "High",
+   "previous": 3.7,
    "unit": "%"
   },
   {
@@ -2611,9 +2593,9 @@
    "shares": 3100000
   },
   {
-   "symbol": "CNTM",
+   "symbol": "KATX",
    "date": "2026-12-17",
-   "company": "ConnectM Technology Solutions, Inc.",
+   "company": "KAT Exploration Inc.",
    "exchange": "NYSE",
    "actions": "Expected"
   },
@@ -2625,10 +2607,25 @@
    "actions": "Priced"
   },
   {
-   "symbol": "KATX",
+   "symbol": "CNTM",
    "date": "2026-12-17",
-   "company": "KAT Exploration Inc.",
+   "company": "ConnectM Technology Solutions, Inc.",
    "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "FFM",
+   "date": "2026-12-18",
+   "company": "Fairmount Biotech Opportunities Cor",
+   "exchange": "NASDAQ",
+   "actions": "Priced",
+   "shares": 7500000
+  },
+  {
+   "symbol": "RW",
+   "date": "2026-12-18",
+   "company": "Rainwater Equity ETF",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   },
   {
@@ -2647,28 +2644,6 @@
    "shares": 15000000
   },
   {
-   "symbol": "FFM",
-   "date": "2026-12-18",
-   "company": "Fairmount Biotech Opportunities Cor",
-   "exchange": "NASDAQ",
-   "actions": "Priced",
-   "shares": 7500000
-  },
-  {
-   "symbol": "RW",
-   "date": "2026-12-18",
-   "company": "Rainwater Equity ETF",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
-  },
-  {
-   "symbol": "ANGG",
-   "date": "2026-12-21",
-   "company": "SEI Ang Research Enhanced U.S. Large Cap Growth ETF",
-   "exchange": "NASDAQ",
-   "actions": "Priced"
-  },
-  {
    "symbol": "SEPQ",
    "date": "2026-12-21",
    "company": "STF Tactical Growth & Income ETF",
@@ -2679,6 +2654,13 @@
    "symbol": "ANGV",
    "date": "2026-12-21",
    "company": "SEI Ang Research Enhanced U.S. Large Cap Value ETF",
+   "exchange": "NASDAQ",
+   "actions": "Priced"
+  },
+  {
+   "symbol": "ANGG",
+   "date": "2026-12-21",
+   "company": "SEI Ang Research Enhanced U.S. Large Cap Growth ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
   },
@@ -2697,13 +2679,6 @@
    "actions": "Priced"
   },
   {
-   "symbol": "POLS",
-   "date": "2026-12-23",
-   "company": "Quantify Quiver Political Capital ETF",
-   "exchange": "NYSE",
-   "actions": "Priced"
-  },
-  {
    "symbol": "SPYB",
    "date": "2026-12-23",
    "company": "SPDR S&P 500 Buyback ETF",
@@ -2711,9 +2686,9 @@
    "actions": "Priced"
   },
   {
-   "symbol": "SPYP",
+   "symbol": "POLS",
    "date": "2026-12-23",
-   "company": "State Street US Equity Premium Yield ETF",
+   "company": "Quantify Quiver Political Capital ETF",
    "exchange": "NYSE",
    "actions": "Priced"
   },
@@ -2725,18 +2700,18 @@
    "actions": "Priced"
   },
   {
+   "symbol": "SPYP",
+   "date": "2026-12-23",
+   "company": "State Street US Equity Premium Yield ETF",
+   "exchange": "NYSE",
+   "actions": "Priced"
+  },
+  {
    "symbol": "QNDP",
    "date": "2026-12-23",
    "company": "State Street Nasdaq Equity Premium Yield ETF",
    "exchange": "NASDAQ",
    "actions": "Priced"
-  },
-  {
-   "symbol": "AXMVV",
-   "date": "2026-12-28",
-   "company": "Axiom Solutions International, Inc. Common Stock When Issued",
-   "exchange": "NASDAQ",
-   "actions": "Expected"
   },
   {
    "symbol": "FLEXV",
@@ -2746,9 +2721,9 @@
    "actions": "Expected"
   },
   {
-   "symbol": "GLTK",
-   "date": "2026-12-29",
-   "company": "GlobalTech Corp.",
+   "symbol": "AXMVV",
+   "date": "2026-12-28",
+   "company": "Axiom Solutions International, Inc. Common Stock When Issued",
    "exchange": "NASDAQ",
    "actions": "Expected"
   },
@@ -2757,6 +2732,13 @@
    "date": "2026-12-29",
    "company": "Manning & Napier Funds Trust",
    "exchange": "NYSE",
+   "actions": "Expected"
+  },
+  {
+   "symbol": "GLTK",
+   "date": "2026-12-29",
+   "company": "GlobalTech Corp.",
+   "exchange": "NASDAQ",
    "actions": "Expected"
   }
  ],
@@ -3106,6 +3088,14 @@
    "mine": false
   },
   {
+   "symbol": "MTXL",
+   "date": "2026-12-28",
+   "numerator": 1,
+   "denominator": 8,
+   "splitType": "stock-split",
+   "mine": false
+  },
+  {
    "symbol": "NIVF",
    "date": "2026-12-28",
    "numerator": 1,
@@ -3378,10 +3368,34 @@
    "mine": false
   },
   {
+   "symbol": "VRAX",
+   "date": "2026-12-30",
+   "numerator": 1,
+   "denominator": 4,
+   "splitType": "stock-split",
+   "mine": false
+  },
+  {
    "symbol": "LANV",
    "date": "2026-12-31",
    "numerator": 1,
    "denominator": 20,
+   "splitType": "stock-split",
+   "mine": false
+  },
+  {
+   "symbol": "OMSW",
+   "date": "2026-12-31",
+   "numerator": 1,
+   "denominator": 40,
+   "splitType": "stock-split",
+   "mine": false
+  },
+  {
+   "symbol": "MZTFF",
+   "date": "2027-01-04",
+   "numerator": 5,
+   "denominator": 1,
    "splitType": "stock-split",
    "mine": false
   },
@@ -3464,35 +3478,35 @@
    "date": "2027-01-05",
    "epsEstimated": 1.27,
    "revenueEstimated": 1993292000,
-   "mcap": 12905165460
+   "mcap": 12760286836
   },
   {
    "symbol": "STZ",
    "date": "2027-01-06",
    "epsEstimated": 2.74,
-   "revenueEstimated": 2178645000,
-   "mcap": 22327444247
+   "revenueEstimated": 2176895000,
+   "mcap": 21941613402
   },
   {
    "symbol": "SNX",
    "date": "2027-01-07",
    "epsEstimated": 6.01,
    "revenueEstimated": 22247670000,
-   "mcap": 19433003904
+   "mcap": 19612503304
   },
   {
    "symbol": "DAL",
    "date": "2027-01-12",
    "epsEstimated": 1.37,
    "revenueEstimated": 17526100000,
-   "mcap": 54698803680
+   "mcap": 56169237000
   },
   {
    "symbol": "INFY",
    "date": "2027-01-13",
    "epsEstimated": 0.2,
    "revenueEstimated": 5153970000,
-   "mcap": 48094173000
+   "mcap": 47885156130
   }
  ]
 }
