@@ -1,38 +1,21 @@
-"""Diagnostic: compare our stored last price with Tiingo, Yahoo and Finnhub for every ticker."""
-import os, json, time, sys
-import requests
-sys.path.insert(0, os.path.dirname(__file__))
-from common import DATA, universe, load_json, safe_name
-
-TI = os.environ.get("TIINGO_API_KEY", "").strip()
-FH = os.environ.get("FINNHUB_API_KEY", "").strip()
-rows = []
+"""Temporary: does Yahoo serve futures from this runner?"""
+import datetime as dt, time, requests
 import yfinance as yf
-for i, t in enumerate([t for t in universe() if not t.startswith("^")]):
-    s = load_json(DATA / "prices" / f"{safe_name(t)}.json", {}) or {}
-    r = {"t": t, "src": s.get("src"), "d": (s.get("d") or [None])[-1], "c": (s.get("c") or [None])[-1],
-         "c_prev": (s.get("c") or [None, None])[-2], "ac": (s.get("ac") or [None])[-1]}
-    try:
-        info = yf.Ticker(t).info
-        for k in ("regularMarketPrice", "regularMarketPreviousClose", "previousClose", "postMarketPrice", "regularMarketTime", "navPrice", "quoteType"):
-            r["y_" + k] = info.get(k)
-    except Exception as e:
-        r["y_err"] = str(e)[:80]
-    if FH:
+print("yf", yf.__version__, "now", dt.datetime.now(dt.timezone.utc))
+T = ["ES=F","NQ=F","YM=F","RTY=F","ZN=F","ZB=F","ZT=F","CL=F","NG=F","GC=F","SI=F","HG=F","6J=F","NKD=F","ESH27.CME","SPY"]
+S = requests.Session(); S.headers["User-Agent"] = "Mozilla/5.0"
+for t in T:
+    for rng, iv in (("1d","1m"),("5d","15m")):
         try:
-            j = requests.get("https://finnhub.io/api/v1/quote", params={"symbol": t, "token": FH}, timeout=20).json()
-            r.update({"fh_c": j.get("c"), "fh_pc": j.get("pc"), "fh_t": j.get("t")})
-        except Exception as e:
-            r["fh_err"] = str(e)[:80]
-        time.sleep(1.05)
-    if TI and i < 25:
-        try:
-            j = requests.get(f"https://api.tiingo.com/tiingo/daily/{t}/prices", params={"token": TI}, timeout=20)
-            if j.status_code == 200 and j.json():
-                x = j.json()[-1]; r.update({"ti_date": x["date"][:10], "ti_close": x["close"], "ti_adj": x["adjClose"]})
-            else:
-                r["ti_status"] = j.status_code
-        except Exception as e:
-            r["ti_err"] = str(e)[:80]
-    rows.append(r)
-    print(json.dumps(r))
+            r = S.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}", params={"range":rng,"interval":iv,"includePrePost":"true"}, timeout=15)
+            if r.status_code != 200: print("raw", t, rng, r.status_code, r.text[:120]); continue
+            x = r.json()["chart"]["result"][0]; m = x["meta"]; ts = x.get("timestamp") or []
+            c = [v for v in x["indicators"]["quote"][0].get("close", []) if v is not None]
+            print("raw", t, rng, "p", m.get("regularMarketPrice"), "pc", m.get("chartPreviousClose"), m.get("previousClose"), "age_min", round((time.time()-m.get("regularMarketTime",0))/60,1), "bars", len(ts), "lastbar_age", round((time.time()-ts[-1])/60,1) if ts else None, "last", c[-1:] )
+        except Exception as e: print("raw", t, rng, "ERR", repr(e)[:200])
+        time.sleep(.3)
+for kw in ({"period":"5d","interval":"15m"},{"period":"5d","interval":"15m","prepost":True},{"period":"1d","interval":"1m"}):
+    df = yf.download(["ES=F","CL=F","6J=F","NKD=F"], group_by="ticker", progress=False, **kw)
+    for t in ["ES=F","CL=F","6J=F","NKD=F"]:
+        try: s = df[t].dropna(subset=["Close"]); print("yf", kw, t, len(s), s.index[-1] if len(s) else None, s["Close"].iloc[-1] if len(s) else None)
+        except Exception as e: print("yf", kw, t, "ERR", repr(e)[:150])
