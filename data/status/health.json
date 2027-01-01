@@ -1,17 +1,16 @@
 {
- "at": "2026-12-31T18:38:20Z",
+ "at": "2027-01-01T00:21:05Z",
  "ok": false,
  "problems": [
+  "Daily prices are behind (last bar 2026-12-30, expected 2026-12-31)",
   "Stale prices: CLUSD, NSVAX, PEIYX, SPLG",
   "Tickers the last run could not download: @EQUITY, @NQ",
   "Futures board is more than an hour old",
   "Hyperliquid snapshot is more than an hour old",
-  "Intraday quotes are more than an hour old",
-  "Market pulse (movers, commodities, FX) is more than an hour old",
   "Capital-gain feeds returned nothing in distribution season (Yahoo 0 rows, iShares table 0); 6 payouts shown as estimates from prices"
  ],
  "healed": {
-  "daily.yml": "2026-12-31T18:38:21Z",
-  "intraday.yml": "2026-12-31T18:38:22Z"
+  "daily.yml": "2027-01-01T00:21:06Z",
+  "intraday.yml": "2027-01-01T00:21:07Z"
  }
 }
