@@ -1,14 +1,11 @@
 {
- "at": "2027-01-01T16:38:37Z",
+ "at": "2027-01-01T22:40:42Z",
  "ok": false,
  "problems": [
-  "Futures board is more than 4 hours old",
   "Hyperliquid snapshot is more than 4 hours old",
-  "Intraday quotes are more than an hour old",
-  "Market pulse (movers, commodities, FX) is more than an hour old",
   "The private archive copy is off: add the HISTORY_TOKEN secret (Settings > Secrets and variables > Actions)"
  ],
  "healed": {
-  "intraday.yml": "2027-01-01T16:38:38Z"
+  "intraday.yml": "2027-01-01T22:40:43Z"
  }
 }
