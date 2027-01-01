@@ -3,7 +3,7 @@ name: tests
 on:
   push:
     branches: [main]
-    paths-ignore: ['data/**', 'version.json']
+    paths-ignore: ['data/**', 'version.json', 'config/workspace.json']   # saving a model in the app is not a code change
   pull_request:
     paths-ignore: ['data/**']
   workflow_dispatch:
