@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T02:27:56Z",
+ "at": "2027-01-01T03:37:16Z",
  "earnings": [
   {
    "symbol": "AIZ",
@@ -794,6 +794,14 @@
    ]
   },
   {
+   "symbol": "ZTS",
+   "date": "2027-02-11",
+   "epsEstimated": 1.21,
+   "revenueEstimated": 2172149000,
+   "mine": true,
+   "via": []
+  },
+  {
    "symbol": "3711.TW",
    "date": "2027-02-11",
    "epsEstimated": 7.04,
@@ -1312,14 +1320,6 @@
    ]
   },
   {
-   "symbol": "ZTS",
-   "date": "2027-02-11",
-   "epsEstimated": 1.21,
-   "revenueEstimated": 2172149000,
-   "mine": true,
-   "via": []
-  },
-  {
    "symbol": "CCJ",
    "date": "2027-02-12",
    "epsEstimated": 0.23,
@@ -1768,6 +1768,15 @@
   },
   {
    "date": "2026-12-31 13:30:00",
+   "event": "Initial Jobless Claims (Dec/26)",
+   "impact": "High",
+   "previous": 182,
+   "estimate": 185,
+   "actual": 188,
+   "unit": "K"
+  },
+  {
+   "date": "2026-12-31 13:30:00",
    "event": "Jobless Claims 4-Week Average (Dec/26)",
    "impact": "High",
    "previous": 184.5,
@@ -1782,15 +1791,6 @@
    "previous": 1638,
    "estimate": 1658,
    "actual": 1637,
-   "unit": "K"
-  },
-  {
-   "date": "2026-12-31 13:30:00",
-   "event": "Initial Jobless Claims (Dec/26)",
-   "impact": "High",
-   "previous": 182,
-   "estimate": 185,
-   "actual": 188,
    "unit": "K"
   },
   {
@@ -1809,16 +1809,16 @@
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC Crude Oil speculative net positions",
+   "event": "CFTC Nasdaq 100 speculative net positions",
    "impact": "Medium",
-   "previous": 30,
+   "previous": 41.2,
    "unit": "K"
   },
   {
    "date": "2027-01-04 20:30:00",
-   "event": "CFTC Nasdaq 100 speculative net positions",
+   "event": "CFTC Crude Oil speculative net positions",
    "impact": "Medium",
-   "previous": 41.2,
+   "previous": 30,
    "unit": "K"
   },
   {
@@ -1851,15 +1851,15 @@
   },
   {
    "date": "2027-01-06 12:00:00",
-   "event": "MBA 30-Year Mortgage Rate (Jan/01)",
+   "event": "MBA 30-Year Mortgage Rate (Dec/25)",
    "impact": "Medium",
+   "previous": 7.3,
    "unit": "%"
   },
   {
    "date": "2027-01-06 12:00:00",
-   "event": "MBA 30-Year Mortgage Rate (Dec/25)",
+   "event": "MBA 30-Year Mortgage Rate (Jan/01)",
    "impact": "Medium",
-   "previous": 7.3,
    "unit": "%"
   },
   {
@@ -1880,15 +1880,22 @@
   },
   {
    "date": "2027-01-06 15:30:00",
+   "event": "EIA Crude Oil Stocks Change (Jan/01)",
+   "impact": "Medium",
+   "previous": 4.96
+  },
+  {
+   "date": "2027-01-06 15:30:00",
    "event": "EIA Gasoline Stocks Change (Jan/01)",
    "impact": "Medium",
    "previous": -0.463
   },
   {
-   "date": "2027-01-06 15:30:00",
-   "event": "EIA Crude Oil Stocks Change (Jan/01)",
-   "impact": "Medium",
-   "previous": 4.96
+   "date": "2027-01-07 13:30:00",
+   "event": "Continuing Jobless Claims (Dec/26)",
+   "impact": "High",
+   "previous": 1637,
+   "estimate": 1702
   },
   {
    "date": "2027-01-07 13:30:00",
@@ -1931,13 +1938,6 @@
    "unit": "B"
   },
   {
-   "date": "2027-01-07 13:30:00",
-   "event": "Continuing Jobless Claims (Dec/26)",
-   "impact": "High",
-   "previous": 1637,
-   "estimate": 1702
-  },
-  {
    "date": "2027-01-07 15:00:00",
    "event": "Factory Orders MoM (Nov)",
    "impact": "Medium",
@@ -1954,6 +1954,21 @@
   },
   {
    "date": "2027-01-08 13:30:00",
+   "event": "Unemployment Rate (Dec)",
+   "impact": "High",
+   "previous": 4,
+   "estimate": 4.1,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
+   "event": "Participation Rate (Dec)",
+   "impact": "Medium",
+   "previous": 61.8,
+   "unit": "%"
+  },
+  {
+   "date": "2027-01-08 13:30:00",
    "event": "Average Hourly Earnings MoM (Dec)",
    "impact": "Medium",
    "previous": 0.2,
@@ -1962,18 +1977,9 @@
   },
   {
    "date": "2027-01-08 13:30:00",
-   "event": "Participation Rate (Dec)",
-   "impact": "Medium",
-   "previous": 61.8,
-   "estimate": 61.8,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Nonfarm Payrolls Private (Dec)",
+   "event": "Non Farm Payrolls (Dec)",
    "impact": "High",
-   "previous": 6,
-   "estimate": 60,
+   "previous": -6,
    "unit": "K"
   },
   {
@@ -1985,20 +1991,10 @@
    "unit": "%"
   },
   {
-   "date": "2027-01-08 13:30:00",
-   "event": "Unemployment Rate (Dec)",
-   "impact": "High",
-   "previous": 4,
-   "estimate": 4.1,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-08 13:30:00",
-   "event": "Non Farm Payrolls (Dec)",
-   "impact": "High",
-   "previous": -6,
-   "estimate": 70,
-   "unit": "K"
+   "date": "2027-01-08 15:00:00",
+   "event": "Michigan Consumer Sentiment (Jan)",
+   "impact": "Medium",
+   "previous": 56.4
   },
   {
    "date": "2027-01-12 15:00:00",
@@ -2027,30 +2023,8 @@
   },
   {
    "date": "2027-01-13 13:30:00",
-   "event": "Core Inflation Rate MoM (Dec)",
-   "impact": "High",
-   "previous": 0.2,
-   "unit": "%"
-  },
-  {
-   "date": "2027-01-13 13:30:00",
-   "event": "CPI (Dec)",
-   "impact": "High",
-   "previous": 336.04,
-   "estimate": 335.1,
-   "unit": "Index"
-  },
-  {
-   "date": "2027-01-13 13:30:00",
-   "event": "CPI s.a (Dec)",
-   "impact": "High",
-   "previous": 337.196,
-   "estimate": 338.2
-  },
-  {
-   "date": "2027-01-13 13:30:00",
    "event": "Core Inflation Rate YoY (Dec)",
-   "impact": "High",
+   "impact": "Medium",
    "previous": 2.9,
    "unit": "%"
   },
@@ -2063,18 +2037,24 @@
   },
   {
    "date": "2027-01-13 13:30:00",
-   "event": "Inflation Rate MoM (Dec)",
+   "event": "Core Inflation Rate MoM (Dec)",
    "impact": "High",
-   "previous": -0.1,
+   "previous": 0.2,
    "unit": "%"
   },
   {
    "date": "2027-01-13 13:30:00",
-   "event": "Core CPI (Dec)",
+   "event": "CPI s.a (Dec)",
    "impact": "High",
-   "previous": 340.73,
-   "estimate": 341.1,
-   "unit": "Index"
+   "previous": 337.196,
+   "estimate": 338.2
+  },
+  {
+   "date": "2027-01-13 13:30:00",
+   "event": "Inflation Rate MoM (Dec)",
+   "impact": "High",
+   "previous": -0.1,
+   "unit": "%"
   },
   {
    "date": "2027-01-13 15:30:00",
@@ -2085,13 +2065,6 @@
    "date": "2027-01-13 15:30:00",
    "event": "EIA Crude Oil Stocks Change (Jan/08)",
    "impact": "Medium"
-  },
-  {
-   "date": "2027-01-13 16:00:00",
-   "event": "Cleveland CPI MoM (Dec)",
-   "impact": "High",
-   "previous": 0.3,
-   "unit": "%"
   },
   {
    "date": "2027-01-13 19:00:00",
@@ -2108,8 +2081,9 @@
   },
   {
    "date": "2027-01-14 13:30:00",
-   "event": "Continuing Jobless Claims (Jan/02)",
-   "impact": "High"
+   "event": "Initial Jobless Claims (Jan/09)",
+   "impact": "High",
+   "unit": "K"
   },
   {
    "date": "2027-01-14 13:30:00",
@@ -2120,15 +2094,8 @@
   },
   {
    "date": "2027-01-14 13:30:00",
-   "event": "Initial Jobless Claims (Jan/09)",
-   "impact": "High",
-   "unit": "K"
-  },
-  {
-   "date": "2027-01-15 13:30:00",
-   "event": "NY Empire State Manufacturing Index (Jan)",
-   "impact": "Medium",
-   "previous": 15.9
+   "event": "Continuing Jobless Claims (Jan/02)",
+   "impact": "High"
   },
   {
    "date": "2027-01-15 13:30:00",
@@ -2136,6 +2103,12 @@
    "impact": "Medium",
    "previous": 0.8,
    "unit": "%"
+  },
+  {
+   "date": "2027-01-15 13:30:00",
+   "event": "NY Empire State Manufacturing Index (Jan)",
+   "impact": "Medium",
+   "previous": 15.9
   },
   {
    "date": "2027-01-15 13:30:00",

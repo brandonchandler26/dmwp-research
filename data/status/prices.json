@@ -1,13 +1,9 @@
 {
- "at": "2027-01-01T02:19:05Z",
- "ok": 335,
- "missing": [
-  "@EQUITY",
-  "@NQ"
- ],
+ "at": "2027-01-01T03:28:46Z",
+ "ok": 334,
+ "missing": [],
  "guarded": [
   "CL=F: download truncated (starts 2000-08-23); spliced onto saved history from 1983-03-30",
-  "CLUSD: rejected new download: 1 invalid closes",
   "TFGXX: download truncated (starts 2023-10-30); spliced onto saved history from 2021-05-25",
   "TMBFX: download truncated (starts 2017-03-28); spliced onto saved history from 2012-08-03"
  ],
@@ -16,7 +12,7 @@
  ],
  "bulkFilled": [],
  "sources": {
-  "FMP": 318,
+  "FMP": 317,
   "Tiingo": 0,
   "Yahoo": 17
  }

@@ -1,9 +1,9 @@
 {
- "at": "2027-01-01T02:21:59Z",
- "ok": false,
- "funds": 172,
+ "at": "2027-01-01T03:31:36Z",
+ "ok": true,
+ "funds": 171,
  "yahooRows": 0,
  "yahooFailed": 0,
  "isharesRows": 0,
- "estimated": 6
+ "estimated": 0
 }
