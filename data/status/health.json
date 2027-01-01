@@ -1,12 +1,12 @@
 {
- "at": "2027-01-01T03:16:55Z",
+ "at": "2027-01-01T08:06:48Z",
  "ok": false,
  "problems": [
-  "Stale prices: CLUSD",
-  "Tickers the last run could not download: @EQUITY, @NQ",
+  "Futures board is more than 4 hours old",
+  "Hyperliquid snapshot is more than 4 hours old",
   "The private archive copy is off: add the HISTORY_TOKEN secret (Settings > Secrets and variables > Actions)"
  ],
  "healed": {
-  "daily.yml": "2027-01-01T03:16:56Z"
+  "intraday.yml": "2027-01-01T08:06:50Z"
  }
 }
