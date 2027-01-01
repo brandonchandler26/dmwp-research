@@ -1,0 +1,26 @@
+name: Temporary capital-gain feed check
+on: { push: { branches: [diag-cg] } }
+permissions: { contents: read }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q yfinance requests
+      - shell: python
+        run: |
+          import yfinance as yf, requests, re
+          from curl_cffi import requests as cr
+          for t in ["FAGCX","PSDYX","EWY","VWELX","HABDX","DODGX"]:
+              try:
+                  r = cr.get(f"https://query2.finance.yahoo.com/v8/finance/chart/{t}", params={"range":"5y","interval":"1d","events":"div,splits,capitalGains"}, impersonate="chrome", timeout=30)
+                  res = (r.json()["chart"]["result"] or [{}])[0]; ev = res.get("events", {})
+                  print(t, r.status_code, {k: len(v) for k, v in ev.items()}, str(list(ev.get("capitalGains", {}).values())[-2:]), str(list(ev.get("dividends", {}).values())[-2:]))
+              except Exception as e: print(t, "raw", repr(e)[:200])
+              try:
+                  k = yf.Ticker(t); print("   yf prop", len(k.capital_gains)); h = k.history(period="max", actions=True); print("   max cols", list(h.columns), len(h), "cg>0", int((h.get("Capital Gains", h["Close"]*0) > 0).sum()))
+                  h = k.history(period="5y", actions=True); print("   5y cg>0", int((h.get("Capital Gains", h["Close"]*0) > 0).sum()))
+              except Exception as e: print(t, "yf", repr(e)[:200])
+          for u in ["https://www.ishares.com/us/capital-gains-distributions","https://www.ishares.com/us/products/239681/"]:
+              r = cr.get(u, impersonate="chrome", timeout=60); x = r.text
+              print(u, r.status_code, len(x), "tr", x.count("<tr"), "EWY", x.count("EWY"), "Short-Term", x.count("Short-Term Capital"))
+              print(sorted(set(re.findall(r'["\'](/[^"\' ]*?(?:ajax|json|csv|distribution)[^"\' ]*)["\']', x)))[:25])
