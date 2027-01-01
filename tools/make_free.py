@@ -88,6 +88,7 @@ def patch_workflow(name, text):
             raise SystemExit("make_free: intraday.yml schedule changed, update tools/make_free.py")
         text = text.replace("Intraday + overnight (every 15 min)", "Intraday (hourly in market hours)")
     if name == "health.yml":     # late morning New York time and after the evening run
+        text = swap(text, "          HISTORY_ON: ${{ secrets.HISTORY_TOKEN != '' }}\n", "", name)     # the owner's private archive only
         text = swap(text, '- cron: "7 * * * *"', '- cron: "7 17,23 * * 1-5"', name)
         text = text.replace("Data health watchdog (hourly)", "Data health watchdog (twice a day)")
     if name == "mechanics.yml":
