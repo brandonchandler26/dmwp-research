@@ -2519,3 +2519,129 @@ date,industry,pe
 2026-12-30,Trucking,34.480693
 2026-12-30,Uranium,3.94542
 2026-12-30,Waste Management,67.948955
+2027-01-01,Advertising Agencies,24.623246
+2027-01-01,Aerospace & Defense,5.399541
+2027-01-01,Agricultural - Machinery,20.604472
+2027-01-01,Agricultural Farm Products,35.016621
+2027-01-01,Agricultural Inputs,0.012458
+2027-01-01,"Airlines, Airports & Air Services",13.759381
+2027-01-01,Apparel - Footwear & Accessories,11.091891
+2027-01-01,Apparel - Manufacturers,14.05564
+2027-01-01,Apparel - Retail,21.112349
+2027-01-01,Auto - Dealerships,13.753945
+2027-01-01,Auto - Manufacturers,205.316276
+2027-01-01,Auto - Parts,12.780189
+2027-01-01,Auto - Recreational Vehicles,14.783614
+2027-01-01,Banks - Regional,11.311136
+2027-01-01,Beverages - Non-Alcoholic,22.975683
+2027-01-01,Beverages - Wineries & Distilleries,105.706816
+2027-01-01,Biotechnology,14.796872
+2027-01-01,Broadcasting,12.652745
+2027-01-01,Business Equipment & Supplies,0
+2027-01-01,Chemicals,43.670863
+2027-01-01,Chemicals - Specialty,30.285416
+2027-01-01,Coal,7.189022
+2027-01-01,Communication Equipment,37.281821
+2027-01-01,Computer Hardware,29.15919
+2027-01-01,Conglomerates,8.798199
+2027-01-01,Construction Materials,31.487281
+2027-01-01,Consulting Services,19.711876
+2027-01-01,Consumer Electronics,39.384346
+2027-01-01,Discount Stores,45.145505
+2027-01-01,Drug Manufacturers - General,12.309956
+2027-01-01,Drug Manufacturers - Specialty & Generic,26.519072
+2027-01-01,Education & Training Services,14.249975
+2027-01-01,Electrical Equipment & Parts,16.853755
+2027-01-01,Electronic Gaming & Multimedia,26.43957
+2027-01-01,Engineering & Construction,27.269682
+2027-01-01,Entertainment,23.773428
+2027-01-01,Financial - Capital Markets,19.247712
+2027-01-01,Financial - Conglomerates,78.581564
+2027-01-01,Financial - Credit Services,13.732394
+2027-01-01,Financial - Data & Stock Exchanges,24.381527
+2027-01-01,Financial - Mortgages,0
+2027-01-01,Food Confectioners,22.55884
+2027-01-01,Food Distribution,42.777943
+2027-01-01,"Furnishings, Fixtures & Appliances",13.003684
+2027-01-01,"Gambling, Resorts & Casinos",16.360611
+2027-01-01,General Transportation,36.102234
+2027-01-01,Gold,19.146236
+2027-01-01,Grocery Stores,19.224923
+2027-01-01,"Hardware, Equipment & Parts",24.715085
+2027-01-01,Home Improvement,2.892143
+2027-01-01,Household & Personal Products,14.607689
+2027-01-01,Independent Power Producers,18.004461
+2027-01-01,Industrial - Distribution,52.613513
+2027-01-01,Industrial - Machinery,26.347193
+2027-01-01,Industrial - Pollution & Treatment Controls,5.237116
+2027-01-01,Industrial Materials,15.295303
+2027-01-01,Information Technology Services,21.376314
+2027-01-01,Insurance - Brokers,19.914596
+2027-01-01,Insurance - Diversified,9.527067
+2027-01-01,Insurance - Life,2.215355
+2027-01-01,Insurance - Property & Casualty,30.441136
+2027-01-01,Insurance - Reinsurance,8.246613
+2027-01-01,Insurance - Specialty,7.795104
+2027-01-01,Integrated Freight & Logistics,28.025041
+2027-01-01,Internet Content & Information,19.293665
+2027-01-01,Investment - Banking & Investment Services,30.867643
+2027-01-01,Leisure,19.885502
+2027-01-01,Luxury Goods,4.536078
+2027-01-01,Manufacturing - Metal Fabrication,6.439136
+2027-01-01,Manufacturing - Textiles,0
+2027-01-01,Manufacturing - Tools & Accessories,22.129109
+2027-01-01,Marine Shipping,7.473064
+2027-01-01,Medical - Care Facilities,38.117089
+2027-01-01,Medical - Devices,24.315328
+2027-01-01,Medical - Diagnostics & Research,35.472063
+2027-01-01,Medical - Distribution,14.566228
+2027-01-01,Medical - Equipment & Services,0
+2027-01-01,Medical - Healthcare Information Services,25.449294
+2027-01-01,Medical - Healthcare Plans,59.180232
+2027-01-01,Medical - Instruments & Supplies,47.406601
+2027-01-01,Medical - Pharmaceuticals,31.841447
+2027-01-01,Medical - Specialties,9.100371
+2027-01-01,Oil & Gas Equipment & Services,17.839035
+2027-01-01,Oil & Gas Exploration & Production,9.979538
+2027-01-01,Oil & Gas Integrated,0
+2027-01-01,Oil & Gas Midstream,17.796413
+2027-01-01,Oil & Gas Refining & Marketing,1.552997
+2027-01-01,Other Precious Metals,4.493154
+2027-01-01,Packaged Foods,13.278513
+2027-01-01,Packaging & Containers,18.439876
+2027-01-01,"Paper, Lumber & Forest Products",17.477028
+2027-01-01,Personal Products & Services,19.04603
+2027-01-01,Publishing,25.671589
+2027-01-01,REIT - Diversified,9.084073
+2027-01-01,REIT - Hotel & Motel,18.008083
+2027-01-01,REIT - Mortgage,5.223668
+2027-01-01,REIT - Retail,25.931127
+2027-01-01,REIT - Specialty,50.279731
+2027-01-01,Railroads,25.936412
+2027-01-01,Real Estate - Development,0
+2027-01-01,Real Estate - Services,21.136664
+2027-01-01,Regulated Electric,18.423509
+2027-01-01,Regulated Water,20.985779
+2027-01-01,Renewable Utilities,160.153911
+2027-01-01,Rental & Leasing Services,39.016415
+2027-01-01,Residential Construction,23.422489
+2027-01-01,Restaurants,45.120103
+2027-01-01,Security & Protection Services,11.353377
+2027-01-01,Semiconductors,34.701564
+2027-01-01,Shell Companies,62.993774
+2027-01-01,Software - Application,45.505052
+2027-01-01,Software - Infrastructure,49.437808
+2027-01-01,Software - Services,24.876516
+2027-01-01,Solar,10.854717
+2027-01-01,Specialty Business Services,33.958074
+2027-01-01,Specialty Retail,21.693115
+2027-01-01,Staffing & Employment Services,20.452837
+2027-01-01,Steel,16.855591
+2027-01-01,Technology Distributors,16.571708
+2027-01-01,Telecommunications Services,11.373771
+2027-01-01,Tobacco,0
+2027-01-01,Travel Lodging,37.651354
+2027-01-01,Travel Services,23.887088
+2027-01-01,Trucking,35.092544
+2027-01-01,Uranium,4.001304
+2027-01-01,Waste Management,67.949191
