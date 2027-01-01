@@ -95,9 +95,12 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
     const q=ctx.API.periodStart(d,'mtd'); ok(d[q].slice(0,7)!==d[e].slice(0,7)&&d[q+1].slice(0,7)===d[e].slice(0,7),'MTD anchors on prior month-end close'); }
 
   // ---- fee collection methods ----
+  // Fixed end dates here and below. A 1Y window ending on Dec 31 (or any quarter's last day) rightly shows one bill fewer, because
+  // the closing bill lands with the next period's first close; run against "today" these checks failed on those days.
+  const END='2026-06-15';
   for (const fm of ['D','M','Q','QA','A']) {
     const m={holdings:[{t:'VOO',w:60},{t:'BND',w:40}],benchmark:'SPY',rebalance:'Q',fee:1,feeFreq:fm};
-    const r=await runModel(m,'y1'); const sumC=r.contrib.reduce((x,y)=>x+y.ct,0);
+    const r=await runModel(m,'y1',END); const sumC=r.contrib.reduce((x,y)=>x+y.ct,0);
     ok(Math.abs(sumC-r.sp.R)<1e-9,`fee ${fm}: contributions incl. fee still sum to return`);
     const g=r.bt.gross.reduce((a,x)=>a*(1+x),1)-1, drag=g-r.sp.R;
     ok(drag>0.009&&drag<0.0125,`fee ${fm}: 1%/yr costs about 1% over a year (gross-net ${(drag*100).toFixed(3)}%)`);
@@ -109,12 +112,12 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
 
   // ---- every window is a slice of one continuous history ----
   { const m={holdings:[{t:'VOO',w:50},{t:'BND',w:30},{t:'SCHG',w:20}],benchmark:'SPY',rebalance:'A',fee:1,feeFreq:'Q'};
-    const full=await runModel(m,'max'), ytd=await runModel(m,'ytd'), y1=await runModel(m,'y1');
+    const full=await runModel(m,'max',END), ytd=await runModel(m,'ytd',END), y1=await runModel(m,'y1',END);
     ok(Math.abs(ctx.API.trailing(full.bt,'YTD')-ytd.sp.R)<1e-12,'YTD run = YTD slice of the full-history run');
     ok(Math.abs(ctx.API.trailing(full.bt,'1Y')-y1.sp.R)<1e-12,'1Y run = 1Y slice of the full-history run');
     const sw=y1.bt.T.map(t=>y1.bt.wd[t][0]); ok(Math.abs(sw[0]-0.5)>1e-6,'1Y starts from drifted weights, not reset targets ('+sw.map(x=>(x*100).toFixed(1)).join('/')+')');
     const sumC=y1.contrib.reduce((a,x)=>a+x.ct,0); ok(Math.abs(sumC-y1.sp.R)<1e-9,'sliced window: contributions still tie out');
-    const acc=await runModel({...m,feeAccrue:true},'ytd'); ok(acc.sp.R<ytd.sp.R,'accruing the unbilled quarter lowers YTD ('+((ytd.sp.R-acc.sp.R)*100).toFixed(3)+'%)'); }
+    const acc=await runModel({...m,feeAccrue:true},'ytd',END); ok(acc.sp.R<ytd.sp.R,'accruing the unbilled quarter lowers YTD ('+((ytd.sp.R-acc.sp.R)*100).toFixed(3)+'%)'); }
 
   // ---- IRS date-of-death valuation ----
   { const I=ctx.API.irsValue;
@@ -197,7 +200,7 @@ const ok=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.lo
   { const s=ctx.API.perfStats({dates:['2025-12-18','2026-12-18'],val:[1,1.1],r:[0.1]},null,0);
     ok(s.ann!==null && Math.abs(s.ann-0.1)<1e-9,'365-day window has an annualized return equal to its return'); }
   // ---- H12: the fee taken in a window is reported next to the pro-rata figure ----
-  { const spy=await ctx.API.prices('SPY'), d=spy.d.slice(-60), flat={dates:d,r:new Array(d.length-1).fill(0),val:new Array(d.length).fill(1),T:[],c:{},hr:{},wd:{}};
+  { const spy=await ctx.API.prices('SPY'), d=spy.d.filter(x=>x<='2026-06-15').slice(-60), flat={dates:d,r:new Array(d.length-1).fill(0),val:new Array(d.length).fill(1),T:[],c:{},hr:{},wd:{}};
     const w=ctx.API.feeWindow(ctx.API.applyFee(flat,1,'A'),1);
     ok(w && Math.abs(w.charged)<1e-12 && w.prorata>0.0015,'annual billing: no fee in a 60-day window, pro rata reported'); }
 })();
