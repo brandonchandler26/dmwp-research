@@ -1,11 +1,16 @@
 {
- "at": "2027-01-01T03:47:43Z",
+ "at": "2027-01-01T20:15:59Z",
  "ok": 334,
  "missing": [],
  "guarded": [
   "CL=F: download truncated (starts 2000-08-23); spliced onto saved history from 1983-03-30",
-  "TFGXX: download truncated (starts 2023-10-30); spliced onto saved history from 2021-05-25",
-  "TMBFX: download truncated (starts 2017-03-28); spliced onto saved history from 2012-08-03"
+  "PSDYX: download truncated (starts 2012-08-03); spliced onto saved history from 2012-01-03",
+  "HABDX: download truncated (starts 1990-01-02); spliced onto saved history from 1987-12-29",
+  "RFDTX: download truncated (starts 2010-01-04); spliced onto saved history from 2009-05-01",
+  "RFHTX: download truncated (starts 2010-01-04); spliced onto saved history from 2009-05-01",
+  "RFJTX: download truncated (starts 2010-01-04); spliced onto saved history from 2009-05-01",
+  "RFTTX: download truncated (starts 2010-01-04); spliced onto saved history from 2009-05-01",
+  "RRCTX: download truncated (starts 2010-01-04); spliced onto saved history from 2009-05-01"
  ],
  "fmpRejected": [
   "BTC=F: median close gap 0.377%, return gap 0.795%"
@@ -13,7 +18,7 @@
  "bulkFilled": [],
  "sources": {
   "FMP": 317,
-  "Tiingo": 0,
-  "Yahoo": 17
+  "Tiingo": 15,
+  "Yahoo": 2
  }
 }
