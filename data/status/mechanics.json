@@ -1,6 +1,6 @@
 {
- "at": "2026-12-31T03:43:47Z",
- "secs": 183,
- "verdict": "Neutral",
- "pc": 282
+ "at": "2027-01-01T03:49:56Z",
+ "secs": 85,
+ "verdict": "Fragile",
+ "pc": 283
 }
