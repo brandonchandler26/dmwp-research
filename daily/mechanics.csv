@@ -19,3 +19,4 @@ date,asof_utc,total,max,verdict,stretched
 2026-12-29,2026-12-29T14:29:13Z,1,18,Neutral,False
 2026-12-30,2026-12-30T03:32:55Z,1,18,Neutral,False
 2026-12-31,2026-12-31T03:43:47Z,0,18,Neutral,False
+2027-01-01,2027-01-01T03:49:56Z,-4,16,Fragile,False

@@ -680,5 +680,39 @@
    "sector_pe": "16038 rows",
    "raw": "8 files"
   }
+ },
+ {
+  "date": "2027-01-01",
+  "at": "2027-01-02T02:52:21Z",
+  "parts": [
+   "intraday",
+   "research",
+   "estimates",
+   "funds",
+   "mechanics",
+   "sectors",
+   "putcall",
+   "etf_flows",
+   "market",
+   "surprises",
+   "revisions",
+   "sector_pe",
+   "raw"
+  ],
+  "log": {
+   "intraday": "25362 bars",
+   "research": "134 stocks",
+   "estimates": "1056 rows",
+   "funds": "172 funds",
+   "mechanics": "score -4 (Fragile)",
+   "sectors": "11 sectors, 126 industries",
+   "putcall": "283 days",
+   "etf_flows": "808 rows",
+   "market": "853 stocks from 5 bulk files",
+   "surprises": "7250 reports",
+   "revisions": "58371 rows",
+   "sector_pe": "16038 rows",
+   "raw": "9 files"
+  }
  }
 ]

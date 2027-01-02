@@ -29,4 +29,4 @@ checkout on your computer: set DATA_KEY to your data key (Settings > Data protec
 Daily price history (OHLCV + total return, back to inception), dividends/splits and dated fund-holdings snapshots
 already live permanently on `main` under `data/prices`, `data/actions`, `data/holdings/<T>/hist`.
 
-Last run: 2026-12-31 (2027-01-01T03:40:47Z): intraday 0 bars; research 134 stocks; estimates 1055 rows; funds 172 funds; mechanics score 0 (Neutral); sectors 11 sectors, 126 industries; putcall 282 days; etf_flows 772 rows; market 853 stocks from 5 bulk files; surprises 7250 reports; revisions 57937 rows; sector_pe 16038 rows; raw 8 files
+Last run: 2027-01-01 (2027-01-02T02:52:21Z): intraday 25362 bars; research 134 stocks; estimates 1056 rows; funds 172 funds; mechanics score -4 (Fragile); sectors 11 sectors, 126 industries; putcall 283 days; etf_flows 808 rows; market 853 stocks from 5 bulk files; surprises 7250 reports; revisions 58371 rows; sector_pe 16038 rows; raw 9 files
