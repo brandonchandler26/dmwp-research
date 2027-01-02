@@ -1,11 +1,7 @@
 {
- "at": "2027-01-01T22:40:42Z",
+ "at": "2027-01-02T03:22:15Z",
  "ok": false,
  "problems": [
-  "Hyperliquid snapshot is more than 4 hours old",
   "The private archive copy is off: add the HISTORY_TOKEN secret (Settings > Secrets and variables > Actions)"
- ],
- "healed": {
-  "intraday.yml": "2027-01-01T22:40:43Z"
- }
+ ]
 }
